@@ -23,7 +23,7 @@ The site is the fastest way to understand the current product hypothesis, try th
 - The SDK, local-first wallet PWA, and contract prototypes are experimental components. They are not all connected to the public demonstration and are not production-ready.
 - The Hotmart EVM operations kit is a manual guide with worksheets and test scenarios; it does not query an RPC or reconcile payments automatically.
 
-Read the dated [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), and [product use case](docs/product-use-case-es-2026-11-20.md) for details and dependencies. The roadmap records the public site at version 237, checked on 27 November 2026 (Mexico City time), from source commit `6e7c83f4c0aab55ad3489e926d0f71faf8a0623f`.
+Read the dated [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), and [product use case](docs/product-use-case-es-2026-11-20.md) for details and dependencies. The roadmap's version 237 entry is a historical snapshot checked at 18:39 Mexico City time on 27 November 2026. The public Site is now at version **244**, verified at 20:16 Mexico City time on 27 November 2026, from Site source commit `69de018c44290cc4795a3828145c001a30ef1b1c`. The Site front end and Worker are hosted separately from this repository; this update does not change or imply deployment of the contracts or API in this repository.
 
 ## Repository map
 
