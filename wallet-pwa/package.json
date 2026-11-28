@@ -1,0 +1,16 @@
+{
+  "name": "ajolopeso-wallet-pwa-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4",
+    "viem": "2.57.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "ajolopeso-core-contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile:solidity": "node scripts/compile-solidity.mjs",
+    "prepare:bootstrap:testnet": "npm run compile:solidity && node scripts/prepare-bootstrap-transaction.mjs",
+    "preflight:testnet": "node scripts/preflight-testnet.mjs",
+    "test:preflight": "node --test scripts/preflight-testnet.test.mjs",
+    "verify:network-references": "node scripts/verify-network-references.mjs",
+    "test:network-references": "node --test scripts/verify-network-references.test.mjs",
+    "server:start": "node server/main.js",
+    "server:migrate": "node server/migrate.js",
+    "server:provision-merchant": "node server/provision-merchant.js",
+    "test:server": "node --test server/*.test.js",
+    "test:fulfillment-rehearsal": "node scripts/rehearse-reference-store-fulfillment.mjs && node scripts/rehearse-merchant-fulfillment-integration.mjs",
+    "test:sdk": "npm --prefix sdk test"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "viem": "2.57.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.17",
+    "@openzeppelin/contracts": "5.7.0",
+    "solc": "0.8.37"
+  },
+  "overrides": {
+    "solc": {
+      "tmp": "0.2.7"
+    }
+  }
+}

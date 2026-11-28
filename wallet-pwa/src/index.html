@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#082f33">
+  <meta name="description" content="Cartera local Ajolopeso para pruebas en Arbitrum Sepolia.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://sepolia-rollup.arbitrum.io https://sepolia-rollup.arbitrum.io/rpc; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/token.css">
+  <link rel="stylesheet" href="/dex.css">
+  <title>Ajolopeso Wallet · Arbitrum Sepolia</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Ajolopeso Wallet inicio"><img src="/icon.svg" alt="" width="38" height="38"><span>Ajolopeso Wallet</span></a>
+    <div class="top-actions"><span class="network-tag"><i></i>Arbitrum Sepolia · solo pruebas</span><button id="install" class="quiet" type="button" hidden>Instalar</button><button id="lock" class="quiet" type="button" hidden>Cerrar cartera</button></div>
+  </header>
+
+  <main class="shell">
+    <section class="warning" aria-label="Aviso importante"><strong>Prototipo experimental · solo Arbitrum Sepolia.</strong> No envíes fondos de valor. No hay revisión de seguridad independiente. La frase y la clave se manejan en este dispositivo; quien las obtenga controla la cartera.</section>
+
+    <section id="vault-gate" class="panel gate">
+      <div class="panel-heading"><div><p class="eyebrow">Bóveda local cifrada</p><h1>Tu cartera se queda en tu dispositivo.</h1><p class="sub">La bóveda cifra la frase o clave antes de guardarla. La aplicación no tiene cuenta de servidor ni envía secretos a la red.</p></div></div>
+
+      <form id="unlock-form" class="form-block" hidden>
+        <h2>Desbloquear cartera</h2>
+        <label for="unlock-password">Contraseña de la bóveda</label>
+        <input id="unlock-password" type="password" autocomplete="current-password" minlength="12" required>
+        <button class="primary" type="submit">Desbloquear</button>
+      </form>
+
+      <div id="setup-forms" class="forms-grid">
+        <form id="create-form" class="form-block">
+          <h2>Crear cartera</h2>
+          <p class="muted">Genera una frase BIP-39 nueva en este dispositivo y la cifra con una contraseña.</p>
+          <label for="create-password">Contraseña nueva (12 caracteres o más)</label>
+          <input id="create-password" type="password" autocomplete="new-password" minlength="12" required>
+          <label for="create-password-confirm">Repite la contraseña</label>
+          <input id="create-password-confirm" type="password" autocomplete="new-password" minlength="12" required>
+          <button class="primary" type="submit">Crear bóveda local</button>
+        </form>
+
+        <form id="import-form" class="form-block">
+          <h2>Importar cartera</h2>
+          <label for="import-kind">Formato de recuperación</label>
+          <select id="import-kind"><option value="mnemonic">Frase BIP-39</option><option value="privateKey">Clave privada EVM</option></select>
+          <label for="import-secret">Frase o clave</label>
+          <textarea id="import-secret" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" required></textarea>
+          <label for="import-password">Contraseña nueva de la bóveda</label>
+          <input id="import-password" type="password" autocomplete="new-password" minlength="12" required>
+          <button class="primary" type="submit">Cifrar e importar</button>
+        </form>
+      </div>
+      <p id="gate-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="wallet-view" hidden>
+      <div class="panel wallet-head">
+        <div><p class="eyebrow">Cuenta EVM · ruta m/44'/60'/0'/0/0</p><h1 id="address-label">Cartera</h1><p id="address" class="address"></p></div>
+        <div class="balance"><span>Saldo de prueba</span><strong id="balance">—</strong><button id="refresh" class="quiet" type="button">Actualizar saldo</button></div>
+      </div>
+
+      <div id="backup-reminder" class="backup-reminder" hidden>
+        <strong>Respalda la recuperación antes de usar la cartera.</strong>
+        <p>Escríbela fuera del dispositivo y guárdala en un lugar seguro. No hagas capturas ni la compartas por chat.</p>
+        <button id="show-secret" class="secondary" type="button">Mostrar frase/clave</button>
+        <pre id="secret-display" hidden></pre>
+        <div class="row"><button id="copy-secret" class="quiet" type="button" hidden>Copiar respaldo</button><button id="backup-done" class="quiet" type="button" hidden>Ya guardé el respaldo</button></div>
+      </div>
+
+      <div class="cards-grid">
+        <section class="panel receive-card">
+          <p class="eyebrow">Recibir</p><h2>Dirección de prueba</h2>
+          <div id="receive-qr" class="qr-frame" aria-label="Código QR de la dirección"></div>
+          <p class="muted">Solo para Arbitrum Sepolia. No recibas fondos en otras redes desde esta versión.</p>
+          <button id="copy-address" class="secondary" type="button">Copiar dirección</button>
+        </section>
+
+        <section class="panel send-card">
+          <p class="eyebrow">Enviar</p><h2>SepoliaETH de prueba</h2>
+          <form id="send-form">
+            <label for="recipient">Dirección de destino</label>
+            <input id="recipient" type="text" inputmode="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="0x…" required>
+            <label for="amount">Importe</label>
+            <div class="amount-row"><input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.001" required><span>ETH</span></div>
+            <button id="estimate" class="primary" type="submit">Revisar transferencia</button>
+          </form>
+          <div id="confirmation" class="confirmation" hidden>
+            <h3>Revisa antes de firmar</h3>
+            <dl><dt>Red</dt><dd>Arbitrum Sepolia (421614)</dd><dt>Destino</dt><dd id="confirm-to"></dd><dt>Importe</dt><dd id="confirm-amount"></dd><dt>Gas máximo estimado</dt><dd id="confirm-fee"></dd></dl>
+            <p class="muted">Al confirmar, la cartera firma localmente y transmite la transacción al RPC público de Arbitrum Sepolia.</p>
+            <button id="send-now" class="danger" type="button">Firmar y transmitir</button>
+            <button id="cancel-send" class="quiet" type="button">Cancelar</button>
+          </div>
+        </section>
+      </div>
+      <section class="panel token-card">
+        <p class="eyebrow">ERC-20 · Arbitrum Sepolia</p>
+        <h2>Consultar o enviar un token de prueba</h2>
+        <p class="muted">Introduce la dirección del contrato en Arbitrum Sepolia. La cartera consulta símbolo, decimales y saldo; solo prepara transferencias ERC-20, nunca permisos de gasto.</p>
+        <p class="token-note"><strong>AJOP aún no está desplegado.</strong> Esta función podrá usar AJOP después de que exista una dirección verificada. No uses aquí contratos ni activos con valor.</p>
+        <div class="token-load-row">
+          <div><label for="token-address">Dirección del contrato ERC-20</label><input id="token-address" type="text" inputmode="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="0x…"></div>
+          <button id="load-token" class="secondary" type="button">Cargar contrato</button>
+        </div>
+        <div id="token-summary" class="token-summary" hidden>
+          <div><span>Activo</span><strong id="token-symbol">—</strong></div>
+          <div><span>Saldo de prueba</span><strong id="token-balance">—</strong></div>
+          <button id="refresh-token" class="quiet" type="button">Actualizar saldo</button>
+        </div>
+        <form id="token-send-form" class="token-transfer-form" hidden>
+          <h3>Transferir token</h3>
+          <div class="token-transfer-fields">
+            <div><label for="token-recipient">Dirección de destino</label><input id="token-recipient" type="text" inputmode="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="0x…" required></div>
+            <div><label for="token-amount">Importe</label><input id="token-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="1" required></div>
+          </div>
+          <button class="primary" type="submit">Revisar transferencia ERC-20</button>
+        </form>
+        <div id="token-confirmation" class="confirmation" hidden>
+          <h3>Revisa antes de firmar</h3>
+          <dl><dt>Red</dt><dd>Arbitrum Sepolia (421614)</dd><dt>Contrato</dt><dd id="token-confirm-contract"></dd><dt>Destino</dt><dd id="token-confirm-to"></dd><dt>Importe</dt><dd id="token-confirm-amount"></dd><dt>Gas máximo estimado</dt><dd id="token-confirm-fee"></dd></dl>
+          <p class="muted">La transferencia solo se enviará después de tu confirmación. No se solicita una autorización ilimitada.</p>
+          <button id="token-send-now" class="danger" type="button">Firmar y transmitir</button>
+          <button id="cancel-token-send" class="quiet" type="button">Cancelar</button>
+        </div>
+        <p id="token-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="panel dex-card" aria-labelledby="dex-title">
+        <p class="eyebrow">Intercambio descentralizado · testnet</p>
+        <h2 id="dex-title">Swap AJOP ↔ USDT0</h2>
+        <p class="muted">La app consulta el pool de Uniswap v3 en Arbitrum Sepolia. El fondo de reserva y la tesorería de liquidez son direcciones distintas. No es un mercado real ni hay activos con valor.</p>
+        <div class="dex-config-grid">
+          <div><label for="dex-ajop">Contrato AJOP de prueba</label><input id="dex-ajop" type="text" inputmode="text" spellcheck="false" autocomplete="off" placeholder="0x…"></div>
+          <div><label for="dex-usdt0">Contrato mUSDT0 de prueba</label><input id="dex-usdt0" type="text" inputmode="text" spellcheck="false" autocomplete="off" placeholder="0x…"></div>
+          <div><label for="dex-reserve">Contrato de reserva</label><input id="dex-reserve" type="text" inputmode="text" spellcheck="false" autocomplete="off" placeholder="0x…"></div>
+          <div><label for="dex-fee">Comisión del pool</label><select id="dex-fee"><option value="500">0.05%</option><option value="3000" selected>0.30%</option><option value="10000">1.00%</option></select></div>
+        </div>
+        <div class="row"><button id="dex-inspect" class="secondary" type="button">Consultar pool y reserva</button><span id="dex-pool-status" class="status" role="status" aria-live="polite">Sin contratos configurados.</span></div>
+        <div id="dex-metrics" class="dex-metrics" hidden>
+          <div><span>Cobertura de reserva</span><strong id="dex-coverage">—</strong></div>
+          <div><span>Fondos asignados a liquidez</span><strong id="dex-liquidity-funding">—</strong></div>
+          <div><span>Saldo de tesorería LP</span><strong id="dex-liquidity-balance">—</strong></div>
+          <div><span>Liquidez activa del pool</span><strong id="dex-active-liquidity">—</strong></div>
+          <div><span>Precio spot</span><strong id="dex-pair-price">—</strong></div>
+          <div><span>Impacto estimado en MXN $100</span><strong id="dex-launch-impact">—</strong></div>
+          <div><span>Puerta del DEX</span><strong id="dex-launch-gate">—</strong></div>
+        </div>
+        <form id="dex-quote-form" class="dex-quote-form" hidden>
+          <div class="dex-quote-grid">
+            <div><label for="dex-direction">Vas a intercambiar</label><select id="dex-direction"><option value="usdt0-to-ajop">USDT0 → AJOP</option><option value="ajop-to-usdt0">AJOP → USDT0</option></select></div>
+            <div><label for="dex-amount">Importe</label><input id="dex-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="10" required></div>
+          </div>
+          <button class="primary" type="submit">Consultar cotización</button>
+        </form>
+        <div id="dex-swap-confirmation" class="confirmation" hidden>
+          <h3>Confirma el swap de prueba</h3>
+          <dl><dt>Vas a entregar</dt><dd id="dex-confirm-in"></dd><dt>Recibirías aprox.</dt><dd id="dex-confirm-out"></dd><dt>Recibirías mínimo</dt><dd id="dex-confirm-min"></dd><dt>Pool</dt><dd id="dex-confirm-pool"></dd><dt>Gas estimado</dt><dd id="dex-confirm-gas"></dd></dl>
+          <p class="muted">El límite de deslizamiento es 1%. Si falta permiso, se solicitará aprobación por el importe exacto antes del swap.</p>
+          <button id="dex-swap-now" class="danger" type="button">Firmar swap</button>
+          <button id="dex-cancel-swap" class="quiet" type="button">Cancelar</button>
+        </div>
+        <p id="dex-status" class="status" role="status" aria-live="polite"></p>
+        <p class="token-note"><strong>El pool se abrirá cuando el impacto estimado para MXN $100 equivalentes sea como máximo 1%.</strong> Los contratos de testnet y las faucet tokens no prueban solvencia, redención real ni seguridad de producción.</p>
+      </section>
+      <p id="wallet-status" class="status" role="status" aria-live="polite">Bóveda desbloqueada en este dispositivo.</p>
+      <p class="fine-print">La bóveda cifra el secreto con AES-GCM y PBKDF2-HMAC-SHA-256. Esto no sustituye una auditoría ni protege contra un dispositivo comprometido, extensiones maliciosas o una contraseña débil. Olvidar la contraseña requiere el respaldo.</p>
+    </section>
+  </main>
+
+  <footer><a href="https://ajolopeso.tiweedmaster.chatgpt.site/">Ajolopeso</a><span>Sin analítica ni scripts de terceros · Arbitrum Sepolia</span></footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
