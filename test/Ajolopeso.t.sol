@@ -381,12 +381,16 @@ contract AjolopesoTest {
     }
 
     function testMxnPerReserveAssetFeedAdapterComposesMxnPerUsdAndUsdPerUsdt0() public {
+        vm.warp(2 days);
         MockUsdtMxnFeed mxnPerUsdFeed = new MockUsdtMxnFeed();
         MockUsdtMxnFeed usdt0UsdFeed = new MockUsdtMxnFeed();
+        MockUsdtMxnFeed sequencerUptimeFeed = new MockUsdtMxnFeed();
         mxnPerUsdFeed.setPrice(17e8); // 17 MXN per USD.
         usdt0UsdFeed.setPrice(1e8); // 1 USD per USDT0.
+        sequencerUptimeFeed.setPrice(0); // Sequencer is up.
+        sequencerUptimeFeed.setStartedAt(block.timestamp - 1 hours - 1);
         MxnPerReserveAssetFeedAdapter adapter = new MxnPerReserveAssetFeedAdapter(
-            mxnPerUsdFeed, usdt0UsdFeed, 1 days, 60
+            mxnPerUsdFeed, usdt0UsdFeed, sequencerUptimeFeed, 1 days, 60
         );
 
         (uint80 roundId, int256 answer,, uint256 updatedAt, uint80 answeredInRound) = adapter.latestRoundData();
@@ -400,10 +404,13 @@ contract AjolopesoTest {
         vm.warp(10 days);
         MockUsdtMxnFeed mxnPerUsdFeed = new MockUsdtMxnFeed();
         MockUsdtMxnFeed usdt0UsdFeed = new MockUsdtMxnFeed();
+        MockUsdtMxnFeed sequencerUptimeFeed = new MockUsdtMxnFeed();
         mxnPerUsdFeed.setPrice(17e8);
         usdt0UsdFeed.setPrice(1e8);
+        sequencerUptimeFeed.setPrice(0);
+        sequencerUptimeFeed.setStartedAt(block.timestamp - 1 hours - 1);
         MxnPerReserveAssetFeedAdapter adapter = new MxnPerReserveAssetFeedAdapter(
-            mxnPerUsdFeed, usdt0UsdFeed, 1 days, 60
+            mxnPerUsdFeed, usdt0UsdFeed, sequencerUptimeFeed, 1 days, 60
         );
 
         mxnPerUsdFeed.setUpdatedAt(block.timestamp - 61);
@@ -416,13 +423,54 @@ contract AjolopesoTest {
         require(!success, "stale feed pair accepted");
     }
 
-    function testReserveMintAndRedeemWorkThroughComposedOracle() public {
+    function testMxnPerReserveAssetFeedAdapterRejectsSequencerDown() public {
+        vm.warp(2 days);
         MockUsdtMxnFeed mxnPerUsdFeed = new MockUsdtMxnFeed();
         MockUsdtMxnFeed usdt0UsdFeed = new MockUsdtMxnFeed();
+        MockUsdtMxnFeed sequencerUptimeFeed = new MockUsdtMxnFeed();
+        sequencerUptimeFeed.setPrice(1); // Sequencer is down.
+        sequencerUptimeFeed.setStartedAt(block.timestamp - 2 hours);
+        MxnPerReserveAssetFeedAdapter adapter = new MxnPerReserveAssetFeedAdapter(
+            mxnPerUsdFeed, usdt0UsdFeed, sequencerUptimeFeed, 1 days, 60
+        );
+
+        (bool success,) = address(adapter).staticcall(abi.encodeCall(adapter.latestRoundData, ()));
+        require(!success, "price accepted while Arbitrum sequencer is down");
+    }
+
+    function testMxnPerReserveAssetFeedAdapterRequiresInitializedSequencerAndElapsedGracePeriod() public {
+        vm.warp(2 days);
+        MockUsdtMxnFeed mxnPerUsdFeed = new MockUsdtMxnFeed();
+        MockUsdtMxnFeed usdt0UsdFeed = new MockUsdtMxnFeed();
+        MockUsdtMxnFeed sequencerUptimeFeed = new MockUsdtMxnFeed();
+        sequencerUptimeFeed.setPrice(0);
+        sequencerUptimeFeed.setStartedAt(block.timestamp - 1 hours);
+        MxnPerReserveAssetFeedAdapter adapter = new MxnPerReserveAssetFeedAdapter(
+            mxnPerUsdFeed, usdt0UsdFeed, sequencerUptimeFeed, 1 days, 60
+        );
+        (bool success,) = address(adapter).staticcall(abi.encodeCall(adapter.latestRoundData, ()));
+        require(!success, "price accepted before sequencer grace period elapsed");
+
+        sequencerUptimeFeed.setStartedAt(0); // Arbitrum feed is not initialized.
+        (success,) = address(adapter).staticcall(abi.encodeCall(adapter.latestRoundData, ()));
+        require(!success, "uninitialized uptime feed accepted");
+
+        sequencerUptimeFeed.setStartedAt(block.timestamp + 1);
+        (success,) = address(adapter).staticcall(abi.encodeCall(adapter.latestRoundData, ()));
+        require(!success, "future sequencer timestamp accepted");
+    }
+
+    function testReserveMintAndRedeemWorkThroughComposedOracle() public {
+        vm.warp(2 days);
+        MockUsdtMxnFeed mxnPerUsdFeed = new MockUsdtMxnFeed();
+        MockUsdtMxnFeed usdt0UsdFeed = new MockUsdtMxnFeed();
+        MockUsdtMxnFeed sequencerUptimeFeed = new MockUsdtMxnFeed();
         mxnPerUsdFeed.setPrice(17e8);
         usdt0UsdFeed.setPrice(1e8);
+        sequencerUptimeFeed.setPrice(0);
+        sequencerUptimeFeed.setStartedAt(block.timestamp - 1 hours - 1);
         MxnPerReserveAssetFeedAdapter adapter = new MxnPerReserveAssetFeedAdapter(
-            mxnPerUsdFeed, usdt0UsdFeed, 1 days, 60
+            mxnPerUsdFeed, usdt0UsdFeed, sequencerUptimeFeed, 1 days, 60
         );
 
         Ajolopeso adapterAjop = new Ajolopeso(address(this));
