@@ -1,6 +1,27 @@
 # Ajolopeso: historia documentada y hoja de ruta
 
-**Actualizada:** 27 de noviembre de 2026
+**Actualizada:** 4 de diciembre de 2026
+
+## Auditoría de dependencias del lanzamiento — 4 dic 2026
+
+| Dependencia | Estado comprobado | Pendiente para considerarla completa |
+|---|---|---|
+| D-1: sitio público | **Activo.** Sitio Sites versión 450; landing y API pública responden HTTP 200. La API declara prototipo pre-lanzamiento en Arbitrum Sepolia, sin contrato AJOP de producción, sin pagos productivos y sin ingreso confirmado. | Mantener información, rutas y estado técnico actualizados. El sitio activo no equivale a venta AJOP. |
+| D-2: repositorio público con licencia | **Parcial.** El repositorio GitHub es público, pero `main` no tiene licencia raíz. Se preparó y subió el commit `721c768` a la rama `codex/ajolopeso-mit-license-2026-12-04`; no está en `main` ni hay PR abierto. | Revisar y fusionar el cambio. Hasta entonces, no describir el repositorio completo como MIT/open source. |
+| D-3: contrato del token | **No realizado.** La API pública informa que AJOP no está desplegado en producción. | Cerrar diseño, estructura de oferta, controles, términos y revisiones; implementar, probar, revisar y desplegar solo con condiciones completas. |
+| D-4: staking | **No realizado.** No hay módulo de staking desplegado ni token AJOP de producción sobre el que opere. | Definir emisión, tasa y fuente de recompensas, plazos, retiro anticipado, custodia y efectos de quema. El borrador no fija si los porcentajes de recompensa son tasas, multiplicadores o porciones del fondo. |
+| D-5: utilidad de pagos | **Prototipo de testnet.** La demo de órdenes y recibos opera en Arbitrum Sepolia; no se observó contrato de pagos AJOP ni procesamiento productivo. | Completar integración reproducible, estados de error y recuperación; diseñar el modelo productivo y hacer revisión técnica/operativa/legal/fiscal antes de manejar valor real. |
+| D-6: SDK y frontend | **Parcial/experimental.** Hay SDK y PWA experimentales; no todos los componentes están conectados a la demo pública ni listos para producción. | Integrarlos, documentar contratos y redes soportadas, y verificar el recorrido completo de usuario/comercio con pruebas reproducibles. |
+| D-7: conservación | **No realizado.** No existe wallet segregada ni receptor de conservación documentado en la evidencia revisada. El borrador propone asignar el 5% a la misma wallet del desarrollador, lo cual no acredita fondos entregados ni una organización beneficiaria. | Definir entidad/beneficiario real, wallet segregada, reglas de autorización, comprobantes y rendición pública antes de comunicar una contribución como existente. |
+
+### Correcciones necesarias al borrador de lanzamiento adjunto
+
+- Las asignaciones descritas suman **65%** (30% distribución por hitos, 10% partnerships, 5% operador, 15% staking y 5% conservación); el **35% restante no está asignado**. El suministro total, saldos iniciales y denominador de cada umbral tampoco están definidos. No existe aún una tokenómica ejecutable.
+- La tabla de staking no determina si 20%, 40%, 70% y 100% son APR, multiplicadores, porciones de un fondo o recompensas totales; tampoco define emisiones, topes, disponibilidad ni cálculo por usuario.
+- El borrador habla de una economía “deflacionaria” y de una asignación de conservación como si fueran resultados del diseño. Sin contrato, reglas ejecutables, receptores y trazabilidad de uso, deben presentarse solo como propuestas, no como garantías ni donaciones.
+- Las estimaciones de gas y liquidez del adjunto no son cotizaciones vigentes. La caja confirmada disponible para lanzamiento sigue siendo cero de financiación nueva; la meta operativa informada por el operador es MXN $180,000 para el 1 de enero de 2027.
+
+**Conclusión de fase:** el sitio está activo y la demo de testnet existe; D-2 tiene un cambio de licencia preparado en una rama remota. D-3 y D-4 no están implementados, D-5 solo está en testnet, D-6 es parcial y D-7 no está configurada. Por tanto, el roadmap adjunto **no está completado** y no existe base operativa para vender AJOP, prometer entrega futura, rendimiento, redención, liquidez o donaciones ambientales verificables hoy.
 
 ## Estado público actual
 
