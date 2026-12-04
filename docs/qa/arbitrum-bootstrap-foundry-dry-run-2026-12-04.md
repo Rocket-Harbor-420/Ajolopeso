@@ -37,3 +37,13 @@ El endpoint de Arbitrum Sepolia utilizado sigue siendo `https://sepolia-rollup.a
 En esta nueva lectura, la cuenta conserva balance 0.014 ETH de prueba y nonce 0; estimación 7,942,101 gas, límite con margen 9,530,521 y costo máximo 0.000382821977058521 ETH de testnet. La dirección bootstrap predicha continúa `0x48f8224E72E2e7Ab60751A6F03bd7CC9c2e905AA`; valor de la transacción 0, emisión desactivada, estado sin firma y sin broadcast. Foundry guardó la simulación en los directorios locales ignorados `broadcast/` y `cache/`; no se añadieron a Git.
 
 Esto confirma el ensayo de creación, no que el contrato esté desplegado ni que exista aún un pago E2E conciliado. Ninguna transacción fue firmada o transmitida.
+
+## Recuperación del simulador y persistencia del paquete — 4 dic 2026, 22:43 UTC
+
+La comprobación posterior detectó que el RPC predeterminado `https://sepolia-rollup.arbitrum.io/rpc` respondía a Viem, pero Foundry falló al obtener el estado de la cuenta con `-32000: failed to call backend endpoint`. No se firmó, transmitió ni modificó estado de cadena. Añadí soporte para elegir `ARBITRUM_SEPOLIA_RPC_URL`; solo acepta HTTPS sin credenciales incrustadas y el generador confirma que la cadena remota sea 421614. El mismo endpoint queda guardado en el payload y lo consume el dry-run.
+
+Con `https://arbitrum-sepolia-rpc.publicnode.com`, la preparación y el dry-run finalizaron correctamente en el bloque 335060889. Balance observado: 0.014 ETH de prueba; nonce 0; estimación 7,942,101 gas; límite con margen 9,530,521; coste máximo estimado 0.000381945169126521 ETH de prueba. La transacción conserva valor 0, `issuance_enabled=false`, firma y broadcast en `false`, sin clave de sesión; el bootstrap predicho sigue `0x48f8224E72E2e7Ab60751A6f03bd7CC9c2e905AA`.
+
+Verificación local posterior al cambio: `npm run test:preflight` 4/4 y `forge test` 32/32. El commit `468f5fb0055661673a6d87c14c5ed29787a61968` se publicó en `harden/arbitrum-sequencer-uptime`; GitHub confirma PR #1 abierto, base `main` `9766f66e42d534b43b0815598327d45188041c6c`, head `468f5fb0055661673a6d87c14c5ed29787a61968`. No se fusionó ni se desplegó.
+
+La ventana de Ledger Live observada durante esta revalidación muestra la cuenta `Arbitrum 1` (red principal), no Arbitrum Sepolia. Por eso no se inició firma. Antes de desplegar el demo, la pantalla del dispositivo debe identificar Sepolia (chain ID 421614), el remitente, creación, valor cero, tope de gasto y guardián indicados en el payload. Después se debe verificar el hash con `npm run verify:bootstrap:testnet -- <tx-hash>` y completar el pago/conciliación de extremo a extremo. El ETH de faucet no es ingreso ni tiene valor económico.
