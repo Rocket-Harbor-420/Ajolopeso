@@ -15,7 +15,7 @@ The site is the fastest way to understand the current product hypothesis, try th
 
 ## Current state
 
-**Status as of 27 November 2026:**
+**Status as of 4 December 2026:**
 
 - A public demonstration creates payment requests on Arbitrum Sepolia and checks testnet receipts. Test ETH has no monetary value.
 - On 23 November 2026, the project operator completed a 0.001 ETH testnet rehearsal. Repeating the same transaction hash did not create a second accepted payment. This is a project-run test, not a customer payment, sale, or evidence of adoption.
@@ -23,7 +23,7 @@ The site is the fastest way to understand the current product hypothesis, try th
 - The SDK, local-first wallet PWA, and contract prototypes are experimental components. They are not all connected to the public demonstration and are not production-ready.
 - The Hotmart EVM operations kit is a manual guide with worksheets and test scenarios; it does not query an RPC or reconcile payments automatically.
 
-Read the dated [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), and [product use case](docs/product-use-case-es-2026-11-20.md) for details and dependencies. The roadmap's version 237 entry is a historical snapshot checked at 18:39 Mexico City time on 27 November 2026. The public Site is now at version **244**, verified at 20:16 Mexico City time on 27 November 2026, from Site source commit `69de018c44290cc4795a3828145c001a30ef1b1c`. The Site front end and Worker are hosted separately from this repository; this update does not change or imply deployment of the contracts or API in this repository.
+Read the dated [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), and [product use case](docs/product-use-case-es-2026-11-20.md) for details and dependencies. The public Site is at version **450**, verified on 4 December 2026. Its public project API reports a pre-launch prototype on Arbitrum Sepolia, no production token contract, no production checkout, and no confirmed revenue. The Site front end and Worker are hosted separately from this repository; the Site version does not imply deployment of the contracts or API in this repository.
 
 ## Repository map
 
