@@ -1,3 +1,5 @@
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { createPublicClient, encodeDeployData, getAddress, getContractAddress, http } from "viem";
 import { arbitrumSepolia } from "viem/chains";
 import { createHash } from "node:crypto";
@@ -5,19 +7,36 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
-const rpcUrl = "https://sepolia-rollup.arbitrum.io/rpc";
+const rpcUrl = (process.env.ARBITRUM_SEPOLIA_RPC_URL || "https://sepolia-rollup.arbitrum.io/rpc").trim();
+const rpcEndpoint = new URL(rpcUrl);
+if (rpcEndpoint.protocol !== "https:" || rpcEndpoint.username || rpcEndpoint.password) {
+  throw new Error("ARBITRUM_SEPOLIA_RPC_URL must be an HTTPS URL without embedded credentials.");
+}
 const outputPath = path.resolve(root, "..", "secrets", "ajolopeso-ledger-session", "bootstrap-transaction.json");
 const operator = getAddress("0x556cA364EA9512fca9E501349630EfF15f16B9a9");
 const guardian = getAddress("0x1C4A9C99a076F8220529DEf180b3C128d1538584");
 const chainId = 421614;
 
-const compilerOutput = JSON.parse(await readFile(path.join(root, "out-solcjs", "solc-output.json"), "utf8"));
-const compiled = compilerOutput.contracts?.["script/ArbitrumSepoliaBootstrap.sol"]?.ArbitrumSepoliaBootstrap;
-if (!compiled?.abi || !compiled?.evm?.bytecode?.object) {
-  throw new Error("Compiled ArbitrumSepoliaBootstrap artifact is missing; run npm run compile:solidity first.");
+const localFoundryPath = process.env.LOCALAPPDATA
+  ? path.join(process.env.LOCALAPPDATA, "AjolopesoFoundry", "bin", "forge.exe")
+  : null;
+const forgeCommand = localFoundryPath && existsSync(localFoundryPath) ? localFoundryPath : "forge";
+const build = spawnSync(forgeCommand, ["build"], { cwd: root, encoding: "utf8" });
+if (build.error || build.status !== 0) {
+  const detail = build.stderr?.trim() || build.error?.message || "Foundry build failed.";
+  throw new Error(`Could not build the exact deployment artifact with Foundry: ${detail}`);
 }
 
-const creationCode = `0x${compiled.evm.bytecode.object}`;
+const artifactPath = path.join(root, "out", "ArbitrumSepoliaBootstrap.sol", "ArbitrumSepoliaBootstrap.json");
+const compiled = JSON.parse(await readFile(artifactPath, "utf8"));
+if (!compiled?.abi || !compiled?.bytecode?.object) {
+  throw new Error("Foundry ArbitrumSepoliaBootstrap artifact is missing or incomplete.");
+}
+
+const bytecodeObject = compiled.bytecode.object.startsWith("0x")
+  ? compiled.bytecode.object.slice(2)
+  : compiled.bytecode.object;
+const creationCode = `0x${bytecodeObject}`;
 const data = encodeDeployData({ abi: compiled.abi, bytecode: creationCode, args: [guardian] });
 const initcodeBytes = (data.length - 2) / 2;
 if (initcodeBytes > 49_152) throw new Error(`Initcode exceeds the EIP-3860 limit: ${initcodeBytes} bytes`);
@@ -95,7 +114,7 @@ const result = {
     initcode_bytes: initcodeBytes,
     initcode_sha256: createHash("sha256").update(Buffer.from(data.slice(2), "hex")).digest("hex"),
     source: "ajolopeso-core/script/ArbitrumSepoliaBootstrap.sol",
-    compiler: "solc 0.8.37; optimizer enabled, 200 runs; EVM Cancun",
+    compiler: "Foundry build; solc 0.8.37; optimizer enabled, 200 runs; EVM Cancun",
   },
   transaction,
   approval: {
