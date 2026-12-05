@@ -1,5 +1,6 @@
 {
   "name": "ajolopeso-core-contracts",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {

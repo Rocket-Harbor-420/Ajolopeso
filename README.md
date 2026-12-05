@@ -60,4 +60,4 @@ This code is experimental and has not been presented as an independent security 
 
 ## License
 
-No open-source license is granted by this repository. All rights are reserved by the project owner unless a separate written license says otherwise. Third-party components retain their own licenses; see notices in their respective directories.
+This repository is licensed under the MIT License. See [`LICENSE`](LICENSE). Third-party components retain their own licenses; see notices in their respective directories.
