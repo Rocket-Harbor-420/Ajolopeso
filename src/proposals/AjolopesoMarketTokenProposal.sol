@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.20;
+
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
+
+/// @title AjolopesoMarketTokenProposal
+/// @notice Local design candidate for a fixed-supply, freely transferable AJOP.
+/// @dev Proposal only. It has no production deployment configuration, legal approval,
+///      sale flow, reserve, redemption promise, or independent security review.
+contract AjolopesoMarketTokenProposal is ERC20 {
+    uint16 public constant BPS = 10_000;
+
+    struct Allocation {
+        address recipient;
+        uint256 amount;
+    }
+
+    uint256 public immutable fixedSupply;
+    uint16 public immutable developerShareBps;
+    address public immutable developer;
+    address public immutable developerVesting;
+
+    error ZeroAddress();
+    error InvalidSupply();
+    error InvalidDeveloperShare(uint16 shareBps);
+    error InvalidAllocation(address recipient, uint256 amount);
+    error DuplicateRecipient(address recipient);
+    error AllocationTotalMismatch(uint256 expected, uint256 actual);
+
+    constructor(uint256 supply_, address developer_, uint16 developerShareBps_, Allocation[] memory allocations)
+        ERC20("Ajolopeso", "AJOP")
+    {
+        if (developer_ == address(0)) revert ZeroAddress();
+        if (developer_ == address(this)) revert InvalidAllocation(developer_, 0);
+        if (supply_ == 0) revert InvalidSupply();
+        if (developerShareBps_ == 0 || developerShareBps_ >= BPS) {
+            revert InvalidDeveloperShare(developerShareBps_);
+        }
+        if (allocations.length == 0) revert AllocationTotalMismatch(supply_, 0);
+
+        uint256 developerAmount = Math.mulDiv(supply_, developerShareBps_, BPS);
+        if (developerAmount == 0) revert InvalidSupply();
+        uint256 publicAllocation = supply_ - developerAmount;
+        uint256 allocated;
+        for (uint256 i; i < allocations.length; ++i) {
+            Allocation memory allocation = allocations[i];
+            if (
+                allocation.recipient == address(0) || allocation.recipient == developer_
+                    || allocation.recipient == address(this) || allocation.amount == 0
+            ) {
+                revert InvalidAllocation(allocation.recipient, allocation.amount);
+            }
+            for (uint256 j; j < i; ++j) {
+                if (allocations[j].recipient == allocation.recipient) revert DuplicateRecipient(allocation.recipient);
+            }
+            allocated += allocation.amount;
+        }
+        if (allocated != publicAllocation) revert AllocationTotalMismatch(publicAllocation, allocated);
+
+        fixedSupply = supply_;
+        developerShareBps = developerShareBps_;
+        developer = developer_;
+
+        AjopDeveloperVesting vesting = new AjopDeveloperVesting(IERC20(address(this)), developer_, developerAmount);
+        developerVesting = address(vesting);
+        _mint(address(vesting), developerAmount);
+
+        for (uint256 i; i < allocations.length; ++i) {
+            _mint(allocations[i].recipient, allocations[i].amount);
+        }
+    }
+}
+
+/// @notice Non-revocable developer allocation with a one-year cliff and three-year total vesting period.
+/// @dev The cliff is included in the three-year period; one third vests at the cliff.
+contract AjopDeveloperVesting {
+    using SafeERC20 for IERC20;
+
+    uint64 public constant CLIFF = 365 days;
+    uint64 public constant DURATION = 3 * 365 days;
+
+    IERC20 public immutable token;
+    address public immutable beneficiary;
+    uint64 public immutable start;
+    uint256 public immutable allocation;
+    uint256 public released;
+
+    error ZeroAddress();
+    error ZeroAllocation();
+    error TimestampOverflow();
+    error NotBeneficiary();
+    error NothingToRelease();
+
+    event TokensReleased(address indexed beneficiary, uint256 amount);
+
+    constructor(IERC20 token_, address beneficiary_, uint256 allocation_) {
+        if (address(token_) == address(0) || beneficiary_ == address(0)) revert ZeroAddress();
+        if (allocation_ == 0) revert ZeroAllocation();
+        if (block.timestamp > type(uint64).max) revert TimestampOverflow();
+        token = token_;
+        beneficiary = beneficiary_;
+        start = uint64(block.timestamp);
+        allocation = allocation_;
+    }
+
+    function vestedAmount(uint256 timestamp) public view returns (uint256) {
+        if (timestamp < uint256(start) + CLIFF) return 0;
+        if (timestamp >= uint256(start) + DURATION) return allocation;
+        return allocation * (timestamp - start) / DURATION;
+    }
+
+    function releasable() public view returns (uint256) {
+        return vestedAmount(block.timestamp) - released;
+    }
+
+    function release() external {
+        if (msg.sender != beneficiary) revert NotBeneficiary();
+        uint256 amount = releasable();
+        if (amount == 0) revert NothingToRelease();
+        released += amount;
+        token.safeTransfer(beneficiary, amount);
+        emit TokensReleased(beneficiary, amount);
+    }
+}
