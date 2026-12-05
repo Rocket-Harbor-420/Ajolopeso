@@ -1,42 +1,48 @@
 # Ajolopeso Solana Quote Lab
 
-A small checkout experiment for merchants who need a clear MXN price and a Solana Devnet receipt. CoinGecko supplies the live SOL/MXN reference price; Solana Pay creates a request that a test wallet can inspect.
+New standalone Ajolopeso product prototype for the CoinGecko × Superteam Long Tail hackathon. The product prices an order in MXN, fetches the current SOL/MXN price from CoinGecko, generates a Solana Pay transfer URL for Devnet with a unique reference, and checks finalized Devnet transactions for the requested recipient and amount.
+
+Created by **José Roberto de la Vega Arvizu** as a new Ajolopeso product experiment on 5 December 2026.
 
 ## Run locally
 
-Serve this directory with any static HTTP server and open `index.html`. No build step, package dependencies, environment variables, or API key are required.
+Serve this directory with any static HTTP server, then open `index.html` in a modern browser. The app uses only browser JavaScript and has no build step or package dependencies.
 
 ## Try the flow
 
-1. Enter an order amount in MXN and a valid Solana public key as the recipient.
-2. Get a live SOL/MXN quote from CoinGecko.
-3. Build a Solana Pay request for Devnet with a unique reference.
-4. Open it in a Devnet wallet and send a test transfer if you choose. The app never signs or broadcasts.
-5. Check the receipt. The app looks for a finalized successful Devnet transaction with the matching reference, recipient, and amount.
-
-## How CoinGecko is used
-
-The `simple/price` API supplies SOL/MXN data used to estimate how much SOL corresponds to the merchant's MXN order. The quote is informational and can change; it is not a guaranteed exchange rate. The interface shows the update time and CoinGecko attribution. The public endpoint can rate-limit requests.
-
-## How Solana is used
-
-The checkout creates a Solana Pay transfer URI for Devnet, adds a unique reference, and checks Devnet transaction history for a finalized matching payment. Wallet approval is performed by the user. The page does not store private keys, connect an account, or handle real funds.
+1. Enter an order amount in MXN and a valid 32-byte Solana public key as the recipient.
+2. Select **Get live SOL quote**. The app calls CoinGecko's public `simple/price` API for SOL/MXN.
+3. Select **Build payment request**. The app creates a unique 32-byte reference and a Solana Pay link tagged for Devnet.
+4. Open the link in a Solana wallet configured for Devnet and send a test transfer. The app never signs or sends a transaction itself.
+5. Select **Check payment receipt**. The app looks up the reference on Solana Devnet and marks it verified only if a finalized, successful transaction includes the reference and credits at least the quoted amount to the entered recipient.
 
 ## Scope and safeguards
 
-- Devnet only; test assets have no monetary value. The demo does not sell AJOP or promise token delivery.
-- Fees are excluded from the SOL estimate. Refresh the quote before building a request; requests expire after 15 minutes. Editing the order or recipient invalidates the old request.
-- The recipient and reference are public chain data. No account or order history is stored by the page.
-- A payment is not reported as verified until the matching finalized receipt is present.
+- Solana Devnet only. The app does not accept production payments, sign transactions, collect private keys, sell AJOP, or promise token delivery.
+- The SOL estimate uses volatile market price and excludes wallet/network fees. The payment request uses the same six-decimal SOL amount shown in the quote, so receipt verification compares the exact displayed amount. The demo accepts only finalized transactions whose block time falls within 15 minutes after request creation; the wallet URI itself cannot prevent someone from sending later, and the demo will not verify a late payment. Changing the order or recipient invalidates the old request.
+- The public browser calls CoinGecko and the Solana Devnet RPC. The recipient address and generated reference are public-chain data. No account, API key, cookies, or order history are stored by this page.
+- CoinGecko attribution is visible next to the quote. No API key is committed in this package.
 
-## Built during Long Tail
+## How CoinGecko API is used
 
-This separate Ajolopeso experiment was built starting 5 December 2026 for the CoinGecko × Superteam Long Tail hackathon. It is separate from the existing EVM demo and uses a different payment network and receipt format. The public demo is linked from Ajolopeso.
+The app requests the current SOL price in MXN from CoinGecko's `simple/price` endpoint. The returned market price is used to calculate the SOL estimate for the merchant's MXN order; it is not a promised exchange rate or a settlement guarantee. Each quote shows its update time and the UI links to CoinGecko attribution. The public endpoint can rate-limit requests, so quote refresh can fail and the UI displays that error. No API key is required by this prototype and no key is stored in the browser or repository.
 
-## Demo video
+## How Solana is used
 
-The capture script is in `DEMO-VIDEO-SCRIPT.md`. Show a finalized-payment scene only after a genuine matching Devnet transaction; otherwise show the pending result and explain it accurately.
+Solana is the payment network for the demo. It builds a Solana Pay transfer URI for Devnet, adds a fresh reference address to the request, and reads Devnet transaction history to check that the reference, recipient, finalized success and received amount match. The browser never signs or broadcasts a payment. A user must open the request with a Devnet wallet and approve any test transfer themselves.
+
+## Built for the December 2026 hackathon
+
+This standalone feature was started on 5 December 2026 as a new Ajolopeso product experiment. It is separate from the existing EVM payment demo and uses a different network and receipt format. The public Site demo is linked from Ajolopeso's product section; the public GitHub submission repository and video are still required before the entry is eligible for judging.
 
 ## Environment template
 
-`.env.example` is included for clarity; this browser-only prototype currently needs no environment values. Never place API keys, seeds, or private wallet keys in this package.
+The prototype needs no environment variables. `.env.example` is included to make that explicit; never place API keys, wallet secrets or recovery phrases in it.
+
+## Hackathon status
+
+The public demo is at `https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/solana-quote-lab.html`. This source is included in the repository at `products/long-tail-solana-quote/`; a repository link, demo and video do not by themselves mean a Superteam Earn entry has been submitted or accepted. The current submission requirements, deadline and status are recorded in the Ajolopeso project materials. A complimentary CoinGecko Analyst key is optional for this prototype, which currently calls CoinGecko's public endpoint.
+
+## Submission video
+
+The timed demo script and capture checklist are in [`DEMO-VIDEO-SCRIPT.md`](DEMO-VIDEO-SCRIPT.md). Record the finalized-payment scene only after a genuine matching Devnet transaction; otherwise leave that shot out and describe the run as incomplete. The script does not replace the required public GitHub repository or video submission.

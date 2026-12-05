@@ -67,7 +67,7 @@
     const $ = (id) => document.getElementById(id);
     const DEVNET_RPC = 'https://api.devnet.solana.com';
     const COINGECKO_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=mxn&include_last_updated_at=true';
-    const state = { solMxn: null, lastUpdated: null, amount: null, recipient: null, reference: null, uri: null, quoteCreatedAt: null, wallet: null };
+    const state = { solMxn: null, lastUpdated: null, amount: null, recipient: null, reference: null, uri: null, quoteCreatedAt: null, requestCreatedAt: null, requestExpiresAt: null, wallet: null };
     const setStatus = (id, message, tone = '') => { const node = $(id); node.textContent = message; node.className = `status ${tone}`.trim(); };
     const money = (n) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 2 }).format(n);
     const validPrice = () => { const n = Number($('price').value); return Number.isFinite(n) && n >= 1 && n <= 1_000_000; };
@@ -100,7 +100,7 @@
         const data = await response.json(); const entry = data?.solana; const price = Number(entry?.mxn);
         if (!Number.isFinite(price) || price <= 0) throw new Error('CoinGecko did not return a valid SOL/MXN price.');
         state.solMxn = price; state.lastUpdated = entry.last_updated_at ? new Date(entry.last_updated_at * 1000) : new Date();
-        state.amount = Number((Number($('price').value) / price).toFixed(6)); state.recipient = $('recipient').value.trim(); state.reference = null; state.uri = null; state.quoteCreatedAt = Date.now();
+        state.amount = Number((Number($('price').value) / price).toFixed(6)); state.recipient = $('recipient').value.trim(); state.reference = null; state.uri = null; state.quoteCreatedAt = Date.now(); state.requestCreatedAt = null; state.requestExpiresAt = null;
         $('solPrice').textContent = `${money(price)} / SOL`;
         $('solAmount').textContent = `${state.amount.toFixed(6)} SOL`;
         $('mxnLine').textContent = `${money(Number($('price').value))} for ${$('item').value.trim() || 'this order'}`;
@@ -118,26 +118,33 @@
       if (!state.amount || !isPubkey(state.recipient)) { setStatus('requestStatus', 'Load a quote and enter a valid 32-byte Solana recipient address first.', 'bad'); return; }
       if (!state.quoteCreatedAt || Date.now() - state.quoteCreatedAt > 15 * 60 * 1000) { clearRequest('Quote expired. Refresh SOL/MXN before creating a new payment request.'); return; }
       const referenceBytes = crypto.getRandomValues(new Uint8Array(32)); state.reference = b58encode(referenceBytes);
+      state.requestCreatedAt = Date.now(); state.requestExpiresAt = state.requestCreatedAt + 15 * 60 * 1000;
       const q = new URLSearchParams({ amount: state.amount.toFixed(6), reference: state.reference, label: 'Ajolopeso', message: $('item').value.trim() || 'Ajolopeso testnet order', cluster: 'devnet' });
       state.uri = `solana:${state.recipient}?${q.toString()}`;
       $('requestBox').textContent = state.uri; $('copyBtn').disabled = false; $('verifyBtn').disabled = false;
       const link = $('openWallet'); link.href = state.uri; link.classList.remove('hidden');
-      setStatus('requestStatus', `Request created for ${money(Number($('price').value))}. It expires in 15 minutes and is checked only on Devnet.`, 'good');
+      setStatus('requestStatus', `Request created for ${money(Number($('price').value))}. The demo accepts receipts finalized within 15 minutes; a wallet can still send after that window, but this request will no longer verify.`, 'good');
       setStatus('receiptStatus', 'Waiting for a successful Devnet payment with this reference.');
     }
     async function verifyReceipt() {
       if (!state.reference || !state.recipient || !state.amount) return;
-      const request = { reference: state.reference, recipient: state.recipient, amount: state.amount };
-      const isCurrentRequest = () => state.reference === request.reference && state.recipient === request.recipient && state.amount === request.amount;
+      const request = { reference: state.reference, recipient: state.recipient, amount: state.amount, createdAt: state.requestCreatedAt, expiresAt: state.requestExpiresAt };
+      const isCurrentRequest = () => state.reference === request.reference && state.recipient === request.recipient && state.amount === request.amount && state.requestExpiresAt === request.expiresAt;
       $('verifyBtn').disabled = true; $('verifyBtn').innerHTML = '<span class="spin"></span>Checking Devnet'; setStatus('receiptStatus', 'Looking for a confirmed transaction with this unique reference…');
       try {
         const signatures = await rpc('getSignaturesForAddress', [request.reference, { commitment: 'finalized', limit: 10 }]);
         if (!isCurrentRequest()) return;
-        if (!Array.isArray(signatures) || signatures.length === 0) { setStatus('receiptStatus', 'No finalized payment is visible yet. Check again after the wallet confirms the Devnet transfer.'); return; }
+        if (!Array.isArray(signatures) || signatures.length === 0) {
+          const expired = Date.now() > request.expiresAt;
+          setStatus('receiptStatus', expired ? 'Request window expired without a matching finalized receipt. Create a fresh quote and request.' : 'No finalized payment is visible yet. Check again after the wallet confirms the Devnet transfer.');
+          return;
+        }
         for (const item of signatures) {
           const tx = await rpc('getTransaction', [item.signature, { commitment: 'finalized', encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]);
           if (!isCurrentRequest()) return;
           if (!tx || tx.meta?.err) continue;
+          const finalizedAt = Number(tx.blockTime) * 1000;
+          if (!Number.isFinite(finalizedAt) || finalizedAt < request.createdAt || finalizedAt > request.expiresAt) continue;
           const keys = tx.transaction?.message?.accountKeys?.map((key) => typeof key === 'string' ? key : key.pubkey) ?? [];
           if (!keys.includes(request.reference)) continue;
           const recipientIndex = keys.indexOf(request.recipient); if (recipientIndex < 0) continue;
@@ -147,7 +154,8 @@
           setStatus('receiptStatus', `Finalized Devnet receipt verified. ${request.recipient} received ${(delta / 1_000_000_000).toFixed(6)} SOL. Signature: ${item.signature}`, 'good');
           return;
         }
-        setStatus('receiptStatus', 'Transactions were found, but none matched the reference, recipient and quoted amount. No order is verified.', 'bad');
+        const expired = Date.now() > request.expiresAt;
+        setStatus('receiptStatus', expired ? 'No matching receipt finalized within the request window. This demo does not verify late payments.' : 'Transactions were found, but none matched the reference, recipient, amount and request time window. No order is verified.', 'bad');
       } catch (error) { if (isCurrentRequest()) setStatus('receiptStatus', error.message || 'Receipt lookup failed. Retry when Devnet RPC is available.', 'bad'); }
       finally { if (isCurrentRequest()) { $('verifyBtn').disabled = false; $('verifyBtn').textContent = 'Check payment receipt'; } }
     }
@@ -161,7 +169,7 @@
       } catch (error) { setStatus('walletStatus', error.message || 'Wallet connection was not completed.', 'bad'); }
     }
     function clearRequest(message) {
-      state.reference = null; state.uri = null;
+      state.reference = null; state.uri = null; state.requestCreatedAt = null; state.requestExpiresAt = null;
       $('requestBox').textContent = 'Create a quote and enter a valid recipient address to generate a Solana Pay URI.';
       $('copyBtn').disabled = true; $('verifyBtn').disabled = true; $('verifyBtn').textContent = 'Check payment receipt'; $('openWallet').classList.add('hidden');
       if (message) setStatus('requestStatus', message);

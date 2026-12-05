@@ -18,7 +18,7 @@ Target length: 2:40. Record in English. Keep the browser zoom at 100%, show the 
 
 **On screen:** Enter a Solana Devnet recipient and a short order description. Create the Solana Pay request and show the unique reference, quoted amount and Devnet label.
 
-**Narration:** “Each request includes a fresh reference and the intended recipient and amount. The request is limited to Devnet and expires after fifteen minutes.”
+**Narration:** “Each request includes a fresh reference and the intended recipient and amount. The demo accepts only receipts finalized within fifteen minutes. The wallet can still send later, but the demo will not verify a late payment.”
 
 ## 1:05–1:42 — Wallet payment
 

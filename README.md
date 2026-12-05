@@ -4,6 +4,8 @@
 
 Ajolopeso is an experimental project exploring how a merchant can match a digital order with an on-chain payment receipt: network, asset, recipient, amount, and confirmation status.
 
+Created and maintained by **José Roberto de la Vega Arvizu**.
+
 ## Explore the project
 
 - [Public site and Arbitrum Sepolia demo](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
@@ -19,6 +21,7 @@ The site is the fastest way to understand the current product hypothesis, try th
 **Status as of 5 December 2026:**
 
 - The public EVM demonstration creates payment requests on Arbitrum Sepolia and checks testnet receipts. The hosted public API reports persistent testnet order and receipt checks on six allowlisted EVM testnets; merchant payments remain testnet-only. Test assets have no monetary value.
+- The public Ajolopeso Site is at version **495** (5 December 2026).
 - On 23 November 2026, the project operator completed a 0.001 ETH testnet rehearsal. Repeating the same transaction hash did not create a second accepted payment. This is a project-run test, not a customer payment, sale, or evidence of adoption.
 - The Solana Devnet Checkout Lab was added on 5 December as a separate experiment. It uses CoinGecko's public SOL/MXN quote, creates a Solana Pay Devnet request with a reference, and checks for a finalized matching receipt. No Devnet payment is confirmed in the public demo evidence; it does not deliver a product or accept real funds.
 - AJOP is not deployed. There is no production checkout, active token sale, funded reserve, redemption, or confirmed Ajolopeso revenue. Voluntary support and product/service sales are separate routes and do not buy or reserve AJOP.
