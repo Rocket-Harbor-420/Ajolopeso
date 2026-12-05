@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071d25">
+  <meta name="description" content="A merchant payment quote and receipt-checking demo for Mexican peso prices on Solana Devnet, with live CoinGecko SOL pricing.">
+  <title>Ajolopeso | Solana Checkout Lab</title>
+  <style>
+    :root{color-scheme:dark;--ink:#f5f4ec;--muted:#aab9b4;--deep:#071d25;--panel:#102a31;--line:#29434a;--aqua:#8de0cf;--gold:#f4c765;--coral:#f18b75;--good:#9be3b4;--bad:#ff9e8b;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#17414a 0,transparent 42%),var(--deep);color:var(--ink);min-height:100vh}button,input{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:26px 24px 52px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:4px 0 30px}.brand{display:flex;align-items:center;gap:12px;font-weight:780;letter-spacing:.06em}.mark{width:39px;height:39px;border-radius:50% 50% 46% 54%;background:var(--aqua);display:grid;place-items:center;color:#07313a;font-size:21px;box-shadow:0 0 0 5px #8de0cf20}.lab{font-size:12px;color:var(--gold);font-weight:800;letter-spacing:.14em;text-transform:uppercase}.network{display:inline-flex;align-items:center;gap:9px;border:1px solid #52756c;border-radius:999px;padding:9px 14px;color:var(--aqua);font-weight:700;font-size:13px}.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px #f4c76590}.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:36px;align-items:end;margin:10px 0 30px}.eyebrow{color:var(--aqua);font-size:13px;letter-spacing:.12em;font-weight:800;text-transform:uppercase}.hero h1{font-size:clamp(34px,5vw,62px);line-height:1.03;letter-spacing:-.045em;max-width:760px;margin:14px 0}.hero p{color:var(--muted);font-size:17px;line-height:1.6;max-width:700px;margin:0}.hero-note{border:1px solid var(--line);background:#0d252bba;border-radius:18px;padding:18px;color:var(--muted);line-height:1.5;font-size:14px}.hero-note strong{color:var(--gold);display:block;margin-bottom:6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:linear-gradient(145deg,#122e35,#0e252b);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px #0002}.card h2{font-size:19px;margin:0 0 7px;letter-spacing:-.02em}.sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 20px}.field{margin:0 0 15px}.field label{display:block;color:#cbd8d2;font-size:14px;font-weight:650;margin-bottom:7px}.field input{width:100%;border:1px solid #39545b;border-radius:11px;background:#081d23;color:var(--ink);padding:12px 13px;outline:none}.field input:focus{border-color:var(--aqua);box-shadow:0 0 0 3px #8de0cf1c}.help{font-size:12px;color:var(--muted);margin-top:6px}.row{display:grid;grid-template-columns:1fr 1.25fr;gap:12px}.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:780;transition:transform .15s ease,filter .15s ease}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.primary{background:var(--aqua);color:#06282f}.secondary{background:#173940;color:var(--ink);border:1px solid #426068}.gold{background:var(--gold);color:#30220a}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:19px}.quote{min-height:210px;display:flex;flex-direction:column;justify-content:center;border:1px solid #47636a;border-radius:16px;padding:19px;background:linear-gradient(135deg,#13363b,#0c2329)}.quote-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.tag{border-radius:999px;padding:5px 9px;font-size:11px;letter-spacing:.07em;font-weight:800;background:#b8eedb1c;color:var(--aqua);text-transform:uppercase}.quote-value{font-size:clamp(34px,4vw,48px);font-weight:800;letter-spacing:-.04em;margin:13px 0 5px}.quote-sub{color:var(--muted);font-size:14px}.quote-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.metric{padding:13px;border-radius:12px;background:#081e24}.metric small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.metric strong{font-size:16px}.status{min-height:24px;margin:12px 0 0;font-size:14px;color:var(--muted);line-height:1.5}.status.good{color:var(--good)}.status.bad{color:var(--bad)}.wallet{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:13px;background:#0a2025;border:1px solid #2a464c}.wallet-info{min-width:0}.wallet-info strong{display:block;font-size:14px}.wallet-info span{font-size:13px;color:var(--muted);word-break:break-all}.reference{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;color:var(--aqua);font-size:12px;line-height:1.55;padding:12px;border-radius:11px;background:#081d23;border:1px solid #29434a}.receipt-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.notice{margin-top:20px;padding:14px 16px;border-radius:12px;border:1px solid #725f33;background:#302b1d;color:#f2dfac;font-size:13px;line-height:1.5}.notice strong{color:#ffe29a}.attribution{margin-top:24px;color:#9fb0aa;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.attribution a{color:var(--aqua)}.hidden{display:none!important}.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff6;border-top-color:white;border-radius:50%;animation:turn .7s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes turn{to{transform:rotate(360deg)}}
+    @media(max-width:800px){.hero{grid-template-columns:1fr;gap:18px}.grid{grid-template-columns:1fr}.shell{padding:20px 16px 38px}.topbar{padding-bottom:24px}.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="mark" aria-hidden="true">a</span><span>AJOLOPESO<br><span class="lab">Commerce Lab</span></span></div>
+      <div class="network"><span class="dot" aria-hidden="true"></span>Solana Devnet demo</div>
+    </header>
+    <section class="hero" aria-labelledby="page-title">
+      <div><div class="eyebrow">Mexican peso in, clear crypto quote out</div><h1 id="page-title">Make the payment amount easy to understand.</h1><p>Set a product price in MXN, get a live SOL estimate, then create a testnet payment request that can be checked against its receipt reference.</p></div>
+      <aside class="hero-note"><strong>Built for a real checkout question</strong>How much SOL should a customer send for this order, and did the right amount reach the right merchant address? This demo makes the quote and receipt evidence visible.</aside>
+    </section>
+
+    <section class="grid" aria-label="Create and inspect a payment quote">
+      <article class="card">
+        <h2>1. Set the order</h2><p class="sub">Prices are entered in Mexican pesos. The conversion uses CoinGecko's current SOL/MXN market price.</p>
+        <div class="field"><label for="item">Sample product or order</label><input id="item" maxlength="80" value="Sample order" autocomplete="off"></div>
+        <div class="row">
+          <div class="field"><label for="price">Sample price (MXN)</label><input id="price" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" value="249"></div>
+          <div class="field"><label for="recipient">Solana recipient address</label><input id="recipient" placeholder="Paste a 32-byte Solana public key" autocomplete="off" spellcheck="false"><div class="help">Use a test address for this devnet demo.</div></div>
+        </div>
+        <div class="actions"><button id="quoteBtn" class="btn primary">Get live SOL quote</button><button id="connectBtn" class="btn secondary">Connect Solana wallet</button></div>
+        <p id="walletStatus" class="status" role="status" aria-live="polite">Wallet is optional for generating a quote.</p>
+      </article>
+
+      <article class="card">
+        <h2>2. Review the quote</h2><p class="sub">The payment request rounds to six decimal places in SOL; the displayed market quote excludes wallet and network fees.</p>
+        <div class="quote" aria-live="polite">
+          <div class="quote-top"><span class="tag">Live market data</span><span id="quoteTime" class="help">Not loaded</span></div>
+          <div id="solAmount" class="quote-value">— SOL</div><div id="mxnLine" class="quote-sub">Enter an order and load the market price.</div>
+          <div class="quote-grid"><div class="metric"><small>SOL price</small><strong id="solPrice">—</strong></div><div class="metric"><small>Network</small><strong>Solana Devnet</strong></div></div>
+        </div>
+        <div class="actions"><button id="requestBtn" class="btn gold" disabled>Build payment request</button><button id="copyBtn" class="btn secondary" disabled>Copy Solana Pay link</button></div>
+        <p id="quoteStatus" class="status" role="status" aria-live="polite">No quote loaded.</p>
+      </article>
+
+      <article class="card">
+        <h2>3. Payment request</h2><p class="sub">A unique reference lets the demo look for the exact request on Solana Devnet.</p>
+        <div id="requestBox" class="reference">Create a quote and enter a valid recipient to generate a Solana Pay URI.</div>
+        <div class="actions"><a id="openWallet" class="btn primary hidden" href="#" rel="nofollow">Open in a compatible wallet</a></div>
+        <p id="requestStatus" class="status" role="status" aria-live="polite">This creates a request only; it does not send a transaction.</p>
+      </article>
+
+      <article class="card">
+        <h2>4. Check the receipt</h2><p class="sub">The verifier reads Solana Devnet and checks the reference, recipient, successful confirmation and received amount.</p>
+        <div class="wallet"><div class="wallet-info"><strong>Current recipient</strong><span id="recipientPreview">Not set</span></div><span class="tag">Devnet</span></div>
+        <div class="receipt-actions"><button id="verifyBtn" class="btn secondary" disabled>Check payment receipt</button></div>
+        <p id="receiptStatus" class="status" role="status" aria-live="polite">A receipt can be checked after a request is created.</p>
+      </article>
+    </section>
+    <div class="notice"><strong>Solana Devnet demo.</strong> Explore the MXN-to-SOL quote and review a receipt with public market data and testnet assets.</div>
+    <footer class="attribution"><span>Market data by <a href="https://www.coingecko.com/en/coins/solana" target="_blank" rel="noopener">CoinGecko</a>. Quote refreshed when requested.</span><span>Ajolopeso · creator: José Roberto de la Vega Arvizu · prototype</span></footer>
+  </main>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const DEVNET_RPC = 'https://api.devnet.solana.com';
+    const COINGECKO_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=mxn&include_last_updated_at=true';
+    const state = { solMxn: null, lastUpdated: null, amount: null, recipient: null, reference: null, uri: null, quoteCreatedAt: null, wallet: null };
+    const setStatus = (id, message, tone = '') => { const node = $(id); node.textContent = message; node.className = `status ${tone}`.trim(); };
+    const money = (n) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 2 }).format(n);
+    const validPrice = () => { const n = Number($('price').value); return Number.isFinite(n) && n >= 1 && n <= 1_000_000; };
+    function b58encode(bytes) {
+      const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+      let zeros = 0; while (zeros < bytes.length && bytes[zeros] === 0) zeros++;
+      let value = 0n; for (const byte of bytes) value = value * 256n + BigInt(byte);
+      let out = ''; while (value > 0n) { const rem = Number(value % 58n); out = alphabet[rem] + out; value /= 58n; }
+      return '1'.repeat(zeros) + out;
+    }
+    function b58decode(value) {
+      const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+      let n = 0n; for (const char of value) { const digit = alphabet.indexOf(char); if (digit < 0) throw new Error('Address contains a character outside base58.'); n = n * 58n + BigInt(digit); }
+      const bytes = []; while (n > 0n) { bytes.unshift(Number(n & 255n)); n >>= 8n; }
+      let zeros = 0; while (zeros < value.length && value[zeros] === '1') zeros++;
+      return new Uint8Array([...new Array(zeros).fill(0), ...bytes]);
+    }
+    function isPubkey(value) { try { return b58decode(value.trim()).length === 32; } catch { return false; } }
+    async function rpc(method, params) {
+      const response = await fetch(DEVNET_RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: crypto.randomUUID(), method, params }), signal: AbortSignal.timeout(12000) });
+      if (!response.ok) throw new Error(`Solana Devnet RPC returned HTTP ${response.status}.`);
+      const data = await response.json(); if (data.error) throw new Error(data.error.message || 'Solana RPC request failed.'); return data.result;
+    }
+    async function loadQuote() {
+      if (!validPrice()) { setStatus('quoteStatus', 'Enter an order price from MXN 1 to MXN 1,000,000.', 'bad'); return; }
+      $('quoteBtn').disabled = true; $('quoteBtn').innerHTML = '<span class="spin"></span>Loading market price'; setStatus('quoteStatus', 'Requesting live SOL/MXN data from CoinGecko…');
+      try {
+        const response = await fetch(COINGECKO_URL, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+        if (!response.ok) throw new Error(`CoinGecko API returned HTTP ${response.status}. Try again later.`);
+        const data = await response.json(); const entry = data?.solana; const price = Number(entry?.mxn);
+        if (!Number.isFinite(price) || price <= 0) throw new Error('CoinGecko did not return a valid SOL/MXN price.');
+        state.solMxn = price; state.lastUpdated = entry.last_updated_at ? new Date(entry.last_updated_at * 1000) : new Date();
+        state.amount = Number((Number($('price').value) / price).toFixed(6)); state.recipient = $('recipient').value.trim(); state.reference = null; state.uri = null; state.quoteCreatedAt = Date.now();
+        $('solPrice').textContent = `${money(price)} / SOL`;
+        $('solAmount').textContent = `${state.amount.toFixed(6)} SOL`;
+        $('mxnLine').textContent = `${money(Number($('price').value))} for ${$('item').value.trim() || 'this order'}`;
+        $('quoteTime').textContent = `Updated ${state.lastUpdated.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`;
+        $('requestBtn').disabled = !isPubkey(state.recipient);
+        $('copyBtn').disabled = true; $('verifyBtn').disabled = true; $('openWallet').classList.add('hidden');
+        $('recipientPreview').textContent = state.recipient || 'Not set';
+        setStatus('quoteStatus', isPubkey(state.recipient) ? 'Quote ready. Create a request when the recipient is correct.' : 'Quote ready. Add a valid Solana recipient address to create a request.', 'good');
+        setStatus('requestStatus', 'A quote is an estimate; the final amount should be checked before payment.');
+        setStatus('receiptStatus', 'A receipt can be checked after a request is created.');
+      } catch (error) { setStatus('quoteStatus', error.message || 'Could not load a live quote.', 'bad'); }
+      finally { $('quoteBtn').disabled = false; $('quoteBtn').textContent = 'Get live SOL quote'; }
+    }
+    function createRequest() {
+      if (!state.amount || !isPubkey(state.recipient)) { setStatus('requestStatus', 'Load a quote and enter a valid 32-byte Solana recipient address first.', 'bad'); return; }
+      if (!state.quoteCreatedAt || Date.now() - state.quoteCreatedAt > 15 * 60 * 1000) { clearRequest('Quote expired. Refresh SOL/MXN before creating a new payment request.'); return; }
+      const referenceBytes = crypto.getRandomValues(new Uint8Array(32)); state.reference = b58encode(referenceBytes);
+      const q = new URLSearchParams({ amount: state.amount.toFixed(6), reference: state.reference, label: 'Ajolopeso', message: $('item').value.trim() || 'Ajolopeso testnet order', cluster: 'devnet' });
+      state.uri = `solana:${state.recipient}?${q.toString()}`;
+      $('requestBox').textContent = state.uri; $('copyBtn').disabled = false; $('verifyBtn').disabled = false;
+      const link = $('openWallet'); link.href = state.uri; link.classList.remove('hidden');
+      setStatus('requestStatus', `Request created for ${money(Number($('price').value))}. It expires in 15 minutes and is checked only on Devnet.`, 'good');
+      setStatus('receiptStatus', 'Waiting for a successful Devnet payment with this reference.');
+    }
+    async function verifyReceipt() {
+      if (!state.reference || !state.recipient || !state.amount) return;
+      const request = { reference: state.reference, recipient: state.recipient, amount: state.amount };
+      const isCurrentRequest = () => state.reference === request.reference && state.recipient === request.recipient && state.amount === request.amount;
+      $('verifyBtn').disabled = true; $('verifyBtn').innerHTML = '<span class="spin"></span>Checking Devnet'; setStatus('receiptStatus', 'Looking for a confirmed transaction with this unique reference…');
+      try {
+        const signatures = await rpc('getSignaturesForAddress', [request.reference, { commitment: 'finalized', limit: 10 }]);
+        if (!isCurrentRequest()) return;
+        if (!Array.isArray(signatures) || signatures.length === 0) { setStatus('receiptStatus', 'No finalized payment is visible yet. Check again after the wallet confirms the Devnet transfer.'); return; }
+        for (const item of signatures) {
+          const tx = await rpc('getTransaction', [item.signature, { commitment: 'finalized', encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]);
+          if (!isCurrentRequest()) return;
+          if (!tx || tx.meta?.err) continue;
+          const keys = tx.transaction?.message?.accountKeys?.map((key) => typeof key === 'string' ? key : key.pubkey) ?? [];
+          if (!keys.includes(request.reference)) continue;
+          const recipientIndex = keys.indexOf(request.recipient); if (recipientIndex < 0) continue;
+          const delta = Number(tx.meta.postBalances?.[recipientIndex] ?? 0) - Number(tx.meta.preBalances?.[recipientIndex] ?? 0);
+          const expected = Math.round(request.amount * 1_000_000_000);
+          if (delta < expected) continue;
+          setStatus('receiptStatus', `Finalized Devnet receipt verified. ${request.recipient} received ${(delta / 1_000_000_000).toFixed(6)} SOL. Signature: ${item.signature}`, 'good');
+          return;
+        }
+        setStatus('receiptStatus', 'Transactions were found, but none matched the reference, recipient and quoted amount. No order is verified.', 'bad');
+      } catch (error) { if (isCurrentRequest()) setStatus('receiptStatus', error.message || 'Receipt lookup failed. Retry when Devnet RPC is available.', 'bad'); }
+      finally { if (isCurrentRequest()) { $('verifyBtn').disabled = false; $('verifyBtn').textContent = 'Check payment receipt'; } }
+    }
+    async function connectWallet() {
+      try {
+        const provider = window.solana;
+        if (!provider?.connect) { setStatus('walletStatus', 'No Solana wallet provider was detected in this browser. Quotes still work without a wallet.', 'bad'); return; }
+        const response = await provider.connect(); state.wallet = response.publicKey?.toString() || provider.publicKey?.toString() || null;
+        if (!state.wallet) throw new Error('The connected wallet did not return a public address.');
+        setStatus('walletStatus', `Wallet connected for address display: ${state.wallet}. This demo has not requested a signature.`, 'good');
+      } catch (error) { setStatus('walletStatus', error.message || 'Wallet connection was not completed.', 'bad'); }
+    }
+    function clearRequest(message) {
+      state.reference = null; state.uri = null;
+      $('requestBox').textContent = 'Create a quote and enter a valid recipient address to generate a Solana Pay URI.';
+      $('copyBtn').disabled = true; $('verifyBtn').disabled = true; $('verifyBtn').textContent = 'Check payment receipt'; $('openWallet').classList.add('hidden');
+      if (message) setStatus('requestStatus', message);
+      setStatus('receiptStatus', 'A receipt can be checked after a request is created.');
+    }
+    $('quoteBtn').addEventListener('click', loadQuote);
+    $('connectBtn').addEventListener('click', connectWallet);
+    $('requestBtn').addEventListener('click', createRequest);
+    $('verifyBtn').addEventListener('click', verifyReceipt);
+    $('copyBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(state.uri); setStatus('requestStatus', 'Solana Pay link copied. Open it with a wallet configured for Devnet.', 'good'); } catch { setStatus('requestStatus', 'Clipboard access was unavailable. Copy the request URI above.', 'bad'); } });
+    $('recipient').addEventListener('input', () => { state.recipient = $('recipient').value.trim(); $('recipientPreview').textContent = state.recipient || 'Not set'; $('requestBtn').disabled = !state.solMxn || !isPubkey(state.recipient); clearRequest('Recipient changed. Generate a fresh payment request.'); });
+    $('price').addEventListener('input', () => { clearRequest('Order price changed. Generate a fresh payment request.'); if (state.solMxn && validPrice()) { state.amount = Number((Number($('price').value) / state.solMxn).toFixed(6)); $('solAmount').textContent = `${state.amount.toFixed(6)} SOL`; $('mxnLine').textContent = `${money(Number($('price').value))} for ${$('item').value.trim() || 'this order'}`; $('requestBtn').disabled = !isPubkey($('recipient').value.trim()); } else { $('requestBtn').disabled = true; } });
+    $('item').addEventListener('input', () => { clearRequest('Order details changed. Generate a fresh payment request.'); if (state.solMxn) $('mxnLine').textContent = `${money(Number($('price').value))} for ${$('item').value.trim() || 'this order'}`; });
+  </script>
+</body>
+</html>
