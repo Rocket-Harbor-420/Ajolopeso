@@ -7,6 +7,7 @@ Ajolopeso is an experimental project exploring how a merchant can match a digita
 ## Explore the project
 
 - [Public site and Arbitrum Sepolia demo](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
+- [Solana Devnet checkout lab](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/solana-quote-lab.html) — an experimental CoinGecko quote and receipt-checking demo.
 - [Investor overview and roadmap](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/inversionistas.html)
 - [Technical documentation](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/docs/)
 - [Recorded testnet rehearsal on Arbiscan](https://sepolia.arbiscan.io/tx/0x0b22559487483a3a47fea77dbed8a577b56643391bfc4cf5f848cc83960f1f33)
@@ -15,15 +16,16 @@ The site is the fastest way to understand the current product hypothesis, try th
 
 ## Current state
 
-**Status as of 27 November 2026:**
+**Status as of 5 December 2026:**
 
-- A public demonstration creates payment requests on Arbitrum Sepolia and checks testnet receipts. Test ETH has no monetary value.
+- The public EVM demonstration creates payment requests on Arbitrum Sepolia and checks testnet receipts. The hosted public API reports persistent testnet order and receipt checks on six allowlisted EVM testnets; merchant payments remain testnet-only. Test assets have no monetary value.
 - On 23 November 2026, the project operator completed a 0.001 ETH testnet rehearsal. Repeating the same transaction hash did not create a second accepted payment. This is a project-run test, not a customer payment, sale, or evidence of adoption.
-- AJOP is not deployed. There is no production checkout, active token sale, funded reserve, redemption, or confirmed Ajolopeso revenue.
+- The Solana Devnet Checkout Lab was added on 5 December as a separate experiment. It uses CoinGecko's public SOL/MXN quote, creates a Solana Pay Devnet request with a reference, and checks for a finalized matching receipt. No Devnet payment is confirmed in the public demo evidence; it does not deliver a product or accept real funds.
+- AJOP is not deployed. There is no production checkout, active token sale, funded reserve, redemption, or confirmed Ajolopeso revenue. Voluntary support and product/service sales are separate routes and do not buy or reserve AJOP.
 - The SDK, local-first wallet PWA, and contract prototypes are experimental components. They are not all connected to the public demonstration and are not production-ready.
 - The Hotmart EVM operations kit is a manual guide with worksheets and test scenarios; it does not query an RPC or reconcile payments automatically.
 
-Read the dated [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), and [product use case](docs/product-use-case-es-2026-11-20.md) for details and dependencies. The roadmap's version 237 entry is a historical snapshot checked at 18:39 Mexico City time on 27 November 2026. The public Site is now at version **244**, verified at 20:16 Mexico City time on 27 November 2026, from Site source commit `69de018c44290cc4795a3828145c001a30ef1b1c`. The Site front end and Worker are hosted separately from this repository; this update does not change or imply deployment of the contracts or API in this repository.
+Read the dated [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), and [product use case](docs/product-use-case-es-2026-11-20.md) for details and dependencies. The hosted Site and Worker are separate from this repository. A 5 December public API check reports `productionPayments=not-available` and `tokenContract=not-deployed`; a Site update does not deploy the contracts or API in this repository.
 
 ## Repository map
 
@@ -34,6 +36,7 @@ Read the dated [roadmap](docs/roadmap.md), [architecture](docs/architecture.md),
 - `script/`, `scripts/` — testnet deployment preparation, preflight checks, and supporting tools.
 - `schema/` — merchant persistence schemas.
 - `test/` — contract tests and local mocks.
+- `products/long-tail-solana-quote/` — isolated CoinGecko and Solana Devnet checkout experiment, README, environment template, and demo-video plan.
 - `docs/` — architecture, roadmap, product, launch, and review materials.
 
 The site's testnet Worker and public front end are hosted separately. Their existence does not mean the contracts or the API in this repository are deployed to production.
