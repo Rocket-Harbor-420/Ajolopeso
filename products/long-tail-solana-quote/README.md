@@ -33,7 +33,7 @@ Solana is the payment network for the demo. It builds a Solana Pay transfer URI 
 
 ## Built for the December 2026 hackathon
 
-This standalone feature was started on 5 December 2026 as a new Ajolopeso product experiment. It is separate from the existing EVM payment demo and uses a different network and receipt format. The public Site demo is linked from Ajolopeso's product section; the public GitHub submission repository and video are still required before the entry is eligible for judging.
+This standalone feature was started on 5 December 2026 as a new Ajolopeso product experiment. It is separate from the existing EVM payment demo and uses a different network and receipt format. The public Site demo is linked from Ajolopeso's product section. This repository branch was published on 11 December 2026 at https://github.com/Rocket-Harbor-420/Ajolopeso/tree/submission/coingecko-solana-quote-dec-2026/products/long-tail-solana-quote.
 
 ## Environment template
 
@@ -41,7 +41,7 @@ The prototype needs no environment variables. `.env.example` is included to make
 
 ## Hackathon status
 
-The public demo is at `https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/solana-quote-lab.html`. This source is included in the repository at `products/long-tail-solana-quote/`; a repository link, demo and video do not by themselves mean a Superteam Earn entry has been submitted or accepted. The current submission requirements, deadline and status are recorded in the Ajolopeso project materials. A complimentary CoinGecko Analyst key is optional for this prototype, which currently calls CoinGecko's public endpoint.
+The public demo is at `https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/solana-quote-lab.html`. This source is included in the public repository branch linked above. Superteam Earn's home page lists a 15 December 2026 submission close; the track page separately gives 12 December 23:59 UTC as the deadline for a complimentary API access form. Neither deadline is evidence that a submission has been made. As of 11 December, the video is not published and the repository contains one genuine screenshot; the listing asks for two to four screenshots/GIFs plus a public video up to three minutes. The current submission requirements, terms review and status are recorded in the Ajolopeso project materials. A complimentary CoinGecko Analyst key is optional for this prototype, which currently calls CoinGecko's public endpoint.
 
 ## Submission video
 
