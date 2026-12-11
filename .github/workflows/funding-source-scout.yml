@@ -1,4 +1,31 @@
 name: Ajolopeso official funding source scout
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: funding-source-scout-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Read fixed official funding pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout source without persisted token
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record runner version
+        run: node --version
+      - name: Scan fixed official sources
+        run: node agents/funding-source-scout/funding-source-scan.mjs >> "$GITHUB_STEP_SUMMARY"
+name: Ajolopeso official funding source scout
 
 on:
   schedule:
