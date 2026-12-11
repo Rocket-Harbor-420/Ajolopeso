@@ -54,6 +54,10 @@ npm run test:sdk
 
 These commands are provided for reproducibility; their presence is not a claim that every check passes in every environment. No command deploys AJOP to mainnet.
 
+## Research agent
+
+The source-visible [Solana Token Research Agent](agents/coingecko-solana-scout/README.md) produces a read-only market-data snapshot for one public Solana mint. Its scheduled GitHub Actions workflow queries public CoinGecko and GeckoTerminal endpoints once per day, with a manual dispatch option. It uses no secrets, wallet, signing, or paid API plan. Results are research leads, not security reviews, investment recommendations, or income. Workflow runs and failures are visible in the Actions history; disable the workflow to stop it.
+
 ## Safety and scope
 
 This code is experimental and has not been presented as an independent security audit. The Arbitrum Sepolia flow uses test assets without monetary value. Do not use this repository as evidence of a production payment service, a funded reserve, a guaranteed token price, or a live AJOP offering.

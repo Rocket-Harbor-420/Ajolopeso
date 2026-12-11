@@ -1,0 +1,36 @@
+name: Solana token research scout
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+    inputs:
+      mint:
+        description: Public Solana mint address (defaults to Wrapped SOL)
+        required: false
+        type: string
+        default: So11111111111111111111111111111111111111112
+
+permissions:
+  contents: read
+
+concurrency:
+  group: solana-token-scout-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  research:
+    name: Read public market data
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SOLANA_MINT: ${{ inputs.mint || 'So11111111111111111111111111111111111111112' }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check runtime
+        run: node --version
+      - name: Run bounded public GET research
+        run: node agents/coingecko-solana-scout/solana-token-research.mjs "$SOLANA_MINT" >> "$GITHUB_STEP_SUMMARY"
