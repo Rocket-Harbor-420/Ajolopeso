@@ -10,9 +10,11 @@ import {IReserveAssetMxnPriceFeed} from "./AjolopesoReserve.sol";
 ///      Both feed legs must be deployed and supported on the same chain.
 contract MxnPerReserveAssetFeedAdapter is IReserveAssetMxnPriceFeed {
     uint8 public constant override decimals = 8;
+    uint256 public constant SEQUENCER_GRACE_PERIOD = 1 hours;
 
     IReserveAssetMxnPriceFeed public immutable mxnPerUsdFeed;
     IReserveAssetMxnPriceFeed public immutable reserveUsdFeed;
+    IReserveAssetMxnPriceFeed public immutable sequencerUptimeFeed;
     uint8 public immutable mxnPerUsdDecimals;
     uint8 public immutable reserveUsdDecimals;
     uint256 public immutable maxPriceAge;
@@ -32,16 +34,25 @@ contract MxnPerReserveAssetFeedAdapter is IReserveAssetMxnPriceFeed {
     error InvalidFeedRound(address feed);
     error StaleFeed(address feed, uint256 updatedAt);
     error FeedTimestampSkew(uint256 usdMxnUpdatedAt, uint256 reserveUsdUpdatedAt);
+    error SequencerFeedNotInitialized();
+    error SequencerDown();
+    error InvalidSequencerStatus(int256 status);
+    error SequencerTimestampInFuture(uint256 startedAt);
+    error SequencerGracePeriodNotOver(uint256 startedAt);
     error PriceRoundsToZero();
     error PriceOverflow();
 
     constructor(
         IReserveAssetMxnPriceFeed mxnPerUsdFeed_,
         IReserveAssetMxnPriceFeed reserveUsdFeed_,
+        IReserveAssetMxnPriceFeed sequencerUptimeFeed_,
         uint256 maxPriceAge_,
         uint256 maxTimestampSkew_
     ) {
-        if (address(mxnPerUsdFeed_) == address(0) || address(reserveUsdFeed_) == address(0)) revert ZeroAddress();
+        if (
+            address(mxnPerUsdFeed_) == address(0) || address(reserveUsdFeed_) == address(0)
+                || address(sequencerUptimeFeed_) == address(0)
+        ) revert ZeroAddress();
         if (maxPriceAge_ == 0 || maxTimestampSkew_ > maxPriceAge_) revert InvalidAgeConfiguration();
 
         uint8 mxnPerUsdDecimals_ = mxnPerUsdFeed_.decimals();
@@ -54,6 +65,7 @@ contract MxnPerReserveAssetFeedAdapter is IReserveAssetMxnPriceFeed {
 
         mxnPerUsdFeed = mxnPerUsdFeed_;
         reserveUsdFeed = reserveUsdFeed_;
+        sequencerUptimeFeed = sequencerUptimeFeed_;
         mxnPerUsdDecimals = mxnPerUsdDecimals_;
         reserveUsdDecimals = reserveUsdDecimals_;
         maxPriceAge = maxPriceAge_;
@@ -66,6 +78,7 @@ contract MxnPerReserveAssetFeedAdapter is IReserveAssetMxnPriceFeed {
         override
         returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)
     {
+        _checkSequencerUptime();
         FeedValue memory fx = _read(mxnPerUsdFeed);
         FeedValue memory reserveUsd = _read(reserveUsdFeed);
         uint256 skew = fx.updatedAt > reserveUsd.updatedAt
@@ -93,5 +106,16 @@ contract MxnPerReserveAssetFeedAdapter is IReserveAssetMxnPriceFeed {
                 || value.updatedAt == 0 || value.startedAt > value.updatedAt || value.updatedAt > block.timestamp
         ) revert InvalidFeedRound(address(feed));
         if (block.timestamp - value.updatedAt > maxPriceAge) revert StaleFeed(address(feed), value.updatedAt);
+    }
+
+    function _checkSequencerUptime() private view {
+        (, int256 status, uint256 startedAt,,) = sequencerUptimeFeed.latestRoundData();
+        if (startedAt == 0) revert SequencerFeedNotInitialized();
+        if (status == 1) revert SequencerDown();
+        if (status != 0) revert InvalidSequencerStatus(status);
+        if (startedAt > block.timestamp) revert SequencerTimestampInFuture(startedAt);
+        if (block.timestamp - startedAt <= SEQUENCER_GRACE_PERIOD) {
+            revert SequencerGracePeriodNotOver(startedAt);
+        }
     }
 }

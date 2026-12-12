@@ -8,7 +8,7 @@ $workspaceRoot = Split-Path -Parent $projectRoot
 $payloadPath = Join-Path $workspaceRoot 'secrets\ajolopeso-ledger-session\bootstrap-transaction.json'
 $expectedOperator = '0x556cA364EA9512fca9E501349630EfF15f16B9a9'
 $expectedGuardian = '0x1c4a9c99A076F8220529DeF180b3C128D1538584'
-$expectedInitcodeSha256 = 'b5c753761bfbabd2235de9c4ab3be05cb8334ec5992b1979faafa6cf252cbf83'
+$expectedInitcodeSha256 = 'b99912a99fc26ac6e0a9960ee5366b6f61035d5905923b3040be1e3c9b07cfb6'
 $expectedBootstrapAddressAtNonceZero = '0x48f8224E72E2e7Ab60751A6f03bd7CC9c2e905AA'
 $expectedCreateGas = [System.Numerics.BigInteger]::Parse('7929888')
 $hexNumberStyle = [System.Globalization.NumberStyles]::HexNumber
@@ -17,7 +17,13 @@ $forgeCommand = Get-Command forge -ErrorAction SilentlyContinue
 if ($forgeCommand) {
     $forgeExePath = $forgeCommand.Source
 } else {
-    $forgeExePath = Join-Path $workspaceRoot '.tmp\elgora-bounty-3\.foundry\bin\forge.exe'
+    $documentedFoundryPath = Join-Path $env:LOCALAPPDATA 'AjolopesoFoundry\bin\forge.exe'
+    $temporaryFoundryPath = Join-Path $workspaceRoot '.tmp\elgora-bounty-3\.foundry\bin\forge.exe'
+    if (Test-Path -LiteralPath $documentedFoundryPath -PathType Leaf) {
+        $forgeExePath = $documentedFoundryPath
+    } else {
+        $forgeExePath = $temporaryFoundryPath
+    }
 }
 if (-not (Test-Path -LiteralPath $forgeExePath -PathType Leaf)) {
     throw "Foundry no está disponible en '$forgeExePath'. Instala Foundry desde su fuente oficial y vuelve a intentarlo."
