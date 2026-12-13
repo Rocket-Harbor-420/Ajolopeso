@@ -1,101 +1,65 @@
-# Ajolopeso: historia documentada y hoja de ruta
+# Ajolopeso: hoja de ruta hacia producción
 
-**Actualizada:** 27 de noviembre de 2026
+**Actualizada: 13 de diciembre de 2026**  
+**Responsable del proyecto: José Roberto de la Vega Arvizu**
 
-## Estado público actual
+## Estado confirmado
 
-La landing pública reúne la demo de testnet, el portafolio de productos y servicios del operador, la ruta de desarrollo, documentación, foro y apoyo voluntario. La cronología pública distingue el concepto temprano, los prototipos, la demo pública actual y las tareas que aún dependen de validación o financiación. La primera fecha documental hallada sigue siendo el 1 de octubre de 2026; no se presenta como fecha de fundación.
+Ajolopeso mantiene una demo de pedidos y verificación de pagos en Arbitrum Sepolia. Esa red es solo para pruebas: sus activos no tienen valor económico. No hay un checkout productivo para comercios, ni contrato AJOP desplegado, venta pública, reserva, redención, liquidez de producción o ingresos confirmados atribuibles a Ajolopeso. El ensayo de 0.001 ETH fue una prueba del operador, no una venta.
 
-La demo actual registra pedidos de prueba de Arbitrum Sepolia y consulta recibos desde un Worker. Eso no la convierte en checkout comercial: no admite valor real ni AJOP. La prioridad inmediata es documentar cómo entienden las personas compradoras y comercios el acuerdo, el estado pendiente y el comprobante; manejar excepciones del flujo; y ofrecer pilotos acotados cuando exista una operación comercial adecuada. No se han confirmado entrevistas, comercios piloto, pagos o ingresos atribuibles.
+El producto candidato, sus prototipos de SDK y cartera y la demo pública son componentes con distinto nivel de avance; no deben presentarse como un único servicio productivo. El presupuesto autorizado para gastos de producción documentado al 13 de diciembre es MXN $0. Los costos de infraestructura y operación deben cotizarse antes de financiar o activar cada componente.
 
-Al 27 de noviembre, Sites confirma el sitio público activo en la versión **v237** (consulta: 27-nov-2026 18:39, hora de Ciudad de México; 28-nov-2026 00:39 UTC), procedente del commit `6e7c83f4c0aab55ad3489e926d0f71faf8a0623f`. El recorrido reúne el producto de testnet, la oferta propuesta para comercios, la ruta de financiación por hitos y la historia de marca del ajolote. La nueva escena ilustrada para comercios está publicada en la landing. Otra variante social con rótulos de testnet está terminada en archivos locales, pero sigue pendiente de publicación por un rechazo del repositorio de Sites; no se la cuenta como material público.
+## Decisiones para la primera salida
 
-El catálogo conserva MXN como referencia y mantiene cada producto en su canal y condiciones actuales. Un pago opcional en AJOP es una posibilidad futura, posterior al despliegue autorizado del token y a una integración de checkout que verifique la recepción. Hoy no hay precio en AJOP ni aceptación de AJOP. Las donaciones permanecen voluntarias y van directamente al operador, separadas de ventas, inversión y tesorería de Ajolopeso.
+1. Elegir el alcance inicial: pagos de comercio, token AJOP o una salida por etapas.
+2. Fijar una sola red de producción, activos admitidos, direcciones receptoras, confirmaciones requeridas y responsables de operación.
+3. Si AJOP forma parte del lanzamiento, publicar una tabla final de suministro y distribución, reglas de liberación, permisos y condiciones de cualquier venta. Las preferencias previas de red, activo de pago y referencia de MXN $1 no son todavía condiciones aprobadas de venta.
+4. Definir cómo se financiarán despliegue, infraestructura, soporte y respuesta a incidentes. Separar fondos disponibles de fondos restringidos.
 
-## Historia comprobable
+## Ruta de lanzamiento
 
-El primer paquete de landing conservado está fechado el 1 de octubre de 2026; es la primera evidencia localizada, no necesariamente el inicio del proyecto. Los documentos y artefactos registran el concepto de pagos EVM, prototipos de cartera, SDK y verificador. No atribuimos ventas, alianzas, premios o usuarios sin evidencia.
+### 1. Cerrar el diseño de producto
 
-### Cronología: del concepto a la demo verificable
+Documentar los pasos que verá el comercio y el comprador: crear pedido, pagar, esperar confirmación y comprobar el resultado. Acordar qué ocurre con pagos tardíos, parciales, duplicados, enviados a otra dirección o con datos incorrectos.
 
-- **1 oct 2026 — primera evidencia conservada.** Se encontró un paquete temprano de landing. La fecha no se presenta como fundación formal.
-- **Oct–nov 2026 — prototipos.** Se documentaron una PWA de cartera, versiones experimentales del SDK y código de verificación. Son piezas de desarrollo, no una auditoría ni un servicio productivo.
-- **Nov 2026 — demo pública en Arbitrum Sepolia.** La aplicación comenzó a crear solicitudes de prueba y a consultar recibos EVM desde el Worker. Solo utiliza ETH de testnet sin valor económico.
-- **23 nov 2026 — ensayo E2E reproducible.** Una orden de demostración recibió 0.001 ETH de prueba; el Worker la confirmó y mantuvo el estado al repetir el mismo hash. Es evidencia técnica propia de testnet, no una venta ni adopción externa. [Ver transacción de prueba en Arbiscan Sepolia](https://sepolia.arbiscan.io/tx/0x0b22559487483a3a47fea77dbed8a577b56643391bfc4cf5f848cc83960f1f33).
-- **23 nov 2026 — oferta y financiación documentadas.** Se publicaron alcance y precios propuestos para diagnóstico/piloto y un escenario de financiación por hitos; no hay ofertas aceptadas, fondos recibidos ni compromisos confirmados.
-- **27 nov 2026 — extensión visual y difusión.** Se publicó en X una pregunta dirigida a comercios y desarrolladores, enlazada a la landing con la mascota original. La publicación está verificada; no se han observado respuestas, entrevistas ni ventas atribuibles. Se preparó además el paquete de financiación del 15-dic con el rango condicional del piloto y el escenario opcional de 12 semanas; aún no está publicado ni programado.
+### 2. Identificar la versión de salida
 
-**Dónde estamos:** demo técnica comprobada en testnet, sitio y kit de marca activos, ofertas de diagnóstico/piloto y escenario financiero por hitos publicados. El pipeline tiene contactos exploratorios enviados, pero aún no hay entrevistas confirmadas, clientes, ventas atribuibles ni fondos liquidados para Ajolopeso. **Qué sigue:** comprobar/programar las piezas de diciembre, convertir respuestas de comercios en entrevistas calificadas, aprender qué excepción de conciliación duele más, cerrar un piloto de testnet con aceptación escrita y usar sus resultados para definir el alcance productivo y la revisión especializada necesaria.
+Elegir el código que realmente se desplegará, fijar su versión y parámetros y verificar que los componentes necesarios estén conectados. Publicar la relación entre repositorios, servicio, interfaz y contrato; explicar con palabras sencillas qué hace cada parte.
 
-### Siguientes acciones de marketing y financiación
+### 3. Preparar operación y recuperación
 
-- **9 dic — comercios:** presentar el diagnóstico de preparación con alcance y precio propuesto; usar una ilustración que lleve los avisos de testnet dentro del arte. El PNG maestro y su copy están listos localmente; la v2 no tiene URL pública hasta resolver la publicación de fuente.
-- **15 dic — financiadores:** distinguir en el copy el rango condicional del piloto (MXN $8,800–$28,600) del escenario opcional de 12 semanas (MXN $41,800–$116,600); enlazar a la página de financiación y no llamarlo ronda.
-- **22 dic — desarrolladores:** publicar una grabación real de la demo cuando se capture y revise; mantener visible “Arbitrum Sepolia · testnet · sin pagos reales”. El teaser ilustrado es conceptual y no sustituye una demostración de interfaz.
-- **29 dic — comunidad:** informar qué está construido, qué falta y qué caso de conciliación se busca validar. Medir respuestas humanas y entrevistas; no confundir clics agregados con usuarios o demanda.
-- Confirmar en X las publicaciones programadas antes de informar que están en cola. El estado de la cola no pudo verificarse el 27-nov-2026.
+Configurar monitoreo, alertas, procedimiento de pausa cuando aplique, atención a incidentes, copias de recuperación y acceso efectivo del operador. Documentar quién puede cambiar parámetros o administrar fondos y cómo recuperar el control.
 
-## Estado actual
+### 4. Financiar y publicar los costos
 
-- La demo de solicitudes y recibos funciona en Arbitrum Sepolia, chain ID `421614`, con activos de prueba sin valor económico.
-- El SDK v0.5.0 y la PWA son prototipos separados; parte del SDK se diseñó para Base Sepolia y no forma parte del backend de la demo actual.
-- El Worker de esta landing ofrece metadatos, foro moderado y una API de pedidos de demostración. D1 guarda solicitudes de Arbitrum Sepolia y el Worker revisa hashes contra el RPC de esa testnet.
-- AJOP no está desplegado. No hay venta abierta, reserva financiada, redención, liquidez de producción ni checkout comercial de Ajolopeso.
-- El verificador persistente solo está habilitado para la demo de testnet. El API comercial, PostgreSQL y la verificación de pagos de producción siguen pendientes de alojamiento e integración.
-- El kit EVM de Hotmart es una guía manual con plantillas y escenarios CSV. No ejecuta pagos ni verifica transacciones automáticamente; no se ha confirmado una descarga de comprador.
-- No hay ingreso atribuible a Ajolopeso confirmado en los registros consultados. Las ventas de productos del operador se atribuyen al proveedor que cobra, salvo transferencia o asignación comprobada al proyecto.
+Obtener cotizaciones vigentes para red, alojamiento, base de datos, monitoreo, soporte y otros servicios necesarios. Registrar el presupuesto, el origen de cada fondo y cualquier condición. No iniciar gastos de producción con saldo no autorizado.
 
-## Próximos hitos
+### 5. Desplegar y anunciar con datos verificables
 
-### 1. Foro y participación
+Cuando estén definidos el alcance, la red, los activos, los permisos, los fondos y el procedimiento operativo, publicar el contrato o servicio aprobado. Dar a conocer versión, direcciones, parámetros, costo de uso y enlaces al explorador de bloques. No anunciar funciones aún no disponibles.
 
-Mantener moderación atendida, atender reportes y solicitudes de retirada, y conversar con desarrolladores y comercios. Medir temas recibidos, aprobados y resueltos; esas métricas no equivalen a usuarios de pago.
+### 6. Abrir el uso real de forma gradual
 
-### 2. Demostración de pagos
+Habilitar primero el flujo y los límites aprobados. Observar cada operación, conciliarla con su pedido y atender incidencias. Registrar pagos liquidados por separado de pruebas, promesas, capitalización de mercado y fondos comprometidos.
 
-Documentar un flujo reproducible en la demo de Arbitrum Sepolia. Separar solicitud, transferencia enviada, recibo verificado y confirmaciones; no aceptar un hash enviado por el navegador como prueba suficiente.
+### 7. Mantener revisión pública y mejoras
 
-### 3. Excepciones del flujo de testnet
+El código y las transacciones públicas pueden ser revisados por la comunidad después del despliegue. La revisión comunitaria acompaña el desarrollo abierto; no es una certificación ni una garantía. Publicar cambios, incidencias, respuestas y mejoras para que cualquier persona pueda seguir el proyecto.
 
-La demo ya guarda pedidos con red, activo nativo de prueba, cantidad, destinatario y vencimiento, y verifica desde servidor recibos exitosos con protección contra reutilización del hash. Falta cubrir pagos parciales, tardíos, enviados a una dirección incorrecta, soporte y tolerancia a caídas del RPC.
+## Criterios para considerar operativa la primera salida
 
-### 4. Backend comercial
+- La versión, red, contrato o servicio y parámetros coinciden con lo anunciado.
+- El operador puede recuperar sus accesos, revisar el estado, comprender los roles y repetir los procedimientos documentados.
+- Una operación real autorizada se observa y concilia de extremo a extremo.
+- Hay monitoreo, ruta de atención y contingencia documentados.
+- Los costos y fondos recibidos o comprometidos están registrados con su estado correcto.
 
-Diseñar una API de producción con soporte a los activos acordados, seguimiento de estado, reembolsos, separación de comercios, controles de acceso y conciliación reproducible. Mantenerla bloqueada para valor real hasta completar revisiones técnica, operativa, legal y fiscal.
+## Comunicación
 
-### 5. Validación y pilotos
+Explicar primero el beneficio: el comercio puede comprobar si el pago recibido corresponde al pedido. Después describir cómo funciona, qué red usa y qué límites tiene. Usar términos cotidianos —por ejemplo, “cartera digital” y “comprobante en la red”— y añadir el nombre técnico entre paréntesis cuando ayude a quien desarrolla. Separar con claridad lo disponible, lo propuesto y lo futuro.
 
-Entrevistar a comercios y compradores, observar el flujo y priorizar errores. Después ofrecer pilotos pagados con alcance, precio, plazo, soporte y criterios de aceptación por escrito.
+No afirmar que AJOP tiene precio, respaldo, paridad, recompra, rendimiento o liquidez garantizados. No atribuir ventas, usuarios, socios, ingresos ni adopción sin evidencia verificable.
 
-### 6. Seguridad y operación
+## Historial y referencias
 
-Añadir monitoreo, respuesta a incidentes, recuperación, privacidad y revisión independiente para el modelo elegido. No describir pruebas locales como auditorías.
-
-### 7. Lanzamiento con activos de valor
-
-Definir red, activo admitido, controles de tesorería, cotización, confirmaciones, reembolsos y responsabilidades. El uso de fondos reales requiere cerrar las revisiones técnicas, operativas, legales y fiscales aplicables.
-
-### 8. AJOP
-
-La emisión, venta, reserva, redención y liquidez de AJOP son decisiones separadas de la demo y del foro. Hoy no se aceptan pagos en AJOP y no se promete precio, paridad, recompra, rendimiento o apreciación.
-
-### 9. Catálogo del portafolio: MXN primero, AJOP opcional a futuro
-
-Los productos digitales y servicios del operador pueden conservar un precio de referencia en MXN. Después de un lanzamiento autorizado de AJOP y de habilitar un checkout compatible, se podría ofrecer AJOP como método opcional, mostrando al comprador el precio base en MXN, el importe AJOP cotizado, la red, el vencimiento de la cotización, el destinatario y el estado de confirmación. El precio en MXN seguiría visible para quien no pague con AJOP.
-
-Antes de habilitarlo habría que elegir la fuente y vigencia de la conversión, definir tolerancia a cambios de precio, expiración, pagos insuficientes o tardíos, reembolsos, entrega digital y conciliación contable. La oferta no debe dar a entender que existe paridad, redención, liquidez o conversión garantizada. También se necesita confirmar qué canal de venta puede procesar el activo o si se requiere un checkout propio con entrega enlazada al producto.
-
-**Estado:** idea de producto futura solicitada por el operador; no hay hoy precio en AJOP, checkout, contrato AJOP desplegado ni aceptación de AJOP en Hotmart. No se publicará un precio de token ni se presentará este flujo como disponible hasta completar el lanzamiento, las integraciones y las revisiones técnicas, operativas, legales y fiscales aplicables.
-
-## Enfoque comercial y comunitario
-
-La hipótesis antropológica es que el pago también es un acuerdo social: ambas partes necesitan entender qué se pidió, quién recibirá y cuándo se considera cumplido. La marca usa al ajolote como identidad mexicana original. Esa hipótesis se validará con entrevistas; no se presenta como adopción ya demostrada ni como asociación de conservación.
-
-## Métricas
-
-- **Producto:** tareas completadas, errores, comprensión del estado y recuperación.
-- **Comunidad:** propuestas recibidas, aprobadas, respondidas y retiradas.
-- **Comercial:** prospectos, pilotos propuestos, entregables aceptados y pagos liquidados.
-- **Finanzas:** fondos recibidos, restricciones, costes y neto disponible, desglosados por fuente.
-
-Visitas, publicaciones, solicitudes, tokens de prueba y compromisos pendientes no son ingresos liquidados.
+La primera evidencia documental localizada del proyecto está fechada el 1 de octubre de 2026; no se considera una fecha formal de fundación. La demo de Arbitrum Sepolia y los prototipos se describen como tales. El whitepaper y el documento de tokenomics de este repositorio detallan el producto y el estado económico conocido.
