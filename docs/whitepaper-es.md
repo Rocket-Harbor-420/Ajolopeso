@@ -1,91 +1,79 @@
-# Ajolopeso — Hoja blanca
+# Ajolopeso: pagos digitales que se pueden comprobar
 
-**Versión 0.3 · 25 de octubre de 2026 · Borrador público de producto**  
-**Estado:** diseño y prototipo; no es una oferta de inversión ni de venta de tokens.
+**Actualizado: 13 de diciembre de 2026**  
+**Autor: José Roberto de la Vega Arvizu**  
+**Estado:** documento de producto. No es una oferta de inversión ni de venta de AJOP.
 
 ## Resumen
 
-Ajolopeso propone una experiencia sencilla para que personas y comercios acepten y envíen pagos desde una cartera web autocustodiada y un componente insertable en sitios existentes. La demo se dirige ahora a Arbitrum Sepolia: el comprador autoriza desde su cartera; el comercio verifica la transacción contra un pedido propio; la interfaz no declara pagado un pedido por el solo hecho de recibir un hash.
+Ajolopeso desarrolla herramientas para que un comercio pueda comprobar si un pago digital corresponde a un pedido. La persona paga desde su propia cartera digital; el comercio conserva los datos del pedido y consulta el registro público de la red para verificar el importe, la moneda y la dirección receptora.
 
-El alcance incluye una cartera PWA, un SDK web de comercio, un verificador de recibos y un formato de intención offline transportable por QR/NFC. El modo offline registra una autorización firmada pendiente; no equivale a dinero liquidado. El objetivo de largo plazo para AJOP es representar MXN $1; el prototipo local modela una etapa inicial con mUSDT0 simulado, pero no hay reserva financiada, redenciones disponibles, ventas abiertas ni contratos desplegados.
+La meta es que este recorrido resulte claro para ambas partes y pueda integrarse en una tienda o aplicación. La demostración pública todavía usa una red de pruebas; no procesa dinero real.
 
-## Problema y enfoque
+## Cómo funciona el flujo de pago
 
-Integrar pagos digitales suele obligar a una web a crear una cartera, un flujo de autorización y lógica de conciliación propios. Ajolopeso separa responsabilidades: la cartera del usuario firma; el comercio define el pedido y conserva la autoridad sobre su estado; el contrato ERC-20 mueve unidades; una verificación independiente confirma el recibo antes de entregar bienes o servicios.
+1. El comercio define el pedido: importe, moneda digital, dirección receptora y red.
+2. La persona revisa esos datos y autoriza el pago desde su cartera.
+3. La red registra la transferencia y genera un recibo público.
+4. Ajolopeso compara el recibo con el pedido. Solo cuando coinciden la red, el activo, la dirección, el importe y el estado de confirmación, el pago puede marcarse como conciliado.
 
-El producto prioriza código insertable, formatos documentados y una salida clara cuando no hay conexión. No promete que las transferencias sean gratuitas, irreversibles en todos los sentidos comerciales, ni utilizables sin internet para liquidación final.
+Recibir un código o una firma no confirma por sí mismo que el pago llegó. El comercio conserva la decisión final sobre el estado del pedido.
 
-## Producto
+## Estado actual del producto
 
-1. **Cartera PWA:** interfaz web autocustodiada para gestionar cuentas EVM. La versión disponible es experimental y no ha recibido auditoría independiente.
-2. **SDK de comercio:** elemento web para iniciar una transferencia ERC-20. El widget no solicita frases semilla ni claves privadas.
-3. **Verificador del comercio:** verifica cadena, recibo exitoso, contrato, monto, destinatario, evento `Transfer`, vencimiento, confirmaciones y reutilización de hashes, usando datos de pedido de un servidor confiable.
-4. **Intención offline:** una firma EIP-712 puede transportarse entre dispositivos; al volver la conexión, un servidor recupera al firmante, la coteja con el pedido y reclama el nonce de forma atómica. Luego debe comprobarse la transferencia real en cadena.
-5. **AJOP y AXO:** AJOP es un token con emisión controlada por el contrato de reserva y quema al redimir. AXO es un token de ecosistema con suministro máximo y vesting opcional. El modelo aún no se ha desplegado ni auditado.
+Al 13 de diciembre de 2026:
 
-## Modelo comercial por validar
+- La demo pública crea pedidos de prueba y consulta recibos en Arbitrum Sepolia, una red de pruebas donde los activos no tienen valor económico.
+- El API de pedidos está limitado a esa demo. No hay un checkout comercial de Ajolopeso para pagos reales.
+- El SDK y la cartera web son piezas experimentales y no están conectados al flujo de producción.
+- AJOP no está desplegado, no hay venta abierta, pagos en AJOP, reserva financiada, redención ni ingresos comerciales confirmados para Ajolopeso.
+- El ensayo de 0.001 ETH en Arbitrum Sepolia fue una prueba del operador; no fue una venta ni un pago de cliente.
 
-La cartera y el SDK se plantean como componentes abiertos; el SDK se publica bajo MIT. Una hipótesis a validar con comercios es ofrecer un servicio alojado de conciliación/monitorización de pedidos y soporte de integración con precio comercial definido después de entrevistas y pilotos. No hay planes activos, tarifa transaccional publicada, servicio alojado, clientes pagadores ni ingreso actual. El hecho de que AJOP pueda transferirse entre usuarios no genera por sí solo ingresos para la startup.
+La presencia de código o prototipos en este repositorio no significa que esos componentes estén operando juntos en producción.
 
-## Diseño económico propuesto
+## Palabras técnicas, en sencillo
 
-AJOP apunta a MXN $1. Para emitir 1 AJOP, el modelo exige un activo de reserva de seis decimales con valor MXN equivalente a $1.20. La implementación productiva contemplada es USDT0 en Arbitrum One; en testnet se usa mUSDT0 sin valor y un feed manual. La parte adicional de $0.20 forma un colchón y no aumenta el valor redimible. Una redención de 1 AJOP pretende entregar activo equivalente a MXN $1 según el feed. Esto no garantiza cotización de mercado ni redención si faltan liquidez, acceso o infraestructura.
+- **EVM:** redes públicas que pueden ejecutar programas compatibles con Ethereum.
+- **Cartera digital:** la aplicación que una persona utiliza para ver y autorizar movimientos de sus activos.
+- **Contrato inteligente:** reglas digitales que una red pública ejecuta y registra.
+- **Conciliar un pago:** comprobar que el movimiento registrado coincide con el pedido.
+- **Explorador de bloques:** una página para consultar contratos y movimientos públicos de una red.
+- **Red de pruebas:** entorno de ensayo que utiliza activos sin valor económico.
 
-El paquete propuesto de MXN $2 combina MXN $1.20 equivalentes en reserva y 1 AXO con precio del paquete de MXN $0.80. Del componente AXO, MXN $0.25 equivalentes van al operador y MXN $0.55 al proyecto, divididos en partes iguales entre tesorería de liquidez y desarrollo. Ninguna de esas tesorerías es reserva. El contrato convierte importes usando un feed MXN/activo de ocho decimales. Consultar [`tokenomics-es.md`](tokenomics-es.md) para montos, redondeo, vesting y riesgos.
+## AJOP: propuesta económica y situación
 
-AXO puede ser entregado inmediatamente o quedar bloqueado voluntariamente por 3, 6 o 12 meses, sin multiplicador ni rendimiento monetario. AXO no se contabiliza como respaldo de AJOP. Una fase futura puede evaluar colateral cripto independiente y permitir que AXO aporte una parte limitada, únicamente con controles contra una caída correlacionada.
+El operador ha expresado una preferencia por **MXN $1 por AJOP como referencia para una posible oferta inicial**. Esa cifra todavía no es una oferta ni el precio de mercado del token. No representa una promesa de paridad, respaldo, cambio por pesos, recompra, rendimiento o liquidez.
 
-USDT0 es un activo interoperable respaldado por USD₮, con riesgo de emisor, custodia, interoperabilidad y LayerZero. Esta etapa es híbrida y centralizada; no garantiza paridad. Una desviación del activo, movimientos USD/MXN, oráculo incorrecto, falta de liquidez, fallos de contrato o restricciones legales pueden interrumpir la redención. El modelo es una propuesta técnica, no una oferta de compra.
+Base y Polygon son las redes prioritarias propuestas, y USDC es el activo de pago preferido. La red del primer despliegue, las direcciones de los activos, el suministro total y la distribución todavía deben fijarse. El operador ha confirmado como concepto que 30% del suministro se reservaría para liberarse por hitos; faltan reglas públicas para medir esos hitos y determinar la custodia. Las otras asignaciones y la cantidad que eventualmente podría venderse no están conciliadas con una tabla final.
 
-La PWA prototipo consulta Uniswap v3 en Arbitrum Sepolia. Solo prepara un swap de prueba si hay pool y la estimación de impacto para MXN $100 equivalentes no excede 1%. Una reserva de redención no financia el pool; el DEX de producción requiere capital independiente y no se encuentra abierto.
+No está aprobada una reserva, redención, recompra, staking, minería ni un sistema de rendimiento para AJOP. Un diseño anterior con USDT0, AXO, reserva y redención quedó como propuesta histórica, no como término de venta ni derecho de compradores.
 
-## Arquitectura y liquidación
+El contrato candidato del repositorio permite configurar un suministro y algunas asignaciones, pero todavía no implementa la distribución completa por hitos, una venta pública, recompensas ni la provisión de liquidez. No es el contrato de producción de AJOP.
 
-En línea, el comercio crea un pedido en su servidor, fija contrato, red, destinatario y monto, y presenta el resumen al usuario. La cartera firma y transmite una transferencia ERC-20. El comercio verifica el recibo en la red y actualiza su pedido mediante su propia base de datos. Una transacción enviada o una firma no es suficiente para marcarlo pagado.
+## Descentralización y revisión comunitaria
 
-Sin conexión, el usuario firma una intención que incluye pagador, destinatario, monto, nonce de pedido, vencimiento y hash del pedido. El receptor conserva el paquete como `pending`. Al reconectar, el servidor compara cada campo con su pedido, recupera la firma y bloquea la reutilización del nonce mediante almacenamiento durable y atómico. La intención no reserva saldo ni impide que el usuario gaste fondos en otra parte. El pedido se liquida solamente cuando se confirma una transferencia en cadena.
+Ajolopeso publicará las direcciones del contrato y las transacciones en la red elegida para que cualquier persona pueda consultarlas. No se exige una auditoría externa como requisito de despliegue. La revisión abierta puede empezar después de que el contrato se publique y continuar durante su operación; no equivale a una certificación ni garantiza ausencia de errores, disponibilidad o valor de mercado.
 
-## Gobierno y uso de fondos
+Antes de activar una función con fondos reales, Ajolopeso identificará públicamente la versión del código, la red, los parámetros, las direcciones y los permisos de administración. También preparará monitoreo, pausa, contingencia y recuperación del operador.
 
-El contrato de reserva no incluye función de retiro de colateral. La emisión inicia cerrada; `SALE_ADMIN_ROLE` puede habilitarla y un guardián independiente puede pausarla de inmediato, sin permiso para reabrirla. Un salto de feed superior a 10% bloquea operaciones hasta que gobernanza acepte el valor después de revisión. En producción, gobernanza debe ser un timelock con demora publicada. Ese botón detiene emisión, pero no puede detener transacciones enviadas directamente a Uniswap fuera de la app. Antes de desplegar también deben definirse y asegurarse las tesorerías, feed y activo, además de publicar conciliación, conflictos de interés y reportes.
+## Modelo de ingresos
 
-La financiación externa se destinaría, de acuerdo con presupuesto y cotizaciones que faltan, a auditoría de contratos y cartera, asesoría legal y fiscal mexicana, pruebas de integración, pilotos con comercios, infraestructura y soporte. La preparación de candidaturas se inicia en paralelo con la integración; el monto se calculará a partir de cotizaciones, equipo real, hitos y runway, no se inventará. Al corte de esta hoja, no se ha enviado ninguna candidatura y no hay inversión, ventas ni ingresos confirmados. El pipeline vigente, con fechas, términos y elegibilidad revalidados al 3 de octubre, está en [`funding-pipeline-2026-10.md`](funding-pipeline-2026-10.md); la revisión previa de preparación permanece en [`funding-readiness-2026-10.md`](funding-readiness-2026-10.md). Ninguna oportunidad equivale a compromiso ni ingreso.
+Las vías que se están considerando incluyen diagnósticos de conciliación, integraciones y soporte para comercios, además de subvenciones, premios, patrocinios, inversión o donaciones con condiciones claras. Cada oportunidad es distinta: solo un pago externo ya liquidado cuenta como ingreso recibido. Al corte de este documento no se ha confirmado un ingreso atribuible a Ajolopeso.
 
-## Ruta de lanzamiento
+## Hoja de ruta hacia producción
 
-1. **Prototipo local — suite técnica local aprobada, no desplegado ni auditado:** token AJOP, reserva genérica, AXO con tope y vesting; no se ofrece ni despliega.
-2. **Testnet integrado:** seleccionar mocks o activos de prueba, usar solo Arbitrum Sepolia, conectar el oráculo simulado, ejercitar emisión/redención/paquetes y publicar el código de prueba con sus límites.
-3. **Seguridad y marco operativo:** pruebas completas, auditoría independiente, revisión de wallet, respuesta a incidentes, privacidad, soporte y opinión legal/fiscal mexicana.
-4. **Pilotos limitados:** comercios participantes, límites de operación, métricas de uso y proceso de reembolso/disputa; no vender AJOP como inversión.
-5. **Decisión de lanzamiento:** solo después de cerrar hallazgos críticos, publicar multisig y reglas de tesorería, documentar costos, obtener el visto bueno legal y aprobar una decisión explícita de mainnet.
-6. **Despliegue de producción y expansión:** despliegue verificado, monitoreo, versiones fijadas, copias independientes de la documentación y revisión continua.
+1. Cerrar el alcance de la primera salida: flujo de pagos, AJOP o fases separadas.
+2. Definir red, activo, direcciones, límites y permisos, y conciliar la distribución del token si se incluye AJOP.
+3. Calcular costos y obtener fondos externos; el presupuesto autorizado para gastos de producción registrado al 13 de diciembre es MXN $0.
+4. Identificar la versión exacta del código y sus parámetros, y preparar el despliegue con monitoreo y recuperación.
+5. Publicar el contrato y la guía para consultar su código y movimientos.
+6. Abrir gradualmente las funciones autorizadas, observar pagos reales y conciliarlos.
+7. Entregar al operador los accesos recuperables, roles, direcciones y procedimientos de contingencia.
 
-La progresión y sus criterios están detallados en [`roadmap.md`](roadmap.md).
+La [hoja de ruta vigente](roadmap.md) describe el estado y los pasos con más detalle.
 
 ## Riesgos y límites
 
-- **Contrato y wallet:** errores de código, dependencias, claves, dispositivos o interfaces pueden causar pérdida de activos.
-- **Doble gasto offline:** la firma transportada no reserva fondos ni confirma saldo; el comercio asume riesgo si entrega antes de la liquidación.
-- **Red y RPC:** reorganizaciones, caídas de proveedor, censura, comisiones y dependencia de Arbitrum afectan disponibilidad y tiempos.
-- **Reserva y paridad:** USDT0 puede desviarse o fallar por riesgos de emisor e interoperabilidad; el tipo de cambio, feed o contrato puede fallar. La cobertura nominal de 120% no asegura precio de mercado ni liquidez.
-- **Liquidez y adopción:** AJOP puede no encontrar comercios o compradores; una cotización no garantiza compradores ni precio.
-- **Gobernanza:** una tesorería concentrada, reglas imprecisas o conflictos de interés pueden dañar a la comunidad.
-- **Legal y fiscal:** la clasificación y obligaciones dependen de la operación efectiva, promoción, custodia, distribución y jurisdicción; deben revisarse con especialistas mexicanos antes de operar o captar recursos.
-- **Privacidad:** los movimientos públicos pueden vincular actividad entre sitios. El software debe minimizar datos personales y evitar exponer información del pedido en cadena.
+Un error en el contrato, en la dirección receptora o en los datos del pedido podría causar pérdidas, retrasos o pagos mal conciliados. Las redes, carteras, proveedores de conexión y comisiones pueden cambiar o dejar de estar disponibles. Un token puede no tener compradores o mercado líquido; el precio puede variar. Las reglas aplicables dependen de cómo se emita, venda, promocione y utilice cada activo.
 
-## Estado verificable al 25 de octubre de 2026
-
-- El Worker público sirve `/api/v1/health` y `/api/v1/project` en modo GET/HEAD de solo lectura. El API no recibe pedidos ni realiza pagos; el checkout hospedado no está desplegado.
-- Los contratos de reserva, AXO y vesting están en prototipo local; no se han desplegado ni auditado y no existe una reserva financiada.
-- solc 0.8.37 compiló las seis fuentes Solidity del prototipo; 23 pruebas Foundry pasaron localmente, incluidas dos pruebas fuzz de 256 ejecuciones cada una. También pasaron las pruebas actuales del servidor, SDK, preflight y PWA. Forge reporta advertencias de lint pendientes para timestamps y orden de eventos después de lecturas/llamadas externas. El detalle y alcance están en el [registro de validación](validation-report-2026-10-25.md). Son pruebas locales con mocks, no una auditoría ni una prueba de estabilidad económica.
-- El preflight confirmó que el RPC público es Arbitrum Sepolia (421614), pero la dirección del operador no tiene ETH de prueba y no hay contratos AJOP/AXO desplegados, reserva, pool ni redenciones reales. No hubo transacciones de despliegue.
-- La revisión legal/fiscal está pendiente. [`legal-review-questions-es.md`](legal-review-questions-es.md) organiza preguntas de clasificación, permisos, PLD/FT, oferta, impuestos, custodia y privacidad; no es un dictamen ni una conclusión de cumplimiento.
-- La PWA y el SDK siguen siendo prototipos experimentales. La cartera puede transferir ERC-20 añadidos manualmente en Arbitrum Sepolia, pero AJOP no está desplegado ni disponible para pagos. No se ha probado el flujo completo contra contratos desplegados en testnet.
-- La intención offline incluye módulos de recuperación/cotejo de firma; el comercio aún debe aportar su almacén atómico y verificación en cadena.
-- No se afirma auditoría, adopción pagadora, inversión recibida ni ingreso.
-
-## Contacto y fuentes
-
-Producto y documentación: <https://ajolopeso.tiweedmaster.chatgpt.site/>.  
-SDK experimental: <https://ajolopeso.tiweedmaster.chatgpt.site/sdk/>.  
-Este texto describe el estado del proyecto, no es asesoría legal, fiscal ni financiera.
+La documentación describe el estado conocido del proyecto; no es asesoría legal, fiscal ni financiera. Para ver la fuente y el estado más reciente, consulta el [repositorio público de Ajolopeso](https://github.com/Rocket-Harbor-420/Ajolopeso) y el [sitio del proyecto](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/).
