@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="José Roberto de la Vega Arvizu">
+  <title>Panel de comercio | Ajolopeso</title>
+  <link rel="stylesheet" href="./style.css"><script src="./dashboard-config.js"></script><script type="module" src="./dashboard.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header><div class="logo">A</div><div><strong>Ajolopeso</strong><span>Panel de comercio</span></div><button id="revoke-sessions" class="quiet danger" type="button" hidden>Cerrar todas las sesiones</button><button id="logout" class="quiet" type="button" hidden>Cerrar sesión</button></header>
+    <section id="login-panel" class="panel narrow">
+      <p class="eyebrow">PORTAL DEL COMERCIO</p><h1>Administra tus cobros</h1>
+      <p>Inicia sesión con la clave API del comercio. Se intercambia por una sesión temporal protegida; el navegador no la guarda.</p>
+      <aside class="notice" aria-label="Información de acceso">
+        <strong>¿Aún no tienes una clave?</strong>
+        <p>La emite el administrador del comercio al configurar su cuenta en una instancia controlada. Este panel no crea cuentas ni genera claves de comercio.</p>
+        <p>El servicio público de Ajolopeso todavía está en testnet. No uses dinero real aquí; la clave API tampoco es una cartera ni debe compartirse con compradores.</p>
+      </aside>
+      <form id="login-form"><label for="api-key">Clave API</label><input id="api-key" type="password" autocomplete="current-password" required><button class="primary" type="submit">Iniciar sesión</button></form>
+      <p id="login-message" class="notice" role="status" aria-live="polite"></p>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="welcome"><div><p class="eyebrow">CUENTA ACTIVA</p><h1 id="merchant-name">Comercio</h1><p id="access-role" class="muted"></p></div><span id="network-badge" class="badge">—</span></div>
+      <section class="panel">
+        <h2>Crear enlace de pago</h2><p id="setup-message" class="muted"></p>
+        <form id="order-form" class="order-form">
+          <label for="amount">Importe en USDC</label><input id="amount" inputmode="decimal" placeholder="25.00" required>
+          <label for="payer">Cartera pagadora (opcional)</label><input id="payer" inputmode="text" placeholder="0x…">
+          <button id="create-order" class="primary" type="submit" disabled>Crear orden</button>
+        </form>
+        <div id="new-link" class="new-link" hidden><strong>Enlace listo</strong><code id="link-value"></code><button id="copy-link" type="button" class="secondary">Copiar enlace</button></div>
+        <p id="order-message" class="notice" role="status" aria-live="polite"></p>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><h2>Órdenes recientes</h2><p class="muted">Exporta un CSV para conciliar los pagos con tus ventas.</p></div><a id="export-csv" class="secondary-link" href="#">Descargar CSV</a></div>
+        <form id="order-filters" class="filter-form">
+          <label for="filter-status">Estado<select id="filter-status"><option value="">Todos</option><option value="pending">Pendiente</option><option value="confirmed">Confirmada</option><option value="expired">Vencida</option><option value="cancelled">Cancelada</option></select></label>
+          <label for="filter-order-id">ID de orden<input id="filter-order-id" inputmode="text" placeholder="UUID completo"></label>
+          <label for="filter-from">Desde<input id="filter-from" type="date"></label>
+          <label for="filter-to">Hasta<input id="filter-to" type="date"></label>
+          <div class="filter-actions"><button type="submit" class="secondary">Filtrar</button><button id="clear-filters" type="reset" class="quiet">Limpiar</button></div>
+        </form>
+        <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Estado</th><th>Importe</th><th>Red</th><th>Transacción</th><th>Acciones</th></tr></thead><tbody id="orders"></tbody></table></div>
+        <div class="pager"><button id="previous" type="button" class="secondary" disabled>Anterior</button><span id="page-label">—</span><button id="next" type="button" class="secondary" disabled>Siguiente</button></div>
+      </section>
+      <section class="panel" id="webhook-panel">
+        <div class="section-head"><div><h2>Notificaciones del comercio</h2><p class="muted">Consulta entregas firmadas, vuelve a poner en cola las fallidas y desactiva destinos.</p></div><button id="refresh-webhooks" class="secondary" type="button">Actualizar</button></div>
+        <p class="muted">Solo se muestra el dominio del destino. Las entregas pueden repetirse: tu sistema debe deduplicar por ID del evento. Una solicitud que ya esté en curso podría terminar después de desactivar el destino.</p>
+        <p id="webhook-message" class="notice" role="status" aria-live="polite"></p>
+        <div id="webhook-endpoints" class="webhook-list"></div>
+      </section>
+      <section class="panel" id="security-audit-panel" hidden>
+        <div class="section-head"><div><h2>Actividad de seguridad</h2><p class="muted">Registro de creación y revocación de claves y sesiones. Nunca muestra secretos.</p></div><button id="refresh-security-audit" class="secondary" type="button">Actualizar</button></div>
+        <p id="security-audit-message" class="notice" role="status" aria-live="polite"></p>
+        <div id="security-audit-events" class="webhook-list"></div>
+      </section>
+      <section class="panel" id="access-keys-panel" hidden>
+        <div class="section-head"><div><h2>Claves del equipo</h2><p class="muted">Crea accesos por rol y revócalos cuando ya no se necesiten. La clave completa se muestra una sola vez.</p></div><button id="refresh-access-keys" class="secondary" type="button">Actualizar</button></div>
+        <form id="access-key-form" class="access-key-form">
+          <label for="access-key-label">Nombre del acceso<input id="access-key-label" maxlength="80" autocomplete="off" required placeholder="Contabilidad"></label>
+          <label for="access-key-role">Rol<select id="access-key-role"><option value="viewer">Solo lectura</option><option value="finance">Finanzas</option><option value="operator">Operación</option></select></label>
+          <button id="create-access-key" class="primary" type="submit">Crear clave</button>
+        </form>
+        <p id="access-key-message" class="notice" role="status" aria-live="polite"></p>
+        <div id="access-key-list" class="webhook-list"></div>
+        <div class="pager"><button id="access-key-previous" type="button" class="secondary" disabled>Anterior</button><span id="access-key-page-label">—</span><button id="access-key-next" type="button" class="secondary" disabled>Siguiente</button></div>
+      </section>
+      <p class="attribution">Ajolopeso · Creado por José Roberto de la Vega Arvizu</p>
+    </section>
+    <footer>Usa solo el dominio HTTPS configurado por tu comercio. No compartas tu clave API con compradores.</footer>
+  </main>
+  <dialog id="refund-dialog" class="refund-dialog">
+    <form method="dialog"><div class="section-head"><div><p class="eyebrow">DEVOLUCIONES</p><h2>Registro de devoluciones</h2></div><button class="quiet" aria-label="Cerrar">Cerrar</button></div></form>
+    <p id="refund-dialog-order" class="muted"></p>
+    <p id="refund-dialog-message" class="notice" role="status" aria-live="polite"></p>
+    <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Estado</th><th>Importe</th><th>Destino</th><th>Hash</th><th>Acción</th></tr></thead><tbody id="refund-rows"></tbody></table></div>
+  </dialog>
+  <dialog id="access-key-dialog" class="refund-dialog access-key-dialog">
+    <form method="dialog"><div class="section-head"><div><p class="eyebrow">SECRETO DE UN SOLO VISTAZO</p><h2>Guarda esta clave ahora</h2></div><button class="quiet" aria-label="Cerrar">Cerrar y borrar</button></div></form>
+    <p class="muted">Ajolopeso no volverá a mostrarla. Compártela solo con la persona a quien asignaste este rol y guárdala en tu gestor seguro.</p>
+    <label for="new-access-key-value">Clave API<input id="new-access-key-value" type="text" readonly autocomplete="off" spellcheck="false"></label>
+    <button id="copy-access-key" class="primary" type="button">Copiar clave</button>
+    <p id="access-key-dialog-message" class="notice" role="status" aria-live="polite"></p>
+  </dialog>
+</body>
+</html>

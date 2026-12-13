@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="author" content="José Roberto de la Vega Arvizu">
+  <title>Checkout | Ajolopeso</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./checkout-config.js"></script>
+  <script type="module" src="./checkout.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="brand"><span class="mark" aria-hidden="true">A</span><span>Ajolopeso <small data-i18n="brand.subtitle">Pago de comercio</small></span><button id="language-toggle" class="text-button language" type="button" data-i18n="language">English</button></header>
+    <section class="card" aria-labelledby="title">
+      <p class="eyebrow" data-i18n="eyebrow">PAGO CON CRIPTOMONEDA</p>
+      <h1 id="title" data-i18n="title">Paga con USDC</h1>
+      <p id="intro" class="muted" data-i18n="intro">Revisa la red, el importe y el destinatario antes de confirmar.</p>
+      <p id="environment-warning" class="status error" hidden data-i18n="testnet.warning">SANDBOX / TESTNET: este token no tiene valor monetario. Confirma red, token, importe y destinatario en tu cartera.</p>
+      <div id="status" class="status" role="status" aria-live="polite" data-i18n="loading">Cargando la orden…</div>
+      <div id="share-payment" class="qr-panel" hidden>
+        <img id="checkout-qr" data-i18n-attr="alt:qr.alt" alt="Código QR del enlace de pago; contiene un acceso limitado a esta orden">
+        <div><strong data-i18n="qr.heading">Abre el pago en otro dispositivo</strong><p class="fine" data-i18n="qr.copy">Escanea este código con la cámara y continúa en un navegador con tu cartera. El enlace da acceso solo a esta orden.</p><button id="copy-link" class="text-button" type="button" data-i18n="copy.link">Copiar enlace de pago</button></div>
+      </div>
+      <dl class="details">
+        <div><dt data-i18n="field.amount">Importe</dt><dd id="amount">—</dd></div>
+        <div><dt data-i18n="field.network">Red</dt><dd id="network">—</dd></div>
+        <div><dt data-i18n="field.fee">Gas estimado</dt><dd id="fee-estimate" data-i18n="fee.initial">Se calculará antes de abrir tu cartera</dd></div>
+        <div><dt data-i18n="field.recipient">Destinatario</dt><dd><code id="recipient">—</code><button id="copy-recipient" class="text-button" type="button" disabled data-i18n="copy">Copiar</button></dd></div>
+        <div><dt data-i18n="field.expires">Vence</dt><dd id="expires">—</dd></div>
+      </dl>
+      <button id="pay" class="primary" type="button" disabled data-i18n="pay">Conectar cartera y pagar</button>
+      <p class="fine" data-i18n="wallet.safety">La estimación de gas es orientativa; la red o tu cartera pueden recalcularla. Confirma el coste final y los datos de la transferencia en tu cartera antes de firmar. Ajolopeso nunca te pedirá tu frase de recuperación.</p>
+      <details class="manual">
+        <summary data-i18n="manual.summary">Ya envié el pago o quiero revisar una transacción</summary>
+        <label for="tx-hash" data-i18n="tx.label">Hash de transacción</label>
+        <div class="tx-row"><input id="tx-hash" inputmode="text" autocomplete="off" placeholder="0x…" data-i18n-attr="placeholder:tx.placeholder"><button id="check-tx" type="button" disabled data-i18n="tx.check">Verificar</button></div>
+      </details>
+      <p id="receipt" class="receipt"></p>
+    </section>
+    <footer><span data-i18n="footer">Ajolopeso · Creado por José Roberto de la Vega Arvizu</span><br><span data-i18n="footer.refunds">Los pagos confirmados en blockchain no se pueden cancelar. Para devoluciones, contacta al comercio.</span></footer>
+  </main>
+</body>
+</html>

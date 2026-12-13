@@ -1,8 +1,12 @@
 # Ajolopeso payment SDK prototype
 
-**Release:** 0.5.0 · **License:** MIT · **Status:** experimental preview for Arbitrum Sepolia.
+**Published release:** 0.5.0 · **License:** MIT · **Status:** experimental preview; workspace contains unreleased testnet and Base/USDC receipt-verifier extensions.
 
 The versioned browser modules are published at <https://ajolopeso.tiweedmaster.chatgpt.site/sdk/>. The current release is a prototype and is not yet published to npm. The SDK page includes copy-paste integration and a local QR/NFC transport screen.
+
+Workspace-only TypeScript declaration files now accompany the package's browser component, network registry, receipt verifier, and offline-intent utilities. Package `exports` maps each declared subpath to its `.d.ts` file. These declarations are not part of the published 0.5.0 preview until a new release is built and published.
+
+Type consumer smoke check passed with TypeScript 5.8.3 in strict NodeNext mode for the root widget, merchant verifier and payment-intent subpaths. Runtime import resolution passed for all seven package exports. TypeScript remains an optional consumer/development tool and is not added as a runtime dependency.
 
 ### Changes in 0.5.0
 
@@ -12,17 +16,33 @@ The versioned browser modules are published at <https://ajolopeso.tiweedmaster.c
 
 ## Browser component
 
-`ajolopeso-pay.js` defines `<ajolopeso-pay>`. Set the token contract, merchant recipient, exact amount, order ID, and Arbitrum Sepolia chain ID. The component asks the visitor's injected wallet to submit an ERC-20 `transfer` and emits `ajolopeso:payment-submitted` with the transaction hash. It never receives a seed phrase or private key.
+`ajolopeso-pay.js` defines `<ajolopeso-pay>`. Set the token contract, merchant recipient, exact amount, order ID, and an EVM testnet chain ID from the allowlist below. The component asks the visitor's injected wallet to switch to that testnet and submit an ERC-20 `transfer`; it emits `ajolopeso:payment-submitted` with the transaction hash. It never receives a seed phrase or private key. This testnet component does not enable a production sale or establish a production AJOP contract.
 
 The browser event is untrusted input. It must not mark an order as paid.
 
 ## Merchant verification
 
-`merchant-verifier.js` exports `verifyAjopPayment` for a merchant server. The merchant must create and store an order first, then pass trusted order data to the verifier. Configure the HTTPS JSON-RPC URL outside source control, and supply storage callbacks that read the order and atomically assign a transaction hash to no more than one order.
+`merchant-verifier.js` exports `verifyAjopPayment` for a merchant server. The merchant must create and store an order first, then pass trusted order data to the verifier. Configure the HTTPS JSON-RPC URL outside source control, and supply storage callbacks that read the order and atomically assign a transaction hash to no more than one order. The workspace verifier accepts only the explicit EVM testnet allowlist below and checks that the RPC chain ID matches the order. The offline intent signatures and hosted merchant API remain Arbitrum Sepolia-only. The browser payment button and wallet PWA support the seven explicit EVM testnet IDs listed here.
 
-The order store should include `id`, `status`, `chainId` (`421614`), `tokenAddress`, `recipient`, `amountAtomic` as a decimal integer string, and optionally `payer` and ISO `expiresAt`. `claimTxHash` must implement a unique constraint on the lowercase transaction hash and return `true` only when it assigns the hash to this order.
+The order store should include `id`, `status`, `chainId`, `tokenAddress`, `recipient`, `amountAtomic` as a decimal integer string, and optionally `payer` and ISO `expiresAt`. `claimTxHash` must implement a unique constraint on the lowercase transaction hash and return `true` only when it assigns the hash to this order.
 
 The verifier checks the RPC chain, successful receipt, token contract, zero native value, exact ERC-20 transfer calldata, matching `Transfer` event, optional payer, order expiry, confirmation count, and replay claim. A payment remains pending until the configured confirmation threshold. `orderId` is not encoded in a standard ERC-20 transfer, so the server-side order database is authoritative.
+
+For an explicitly scoped Base Mainnet/native USDC receipt, `verifyAjopBaseUsdcPayment` selects only the production registry entry (Base chain ID 8453 and the configured native USDC contract). The generic `verifyAjopPayment` remains testnet-only by default. The production helper is a local SDK primitive; it does not enable or host a production merchant API, create orders, replace an atomic transaction-hash claim, or make production acceptance ready. A caller must still gate intake separately and provide trusted order data, suitable RPC infrastructure and durable idempotency.
+
+Workspace testnet allowlist for this verifier:
+
+| Network | Chain ID |
+|---|---:|
+| BNB Smart Chain Testnet | 97 |
+| X Layer Testnet | 1952 |
+| Polygon Amoy | 80002 |
+| Arbitrum Sepolia | 421614 |
+| Base Sepolia | 84532 |
+| Ethereum Sepolia | 11155111 |
+| Arc Testnet | 5042002 |
+
+The verifier requires an HTTPS RPC endpoint supplied by the operator and an order with a testnet token contract deployed on that chain. On Arc Testnet, use the ERC-20 USDC interface at `0x3600000000000000000000000000000000000000` for application transfers (6 decimals); native USDC balances and gas use 18 decimals. These entries do not mean those contracts, order APIs, wallet screens, or production payments are deployed on those networks.
 
 ## Offline intent packet and local transport
 
@@ -49,7 +69,8 @@ const pending = await listPendingPaymentIntents();
 
 ## Current limits
 
-- Arbitrum Sepolia only; chain ID is enforced as `421614`.
+- `verifyAjopPayment` defaults to the EVM testnets in `evm-testnets.js`; unknown IDs and mainnets are rejected before the RPC is queried. The separate `verifyAjopBaseUsdcPayment` helper is fixed to Base Mainnet/native USDC only.
+- Payment-button sends support only the seven EVM testnets listed above; EIP-712 offline intents and hosted merchant API remain Arbitrum Sepolia-only. The wallet PWA supports the seven testnets for local test-token operations. This testnet-only support does not add production payment support or deploy tokens/contracts on other networks.
 - No AJOP contract has been deployed, so this is not ready to accept real AJOP payments.
 - No database adapter, order API, durable cross-device replay storage, or on-chain settlement adapter for intents is included. The merchant must provide the order store and atomic nonce-claim callback.
 - The merchant verifier trusts its configured RPC endpoint and is not an independent chain light client.

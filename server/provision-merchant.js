@@ -1,30 +1,19 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Pool } from "pg";
+import { provisionMerchant } from "./merchant-provisioning.js";
 
-function requiredArg(name) {
-  const index = process.argv.indexOf(`--${name}`);
-  if (index < 0 || !process.argv[index + 1]) throw new Error(`--${name} is required.`);
+function arg(name, required = true) {
+  const flag = `--${name}`;
+  const index = process.argv.indexOf(flag);
+  if (index < 0 || !process.argv[index + 1]) {
+    if (!required) return null;
+    throw new Error(`${flag} is required.`);
+  }
   return process.argv[index + 1];
 }
 
-function address(value, name) {
-  if (!/^0x[0-9a-fA-F]{40}$/.test(value)) throw new Error(`--${name} must be a 20-byte EVM address.`);
-  return value.toLowerCase();
-}
-
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
-const name = requiredArg("name").trim();
-const tokenAddress = address(requiredArg("token-address"), "token-address");
-const recipient = address(requiredArg("recipient"), "recipient");
-const origins = requiredArg("origins").split(",").map((item) => {
-  const parsed = new URL(item.trim());
-  if (parsed.protocol !== "https:" || parsed.origin !== item.trim()) throw new Error("Each origin must be an exact HTTPS origin.");
-  return parsed.origin;
-});
-if (!name || name.length > 120 || origins.length > 20) throw new Error("Merchant name or origin list is invalid.");
-
-const apiKey = `ajop_${randomBytes(32).toString("base64url")}`;
-const apiKeyHash = createHash("sha256").update(apiKey, "utf8").digest("hex");
+const chainId = Number(arg("chain-id"));
+const tokenDecimalsValue = arg("token-decimals", false);
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   max: 1,
@@ -33,14 +22,19 @@ const pool = new Pool({
 });
 
 try {
-  await pool.query(
-    `INSERT INTO ajolopeso.merchants
-       (id, name, api_key_sha256, chain_id, token_address, recipient, allowed_origins)
-     VALUES ($1, $2, $3, 421614, $4, $5, $6)`,
-    [randomUUID(), name, apiKeyHash, tokenAddress, recipient, origins],
-  );
-  process.stdout.write(`${JSON.stringify({ merchant: name, api_key_once: apiKey })}\n`);
-  process.stderr.write("Store this key in the merchant server's secret manager. It cannot be recovered from the database.\n");
+  const result = await provisionMerchant({
+    pool,
+    name: arg("name"),
+    chainId,
+    tokenAddress: arg("token-address"),
+    tokenSymbol: arg("token-symbol", false) ?? undefined,
+    tokenDecimals: tokenDecimalsValue === null ? undefined : Number(tokenDecimalsValue),
+    recipient: arg("recipient"),
+    origins: arg("origins").split(",").map((value) => value.trim()),
+    environment: arg("environment"),
+    productionPaymentsEnabled: process.env.PAYMENT_MODE === "production" && process.env.PRODUCTION_PAYMENTS_ENABLED === "true",
+  });
+  process.stdout.write(`${JSON.stringify({ ...result, apiKeyWarning: "Shown once. Store in the merchant server secret manager; never commit or send it to the browser." })}\n`);
 } finally {
   await pool.end();
 }

@@ -4,18 +4,23 @@
   "private": false,
   "license": "MIT",
   "type": "module",
+  "types": "./index.d.ts",
   "exports": {
-    ".": "./ajolopeso-pay.js",
-    "./merchant-verifier": "./merchant-verifier.js",
-    "./payment-intent": "./payment-intent.js",
-    "./offline-intent-verifier": "./offline-intent-verifier.js",
-    "./offline-transport": "./offline-transport.js",
-    "./pending-intent-queue": "./pending-intent-queue.js"
+    ".": { "types": "./index.d.ts", "import": "./ajolopeso-pay.js" },
+    "./merchant-verifier": { "types": "./merchant-verifier.d.ts", "import": "./merchant-verifier.js" },
+    "./evm-payment-networks": { "types": "./evm-payment-networks.d.ts", "import": "./evm-payment-networks.js" },
+    "./payment-intent": { "types": "./payment-intent.d.ts", "import": "./payment-intent.js" },
+    "./offline-intent-verifier": { "types": "./offline-intent-verifier.d.ts", "import": "./offline-intent-verifier.js" },
+    "./offline-transport": { "types": "./offline-transport.d.ts", "import": "./offline-transport.js" },
+    "./pending-intent-queue": { "types": "./pending-intent-queue.d.ts", "import": "./pending-intent-queue.js" }
   },
   "scripts": {
     "test": "node --test"
   },
   "dependencies": {
-    "viem": "2.57.2"
+    "viem": "2.58.8"
+  },
+  "overrides": {
+    "ws": "8.23.0"
   }
 }
