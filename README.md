@@ -35,7 +35,7 @@ Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [p
 
 ## Technical terms, in plain language
 
-- **EVM:** networks that run software compatible with Ethereum.
+- **EVM:** the Ethereum Virtual Machine, the software environment that runs Ethereum apps; compatible networks can run many of those same apps.
 - **API:** a way for one application to request information or an action from another.
 - **SDK:** a set of ready-to-use tools that helps developers connect an application to a service.
 - **Testnet:** a practice network that uses test assets with no monetary value.
