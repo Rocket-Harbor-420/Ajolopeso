@@ -1,53 +1,71 @@
-# Ajolopeso — diseño económico propuesto
+# AJOP: propuesta económica y estado actual
 
-**Estado: prototipo local; no constituye oferta, garantía, asesoría ni instrucción para enviar fondos.** No hay contratos desplegados, reservas financiadas, tokens en circulación ni ventas abiertas.
+**Actualizado: 13 de diciembre de 2026**  
+**Estado:** propuesta de trabajo; no es una oferta de venta. AJOP todavía no está desplegado. No hay venta abierta ni pagos en AJOP.
 
-## Meta y etapas
+## En pocas palabras
 
-AJOP apunta a MXN $1 y a redenciones bajo reglas públicas. La primera etapa usa USDT0 en Arbitrum como reserva, con custodia del contrato y dependencia de un oráculo MXN/USDT0. USDT0 es interoperable y respaldado por USD₮, pero añade riesgo de emisor y LayerZero. Este arranque no es descentralizado ni garantiza precio de mercado. La fase posterior evaluaría colateral cripto independiente, sobrecolateralización, liquidaciones y gobernanza comunitaria. AXO solo podría ser una parte limitada de ese colateral.
+AJOP es un token propuesto para el ecosistema Ajolopeso. Su distribución, el contrato que lo emita y cualquier venta deben quedar descritos en el código y en los datos públicos de la red elegida. Publicar el código y las transacciones permitirá que cualquier persona los consulte y haga su propia revisión comunitaria. Ajolopeso no exige una auditoría externa como condición previa de despliegue. La revisión abierta tampoco es una certificación ni garantiza que el código o el token estén libres de fallas.
 
-La red de prueba es Arbitrum Sepolia. El script local despliega mUSDT0 de faucet y un feed manual de prueba; no representa el activo de reserva de producción. El script no se conecta a Arbitrum One.
+El token todavía no existe en una red de producción. Los contratos de ejemplo y las pruebas locales no crean AJOP utilizable ni habilitan pagos reales.
 
-Referencia de producción consultada el 25 de octubre de 2026: la documentación oficial de USDT0 lista el contrato **Token** de Arbitrum One (chain ID 42161) como `0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9`. La lista puede cambiar; antes de desplegar se debe volver a verificar red, bytecode, símbolo, decimales, función de transferencia y estatus del activo con [USDT0 Deployments](https://docs.usdt0.to/technical-documentation/deployments). Ese address no se configura automáticamente en el contrato de reserva.
+## Preferencias registradas; decisiones todavía pendientes
 
-## Emisión, reserva y redención
+- Se prefiere usar **MXN $1 por AJOP como precio de referencia de una posible oferta inicial**. No es una cotización activa ni una promesa de que el token conservará ese precio, podrá cambiarse por pesos o tendrá compradores.
+- **Base y Polygon** son las redes prioritarias propuestas; **USDC** es el activo de pago preferido. La red, las direcciones correctas de los activos y el orden de lanzamiento todavía deben confirmarse.
+- El operador confirmó como concepto que **30% del suministro se reservaría para liberarse por hitos**. Aún faltan las reglas completas: cómo se mide cada hito, quién custodia los tokens, qué pasa si no se alcanza una meta y cómo el público verifica la liberación.
+- Las demás asignaciones, el suministro total y la cantidad que eventualmente podría ofrecerse no están conciliados con una tabla maestra aprobada. Por eso aquí no se publica un reparto total ni una cantidad de venta.
+- No hay reserva que respalde un precio, derecho de redención, recompra, rendimiento, staking ni minería aprobados. Una cantidad de tokens asignada a liquidez tampoco constituye dinero disponible por sí sola.
 
-Para emitir 1 AJOP, se depositan USDT0 por valor de al menos MXN $1.20 según un feed de ocho decimales. Los MXN $0.20 adicionales son colchón de reserva y no dan derecho a una redención mayor. La redención quema 1 AJOP y entrega USDT0 equivalente a MXN $1 con el precio vigente. No hay tarifa de redención ni función administrativa para retirar reserva. La emisión se rechaza si la cobertura posterior cae bajo 120%. El contrato también bloquea operaciones que usen el oráculo si el precio cambia más de 10% frente al último valor aceptado; gobernanza debe revisar y aceptar un valor nuevo. El límite de suministro AJOP se fija al desplegar.
+## Cómo entender el precio de referencia
 
-La redención da una vía de arbitraje condicionada a solvencia, precio válido, liquidez y operación del contrato. No impide que el precio de mercado se desvíe ni garantiza que nunca caiga bajo MXN $1.
+Una oferta podría mostrar el precio en pesos y, si se habilita el pago con cripto, calcular el importe equivalente en USDC según una cotización con fuente y hora de vencimiento visibles. Ese cálculo solo serviría para esa oferta concreta. No garantiza que AJOP valga MXN $1 en un mercado, que exista liquidez suficiente para venderlo o que el proyecto lo recompre.
 
-## Paquete de apoyo de MXN $2
+El valor de mercado depende de compradores y vendedores, de la utilidad real del producto, de la liquidez, de la distribución de los tokens y de las condiciones del mercado. Una cifra de precio o una valoración teórica no es financiación recibida por el proyecto.
 
-| Destino | MXN equivalentes | Tratamiento |
-|---|---:|---|
-| Reserva AJOP | $1.20 | Segregada en el contrato; cubre emisión y redención. |
-| AXO | $0.80 | 1 AXO por AJOP del paquete; no es colateral de AJOP. |
-| Operador | $0.25 | Solo desde la venta del componente AXO. |
-| Tesorería de liquidez | $0.275 | Capital LP separado de la reserva; contribuye al pool Uniswap v3. |
-| Desarrollo | $0.275 | Tesorería pública para desarrollo del proyecto. |
+## Contrato, distribución y control
 
-Las cantidades del paquete se convierten a USDT0 con el feed vigente y se muestran antes de firmar. En lotes, el contrato divide en partes iguales el remanente del componente AXO después de la asignación del operador; una unidad mínima indivisible de USDT0 puede asignarse al fondo de desarrollo por redondeo. El evento y el contador `totalLiquidityFunding` registran la parte acumulada a LP. El saldo LP no es reserva ni se puede usar para cubrir redenciones.
+El contrato candidato disponible en el repositorio permite configurar un suministro y algunas asignaciones, pero no implementa por sí solo la distribución por hitos del 30%, una venta pública, staking, recompensas o provisión de liquidez. No representa todavía una tabla económica aprobada y no debe presentarse como el AJOP de producción.
 
-AXO se entrega al comprar o se bloquea voluntariamente por 3, 6 o 12 meses. El bloqueo no multiplica tokens ni promete rendimiento monetario. El máximo de AXO se configura antes del despliegue y debe publicarse antes de cualquier venta.
+Antes de activar una venta habrá que publicar y hacer legibles, al menos:
 
-## Pagos y DEX
+1. El suministro total y el destino de cada parte.
+2. Qué parte se ofrece, bajo qué precio y condiciones, y cómo se entregan o reembolsan los pagos.
+3. Las redes y direcciones exactas de AJOP y de cada activo aceptado.
+4. Quién puede administrar o pausar cada función y cómo se recupera el control.
+5. Los hitos y reglas para liberar tokens, incluidos responsables y evidencia verificable.
 
-La PWA integra el factory, quoter y router de Uniswap v3 en Arbitrum Sepolia. Muestra cobertura, precio spot, financiación acumulada de LP, saldo de la tesorería, liquidez activa e impacto estimado. La app requiere emisión habilitada, cobertura mínima de 120%, feed dentro del umbral de 10%, pool inicializado y profundidad de hasta 1% para MXN $100 equivalentes; repite estas comprobaciones antes de firmar. El swap usa 1% de tolerancia y aprobación exacta del importe. Esto no bloquea llamadas directas a Uniswap. No hay pool AJOP ni swap real hasta desplegar contratos de prueba y crear/fondear el pool.
+En lenguaje sencillo: el contrato define cuántos tokens existen, quién puede distribuirlos y qué reglas ejecuta automáticamente. Esas reglas deben poder comprobarse en el código y en la red.
 
-La puerta propuesta para abrir el DEX real requiere que la cotización de MXN $100 equivalentes tenga como máximo 1% de impacto estimado y que existan controles operativos sobre la posición LP. Crear un pool no crea liquidez: cada AJOP aportado al pool cuenta dentro del suministro y debe conservar su cobertura en reserva. El capital LP queda expuesto a pérdida impermanente y variación del precio.
+## Estado de la primera salida a producción
 
-## Riesgos y límites
+Al 13 de diciembre de 2026:
 
-- USDT0, Tether, LayerZero, el precio MXN/USD, la custodia, el puente/interoperabilidad, los contratos, el DEX, la tesorería y la regulación pueden fallar o perder valor.
-- Si el feed está vencido, es inválido o diverge, la cotización y las funciones que dependen del feed se detienen. El sistema no debe presentar un precio fijo garantizado.
-- Un pool poco profundo puede mostrar alto impacto y no permite swaps útiles; no se cubre con fondos de reserva.
-- Las pruebas usan mocks. No verifican soporte de Tether, solvencia de USDT0, calidad del oráculo de producción, cumplimiento legal ni seguridad económica.
-- Cualquier fase cripto futura necesita colateral independiente, límites de exposición, liquidaciones estresadas y oráculos descentralizados. No usar AXO como único respaldo.
+- AJOP no está desplegado en producción y no hay venta pública abierta.
+- No hay financiación de lanzamiento confirmada en las cuentas del proyecto ni un presupuesto aprobado para gastos pagados.
+- La demostración de pagos disponible usa Arbitrum Sepolia, una red de pruebas con activos sin valor económico. No es una tienda de producción.
+- Base y Polygon son preferencias registradas, pero la red concreta de la primera implementación y sus direcciones de pago están pendientes.
+- El código y las transacciones serán consultables públicamente cuando se despliegue el contrato. La revisión comunitaria puede realizarse después del despliegue y continuar durante la operación.
 
-## Puertas antes de recaudar o abrir mainnet
+La primera salida debe mostrar el estado real de cada componente y no anunciar como disponible una función que todavía no esté desplegada o financiada.
 
-1. Fijar los topes AJOP y AXO, roles, feed y reglas de pausa.
-2. Obtener revisión legal y fiscal mexicana de emisión, venta, redención, custodia, promoción, pagos al operador y protección al consumidor.
-3. Financiar gas de despliegue, auditoría y reserva separada de MXN $1.20 equivalente por cada AJOP inicial; financiar el pool por separado.
-4. Auditar contratos e integración, corregir hallazgos y publicar direcciones, bytecode, reservas, fondos LP, riesgos y procedimientos de emergencia.
-5. Probar redención real y profundidad del DEX en operaciones controladas; mantener ventas y swaps públicos cerrados hasta la aprobación del operador.
+## Propuestas antiguas que ya no representan el diseño actual
+
+Versiones anteriores exploraron una reserva de USDT0 en Arbitrum, redenciones a un valor ligado al peso, un paquete de AJOP y AXO, pagos al operador desde ese paquete, staking y un DEX. Esos planteamientos no fueron aprobados ni desplegados; no describen derechos vigentes ni condiciones de compra. No deben usarse como oferta, configuración de contrato o promesa de respaldo.
+
+## Riesgos que conviene explicar con claridad
+
+- El precio puede subir o bajar; podría no haber compradores ni liquidez para vender.
+- Un error en el contrato, en una dirección o en una configuración puede causar pérdidas o bloquear tokens.
+- Las redes públicas, las carteras, los proveedores de datos y las comisiones pueden fallar o cambiar.
+- Los controles administrativos y la distribución pueden concentrar poder si no se publican y limitan claramente.
+- Las reglas aplicables dependen de cómo se emita, distribuya, promocione y utilice el token. El proyecto debe describir su operación y atender las obligaciones que correspondan.
+
+## Fuentes para seguir el estado
+
+- [Repositorio público y código](https://github.com/Rocket-Harbor-420/Ajolopeso)
+- [Hoja de ruta](roadmap.md)
+- [Arquitectura del producto](architecture.md)
+- [Sitio público y estado de la demo](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
+
+Este documento describe preferencias y propuestas; no es una oferta, promesa de rendimiento ni garantía de precio o redención.
