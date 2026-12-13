@@ -31,7 +31,7 @@ The public site explains the product in plain language, links to the testnet dem
 - The public API currently reports order and receipt checks on six Ethereum-compatible practice networks; production payments are unavailable and no token contract is deployed. The SDK, wallet PWA and contract proposals are separate components, not production services simply because their source is in this repository.
 - The 0.001 ETH transaction in the project history was an operator-run testnet rehearsal. It was not a customer payment, sale or evidence of adoption.
 
-Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [product use case](docs/product-use-case-es-2026-11-20.md) for more detail. The public Site is at version **543** as of 13 December 2026. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
+Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [product use case](docs/product-use-case-es-2026-11-20.md) for more detail. The public Site is at version **546** as of 13 December 2026. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
 
 ## Technical terms, in plain language
 
