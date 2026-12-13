@@ -1,5 +1,6 @@
+import { getEvmTestnet } from "./evm-testnets.js";
+
 const ARBITRUM_SEPOLIA_CHAIN_ID = 421614;
-const ARBITRUM_SEPOLIA_CHAIN_HEX = "0x66eee";
 const ERC20_TRANSFER_SELECTOR = "a9059cbb";
 const HTMLElementBase = globalThis.HTMLElement || class {};
 
@@ -100,7 +101,8 @@ export class AjolopesoPay extends HTMLElementBase {
 
       if (!isAddress(token) || !isAddress(recipient)) throw new Error("Configure valid token and recipient addresses.");
       if (!orderId) throw new Error("A merchant order ID is required.");
-      if (chainId !== ARBITRUM_SEPOLIA_CHAIN_ID) throw new Error("This prototype currently allows Arbitrum Sepolia only.");
+      const network = getEvmTestnet(chainId);
+      const chainHex = `0x${chainId.toString(16)}`;
 
       const amountAtomic = toAtomicAmount(amount, decimals);
       const accounts = await provider.request({ method: "eth_requestAccounts" });
@@ -108,12 +110,12 @@ export class AjolopesoPay extends HTMLElementBase {
       if (!isAddress(from)) throw new Error("The wallet did not return a valid account.");
 
       let activeChain = await provider.request({ method: "eth_chainId" });
-      if (String(activeChain).toLowerCase() !== ARBITRUM_SEPOLIA_CHAIN_HEX) {
-        await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: ARBITRUM_SEPOLIA_CHAIN_HEX }] });
+      if (String(activeChain).toLowerCase() !== chainHex) {
+        await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: chainHex }] });
         activeChain = await provider.request({ method: "eth_chainId" });
       }
-      if (String(activeChain).toLowerCase() !== ARBITRUM_SEPOLIA_CHAIN_HEX) {
-        throw new Error("Switch the wallet to Arbitrum Sepolia before paying.");
+      if (String(activeChain).toLowerCase() !== chainHex) {
+        throw new Error(`Switch the wallet to ${network.name} before paying.`);
       }
 
       this.status.textContent = "Confirm the transfer in your wallet. The order remains pending until the merchant verifies it.";
@@ -125,7 +127,7 @@ export class AjolopesoPay extends HTMLElementBase {
         throw new Error("The wallet returned an invalid transaction hash. Check the wallet before retrying.");
       }
 
-      this.status.textContent = "Submitted; pending merchant-side confirmation.";
+      this.status.textContent = `Submitted on ${network.name}; pending merchant-side confirmation.`;
       this.dispatchEvent(new CustomEvent("ajolopeso:payment-submitted", {
         bubbles: true,
         composed: true,

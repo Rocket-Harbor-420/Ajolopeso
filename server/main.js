@@ -2,15 +2,21 @@ import { createServer } from "node:http";
 import { Pool } from "pg";
 import { createMerchantApi } from "./merchant-api.js";
 import { createPostgresStore } from "./postgres-store.js";
+import { resolvePaymentRuntimeConfig } from "./payment-runtime-config.js";
+import { createHttpMetrics, metricsResponse } from "./metrics.js";
 
-const required = ["DATABASE_URL", "ARBITRUM_SEPOLIA_RPC_URL", "CUSTOMER_TOKEN_HMAC_SECRET"];
+const required = ["DATABASE_URL", "CUSTOMER_TOKEN_HMAC_SECRET"];
 for (const name of required) {
   if (!process.env[name]) throw new Error(`${name} is required.`);
 }
 
+const { mode: paymentMode, networkRegistry, rpcUrls, minConfirmations, paymentsPaused } = resolvePaymentRuntimeConfig(process.env);
+if (paymentMode === "production" && Buffer.byteLength(process.env.OPERATIONS_BEARER_TOKEN || "", "utf8") < 32) {
+  throw new Error("Production mode requires OPERATIONS_BEARER_TOKEN with at least 32 bytes for the persisted payment-intake control.");
+}
+
 const port = Number(process.env.PORT || 8787);
 const host = process.env.HOST || "127.0.0.1";
-const minConfirmations = Number(process.env.MIN_CONFIRMATIONS || 2);
 const maxBodyBytes = 16 * 1024;
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -19,12 +25,18 @@ const pool = new Pool({
   idleTimeoutMillis: 30000,
   ssl: process.env.PG_SSL === "disable" ? false : { rejectUnauthorized: true },
 });
+const httpMetrics = createHttpMetrics();
 const api = createMerchantApi({
   store: createPostgresStore(pool),
-  rpcUrl: process.env.ARBITRUM_SEPOLIA_RPC_URL,
+  rpcUrls,
+  networkRegistry,
+  paymentMode,
+  paymentsPaused,
+  operationsBearerToken: process.env.OPERATIONS_BEARER_TOKEN || null,
   customerTokenSecret: process.env.CUSTOMER_TOKEN_HMAC_SECRET,
   minConfirmations,
   logger: (event) => process.stderr.write(`${JSON.stringify({ at: new Date().toISOString(), ...event })}\n`),
+  onPaymentVerification: (event) => httpMetrics.observePaymentVerification(event),
 });
 
 async function readBody(incoming) {
@@ -39,8 +51,17 @@ async function readBody(incoming) {
 }
 
 const server = createServer(async (incoming, outgoing) => {
+  const startedAt = performance.now();
+  const method = (incoming.method || "GET").toUpperCase();
+  let requestPath = "/unmatched";
   try {
-    const method = incoming.method || "GET";
+    requestPath = new URL(incoming.url || "/", "http://localhost").pathname;
+    if (requestPath === "/metrics" && method === "GET") {
+      const response = metricsResponse(httpMetrics, process.env.METRICS_BEARER_TOKEN, incoming.headers.authorization);
+      outgoing.writeHead(response.status, Object.fromEntries(response.headers.entries()));
+      outgoing.end(Buffer.from(await response.arrayBuffer()));
+      return;
+    }
     const headers = new Headers();
     for (const [name, value] of Object.entries(incoming.headers)) {
       if (Array.isArray(value)) value.forEach((entry) => headers.append(name, entry));
@@ -53,18 +74,20 @@ const server = createServer(async (incoming, outgoing) => {
       ...(body?.length ? { body } : {}),
     });
     const response = await api(request);
+    httpMetrics.observe({ method, pathname: requestPath, status: response.status, durationSeconds: (performance.now() - startedAt) / 1000 });
     const responseHeaders = Object.fromEntries(response.headers.entries());
     outgoing.writeHead(response.status, responseHeaders);
     outgoing.end(Buffer.from(await response.arrayBuffer()));
   } catch (error) {
     const status = error?.status === 413 ? 413 : 400;
+    httpMetrics.observe({ method, pathname: requestPath, status, durationSeconds: (performance.now() - startedAt) / 1000 });
     outgoing.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
     outgoing.end(JSON.stringify({ error: status === 413 ? "request_body_too_large" : "invalid_request" }));
   }
 });
 
 server.listen(port, host, () => {
-  process.stdout.write(`Ajolopeso merchant API listening on ${host}:${port}\n`);
+  process.stdout.write(`Ajolopeso merchant API listening on ${host}:${port} (${paymentMode}; persisted payment-intake control enabled)\n`);
 });
 
 async function shutdown() {

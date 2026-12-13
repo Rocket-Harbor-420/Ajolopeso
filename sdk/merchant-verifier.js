@@ -1,6 +1,8 @@
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const TRANSFER_SELECTOR = "0xa9059cbb";
 const ARBITRUM_SEPOLIA_CHAIN_ID = 421614n;
+import { EVM_TESTNETS } from "./evm-testnets.js";
+import { EVM_PRODUCTION_NETWORKS, getEvmPaymentNetwork, isTokenAllowedForNetwork } from "./evm-payment-networks.js";
 
 function normalizeAddress(value, label) {
   if (typeof value !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(value)) {
@@ -44,16 +46,25 @@ function decodeEventAmount(data) {
 }
 
 async function rpc(rpcUrl, method, params, fetchImpl) {
-  const response = await fetchImpl(rpcUrl, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-  });
-  if (!response.ok) throw new Error(`RPC request failed with HTTP ${response.status}.`);
-  const payload = await response.json();
-  if (payload?.error) throw new Error(`RPC ${method} failed: ${payload.error.message || "unknown error"}.`);
-  if (!("result" in (payload || {}))) throw new Error(`RPC ${method} returned no result.`);
-  return payload.result;
+  const endpoints = Array.isArray(rpcUrl) ? rpcUrl : [rpcUrl];
+  let lastError;
+  for (const endpoint of endpoints) {
+    try {
+      const response = await fetchImpl(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      });
+      if (!response.ok) throw new Error(`RPC request failed with HTTP ${response.status}.`);
+      const payload = await response.json();
+      if (payload?.error) throw new Error(`RPC ${method} failed: ${payload.error.message || "unknown error"}.`);
+      if (!("result" in (payload || {}))) throw new Error(`RPC ${method} returned no result.`);
+      return payload.result;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error(`No RPC endpoint is configured for ${method}.`);
 }
 
 /**
@@ -70,9 +81,17 @@ export async function verifyAjopPayment({
   claimTxHash,
   minConfirmations = 2,
   fetchImpl = globalThis.fetch,
+  networkRegistry = EVM_TESTNETS,
 }) {
-  if (typeof rpcUrl !== "string" || !/^https:\/\//i.test(rpcUrl)) {
-    throw new Error("Configure an HTTPS Arbitrum Sepolia JSON-RPC URL.");
+  const rpcEndpoints = Array.isArray(rpcUrl) ? rpcUrl : [rpcUrl];
+  if (rpcEndpoints.length === 0 || rpcEndpoints.some((endpoint) => typeof endpoint !== "string" || !/^https:\/\//i.test(endpoint))) {
+    throw new Error("Configure one or more HTTPS JSON-RPC URLs for the order's enabled payment network.");
+  }
+  let rpcOrigins;
+  try {
+    rpcOrigins = rpcEndpoints.map(endpoint => new URL(endpoint).origin);
+  } catch {
+    throw new Error("Each JSON-RPC endpoint must be a valid HTTPS URL.");
   }
   if (typeof orderId !== "string" || orderId.length === 0) throw new Error("A server-created order ID is required.");
   if (typeof transactionHash !== "string" || !/^0x[0-9a-f]{64}$/i.test(transactionHash)) {
@@ -92,12 +111,15 @@ export async function verifyAjopPayment({
   if (order.expiresAt) {
     const expiryMs = Date.parse(order.expiresAt);
     if (!Number.isFinite(expiryMs)) throw new Error("Order expiry is invalid.");
-    if (Date.now() > expiryMs) throw new Error("Order has expired.");
+    const matchingSubmittedHash = typeof order.submittedTransactionHash === "string"
+      && order.submittedTransactionHash.toLowerCase() === transactionHash.toLowerCase();
+    if (Date.now() > expiryMs && !matchingSubmittedHash) throw new Error("Order has expired.");
   }
 
-  const expectedChainId = BigInt(order.chainId);
-  if (expectedChainId !== ARBITRUM_SEPOLIA_CHAIN_ID) throw new Error("This verifier currently supports Arbitrum Sepolia only.");
+  const network = getEvmPaymentNetwork(order.chainId, networkRegistry);
+  const expectedChainId = BigInt(network.chainId);
   const token = normalizeAddress(order.tokenAddress, "Order token");
+  if (!isTokenAllowedForNetwork(token, network)) throw new Error("Order token is not allowlisted for this payment network.");
   const recipient = normalizeAddress(order.recipient, "Order recipient");
   if (typeof order.amountAtomic !== "string" || !/^(0|[1-9][0-9]*)$/.test(order.amountAtomic)) {
     throw new Error("Order amountAtomic must be a decimal integer string.");
@@ -106,16 +128,62 @@ export async function verifyAjopPayment({
   if (amountAtomic <= 0n) throw new Error("Order amount must be positive.");
   const expectedPayer = order.payer ? normalizeAddress(order.payer, "Order payer") : null;
 
-  const chainId = parseQuantity(await rpc(rpcUrl, "eth_chainId", [], fetchImpl), "Chain ID");
-  if (chainId !== expectedChainId) throw new Error("RPC endpoint is not connected to Arbitrum Sepolia.");
+  const production = network.environment === "production";
+  if (production && (rpcEndpoints.length < 2 || new Set(rpcOrigins).size < 2)) {
+    throw new Error("Production payment verification requires at least two RPC endpoints on distinct HTTPS origins.");
+  }
+  const chainIdValues = production
+    ? await Promise.all(rpcEndpoints.map(endpoint => rpc(endpoint, "eth_chainId", [], fetchImpl)))
+    : [await rpc(rpcUrl, "eth_chainId", [], fetchImpl)];
+  const chainId = parseQuantity(chainIdValues[0], "Chain ID");
+  if (chainId !== expectedChainId) throw new Error(`RPC endpoint is not connected to ${network.name}.`);
+  if (chainIdValues.some(value => parseQuantity(value, "Chain ID") !== chainId)) {
+    throw new Error("Production RPC providers disagree on chain ID.");
+  }
 
   const txHash = transactionHash.toLowerCase();
-  const [tx, receipt, headHex] = await Promise.all([
-    rpc(rpcUrl, "eth_getTransactionByHash", [txHash], fetchImpl),
-    rpc(rpcUrl, "eth_getTransactionReceipt", [txHash], fetchImpl),
-    rpc(rpcUrl, "eth_blockNumber", [], fetchImpl),
-  ]);
-  if (!tx || !receipt) throw new Error("Transaction is not yet available on Arbitrum Sepolia.");
+  let tx;
+  let receipt;
+  let headValue;
+  let productionEvidenceByProvider;
+  let productionFinalizedNumber;
+  if (production) {
+    productionEvidenceByProvider = await Promise.all(rpcEndpoints.map(async endpoint => {
+      const [providerTx, providerReceipt, latest, finalizedBlock] = await Promise.all([
+        rpc(endpoint, "eth_getTransactionByHash", [txHash], fetchImpl),
+        rpc(endpoint, "eth_getTransactionReceipt", [txHash], fetchImpl),
+        rpc(endpoint, "eth_getBlockByNumber", ["latest", false], fetchImpl),
+        rpc(endpoint, "eth_getBlockByNumber", ["finalized", false], fetchImpl),
+      ]);
+      const blockNumber = providerReceipt?.blockNumber;
+      const canonical = typeof blockNumber === "string"
+        ? await rpc(endpoint, "eth_getBlockByNumber", [blockNumber, false], fetchImpl)
+        : null;
+      return { tx: providerTx, receipt: providerReceipt, latest, canonical, finalized: finalizedBlock };
+    }));
+    const project = evidence => ({
+      tx: [evidence.tx?.hash, evidence.tx?.blockHash, evidence.tx?.from, evidence.tx?.to, evidence.tx?.value, evidence.tx?.input],
+      receipt: [evidence.receipt?.transactionHash, evidence.receipt?.blockNumber, evidence.receipt?.blockHash, evidence.receipt?.status,
+        (evidence.receipt?.logs || []).map(log => [log.address, log.topics, log.data])],
+      canonical: [evidence.canonical?.number, evidence.canonical?.hash],
+    });
+    const reference = JSON.stringify(project(productionEvidenceByProvider[0]));
+    if (productionEvidenceByProvider.slice(1).some(evidence => JSON.stringify(project(evidence)) !== reference)) {
+      return { state: "pending", orderId, transactionHash: txHash, finalityStatus: "rpc_disagreement" };
+    }
+    ({ tx, receipt } = productionEvidenceByProvider[0]);
+    const latestHeights = productionEvidenceByProvider.map(evidence => parseQuantity(evidence.latest?.number, "Latest block number"));
+    const finalizedHeights = productionEvidenceByProvider.map(evidence => parseQuantity(evidence.finalized?.number, "Finalized block number"));
+    headValue = { number: `0x${latestHeights.reduce((minimum, value) => value < minimum ? value : minimum).toString(16)}` };
+    productionFinalizedNumber = finalizedHeights.reduce((minimum, value) => value < minimum ? value : minimum);
+  } else {
+    [tx, receipt, headValue] = await Promise.all([
+      rpc(rpcUrl, "eth_getTransactionByHash", [txHash], fetchImpl),
+      rpc(rpcUrl, "eth_getTransactionReceipt", [txHash], fetchImpl),
+      rpc(rpcUrl, "eth_blockNumber", [], fetchImpl),
+    ]);
+  }
+  if (!tx || !receipt) throw new Error(`Transaction is not yet available on ${network.name}.`);
   if (String(tx.hash).toLowerCase() !== txHash || String(receipt.transactionHash).toLowerCase() !== txHash) {
     throw new Error("RPC response transaction hashes do not match the requested hash.");
   }
@@ -142,14 +210,34 @@ export async function verifyAjopPayment({
   if (matchingTransfers.length !== 1) throw new Error("Receipt does not contain exactly one matching ERC-20 Transfer event.");
 
   const blockNumber = parseQuantity(receipt.blockNumber, "Receipt block number");
-  const head = parseQuantity(headHex, "Current block number");
+  const head = parseQuantity(production ? headValue?.number : headValue, "Current block number");
   if (head < blockNumber) throw new Error("RPC returned an inconsistent block height.");
   const confirmations = Number(head - blockNumber + 1n);
-  if (confirmations < minConfirmations) {
-    return { state: "pending", orderId, transactionHash: txHash, confirmations, requiredConfirmations: minConfirmations };
+
+  let productionFinalityStatus;
+  if (production) {
+    const { canonical: canonicalBlock, finalized: finalizedBlock } = productionEvidenceByProvider[0];
+    const canonicalHash = typeof canonicalBlock?.hash === "string" ? canonicalBlock.hash.toLowerCase() : "";
+    const receiptHash = typeof receipt.blockHash === "string" ? receipt.blockHash.toLowerCase() : "";
+    const txBlockHash = typeof tx.blockHash === "string" ? tx.blockHash.toLowerCase() : "";
+    const validHash = (value) => /^0x[0-9a-f]{64}$/.test(value);
+    if (!validHash(canonicalHash) || !validHash(receiptHash) || !validHash(txBlockHash)
+      || canonicalHash !== receiptHash || txBlockHash !== receiptHash
+      || parseQuantity(canonicalBlock.number, "Canonical block number") !== blockNumber) {
+      return { state: "pending", orderId, transactionHash: txHash, confirmations, requiredConfirmations: minConfirmations, finalityStatus: "canonicality_pending" };
+    }
+    const finalizedNumber = productionFinalizedNumber ?? parseQuantity(finalizedBlock?.number, "Finalized block number");
+    productionFinalityStatus = finalizedNumber >= blockNumber ? "finalized" : "awaiting_finality";
   }
 
-  const claimed = await claimTxHash({ transactionHash: txHash, orderId, blockNumber: blockNumber.toString() });
+  if (confirmations < minConfirmations) {
+    return { state: "pending", orderId, transactionHash: txHash, confirmations, requiredConfirmations: minConfirmations, ...(production ? { finalityStatus: "confirmations_pending" } : {}) };
+  }
+  if (productionFinalityStatus !== undefined && productionFinalityStatus !== "finalized") {
+    return { state: "pending", orderId, transactionHash: txHash, confirmations, requiredConfirmations: minConfirmations, finalityStatus: productionFinalityStatus };
+  }
+
+  const claimed = await claimTxHash({ transactionHash: txHash, orderId, blockNumber: blockNumber.toString(), payer });
   if (claimed !== true) {
     const error = new Error("Transaction hash has already been assigned to an order.");
     error.code = "transaction_already_claimed";
@@ -161,13 +249,29 @@ export async function verifyAjopPayment({
     orderId,
     transactionHash: txHash,
     chainId: Number(chainId),
+    networkName: network.name,
     token,
     payer,
     recipient,
     amountAtomic: amountAtomic.toString(),
     blockNumber: blockNumber.toString(),
     confirmations,
+    ...(production ? { finalityStatus: "finalized" } : {}),
   };
+}
+
+/**
+ * Verify a production merchant transfer using the explicitly allowlisted
+ * Base Mainnet/native USDC network. This verifies a receipt only; the caller
+ * still needs trusted server-side orders and an atomic transaction claim.
+ * Production payment acceptance must remain separately disabled until the
+ * merchant service's deployment and operational gates are satisfied.
+ */
+export async function verifyAjopBaseUsdcPayment(options) {
+  return verifyAjopPayment({
+    ...options,
+    networkRegistry: EVM_PRODUCTION_NETWORKS,
+  });
 }
 
 export { ARBITRUM_SEPOLIA_CHAIN_ID, TRANSFER_TOPIC };

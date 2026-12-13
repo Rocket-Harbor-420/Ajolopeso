@@ -1,0 +1,27 @@
+# OCI multi-platform index digest observed from Docker Hub on 2026-12-13.
+# Keep the runtime image immutable; update only through a reviewed release.
+FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    PORT=8787
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts \
+    && npm cache clean --force
+
+COPY --chown=node:node server ./server
+COPY --chown=node:node schema ./schema
+COPY --chown=node:node sdk/evm-testnets.js sdk/evm-payment-networks.js sdk/merchant-verifier.js sdk/offline-intent-verifier.js sdk/payment-intent.js ./sdk/
+
+USER node
+EXPOSE 8787
+
+# Liveness only. Configure the platform readiness probe to GET /readyz;
+# that endpoint checks PostgreSQL and every configured RPC chain ID.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "server/main.js"]

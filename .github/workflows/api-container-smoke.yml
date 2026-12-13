@@ -1,0 +1,108 @@
+name: Merchant API container smoke
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/api-container-smoke.yml'
+      - '.dockerignore'
+      - 'Dockerfile.api'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'schema/**'
+      - 'sdk/**'
+      - 'server/**'
+      - 'products/merchant-toolkit/**'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/verify-api-container-context.mjs'
+      - '.dockerignore'
+      - 'Dockerfile.api'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'schema/**'
+      - 'sdk/**'
+      - 'server/**'
+      - 'products/merchant-toolkit/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: merchant-api-container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install and validate source
+        run: |
+          npm ci
+          npm run verify:api-container-context
+          npm run test:server
+          npm run test:sdk
+          npm run test:checkout
+          npm run test:merchant-connector
+          npm run test:merchant-cli
+
+      - name: Build API image
+        run: docker build --pull -f Dockerfile.api -t ajolopeso-api:ci .
+
+      - name: Start disposable PostgreSQL
+        run: |
+          docker network create ajolopeso-ci
+          docker run -d --name ajolopeso-ci-postgres --network ajolopeso-ci \
+            -e POSTGRES_USER=postgres \
+            -e POSTGRES_PASSWORD=ci-only-password-not-for-production \
+            -e POSTGRES_DB=ajolopeso_ci \
+            --health-cmd='pg_isready -U postgres -d ajolopeso_ci' \
+            --health-interval=2s --health-timeout=3s --health-retries=30 postgres:16
+          for attempt in {1..30}; do
+            status="$(docker inspect --format='{{.State.Health.Status}}' ajolopeso-ci-postgres)"
+            if [ "$status" = healthy ]; then exit 0; fi
+            sleep 2
+          done
+          docker logs ajolopeso-ci-postgres
+          exit 1
+
+      - name: Apply schema in the container
+        run: |
+          docker run --rm --network ajolopeso-ci \
+            -e DATABASE_URL='postgres://postgres:ci-only-password-not-for-production@ajolopeso-ci-postgres:5432/ajolopeso_ci?sslmode=disable' \
+            -e PG_SSL=disable ajolopeso-api:ci node server/migrate.js
+
+      - name: Boot API and check readiness against Arbitrum Sepolia
+        run: |
+          docker run -d --name ajolopeso-api-smoke --network ajolopeso-ci -p 127.0.0.1:8787:8787 \
+            -e HOST=0.0.0.0 -e PORT=8787 \
+            -e DATABASE_URL='postgres://postgres:ci-only-password-not-for-production@ajolopeso-ci-postgres:5432/ajolopeso_ci?sslmode=disable' \
+            -e PG_SSL=disable \
+            -e CUSTOMER_TOKEN_HMAC_SECRET='ci-only-hmac-secret-not-for-production-0123456789abcdef' \
+            -e PAYMENT_MODE=testnet \
+            -e ARBITRUM_SEPOLIA_RPC_URL='https://sepolia-rollup.arbitrum.io/rpc' \
+            ajolopeso-api:ci
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8787/healthz >/dev/null; then break; fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:8787/healthz
+          curl --fail --silent http://127.0.0.1:8787/readyz | tee readiness.json
+          image_id="$(docker image inspect --format='{{.Id}}' ajolopeso-api:ci)"
+          printf '\nBuilt and booted image ID: `%s`\nReadiness evidence: `%s`\n' "$image_id" "$(cat readiness.json)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Print API logs on failure and clean up
+        if: always()
+        run: |
+          docker logs ajolopeso-api-smoke || true
+          docker rm -f ajolopeso-api-smoke ajolopeso-ci-postgres || true
+          docker network rm ajolopeso-ci || true

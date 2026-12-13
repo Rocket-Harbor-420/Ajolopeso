@@ -5,30 +5,53 @@
   "type": "module",
   "scripts": {
     "compile:solidity": "node scripts/compile-solidity.mjs",
+    "compile:payment-router": "node scripts/compile-base-usdc-invoice-router.mjs",
+    "hash:payment-router-runtime": "node scripts/hash-base-usdc-invoice-router-runtime.mjs",
+    "test:payment-router-runtime": "npm run compile:payment-router && node --test scripts/hash-base-usdc-invoice-router-runtime.test.mjs",
+    "estimate:payment-router-deployment": "node scripts/estimate-base-usdc-invoice-router-deploy.mjs",
+    "test:payment-router-estimator": "npm run compile:payment-router && node --test scripts/estimate-base-usdc-invoice-router-deploy.test.mjs",
+    "compile:ajop-production": "node scripts/compile-ajop-production.mjs",
     "prepare:bootstrap:testnet": "npm run compile:solidity && node scripts/prepare-bootstrap-transaction.mjs",
     "preflight:testnet": "node scripts/preflight-testnet.mjs",
+    "verify:testnet-erc20": "node scripts/verify-erc20-testnet-settlement.mjs",
+    "render:marketing-card": "node scripts/render-funding-launch-card.mjs",
+    "render:evm-reconciliation-report": "node scripts/render-evm-reconciliation-report.mjs",
+    "test:evm-reconciliation-report": "node --test scripts/render-evm-reconciliation-report.test.mjs",
     "test:preflight": "node --test scripts/preflight-testnet.test.mjs",
     "verify:network-references": "node scripts/verify-network-references.mjs",
     "test:network-references": "node --test scripts/verify-network-references.test.mjs",
+    "test:network-parity": "node --test scripts/network-parity.test.mjs",
     "server:start": "node server/main.js",
     "server:migrate": "node server/migrate.js",
     "server:provision-merchant": "node server/provision-merchant.js",
+    "server:rotate-merchant-api-key": "node server/rotate-merchant-api-key.js",
+    "server:merchant-access-keys": "node server/manage-merchant-access-keys.js",
+    "verify:api-container-context": "node scripts/verify-api-container-context.mjs",
+    "webhooks:register": "node server/register-webhook.js",
+    "webhooks:worker": "node server/webhook-worker.js",
     "test:server": "node --test server/*.test.js",
+    "test:checkout": "node --test products/merchant-toolkit/checkout/*.test.js",
+    "test:merchant-connector": "node --test products/merchant-toolkit/connectors/*.test.mjs",
     "test:fulfillment-rehearsal": "node scripts/rehearse-reference-store-fulfillment.mjs && node scripts/rehearse-merchant-fulfillment-integration.mjs",
+    "merchant:cli": "node products/merchant-toolkit/cli/ajopeso.mjs",
+    "test:merchant-cli": "node --test products/merchant-toolkit/cli/*.test.mjs",
     "test:sdk": "npm --prefix sdk test"
   },
   "dependencies": {
     "pg": "8.23.1",
-    "viem": "2.57.2"
+    "viem": "2.58.8"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.17",
     "@openzeppelin/contracts": "5.7.0",
+    "@resvg/resvg-js": "2.6.2",
     "solc": "0.8.37"
   },
   "overrides": {
     "solc": {
       "tmp": "0.2.7"
-    }
+    },
+    "ws": "8.23.0",
+    "follow-redirects": "1.16.2"
   }
 }
