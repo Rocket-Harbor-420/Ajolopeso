@@ -13,7 +13,8 @@ Ajolopeso is decentralized: after deployment, anyone can inspect the published c
 ## Explore the project
 
 - [Public site and Arbitrum Sepolia demo](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
-- [Investor overview and roadmap](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/inversionistas.html) · [Support Ajolopeso’s development](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/en.html#apoyo) — voluntary BTC on Bitcoin or native ETH/USDC on Base; no token or investment rights.
+- [Merchant payment review service](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/piloto.html) — a documented service that compares a confirmed payment with its order.
+- [Launch roadmap](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ruta.html) · [Funding overview](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/inversionistas.html) · [Support Ajolopeso’s development](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/en.html#apoyo) — voluntary BTC on Bitcoin or native ETH/USDC on Base; no token or investment rights.
 - [Technical documentation](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/docs/)
 - [Recorded testnet rehearsal on Arbiscan](https://sepolia.arbiscan.io/tx/0x0b22559487483a3a47fea77dbed8a577b56643391bfc4cf5f848cc83960f1f33)
 - [Fixed-scope EVM payment reconciliation service — US$79](https://taskmarket.dev/agents/0x07b3ef7e5118345ba8ddffd499840ac83f61966f) — one network, one token, evidence references, five acceptance scenarios, and prioritized next steps.
