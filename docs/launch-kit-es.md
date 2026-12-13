@@ -1,78 +1,59 @@
-# Ajolopeso — kit de lanzamiento público (borrador)
+# Ajolopeso: kit público de lanzamiento
 
-Corte: 25 de octubre de 2026, Ciudad de México  
-Estado: producto público en prelanzamiento; los contratos económicos son prototipos locales, AJOP no está desplegado y no hay ventas abiertas.
+**Actualizado: 13 de diciembre de 2026**  
+**Responsable: José Roberto de la Vega Arvizu**
 
-## Significado del producto
+## Qué es
 
-Ajolopeso es un kit abierto para que una web pueda preparar y verificar pagos EVM sin custodiar frases semilla. La cartera firma, el comercio fija el pedido y un verificador confirma la transferencia en la cadena.
+Ajolopeso desarrolla herramientas para que los comercios puedan solicitar pagos digitales y comprobar, con un recibo público de la red, si el pago coincide con el pedido. La persona conserva el control de su cartera digital; el comercio consulta el estado antes de entregar el producto o servicio.
 
-El valor que se puede demostrar hoy es el software y su utilidad de prueba. El prototipo propone AJOP con objetivo futuro de MXN $1 y reserva prevista en USDT0 para Arbitrum; no hay reserva financiada ni redención disponible. La demo usa mUSDT0 sin valor en Arbitrum Sepolia. El diseño no garantiza cotización ni paridad. Una firma, intención offline o hash enviado no equivale a un pago liquidado. Consultar [`tokenomics-es.md`](tokenomics-es.md).
+En sencillo: Ajolopeso ayuda a confirmar que llegó el importe correcto, en el activo y la dirección acordados.
 
-## Qué está disponible
+## Qué está disponible hoy
 
-- Sitio: https://ajolopeso.tiweedmaster.chatgpt.site/
-- Documentación: https://ajolopeso.tiweedmaster.chatgpt.site/docs/
-- SDK: https://ajolopeso.tiweedmaster.chatgpt.site/sdk/
-- Cartera experimental: https://ajolopeso-wallet-pwa.tiweedmaster.chatgpt.site/
-- Código local: ajolopeso-core/
-- Red de prueba: Arbitrum Sepolia (chain ID 421614)
-- Licencia del SDK: MIT
+- Una demostración pública de pedidos y pagos de prueba en Arbitrum Sepolia.
+- Documentación y prototipos de SDK y cartera en distintos estados de desarrollo.
+- Código y materiales abiertos para consulta en el [repositorio público](https://github.com/Rocket-Harbor-420/Ajolopeso).
 
-## Mensaje público en español
+La demo usa una red de pruebas. No procesa pagos con valor económico. No hay un checkout productivo de Ajolopeso para comercios, contrato AJOP desplegado, venta abierta, reserva, redención ni ingresos comerciales confirmados atribuibles al proyecto. Una prueba hecha por el operador no es una venta.
 
-> Ajolopeso es un kit abierto de pagos para la web y un prototipo económico en revisión. AJOP apunta a una paridad futura con MXN $1, pero no está desplegado, no tiene reserva financiada ni redenciones disponibles. No hay venta abierta ni rendimiento prometido. Buscamos comercios y desarrolladores para probar el flujo de pagos sin fondos reales.
+## Mensaje para presentar Ajolopeso
 
-## Mensaje público en inglés
+> Ajolopeso está creando una forma sencilla de solicitar y comprobar pagos digitales. El comercio define el pedido y la persona paga desde su cartera. La demostración actual permite explorar el recorrido en una red de pruebas; estamos preparando las siguientes etapas para llevar el producto a producción.
 
-> Ajolopeso is an open web payment kit and an economic design prototype under review. AJOP has a long-term MXN $1 target, but it is not deployed, has no funded reserve, and cannot currently be redeemed. There is no open sale or promised return. We are looking for merchants and developers to test payment flows without real funds.
+### English
 
-## Llamadas a la acción permitidas
+> Ajolopeso is building a simple way to request and verify digital payments. The merchant creates an order and the customer pays from their own wallet. The current demo lets people explore the flow on a test network while we prepare the next steps toward production.
 
-1. Abrir la cartera de prueba en Arbitrum Sepolia.
-2. Leer la documentación y revisar el código.
-3. Proponer un piloto de integración sin fondos reales.
-4. Reportar fallos mediante el repositorio público.
-5. Apoyar voluntariamente el mantenimiento mediante la dirección Bitcoin pública del sitio. El apoyo no compra AJOP ni otorga derechos.
+## Invitación a comercios y desarrolladores
 
-## Financiación transparente
+Buscamos conversar con comercios y desarrolladores interesados en pagos digitales verificables, integración de carteras y conciliación de pedidos. Podemos compartir el alcance actual, explicar la demo de testnet y conocer los requisitos de cada operación. Cualquier piloto, precio o fecha se acuerda por separado y se confirma antes de presentarlo como disponible.
 
-La primera vía de financiación debe ser un piloto o servicio de integración pagado, con alcance, precio, entrega y recibo definidos. Las donaciones voluntarias y las subvenciones se deben anunciar con su importe y estado real.
+## AJOP y economía del proyecto
 
-No presentar el diseño como oferta vigente ni decir que AJOP ya es una stablecoin. El modelo del paquete de MXN $2 destina MXN $1.20 equivalentes a la reserva; del componente AXO por MXN $0.80, $0.25 se destinan al operador y $0.55 se dividen entre liquidez ($0.275) y desarrollo ($0.275), con redondeo de unidades mínimas de USDT0. Ninguno de los fondos LP/desarrollo es reserva. No anunciar cotización, redención disponible, respaldo efectivo ni fecha de mainnet sin fondos, reglas públicas, revisión independiente y visto bueno jurídico/fiscal.
+AJOP no está desplegado y no hay una venta abierta. Las preferencias comentadas sobre red, activo de pago, distribución o referencia de precio no son términos finales de venta. No se promete precio estable, respaldo, conversión a pesos, recompra, rendimiento, liquidez ni apreciación. La propuesta económica vigente se describe en [tokenomics-es.md](tokenomics-es.md); consulta sus límites y estado antes de compartir información sobre el token.
 
-## Criterio de ingreso
+## Cómo apoyar
 
-Registrar ingresos solo después de:
+Se pueden explorar conversaciones comerciales, patrocinios, subvenciones, premios, inversión o donaciones, cada uno con sus condiciones explícitas. La solicitud de apoyo no es un pago. Solo se informa como ingreso recibido cuando el dinero de una contraparte externa se ha liquidado y puede comprobarse. Las aportaciones voluntarias no compran AJOP ni conceden derechos sobre el proyecto salvo que exista un acuerdo separado y expreso.
 
-- transferencia incluida en cadena con hash y confirmaciones; o
-- pago de una plataforma marcado como paid/settled y retirable.
+## Lenguaje de comunicación
 
-Las visitas, estrellas, seguidores, candidaturas, premios anunciados, saldos de testnet, intenciones offline y transacciones pendientes no son ingresos.
+- Empieza con el beneficio para quien paga y quien cobra.
+- Explica “cartera digital” antes de usar “wallet”, y “comprobante público de la red” antes de “hash” o “evento on-chain”.
+- Distingue lo disponible hoy de lo que está en desarrollo y de las ideas futuras.
+- Nombra la red y aclara si es de pruebas o de producción.
+- Publica direcciones y transacciones solo después de comprobar que corresponden a la red y versión anunciadas.
+- Atribuye el proyecto a José Roberto de la Vega Arvizu en materiales institucionales, sin insinuar respaldo de terceros que no lo hayan confirmado.
 
-## Próximas puertas técnicas
+## Material de referencia
 
-- Elegir y proteger tesorerías separadas de prueba.
-- Ejecutar las pruebas Foundry cuando haya Forge disponible.
-- Desplegar solo en Arbitrum Sepolia, verificar bytecode y configurar la PWA.
-- Probar DEX solo con faucet tokens y bloquear swaps si el impacto estimado para MXN $100 equivalentes es mayor a 1%.
-- Ejecutar un recorrido completo cartera → pedido → transferencia → confirmaciones → recibo.
-- Publicar dirección de contrato y explorador solo después de verificar la red.
-- Mantener mainnet, venta y liquidez bloqueadas hasta revisión independiente y decisión explícita.
+- [Sitio de Ajolopeso](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
+- [Documentación pública](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/docs/)
+- [Whitepaper en español](whitepaper-es.md)
+- [Tokenomics en español](tokenomics-es.md)
+- [Hoja de ruta de producción](roadmap.md)
 
-## Borrador de publicación para redes
+## Criterio para comunicar resultados
 
-ES:
-Ajolopeso: un kit abierto para probar pagos EVM verificables en la web. AJOP apunta a MXN $1, pero sigue en diseño: no está desplegado, no tiene reserva financiada y no hay ventas ni redenciones. Demo y docs: https://ajolopeso.tiweedmaster.chatgpt.site/
-
-EN:
-Ajolopeso is an open kit for testing verifiable EVM payments. AJOP has a MXN $1 target but remains a design: it is not deployed, has no funded reserve, and no sale or redemption is open. Demo and docs: https://ajolopeso.tiweedmaster.chatgpt.site/
-
-## No hacer
-
-- No usar cuentas humanas ni fingir identidad.
-- No enviar mensajes masivos ni crear reseñas falsas.
-- No vender AJOP como inversión.
-- No usar claves privadas en el sitio o en el SDK.
-- No desplegar mainnet con una EOA personal como tesorería comunitaria.
-- No contar apoyo solicitado como pago recibido.
+Distingue una publicación o demostración de una adopción, una candidatura de una subvención concedida y un pago pendiente de un pago liquidado. No atribuyas usuarios, ventas, socios, financiación, valor de mercado ni resultados sin evidencia.
