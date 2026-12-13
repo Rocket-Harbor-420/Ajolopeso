@@ -8,7 +8,7 @@ Ajolopeso builds tools that help merchants confirm whether a digital payment mat
 
 ## Public code and community participation
 
-Ajolopeso is a decentralized project. When a contract is deployed, its public address, published source code and network transactions can be viewed by anyone. The community can follow activity, ask questions and share observations. The launch plan describes the checks Ajolopeso completes before it enables payments.
+Ajolopeso is a decentralized project. After deployment, anyone can view the contract address, published source code and public network transactions. Community members can follow activity, ask questions and share observations. The project does not require an independent external audit before launch; community review can continue after publication. Before real funds are enabled, Ajolopeso plans to publish the exact code, network and access roles, and to prepare monitoring, pause and recovery procedures.
 
 ## Explore the project
 
@@ -28,17 +28,19 @@ The public site explains the product in plain language, links to the testnet dem
 - The main branch now includes a Base USDC merchant-payment toolkit, checkout and API components, SDK, command-line tools, connectors, and a container workflow.
 - GitHub Actions built the API container, started it with a disposable PostgreSQL database, applied the schema and confirmed API readiness against Arbitrum Sepolia. This confirms the build and isolated testnet startup; the API is not deployed to production and the workflow did not make a Base payment.
 - AJOP is not deployed. There is no production checkout, active token sale, funded reserve, redemption or confirmed Ajolopeso revenue.
-- The public API still reports testnet-only payments and no deployed token contract. The SDK, wallet PWA and contract proposals are not production services simply because their source is in this repository.
+- The public API currently reports order and receipt checks on six Ethereum-compatible practice networks; production payments are unavailable and no token contract is deployed. The SDK, wallet PWA and contract proposals are separate components, not production services simply because their source is in this repository.
 - The 0.001 ETH transaction in the project history was an operator-run testnet rehearsal. It was not a customer payment, sale or evidence of adoption.
 
-Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [product use case](docs/product-use-case-es-2026-11-20.md) for more detail. The public Site is at version **538** as of 13 December 2026. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
+Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [product use case](docs/product-use-case-es-2026-11-20.md) for more detail. The public Site is at version **540** as of 13 December 2026. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
 
 ## Technical terms, in plain language
 
 - **EVM:** networks that run software compatible with Ethereum.
 - **API:** a way for one application to request information or an action from another.
 - **SDK:** a set of ready-to-use tools that helps developers connect an application to a service.
-- **Payment reconciliation:** checking whether the public payment record matches the order.
+- **Testnet:** a practice network that uses test assets with no monetary value.
+- **Payment receipt:** the public network record for a transfer.
+- **Payment reconciliation:** checking whether the network, currency, receiving address, amount and status in that record match the order.
 
 ## Repository map
 
