@@ -30,4 +30,4 @@ docs/recursive-goal.md                    # Meta raíz, descomposición y puerta
 
 ## Despliegue y estado
 
-Arbitrum Sepolia (chain ID 421614) es la única red permitida por el script. No hay script de mainnet. La multisig proponente debe existir en Sepolia y el operador debe tener gas de testnet para desplegar el timelock y los mocks. El token de prueba, contratos, app de swaps y API no han sido desplegados ni auditados. El DEX real depende de financiación de reserva, gas y capital LP aparte; un subsidio de gas traslada el gasto al patrocinador.
+Arbitrum Sepolia (chain ID 421614) es la única red permitida por el script. No hay script de mainnet. La multisig proponente debe existir en Sepolia y el operador debe tener gas de testnet para desplegar el timelock y los mocks. El token de prueba, los contratos, la app de intercambio y el servicio de comercio no están desplegados. El DEX real depende de financiación de reserva, gas y capital LP aparte; un subsidio de gas traslada el gasto al patrocinador.

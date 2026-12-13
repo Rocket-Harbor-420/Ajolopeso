@@ -5,7 +5,7 @@
 
 ## En pocas palabras
 
-AJOP es un token propuesto para el ecosistema Ajolopeso. Su distribución, el contrato que lo emita y cualquier venta deben quedar descritos en el código y en los datos públicos de la red elegida. Publicar el código y las transacciones permitirá que cualquier persona los consulte y haga su propia revisión comunitaria. Ajolopeso no exige una auditoría externa como condición previa de despliegue. La revisión abierta tampoco es una certificación ni garantiza que el código o el token estén libres de fallas.
+AJOP es un token propuesto para el ecosistema Ajolopeso. Su distribución, el contrato que lo emita y cualquier venta deben quedar descritos en el código y en los datos públicos de la red elegida. Al publicarse el contrato, cualquier persona podrá consultar el código y las transacciones de la red y compartir observaciones con la comunidad.
 
 El token todavía no existe en una red de producción. Los contratos de ejemplo y las pruebas locales no crean AJOP utilizable ni habilitan pagos reales.
 

@@ -6,9 +6,9 @@ Created by [José Roberto de la Vega Arvizu](https://presencia-online-jr-google.
 
 Ajolopeso builds tools that help merchants confirm whether a digital payment matches an order. The software checks the payment network, currency, receiving address, amount and confirmation status. An Ethereum-compatible network (EVM) can run many of the same applications as Ethereum.
 
-## Open code and community review
+## Public code and community participation
 
-Ajolopeso does not require an independent external audit before deployment. Once a contract is deployed, anyone can inspect its published code, address and public transactions, and the community can review the project after launch. Public access makes that review possible; it is not a safety certification or a guarantee.
+Ajolopeso is a decentralized project. When a contract is deployed, its public address, published source code and network transactions can be viewed by anyone. The community can follow activity, ask questions and share observations. The launch plan describes the checks Ajolopeso completes before it enables payments.
 
 ## Explore the project
 
@@ -31,13 +31,20 @@ The public site explains the product in plain language, links to the testnet dem
 - The public API still reports testnet-only payments and no deployed token contract. The SDK, wallet PWA and contract proposals are not production services simply because their source is in this repository.
 - The 0.001 ETH transaction in the project history was an operator-run testnet rehearsal. It was not a customer payment, sale or evidence of adoption.
 
-Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [product use case](docs/product-use-case-es-2026-11-20.md) for more detail. The public Site is at version **536** as of 13 December 2026. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
+Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [product use case](docs/product-use-case-es-2026-11-20.md) for more detail. The public Site is at version **537** as of 13 December 2026. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
+
+## Technical terms, in plain language
+
+- **EVM:** networks that run software compatible with Ethereum.
+- **API:** a way for one application to request information or an action from another.
+- **SDK:** a set of ready-to-use tools that helps developers connect an application to a service.
+- **Payment reconciliation:** checking whether the public payment record matches the order.
 
 ## Repository map
 
 - `src/` — smart-contract proposals and examples for practice networks.
-- `sdk/` — payment-intent and receipt-verification tools.
-- `server/` — merchant API, storage adapters and fulfillment workflows.
+- `sdk/` — tools that help another application create a payment request and check its public payment record.
+- `server/` — the merchant payment service (API), order storage and delivery workflow.
 - `products/merchant-toolkit/` — merchant checkout, command-line tools and payment connectors.
 - `wallet-pwa/` — experimental browser wallet interface for practice networks.
 - `script/`, `scripts/` — deployment preparation, readiness checks and supporting tools.

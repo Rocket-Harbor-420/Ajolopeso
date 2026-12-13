@@ -52,7 +52,7 @@ El contrato candidato del repositorio permite configurar un suministro y algunas
 
 ## Descentralización y revisión comunitaria
 
-Ajolopeso publicará las direcciones del contrato y las transacciones en la red elegida para que cualquier persona pueda consultarlas. No se exige una auditoría externa como requisito de despliegue. La revisión abierta puede empezar después de que el contrato se publique y continuar durante su operación; no equivale a una certificación ni garantiza ausencia de errores, disponibilidad o valor de mercado.
+Ajolopeso publicará la dirección del contrato y las transacciones en la red elegida para que cualquier persona pueda consultarlas. La comunidad podrá seguir la actividad, compartir observaciones y proponer mejoras después del despliegue.
 
 Antes de activar una función con fondos reales, Ajolopeso identificará públicamente la versión del código, la red, los parámetros, las direcciones y los permisos de administración. También preparará monitoreo, pausa, contingencia y recuperación del operador.
 

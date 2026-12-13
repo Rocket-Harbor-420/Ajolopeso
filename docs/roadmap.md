@@ -44,7 +44,7 @@ Habilitar primero el flujo y los límites aprobados. Observar cada operación, c
 
 ### 7. Mantener revisión pública y mejoras
 
-El código y las transacciones públicas pueden ser revisados por la comunidad después del despliegue. La revisión comunitaria acompaña el desarrollo abierto; no es una certificación ni una garantía. Publicar cambios, incidencias, respuestas y mejoras para que cualquier persona pueda seguir el proyecto.
+El código publicado y las transacciones de la red estarán disponibles para que la comunidad pueda seguir el proyecto y compartir observaciones. Publicar cambios, incidencias, respuestas y mejoras permite que cualquier persona siga su evolución.
 
 ## Criterios para considerar operativa la primera salida
 
@@ -56,7 +56,7 @@ El código y las transacciones públicas pueden ser revisados por la comunidad d
 
 ## Comunicación
 
-Explicar primero el beneficio: el comercio puede comprobar si el pago recibido corresponde al pedido. Después describir cómo funciona, qué red usa y qué límites tiene. Usar términos cotidianos —por ejemplo, “cartera digital” y “comprobante en la red”— y añadir el nombre técnico entre paréntesis cuando ayude a quien desarrolla. Separar con claridad lo disponible, lo propuesto y lo futuro.
+Explicar primero el beneficio: el comercio puede comprobar si el pago recibido corresponde al pedido. Después describir cómo funciona, qué red usa y qué límites tiene. Usar términos cotidianos —por ejemplo, “cartera digital” y “comprobante público del pago”— y añadir el nombre técnico entre paréntesis cuando ayude a quien desarrolla. Separar con claridad lo disponible, lo propuesto y lo futuro.
 
 No afirmar que AJOP tiene precio, respaldo, paridad, recompra, rendimiento o liquidez garantizados. No atribuir ventas, usuarios, socios, ingresos ni adopción sin evidencia verificable.
 
