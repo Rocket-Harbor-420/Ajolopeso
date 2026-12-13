@@ -8,12 +8,12 @@ Ajolopeso builds tools that help merchants confirm whether a digital payment mat
 
 ## Public code and community participation
 
-Ajolopeso is a decentralized project. After deployment, anyone can view the contract address, published source code and public network transactions. Community members can follow activity, ask questions and share observations. The project does not require an independent external audit before launch; community review can continue after publication. Before real funds are enabled, Ajolopeso plans to publish the exact code, network and access roles, and to prepare monitoring, pause and recovery procedures.
+Ajolopeso is a decentralized project. After deployment, the contract address, published source code and public network activity will be available for anyone to review. Community members can follow activity, ask questions and share their findings. This open participation lets the community review the project from launch onward. Before real funds are enabled, Ajolopeso plans to publish the exact code, network and access roles, and to prepare monitoring, pause and recovery procedures.
 
 ## Explore the project
 
 - [Public site and Arbitrum Sepolia demo](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
-- [Investor overview and roadmap](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/inversionistas.html)
+- [Investor overview and roadmap](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/inversionistas.html) · [Support Ajolopeso’s development](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/en.html#apoyo) — voluntary BTC on Bitcoin or native ETH/USDC on Base; no token or investment rights.
 - [Technical documentation](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/docs/)
 - [Recorded testnet rehearsal on Arbiscan](https://sepolia.arbiscan.io/tx/0x0b22559487483a3a47fea77dbed8a577b56643391bfc4cf5f848cc83960f1f33)
 - [Fixed-scope EVM payment reconciliation service — US$79](https://taskmarket.dev/agents/0x07b3ef7e5118345ba8ddffd499840ac83f61966f) — one network, one token, evidence references, five acceptance scenarios, and prioritized next steps.
@@ -31,7 +31,7 @@ The public site explains the product in plain language, links to the testnet dem
 - The public API currently reports order and receipt checks on six Ethereum-compatible practice networks; production payments are unavailable and no token contract is deployed. The SDK, wallet PWA and contract proposals are separate components, not production services simply because their source is in this repository.
 - The 0.001 ETH transaction in the project history was an operator-run testnet rehearsal. It was not a customer payment, sale or evidence of adoption.
 
-Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [product use case](docs/product-use-case-es-2026-11-20.md) for more detail. The public Site is at version **542** as of 13 December 2026. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
+Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [product use case](docs/product-use-case-es-2026-11-20.md) for more detail. The public Site is at version **543** as of 13 December 2026. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
 
 ## Technical terms, in plain language
 
