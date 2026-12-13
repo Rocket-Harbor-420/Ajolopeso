@@ -17,5 +17,7 @@ dist/
 *.tar
 *.tar.gz
 *.zip
+/deploy/secrets/
+/deploy/backups/
 .DS_Store
 Thumbs.db

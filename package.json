@@ -30,6 +30,7 @@
     "webhooks:register": "node server/register-webhook.js",
     "webhooks:worker": "node server/webhook-worker.js",
     "test:server": "node --test server/*.test.js",
+    "test:runtime-secret-files": "node --test server/runtime-secret-files.test.js",
     "test:checkout": "node --test products/merchant-toolkit/checkout/*.test.js",
     "test:merchant-connector": "node --test products/merchant-toolkit/connectors/*.test.mjs",
     "test:fulfillment-rehearsal": "node scripts/rehearse-reference-store-fulfillment.mjs && node scripts/rehearse-merchant-fulfillment-integration.mjs",

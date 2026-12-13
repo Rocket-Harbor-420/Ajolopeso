@@ -1,5 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
+import { loadRuntimeSecretFiles } from "./runtime-secret-files.js";
+
+await loadRuntimeSecretFiles();
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 const pool = new Pool({

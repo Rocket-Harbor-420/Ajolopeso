@@ -1,0 +1,90 @@
+name: ajolopeso-merchant-api
+
+services:
+  migrate:
+    build:
+      context: ..
+      dockerfile: Dockerfile.api
+    image: ajolopeso-merchant-api:local
+    command: ["node", "server/migrate.js"]
+    restart: "no"
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url
+      PG_SSL: verify
+      PG_POOL_SIZE: "1"
+    secrets:
+      - database_url
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile.api
+    image: ajolopeso-merchant-api:local
+    init: true
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8787"
+      DATABASE_URL_FILE: /run/secrets/database_url
+      CUSTOMER_TOKEN_HMAC_SECRET_FILE: /run/secrets/customer_token_hmac_secret
+      OPERATIONS_BEARER_TOKEN_FILE: /run/secrets/operations_bearer_token
+      BASE_MAINNET_RPC_URL_FILE: /run/secrets/base_mainnet_rpc_url
+      BASE_MAINNET_RPC_FALLBACK_URL_FILE: /run/secrets/base_mainnet_rpc_fallback_url
+      PAYMENT_MODE: production
+      PRODUCTION_PAYMENTS_ENABLED: ${PRODUCTION_PAYMENTS_ENABLED:-false}
+      PAYMENTS_PAUSED: "true"
+      MIN_CONFIRMATIONS: ${MIN_CONFIRMATIONS:-12}
+      PG_SSL: verify
+      PG_POOL_SIZE: ${PG_POOL_SIZE:-10}
+    secrets:
+      - database_url
+      - customer_token_hmac_secret
+      - operations_bearer_token
+      - base_mainnet_rpc_url
+      - base_mainnet_rpc_fallback_url
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8787}:8787"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:8787/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+secrets:
+  database_url:
+    file: ./secrets/database_url
+  customer_token_hmac_secret:
+    file: ./secrets/customer_token_hmac_secret
+  operations_bearer_token:
+    file: ./secrets/operations_bearer_token
+  base_mainnet_rpc_url:
+    file: ./secrets/base_mainnet_rpc_url
+  base_mainnet_rpc_fallback_url:
+    file: ./secrets/base_mainnet_rpc_fallback_url

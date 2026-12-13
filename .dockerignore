@@ -22,6 +22,7 @@ server/*.test.js
 server/**/*.test.js
 products
 wallet-pwa
+deploy
 sdk
 !sdk
 sdk/*
