@@ -12,6 +12,7 @@ on:
       - 'sdk/**'
       - 'server/**'
       - 'products/merchant-toolkit/**'
+      - 'deploy/**'
   push:
     branches: [main]
     paths:
@@ -24,6 +25,7 @@ on:
       - 'sdk/**'
       - 'server/**'
       - 'products/merchant-toolkit/**'
+      - 'deploy/**'
   workflow_dispatch:
 
 permissions:
@@ -54,6 +56,16 @@ jobs:
           npm run test:checkout
           npm run test:merchant-connector
           npm run test:merchant-cli
+
+      - name: Validate production Compose template without deploying
+        run: |
+          mkdir -p deploy/secrets
+          for secret in database_url customer_token_hmac_secret operations_bearer_token base_mainnet_rpc_url base_mainnet_rpc_fallback_url; do
+            printf 'ci-only-placeholder\n' > "deploy/secrets/$secret"
+          done
+          PRODUCTION_PAYMENTS_ENABLED=true docker compose -f deploy/compose.production.yml config --quiet
+          rm deploy/secrets/database_url deploy/secrets/customer_token_hmac_secret deploy/secrets/operations_bearer_token deploy/secrets/base_mainnet_rpc_url deploy/secrets/base_mainnet_rpc_fallback_url
+          rmdir deploy/secrets
 
       - name: Build API image
         run: docker build --pull -f Dockerfile.api -t ajolopeso-api:ci .

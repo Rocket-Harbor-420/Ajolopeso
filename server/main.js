@@ -4,6 +4,9 @@ import { createMerchantApi } from "./merchant-api.js";
 import { createPostgresStore } from "./postgres-store.js";
 import { resolvePaymentRuntimeConfig } from "./payment-runtime-config.js";
 import { createHttpMetrics, metricsResponse } from "./metrics.js";
+import { loadRuntimeSecretFiles } from "./runtime-secret-files.js";
+
+await loadRuntimeSecretFiles();
 
 const required = ["DATABASE_URL", "CUSTOMER_TOKEN_HMAC_SECRET"];
 for (const name of required) {
