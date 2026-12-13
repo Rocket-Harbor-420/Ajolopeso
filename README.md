@@ -26,7 +26,7 @@ The site explains the product in plain language, links to the public testnet dem
 - The SDK, wallet PWA, and contract prototypes remain experimental. Their presence in this repository does not mean they are connected to a production payment service.
 - The 0.001 ETH transaction recorded in the project history was an operator-run testnet rehearsal. It was not a customer payment, sale, or evidence of adoption.
 
-Read the dated [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), and [product use case](docs/product-use-case-es-2026-11-20.md) for technical details. The public Site is at version **526**. Its front end and Worker are hosted separately from this repository; this README does not deploy contracts or the merchant API.
+Read the dated [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), and [product use case](docs/product-use-case-es-2026-11-20.md) for technical details. The public Site is at version **527**. Its front end and Worker are hosted separately from this repository; this README does not deploy contracts or the merchant API.
 
 ## Repository map
 
