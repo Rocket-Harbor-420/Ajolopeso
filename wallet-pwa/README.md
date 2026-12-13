@@ -4,7 +4,7 @@ Standalone, local-first wallet prototype for **Arbitrum Sepolia only**. It gener
 
 The wallet and merchant SDK are separate origins when deployed. The wallet page has a restrictive Content Security Policy, no third-party scripts, no analytics, and only connects to the public Arbitrum Sepolia RPC. The wallet never submits an unencrypted key or phrase. A signed transaction is sent to the RPC and is public on-chain.
 
-This is not audited wallet software. It must not be used for mainnet or funds with value. Ajolopeso has no deployed test token yet, so its ERC-20 support is generic and requires an existing Arbitrum Sepolia test-token contract. Offline mode can unlock the local vault and show the address, but cannot check balances or send/settle payments. A forgotten vault password can only be recovered from the exported phrase/private key.
+Ajolopeso does not require an external audit as a deployment prerequisite: deployed code and transactions are public for anyone to inspect, and community review can follow. This wallet remains a testnet prototype; it has not been prepared or declared for production use with valuable assets. This does not claim that the prototype has received an independent audit. Ajolopeso has no deployed test token yet, so its ERC-20 support is generic and requires an existing Arbitrum Sepolia test-token contract. Offline mode can unlock the local vault and show the address, but cannot check balances or send/settle payments. A forgotten vault password can only be recovered from the exported phrase/private key.
 
 ## Build
 
