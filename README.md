@@ -8,7 +8,7 @@ Ajolopeso builds tools that help merchants confirm whether a digital payment mat
 
 ## Public code and community participation
 
-Ajolopeso is a decentralized project. After deployment, the contract address, published source code and public network activity will be available for anyone to review. Community members can follow activity, ask questions and share their findings. This open participation lets the community review the project from launch onward. Ajolopeso does not make a paid external audit a deployment prerequisite. Once deployed, anyone can inspect the source code and public transactions and share findings. Community review is open participation, not certification or a guarantee. Before real funds are enabled, Ajolopeso plans to publish the exact code, network and access roles, and to prepare monitoring, pause and recovery procedures.
+Ajolopeso is decentralized: after deployment, anyone can inspect the published contract (the program that applies the token rules) and public transactions, follow activity, and share findings with the community. The community can review the project from launch onward. Before enabling real funds, Ajolopeso plans to publish the exact code, network and permissions, and prepare payment monitoring, pause and recovery procedures. Community review is open participation, not a certification or a guarantee.
 
 ## Explore the project
 
