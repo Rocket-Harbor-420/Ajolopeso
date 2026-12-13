@@ -4,7 +4,7 @@
 
 Created by [José Roberto de la Vega Arvizu](https://presencia-online-jr-google.chatgpt.site/autor/jose-roberto-de-la-vega-arvizu/).
 
-Ajolopeso builds tools that help merchants confirm whether a digital payment matches an order. The software checks the payment network, currency, receiving address, amount and confirmation status. An Ethereum-compatible (EVM) network can run the same kinds of software as Ethereum.
+Ajolopeso builds tools that help merchants confirm whether a digital payment matches an order. The software checks the payment network, currency, receiving address, amount and confirmation status. An Ethereum-compatible network (EVM) can run many of the same applications as Ethereum.
 
 ## Open code and community review
 
@@ -31,7 +31,7 @@ The public site explains the product in plain language, links to the testnet dem
 - The public API still reports testnet-only payments and no deployed token contract. The SDK, wallet PWA and contract proposals are not production services simply because their source is in this repository.
 - The 0.001 ETH transaction in the project history was an operator-run testnet rehearsal. It was not a customer payment, sale or evidence of adoption.
 
-Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [product use case](docs/product-use-case-es-2026-11-20.md) for more detail. The public Site is at version **531**. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
+Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [product use case](docs/product-use-case-es-2026-11-20.md) for more detail. The public Site is at version **533** as of 13 December 2026. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
 
 ## Repository map
 
