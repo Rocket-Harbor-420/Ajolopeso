@@ -1,12 +1,16 @@
-name: Base USDC invoice router tests
+name: Base USDC and AJOP milestone tests
 
 on:
   push:
     branches: [main]
     paths:
       - 'src/payments/**'
+      - 'src/sales/**'
+      - 'src/vesting/**'
       - 'script/DeployBaseUsdcInvoiceRouterProduction.s.sol'
       - 'test/BaseUsdcInvoiceRouter.t.sol'
+      - 'test/BaseUsdcAjopSale.t.sol'
+      - 'test/AjopSaleMilestoneVault.t.sol'
       - 'scripts/*base-usdc-invoice-router*'
       - 'foundry.toml'
       - 'package.json'
@@ -34,7 +38,10 @@ jobs:
       - name: Run local contract tests
         env:
           ARBITRUM_SEPOLIA_RPC_URL: http://127.0.0.1:8545
-        run: forge test --match-path test/BaseUsdcInvoiceRouter.t.sol -vv
+        run: |
+          forge test --match-path test/BaseUsdcInvoiceRouter.t.sol -vv
+          forge test --match-path test/BaseUsdcAjopSale.t.sol -vv
+          forge test --match-path test/AjopSaleMilestoneVault.t.sol -vv
       - name: Check router build and deployment tools
         run: |
           npm run test:payment-router-runtime
