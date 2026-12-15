@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/wrangler.json",
+  "name": "ajolopeso-merchant-api",
+  "main": "./merchant-api-worker.mjs",
+  "compatibility_date": "2026-12-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "observability": {
+    "enabled": true
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "<CREATE_HYPERDRIVE_CONFIGURATION_BEFORE_DEPLOYMENT>"
+    }
+  ],
+  "vars": {
+    "PAYMENT_MODE": "testnet",
+    "PAYMENTS_PAUSED": "true",
+    "MIN_CONFIRMATIONS": "2"
+  }
+}
