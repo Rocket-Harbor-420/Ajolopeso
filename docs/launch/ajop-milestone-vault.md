@@ -27,8 +27,9 @@ supply blocks release.
 - Verify the exact token and sale bytecode and addresses before linking the
   vault. Deploy the sale with a future opening time, deploy and fund the
   vault, fund sale inventory, and verify all balances and roles before opening.
-  The existing token proposal and its separate deployment script do not
-  perform this complete sequence.
+  The launch factory described in [the launch guide](ajop-launch-factory.md)
+  creates and funds the token, sale and vault atomically when called with
+  approved parameters.
 
 There is no administrative withdrawal or beneficiary change in the vault.
 Tokens sent to it accidentally can remain locked. No contract or sale is

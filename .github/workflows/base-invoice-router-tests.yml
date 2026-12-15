@@ -1,4 +1,4 @@
-name: Base USDC and AJOP milestone tests
+name: Base USDC and AJOP launch tests
 
 on:
   push:
@@ -7,10 +7,16 @@ on:
       - 'src/payments/**'
       - 'src/sales/**'
       - 'src/vesting/**'
+      - 'src/tokens/**'
+      - 'src/launch/**'
       - 'script/DeployBaseUsdcInvoiceRouterProduction.s.sol'
       - 'test/BaseUsdcInvoiceRouter.t.sol'
       - 'test/BaseUsdcAjopSale.t.sol'
       - 'test/AjopSaleMilestoneVault.t.sol'
+      - 'test/AjolopesoFixedSupply.t.sol'
+      - 'test/AjopLaunchFactory.t.sol'
+      - 'scripts/compile-ajop-launch.mjs'
+      - 'scripts/prepare-ajop-launch*'
       - 'scripts/*base-usdc-invoice-router*'
       - 'foundry.toml'
       - 'package.json'
@@ -42,7 +48,10 @@ jobs:
           forge test --match-path test/BaseUsdcInvoiceRouter.t.sol -vv
           forge test --match-path test/BaseUsdcAjopSale.t.sol -vv
           forge test --match-path test/AjopSaleMilestoneVault.t.sol -vv
+          forge test --match-path test/AjolopesoFixedSupply.t.sol -vv
+          forge test --match-path test/AjopLaunchFactory.t.sol -vv
       - name: Check router build and deployment tools
         run: |
           npm run test:payment-router-runtime
           npm run test:payment-router-estimator
+          npm run test:ajop-launch

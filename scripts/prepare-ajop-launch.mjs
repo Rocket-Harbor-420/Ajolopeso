@@ -1,0 +1,94 @@
+import fs from "node:fs";
+import { pathToFileURL } from "node:url";
+import { encodeDeployData, encodeFunctionData, getAddress, zeroAddress } from "viem";
+
+function keys(value, expected, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).some((key) => !expected.includes(key))) {
+    throw new Error("Invalid fields in " + label + ".");
+  }
+}
+
+function address(value, label) {
+  if (typeof value !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(value)) throw new Error("Invalid " + label + ".");
+  const result = getAddress(value);
+  if (result === zeroAddress) throw new Error("Zero " + label + ".");
+  return result;
+}
+
+function uint(value, bits, label) {
+  if (typeof value !== "string" || !/^(0|[1-9][0-9]*)$/.test(value)) throw new Error("Invalid " + label + ".");
+  const number = BigInt(value);
+  if (number === 0n || number >= (1n << BigInt(bits))) throw new Error("Out-of-range " + label + ".");
+  return number;
+}
+
+/** Prepare public transaction data only. No signing, RPC or broadcast occurs. */
+export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floor(Date.now() / 1000))) {
+  keys(input, ["operator", "factoryAddress", "launch"], "input");
+  const operator = address(input.operator, "operator");
+  const factoryAddress = input.factoryAddress == null ? null : address(input.factoryAddress, "factoryAddress");
+  const c = input.launch;
+  keys(c, ["supply", "developer", "developerShareBps", "treasury", "saleOwner", "unsoldRecipient",
+    "saleStartsAt", "saleEndsAt", "tierCaps", "ajopPerUsdc", "milestoneThresholds",
+    "milestoneBeneficiaries", "otherAllocations"], "launch");
+  const supply = uint(c.supply, 256, "supply");
+  if (supply % 10000n !== 0n || !Number.isInteger(c.developerShareBps) ||
+      c.developerShareBps < 1 || c.developerShareBps > 9999) throw new Error("Invalid supply or developer share.");
+  const developer = address(c.developer, "developer");
+  const treasury = address(c.treasury, "treasury");
+  const saleOwner = address(c.saleOwner, "saleOwner");
+  const unsoldRecipient = address(c.unsoldRecipient, "unsoldRecipient");
+  const saleStartsAt = uint(c.saleStartsAt, 64, "saleStartsAt");
+  const saleEndsAt = uint(c.saleEndsAt, 64, "saleEndsAt");
+  if (saleStartsAt <= nowSeconds || saleEndsAt <= saleStartsAt) throw new Error("Invalid sale window.");
+  if (!Array.isArray(c.tierCaps) || c.tierCaps.length < 1 || c.tierCaps.length > 8 ||
+      !Array.isArray(c.ajopPerUsdc) || c.ajopPerUsdc.length !== c.tierCaps.length) throw new Error("Invalid tiers.");
+  const tierCaps = c.tierCaps.map((v) => uint(v, 256, "tier cap"));
+  const ajopPerUsdc = c.ajopPerUsdc.map((v) => uint(v, 256, "tier rate"));
+  if (ajopPerUsdc.some((v) => v > ((1n << 256n) - 1n) / (10n ** 18n))) throw new Error("Tier rate is too large.");
+  const inventory = tierCaps.reduce((sum, v) => sum + v, 0n);
+  if (!Array.isArray(c.milestoneThresholds) || c.milestoneThresholds.length !== 3 ||
+      !Array.isArray(c.milestoneBeneficiaries) || c.milestoneBeneficiaries.length !== 3) throw new Error("Three milestones are required.");
+  const milestoneThresholds = c.milestoneThresholds.map((v) => uint(v, 256, "milestone"));
+  if (milestoneThresholds.some((v, i) => v > inventory || (i > 0 && v <= milestoneThresholds[i - 1]))) {
+    throw new Error("Milestones must increase and fit the sale inventory.");
+  }
+  const milestoneBeneficiaries = c.milestoneBeneficiaries.map((v) => address(v, "milestone beneficiary"));
+  if (!Array.isArray(c.otherAllocations) || c.otherAllocations.length > 16) throw new Error("Invalid allocations.");
+  const seen = new Set([developer.toLowerCase()]);
+  const otherAllocations = c.otherAllocations.map((item) => {
+    keys(item, ["recipient", "amount"], "allocation");
+    const recipient = address(item.recipient, "allocation recipient");
+    if (seen.has(recipient.toLowerCase())) throw new Error("Duplicate allocation recipient.");
+    seen.add(recipient.toLowerCase());
+    return { recipient, amount: uint(item.amount, 256, "allocation amount") };
+  });
+  const allocated = supply / 10000n * BigInt(c.developerShareBps) + supply / 10n * 3n +
+    inventory + otherAllocations.reduce((sum, item) => sum + item.amount, 0n);
+  if (allocated !== supply) throw new Error("Allocations must equal the full supply.");
+  const launch = { supply, developer, developerShareBps: c.developerShareBps, treasury, saleOwner,
+    unsoldRecipient, saleStartsAt, saleEndsAt, tierCaps, ajopPerUsdc, milestoneThresholds,
+    milestoneBeneficiaries, otherAllocations };
+  const bytecode = "0x" + artifact.contract.evm.bytecode.object;
+  const deploymentData = encodeDeployData({ abi: artifact.contract.abi, bytecode, args: [operator] });
+  const launchData = encodeFunctionData({ abi: artifact.contract.abi, functionName: "launch", args: [launch] });
+  return {
+    chainId: 8453, operator, factoryAddress, compiler: artifact.compiler,
+    factoryDeployment: { data: deploymentData, value: "0x0" },
+    launchCall: { to: factoryAddress, data: launchData, value: "0x0" },
+    signed: false, broadcast: false,
+  };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    if (!process.argv[2]) throw new Error("Provide the path to the public launch configuration JSON.");
+    const input = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+    const artifact = JSON.parse(fs.readFileSync("out-solcjs/ajop-launch/AjopLaunchFactory.json", "utf8"));
+    process.stdout.write(JSON.stringify(prepareAjopLaunch(input, artifact), null, 2) + "\n");
+  } catch (error) {
+    process.stderr.write(String(error.message || "Preparation failed.") + "\n");
+    process.exitCode = 1;
+  }
+}

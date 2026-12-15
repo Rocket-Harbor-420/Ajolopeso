@@ -1,0 +1,91 @@
+# AJOP launch factory
+
+The Base launch factory creates a fixed-supply AJOP token, a native-USDC sale
+and a milestone vault in one transaction. The factory accepts one successful
+launch from its immutable operator. A failed launch reverts the entire
+transaction. The factory transfers sale inventory and the 30% milestone
+allocation before returning. The developer share is placed in its vesting
+contract at mint.
+
+## Decisions and inputs
+
+The operator must supply the exact total supply, developer share and address,
+sale treasury and owner, unsold inventory recipient, sale window, tier amounts
+and rates, three milestone thresholds and beneficiaries, and all remaining
+allocations. No economic values are selected by the factory. Supply must be
+divisible by 10,000 base units. The sum of the developer share, 30% vault,
+sale inventory and remaining allocations must equal the full supply.
+
+AJOP uses 18 decimals. Supply, tier caps, thresholds and allocation amounts
+are decimal strings in base units. Tier rates are whole AJOP per USDC.
+Sale times are Unix seconds. The developer vesting has a one-year cliff and
+three-year total duration. At the cliff one third has vested, with the
+remainder vesting linearly until the end of year three.
+
+The sale counts completed on-chain purchases in `totalSold`. External
+refunds and purchases funded by the project are not identified or deducted.
+Confirm that this definition and the milestone denominator match the
+operator's intended policy before using the factory. The sale transfers USDC
+directly to its fixed treasury and does not implement refunds.
+
+## Prepare public transaction data
+
+Install dependencies and run `npm run compile:ajop-launch`. This writes the
+factory artifact under `out-solcjs/ajop-launch/` and checks EVM bytecode size
+limits. Create a local JSON file with the following fields. Replace every
+placeholder with approved public values. The empty arrays and nulls are
+deliberately invalid.
+
+```json
+{
+  "operator": null,
+  "factoryAddress": null,
+  "launch": {
+    "supply": null,
+    "developer": null,
+    "developerShareBps": null,
+    "treasury": null,
+    "saleOwner": null,
+    "unsoldRecipient": null,
+    "saleStartsAt": null,
+    "saleEndsAt": null,
+    "tierCaps": [],
+    "ajopPerUsdc": [],
+    "milestoneThresholds": [],
+    "milestoneBeneficiaries": [],
+    "otherAllocations": []
+  }
+}
+```
+
+Each entry in `otherAllocations` has a public `recipient` and an `amount`.
+Run `node scripts/prepare-ajop-launch.mjs path/to/public-launch.json`.
+The output contains unsigned factory creation data and unsigned launch
+calldata. No RPC, key, signature or broadcast is used. The launch target
+remains null until a factory address is supplied. Treat the output as
+transaction data and check it against the approved configuration before
+signing.
+
+## Deployment sequence
+
+1. Verify Base chain ID 8453, the operator address, all allocations and the
+   exact compiled artifact. Confirm the operator can recover control of the
+   operator, sale owner and treasury addresses.
+2. Estimate the factory deployment and launch transaction costs with the
+   approved configuration. Obtain the operator's authorization for the
+   actual transactions and fees.
+3. Deploy the factory with the operator address as constructor argument.
+   Verify its code and immutable operator on Base. Put the confirmed
+   factory address in the public configuration and prepare the launch call
+   again.
+4. Submit the launch call from the operator. Verify the receipt and
+   `LaunchCreated` event, token supply, developer vesting, sale inventory,
+   vault balance, beneficiaries and thresholds. The sale opens only at
+   the configured future time.
+5. Observe the sale and reconcile actual treasury receipts. A published
+   factory or a successful test does not establish a live sale.
+
+The factory has no recovery function for tokens sent to it outside the
+launch. The vault has no beneficiary-change or administrative withdrawal
+function. Choose recoverable destination addresses carefully. The public CI
+tests use local test assets and never broadcast transactions.
