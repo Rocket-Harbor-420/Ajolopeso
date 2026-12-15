@@ -61,7 +61,7 @@ export async function createWooCheckout({ wooOrderId, config, pool }) {
   const amountAtomic = validatePending(order, config);
   const site = wooOrigin(config.wooOrigin).origin;
   const key = "woo:" + config.storeId + ":" + wooOrderId;
-  if (!/^[A-Za-z0-9_-]{8,64}$/.test(config.storeId)) throw new Error("Invalid store ID.");
+  if (!/^[A-Za-z0-9_-]{12,64}$/.test(config.storeId)) throw new Error("Invalid store ID.");
   const checkout = await createAjolopesoCheckout({
     apiOrigin: config.apiOrigin,
     merchantApiKey: config.merchantApiKey,

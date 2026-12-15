@@ -22,7 +22,7 @@ test("merchant mapping, signed payment and recovery use PostgreSQL", async () =>
   const config = {
     wooOrigin: "https://shop.example", wooKey: "key", wooSecret: "secret",
     apiOrigin: "https://api.example", checkoutOrigin: "https://checkout.example",
-    merchantApiKey: "k".repeat(32), storeId: "store_123", quote: "USD_USDC_1_TO_1",
+    merchantApiKey: "k".repeat(32), storeId: "store_12345678", quote: "USD_USDC_1_TO_1",
     async fetchImpl(url, init) {
       if (url.hostname === "api.example") return Response.json({
         id: orderId, customerToken: "t".repeat(32), amountAtomic: "12500000",

@@ -13,7 +13,7 @@ buyer checkout token in logs.
 2. Configure an HTTPS WooCommerce origin and REST API credentials with the
    required order permissions. See the [WooCommerce authentication guide](https://developer.woocommerce.com/docs/apis/rest-api/authentication/).
 3. Configure the Ajolopeso API origin, checkout origin and merchant API key on
-   the server. Provide a unique stable `storeId` of 8–64 safe characters.
+   the server. Provide a unique stable `storeId` of 12–64 safe characters.
 4. This version supports USD orders only. Set `quote` to
    `USD_USDC_1_TO_1` only when the merchant has explicitly agreed to that
    conversion. Other currencies need a separate approved quote mechanism.
