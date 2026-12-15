@@ -175,10 +175,13 @@ try {
     headers: { authorization: `Bearer ${order.customerToken}`, "content-type": "application/json" },
     body: JSON.stringify({ transactionHash: txHash }),
   }));
-  const getGrant = () => api(new Request(`https://api.example/v1/merchant/orders/${order.id}/fulfillment-grant`, {
+  const getGrant = (method = "POST") => api(new Request(`https://api.example/v1/merchant/orders/${order.id}/fulfillment-grant`, {
+    method,
     headers: { authorization: `Bearer ${apiKey}` },
   }));
 
+  const wrongMethod = await getGrant("GET");
+  assert.equal(wrongMethod.status, 405, "fulfillment grants are created with POST only");
   const earlyGrant = await getGrant();
   assert.equal(earlyGrant.status, 409, "an unpaid order must not receive a fulfillment grant");
   const pending = await payment();

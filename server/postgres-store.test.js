@@ -240,6 +240,19 @@ test("PostgreSQL cancellation is conditional, idempotent, and refuses submitted 
       payer: "0x3333333333333333333333333333333333333333",
     }), true);
     assert.equal((await store.getOrder(finalityWaitId)).status, "confirmed");
+    {
+    const refundId = "a0b4a674-dbc1-4c31-a017-1e68c682e42d";
+    const refund = await store.createMerchantRefundIntent({
+      id: refundId, merchantId, orderId: finalityWaitId, amountAtomic: "10",
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    assert.equal(refund.ok, true);
+    const storedRefund = await store.getMerchantRefund({ merchantId, refundId });
+    assert.equal(storedRefund.merchantPaymentAddress, recipient);
+    assert.equal(storedRefund.recipient, "0x3333333333333333333333333333333333333333");
+    assert.equal(await store.getMerchantRefund({ merchantId: "another-merchant", refundId }), null);
+    }
+
 
     const endpointId = "a0b4a674-dbc1-4c31-a017-1e68c682e42d";
     await db.query(

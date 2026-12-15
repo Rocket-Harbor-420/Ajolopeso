@@ -40,7 +40,9 @@
     "test:fulfillment-rehearsal": "node scripts/rehearse-reference-store-fulfillment.mjs && node scripts/rehearse-merchant-fulfillment-integration.mjs",
     "merchant:cli": "node products/merchant-toolkit/cli/ajopeso.mjs",
     "test:merchant-cli": "node --test products/merchant-toolkit/cli/*.test.mjs",
-    "test:sdk": "npm --prefix sdk test"
+    "test:sdk": "npm --prefix sdk test",
+    "test:merchant-dashboard": "node --test products/merchant-toolkit/dashboard/*.test.mjs",
+    "test:cloudflare-adapter": "node --test cloudflare/merchant-api-worker.test.mjs scripts/verify-hyperdrive-fresh.test.mjs"
   },
   "dependencies": {
     "pg": "8.23.1",
