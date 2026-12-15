@@ -1,3 +1,4 @@
+import { amountToAtomic, amountToDisplay, startOfNextUtcDay, startOfUtcDay } from "./format.js";
 const config = window.AJOLOPESO_DASHBOARD_CONFIG || {};
 const apiBaseUrl = String(config.apiBaseUrl || location.origin).replace(/\/$/, "");
 const checkoutBaseUrl = String(config.checkoutBaseUrl || "");
@@ -24,16 +25,6 @@ async function request(path, options = {}) {
   const body = response.headers.get("content-type")?.includes("json") ? await response.json() : await response.text();
   if (!response.ok) throw new Error(body?.error || `La solicitud falló (${response.status}).`);
   return body;
-}
-
-function amountToAtomic(display, decimals) {
-  const value = display.trim();
-  if (!/^\d+(?:\.\d+)?$/.test(value)) throw new Error("Escribe un importe decimal válido.");
-  const [whole, fraction = ""] = value.split(".");
-  if (fraction.length > decimals) throw new Error(`Este activo admite hasta ${decimals} decimales.`);
-  const atomic = BigInt(whole) * (10n ** BigInt(decimals)) + BigInt(fraction.padEnd(decimals, "0") || "0");
-  if (atomic <= 0n) throw new Error("El importe debe ser mayor que cero.");
-  return atomic.toString();
 }
 
 function checkoutLink(order) {
@@ -402,25 +393,6 @@ async function loadAccessKeys() {
     document.querySelector("#access-key-next").disabled = nextOffset === null;
     message("#access-key-message", `${accessKeys.length} clave(s) en esta página.`);
   } catch (error) { list.replaceChildren(element("p", error.message, "notice error")); }
-}
-
-function startOfUtcDay(value) {
-  return value ? `${value}T00:00:00.000Z` : "";
-}
-
-function startOfNextUtcDay(value) {
-  if (!value) return "";
-  const date = new Date(`${value}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + 1);
-  return date.toISOString();
-}
-
-function amountToDisplay(amountAtomic, decimals) {
-  const amount = BigInt(amountAtomic);
-  const divisor = 10n ** BigInt(decimals);
-  const whole = amount / divisor;
-  const fraction = (amount % divisor).toString().padStart(decimals, "0").replace(/0+$/, "");
-  return fraction ? `${whole}.${fraction}` : whole.toString();
 }
 
 async function showDashboard() {

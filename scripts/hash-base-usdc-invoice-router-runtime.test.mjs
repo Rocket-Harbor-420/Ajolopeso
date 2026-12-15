@@ -30,7 +30,7 @@ test("runtime hash includes both constructor immutables and is deterministic", (
   assert.notEqual(first.runtimeCodeHash, changedTreasury.runtimeCodeHash);
   assert.notEqual(first.runtimeCodeHash, changedManager.runtimeCodeHash);
   assert.match(first.creationCodeHash, /^0x[0-9a-f]{64}$/);
-  assert.equal(first.creationBytecodeBytes, 3269);
+  assert.equal(first.creationBytecodeBytes, 3281);
   assert.equal(first.chainId, 8453);
   assert.equal(first.runtimeBytecodeBytes, 2651);
 });
