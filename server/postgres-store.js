@@ -435,13 +435,17 @@ export function createPostgresStore(pool) {
 
     async getMerchantRefund({ merchantId, refundId }) {
       const result = await pool.query(
-        `SELECT r.*, o.payer_address
+        `SELECT r.*, o.payer_address, o.recipient AS merchant_payment_address
            FROM ajolopeso.merchant_refunds r
            JOIN ajolopeso.orders o ON o.id = r.order_id
           WHERE r.id = $1 AND r.merchant_id = $2`,
         [refundId, merchantId],
       );
-      return result.rows[0] ? { ...mapMerchantRefund(result.rows[0]), payerAddress: result.rows[0].payer_address } : null;
+      return result.rows[0] ? {
+        ...mapMerchantRefund(result.rows[0]),
+        payerAddress: result.rows[0].payer_address,
+        merchantPaymentAddress: result.rows[0].merchant_payment_address,
+      } : null;
     },
 
     async cancelMerchantRefundIntent({ merchantId, refundId }) {

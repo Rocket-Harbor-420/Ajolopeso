@@ -60,16 +60,56 @@ export async function verifyMerchantRefund({
   const token = address(refund.tokenAddress, "refund_token");
   if (!isTokenAllowedForNetwork(token, network)) throw new Error("refund_token_not_allowlisted");
   const recipient = address(refund.recipient, "refund_recipient");
+  // The original order's recipient is the merchant wallet that received the
+  // payment. An unrelated transfer to the payer must not close a refund.
+  const expectedSender = address(refund.merchantPaymentAddress, "refund_merchant_payment_address");
   const amount = BigInt(refund.amountAtomic);
   if (amount <= 0n) throw new Error("refund_amount_invalid");
-  const chainId = quantity(await rpc(endpoints, "eth_chainId", [], fetchImpl), "chain_id");
+  const production = network.environment === "production";
+  if (production && (endpoints.length < 2 || new Set(endpoints.map(endpoint => new URL(endpoint).origin)).size < 2)) {
+    throw new Error("rpc_independent_endpoints_required");
+  }
+  const chainIds = production
+    ? await Promise.all(endpoints.map(endpoint => rpc([endpoint], "eth_chainId", [], fetchImpl)))
+    : [await rpc(endpoints, "eth_chainId", [], fetchImpl)];
+  const chainId = quantity(chainIds[0], "chain_id");
+  if (chainIds.some(value => quantity(value, "chain_id") !== chainId)) throw new Error("rpc_chain_disagreement");
   if (chainId !== BigInt(network.chainId)) throw new Error("refund_wrong_network");
   const txHash = transactionHash.toLowerCase();
-  const [tx, receipt, headHex] = await Promise.all([
-    rpc(endpoints, "eth_getTransactionByHash", [txHash], fetchImpl),
-    rpc(endpoints, "eth_getTransactionReceipt", [txHash], fetchImpl),
-    rpc(endpoints, "eth_blockNumber", [], fetchImpl),
-  ]);
+  let tx, receipt, headHex, finalizedNumber, canonical;
+  if (production) {
+    const evidence = await Promise.all(endpoints.map(async endpoint => {
+      const [tx, receipt, latest, finalized] = await Promise.all([
+        rpc([endpoint], "eth_getTransactionByHash", [txHash], fetchImpl),
+        rpc([endpoint], "eth_getTransactionReceipt", [txHash], fetchImpl),
+        rpc([endpoint], "eth_getBlockByNumber", ["latest", false], fetchImpl),
+        rpc([endpoint], "eth_getBlockByNumber", ["finalized", false], fetchImpl),
+      ]);
+      const canonical = receipt?.blockNumber
+        ? await rpc([endpoint], "eth_getBlockByNumber", [receipt.blockNumber, false], fetchImpl) : null;
+      return { tx, receipt, latest, finalized, canonical };
+    }));
+    const project = item => JSON.stringify([
+      item.tx?.hash, item.tx?.blockHash, item.tx?.from, item.tx?.to, item.tx?.value, item.tx?.input,
+      item.receipt?.transactionHash, item.receipt?.blockNumber, item.receipt?.blockHash, item.receipt?.status,
+      (item.receipt?.logs || []).map(log => [log.address, log.topics, log.data]),
+      item.canonical?.number, item.canonical?.hash,
+    ]);
+    if (evidence.slice(1).some(item => project(item) !== project(evidence[0]))) {
+      return { state: "pending", transactionHash: txHash, finalityStatus: "rpc_disagreement" };
+    }
+    ({ tx, receipt, canonical } = evidence[0]);
+    const heads = evidence.map(item => quantity(item.latest?.number, "rpc_latest_block"));
+    const finalized = evidence.map(item => quantity(item.finalized?.number, "rpc_finalized_block"));
+    headHex = `0x${heads.reduce((a, b) => a < b ? a : b).toString(16)}`;
+    finalizedNumber = finalized.reduce((a, b) => a < b ? a : b);
+  } else {
+    [tx, receipt, headHex] = await Promise.all([
+      rpc(endpoints, "eth_getTransactionByHash", [txHash], fetchImpl),
+      rpc(endpoints, "eth_getTransactionReceipt", [txHash], fetchImpl),
+      rpc(endpoints, "eth_blockNumber", [], fetchImpl),
+    ]);
+  }
   if (!tx || !receipt) throw new Error("refund_transaction_not_found");
   if (String(tx.hash).toLowerCase() !== txHash || String(receipt.transactionHash).toLowerCase() !== txHash) throw new Error("refund_hash_mismatch");
   if (receipt.status !== "0x1") throw new Error("refund_transaction_failed");
@@ -77,6 +117,7 @@ export async function verifyMerchantRefund({
   const input = transferInput(tx.input);
   if (input.recipient !== recipient || input.amount !== amount) throw new Error("refund_call_mismatch");
   const sender = address(tx.from, "refund_sender");
+  if (sender !== expectedSender) throw new Error("refund_sender_mismatch");
   const matching = (receipt.logs || []).filter((log) => {
     if (address(log.address, "refund_log_contract") !== token) return false;
     const topics = log.topics || [];
@@ -91,6 +132,18 @@ export async function verifyMerchantRefund({
   const head = quantity(headHex, "head_block_number");
   if (head < blockNumber) throw new Error("rpc_block_height_inconsistent");
   const confirmations = Number(head - blockNumber + 1n);
+  if (production) {
+    const blockHash = receipt.blockHash?.toLowerCase();
+    const validHash = value => typeof value === "string" && /^0x[0-9a-f]{64}$/.test(value);
+    if (!validHash(blockHash) || tx.blockHash?.toLowerCase() !== blockHash
+      || canonical?.hash?.toLowerCase() !== blockHash || !canonical?.number
+      || quantity(canonical.number, "rpc_canonical_block") !== blockNumber) {
+      return { state: "pending", transactionHash: txHash, senderAddress: sender, blockNumber: blockNumber.toString(), confirmations, requiredConfirmations: minConfirmations, finalityStatus: "canonicality_pending" };
+    }
+    if (finalizedNumber < blockNumber) {
+      return { state: "pending", transactionHash: txHash, senderAddress: sender, blockNumber: blockNumber.toString(), confirmations, requiredConfirmations: minConfirmations, finalityStatus: "awaiting_finality" };
+    }
+  }
   if (confirmations < minConfirmations) return { state: "pending", transactionHash: txHash, senderAddress: sender, blockNumber: blockNumber.toString(), confirmations, requiredConfirmations: minConfirmations };
-  return { state: "confirmed", transactionHash: txHash, senderAddress: sender, blockNumber: blockNumber.toString(), confirmations, requiredConfirmations: minConfirmations };
+  return { state: "confirmed", transactionHash: txHash, senderAddress: sender, blockNumber: blockNumber.toString(), confirmations, requiredConfirmations: minConfirmations, ...(production ? { finalityStatus: "finalized" } : {}) };
 }

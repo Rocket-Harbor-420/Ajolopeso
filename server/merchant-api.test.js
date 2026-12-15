@@ -191,7 +191,9 @@ function createMemoryStore(chainId = 421614) {
     async listMerchantRefunds({ merchantId, orderId }) { return [...merchantRefunds.values()].filter((refund) => refund.merchantId === merchantId && refund.orderId === orderId); },
     async getMerchantRefund({ merchantId, refundId }) {
       const refund = merchantRefunds.get(refundId);
-      return refund?.merchantId === merchantId ? { ...refund, payerAddress: refund.recipient } : null;
+      return refund?.merchantId === merchantId
+        ? { ...refund, payerAddress: refund.recipient, merchantPaymentAddress: orders.get(refund.orderId)?.recipient }
+        : null;
     },
     async cancelMerchantRefundIntent({ merchantId, refundId }) {
       const refund = merchantRefunds.get(refundId);
@@ -427,8 +429,8 @@ test("merchant refunds reserve the order balance and verify a separate outgoing 
     const { id, method } = JSON.parse(init.body);
     const result = {
       eth_chainId: "0x66eee",
-      eth_getTransactionByHash: { hash: refundHash, to: tokenAddress, from: "0x4444444444444444444444444444444444444444", value: "0x0", input: txInput },
-      eth_getTransactionReceipt: { transactionHash: refundHash, status: "0x1", blockNumber: "0x20", logs: [{ address: tokenAddress, topics: [TRANSFER_TOPIC, addressTopic("0x4444444444444444444444444444444444444444"), addressTopic(payer)], data: `0x${refundAmount.toString(16).padStart(64, "0")}` }] },
+      eth_getTransactionByHash: { hash: refundHash, to: tokenAddress, from: recipient, value: "0x0", input: txInput },
+      eth_getTransactionReceipt: { transactionHash: refundHash, status: "0x1", blockNumber: "0x20", logs: [{ address: tokenAddress, topics: [TRANSFER_TOPIC, addressTopic(recipient), addressTopic(payer)], data: `0x${refundAmount.toString(16).padStart(64, "0")}` }] },
       eth_blockNumber: "0x21",
     }[method];
     return new Response(JSON.stringify({ jsonrpc: "2.0", id, result }), { status: 200 });
@@ -450,7 +452,7 @@ test("merchant refunds reserve the order balance and verify a separate outgoing 
   assert.equal(submitted.status, 200);
   const submittedBody = await submitted.json();
   assert.equal(submittedBody.status, "confirmed");
-  assert.equal(submittedBody.senderAddress, "0x4444444444444444444444444444444444444444");
+  assert.equal(submittedBody.senderAddress, recipient);
 
   const replay = await api(apiRequest(`/v1/merchant/refunds/${intent.id}/transactions`, {
     method: "POST", headers: { ...auth, "content-type": "application/json" }, body: { transactionHash: refundHash },
