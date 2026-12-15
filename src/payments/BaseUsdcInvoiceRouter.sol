@@ -34,7 +34,8 @@ contract BaseUsdcInvoiceRouter {
 
     address public immutable treasury;
     address public immutable invoiceManager;
-    bool public paused;
+    /// @notice Payments start paused until the manager explicitly enables them.
+    bool public paused = true;
     mapping(bytes32 invoiceId => Invoice invoice) public invoices;
 
     error WrongChain(uint256 actualChainId);

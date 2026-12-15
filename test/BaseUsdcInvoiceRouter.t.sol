@@ -55,7 +55,30 @@ contract BaseUsdcInvoiceRouterTest {
         BaseUsdcMock mockImplementation = new BaseUsdcMock();
         vm.etch(USDC, address(mockImplementation).code);
         router = new BaseUsdcInvoiceRouter(TREASURY, MANAGER);
+        vm.prank(MANAGER);
+        router.setPaused(false);
         BaseUsdcMock(USDC).mint(PAYER, INVOICE_AMOUNT * 2);
+    }
+
+    function testDeploymentStartsPausedUntilManagerEnablesPayments() public {
+        BaseUsdcInvoiceRouter fresh = new BaseUsdcInvoiceRouter(TREASURY, MANAGER);
+        require(fresh.paused(), "new router must start paused");
+        bytes32 invoiceId = keccak256("initially-paused");
+        vm.prank(MANAGER);
+        fresh.createInvoice(invoiceId, PAYER, uint128(INVOICE_AMOUNT), uint64(block.timestamp + 1 hours));
+        vm.prank(PAYER);
+        BaseUsdcMock(USDC).approve(address(fresh), INVOICE_AMOUNT);
+        vm.prank(PAYER);
+        (bool paidWhilePaused,) = address(fresh).call(abi.encodeCall(fresh.payInvoice, (invoiceId)));
+        require(!paidWhilePaused, "new router accepted payment before activation");
+        (bool unauthorized,) = address(fresh).call(abi.encodeCall(fresh.setPaused, (false)));
+        require(!unauthorized, "non-manager resumed payments");
+        vm.prank(MANAGER);
+        fresh.setPaused(false);
+        require(!fresh.paused(), "manager could not resume");
+        vm.prank(PAYER);
+        fresh.payInvoice(invoiceId);
+        require(BaseUsdcMock(USDC).balanceOf(TREASURY) == INVOICE_AMOUNT, "payment failed after activation");
     }
 
     function testRegistersExactPayerAmountAndExpiry() public {
