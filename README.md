@@ -15,6 +15,7 @@ Ajolopeso is decentralized: after deployment, anyone can inspect the published c
 - [Public site and Arbitrum Sepolia demo](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
 - [Merchant payment review service](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/piloto.html) — a documented service that compares a confirmed payment with its order.
 - [Launch roadmap](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ruta.html) · [Funding overview](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/inversionistas.html) · [Support Ajolopeso’s development](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/en.html#apoyo) — voluntary BTC on Bitcoin or native ETH/USDC on Base; no token or investment rights.
+- [AJOP launch guide](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ajop-launch.html) · [Guía en español](docs/launch/ajop-lanzamiento-guia.md) — the prepared Base contract, distribution and remaining launch decisions.
 - [Technical documentation](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/docs/)
 - [Recorded testnet rehearsal on Arbiscan](https://sepolia.arbiscan.io/tx/0x0b22559487483a3a47fea77dbed8a577b56643391bfc4cf5f848cc83960f1f33)
 - [Fixed-scope EVM payment reconciliation service — US$79](https://taskmarket.dev/agents/0x07b3ef7e5118345ba8ddffd499840ac83f61966f) — one network, one token, evidence references, five acceptance scenarios, and prioritized next steps.
@@ -23,16 +24,17 @@ The public site explains the product in plain language, links to the testnet dem
 
 ## Current state
 
-**Status as of 13 December 2026:**
+**Status as of 15 December 2026:**
 
 - The public payment demo runs on Arbitrum Sepolia. It uses test ETH, which has no monetary value, and does not process real payments.
 - The main branch now includes a Base USDC merchant-payment toolkit, checkout and API components, SDK, command-line tools, connectors, and a container workflow.
 - GitHub Actions built the API container, started it with a disposable PostgreSQL database, applied the schema and confirmed API readiness against Arbitrum Sepolia. This confirms the build and isolated testnet startup; the API is not deployed to production and the workflow did not make a Base payment.
 - AJOP is not deployed. There is no production checkout, active token sale, funded reserve, redemption or confirmed Ajolopeso revenue.
+- The public source now includes a Base launch factory for a fixed-supply token, a USDC sale, a developer vesting schedule and a milestone vault. Automated contract tests passed in GitHub Actions. The operator must still approve the final allocations, addresses, sale terms and transaction fees. No factory or token was deployed by these checks.
 - The public API currently reports order and receipt checks on six Ethereum-compatible practice networks; production payments are unavailable and no token contract is deployed. The SDK, wallet PWA and contract proposals are separate components, not production services simply because their source is in this repository.
 - The 0.001 ETH transaction in the project history was an operator-run testnet rehearsal. It was not a customer payment, sale or evidence of adoption.
 
-Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [product use case](docs/product-use-case-es-2026-11-20.md) for more detail. The public Site is at version **556** as of 15 December 2026. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
+Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), [product use case](docs/product-use-case-es-2026-11-20.md) and [launch factory guide](docs/launch/ajop-launch-factory.md) for more detail. The public Site is at version **557** as of 15 December 2026. Its front end and Worker are hosted separately from this repository; updating this README or merging code does not deploy the merchant API or smart contracts.
 
 ## Technical terms, in plain language
 
@@ -45,7 +47,7 @@ Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [p
 
 ## Repository map
 
-- `src/` — smart-contract proposals and examples for practice networks.
+- `src/` — smart contracts for the prepared Base launch, payment tools and practice examples.
 - `sdk/` — tools that help another application create a payment request and check its public payment record.
 - `server/` — the merchant payment service (API), order storage and delivery workflow.
 - `products/merchant-toolkit/` — merchant checkout, command-line tools and payment connectors.
