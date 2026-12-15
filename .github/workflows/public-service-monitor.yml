@@ -1,0 +1,41 @@
+name: Ajolopeso public service monitor
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'agents/public-service-monitor/**'
+      - '.github/workflows/public-service-monitor.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-service-monitor-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test monitor
+        run: node --test agents/public-service-monitor/check.test.mjs
+      - name: Check live public service
+        run: |
+          set +e
+          node agents/public-service-monitor/check.mjs | tee monitor.json
+          status=${PIPESTATUS[0]}
+          set -e
+          echo '### Public API status' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat monitor.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+        shell: bash --noprofile --norc -eo pipefail {0}
