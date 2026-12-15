@@ -1,0 +1,33 @@
+name: PostgreSQL recovery drill
+
+on:
+  pull_request:
+    paths:
+      - 'deploy/**'
+      - 'schema/**'
+      - '.gitattributes'
+      - '.github/workflows/postgres-recovery-drill.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/**'
+      - 'schema/**'
+      - '.gitattributes'
+      - '.github/workflows/postgres-recovery-drill.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install recovery tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends age postgresql-client-16 openssl
+      - name: Restore encrypted backup in disposable PostgreSQL
+        run: bash deploy/test-postgres-recovery.sh

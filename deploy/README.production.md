@@ -44,6 +44,21 @@ BACKUP_DIR='/secure/encrypted-backup-path' ./deploy/backup-postgres.sh
 
 The protected `.pgpass` line must match `host:port:database:user:password`, have mode 0600 or 0400, and remain outside the repository. Keep the CA outside the repository too. Test restoration into a separate empty recovery database with `AGE_IDENTITY_FILE=/secure/operator/path/age-identity ./deploy/restore-postgres.sh /secure/encrypted-backup-path/file.dump.age`; type the exact target when prompted. The scripts are templates, not a configured backup schedule or a verified recovery service. Record the observed RPO/RTO. A restore to production requires a separate maintenance plan and explicit operator confirmation because it replaces database objects.
 
+### Rehearse encrypted recovery
+
+The `PostgreSQL recovery drill` GitHub Actions workflow runs against a disposable
+PostgreSQL 16 container with TLS. It creates synthetic merchant, order, fulfillment,
+webhook and pause records, encrypts a backup, rejects a corrupted copy, restores
+into a separate database and compares the recovered records and uniqueness
+constraint. It does not access production or prove a production RPO or RTO.
+
+To run it on a Linux machine with Docker, OpenSSL, age and PostgreSQL client tools
+installed, run `bash deploy/test-postgres-recovery.sh` from the repository root.
+The drill creates and removes only its own disposable container and temporary files.
+For a real recovery, retain the age identity separately, use an empty recovery
+database, and reconcile orders, transaction claims and fulfillment before enabling
+intake. Keep the API paused throughout the recovery.
+
 ## Operational controls and limits
 
 - `PAYMENTS_PAUSED=true` is fixed in the compose file. The API also requires the operations bearer credential for persisted pause control. Preserve access to the secret through the operator's recovery process.
