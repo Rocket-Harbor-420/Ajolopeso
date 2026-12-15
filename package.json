@@ -13,6 +13,8 @@
     "compile:ajop-production": "node scripts/compile-ajop-production.mjs",
     "prepare:bootstrap:testnet": "npm run compile:solidity && node scripts/prepare-bootstrap-transaction.mjs",
     "preflight:testnet": "node scripts/preflight-testnet.mjs",
+    "preflight:base-production": "node scripts/preflight-base-production.mjs",
+    "test:preflight:base-production": "node --test scripts/preflight-base-production.test.mjs",
     "verify:testnet-erc20": "node scripts/verify-erc20-testnet-settlement.mjs",
     "render:marketing-card": "node scripts/render-funding-launch-card.mjs",
     "render:evm-reconciliation-report": "node scripts/render-evm-reconciliation-report.mjs",
