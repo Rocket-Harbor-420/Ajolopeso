@@ -17,6 +17,7 @@ on:
       - 'test/AjopLaunchFactory.t.sol'
       - 'scripts/compile-ajop-launch.mjs'
       - 'scripts/prepare-ajop-launch*'
+      - 'scripts/estimate-ajop-factory-deploy*'
       - 'scripts/*base-usdc-invoice-router*'
       - 'foundry.toml'
       - 'package.json'

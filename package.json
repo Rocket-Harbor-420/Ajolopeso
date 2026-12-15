@@ -12,7 +12,7 @@
     "test:payment-router-estimator": "npm run compile:payment-router && node --test scripts/estimate-base-usdc-invoice-router-deploy.test.mjs",
     "compile:ajop-production": "node scripts/compile-ajop-launch.mjs",
     "compile:ajop-launch": "node scripts/compile-ajop-launch.mjs",
-    "test:ajop-launch": "npm run compile:ajop-launch && node --test scripts/prepare-ajop-launch.test.mjs",
+    "test:ajop-launch": "npm run compile:ajop-launch && node --test scripts/prepare-ajop-launch.test.mjs scripts/estimate-ajop-factory-deploy.test.mjs",
     "prepare:bootstrap:testnet": "npm run compile:solidity && node scripts/prepare-bootstrap-transaction.mjs",
     "preflight:testnet": "node scripts/preflight-testnet.mjs",
     "preflight:base-production": "node scripts/preflight-base-production.mjs",

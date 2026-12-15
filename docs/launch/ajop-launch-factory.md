@@ -66,6 +66,14 @@ remains null until a factory address is supplied. Treat the output as
 transaction data and check it against the approved configuration before
 signing.
 
+For a read-only estimate of the factory deployment, set
+`BASE_MAINNET_RPC_URL` in the process environment and run
+`node scripts/estimate-ajop-factory-deploy.mjs --operator ADDRESS --deployer ADDRESS`.
+The quote includes buffered execution gas, an L1 data fee upper bound and
+the operator fee. It expires after five minutes. It covers the factory
+deployment only. The launch call creates the token, vesting, sale and vault
+and requires its own estimate after the factory and approved inputs exist.
+
 ## Deployment sequence
 
 1. Verify Base chain ID 8453, the operator address, all allocations and the
