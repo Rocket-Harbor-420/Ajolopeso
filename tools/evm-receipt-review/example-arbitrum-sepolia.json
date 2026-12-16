@@ -1,0 +1,7 @@
+{
+  "chainId": 421614,
+  "txHash": "0xbb5a4c0307e1176f242d346f2860e9eca3301e3ff352f7756a8011aca73237f1",
+  "recipient": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "amountAtomic": "1000000000000000",
+  "minConfirmations": 2
+}
