@@ -1,3 +1,4 @@
+import { requestReadOnlyRpc } from "./read-only-rpc.js";
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const TRANSFER_SELECTOR = "0xa9059cbb";
 const ARBITRUM_SEPOLIA_CHAIN_ID = 421614n;
@@ -49,22 +50,10 @@ async function rpc(rpcUrl, method, params, fetchImpl) {
   const endpoints = Array.isArray(rpcUrl) ? rpcUrl : [rpcUrl];
   let lastError;
   for (const endpoint of endpoints) {
-    try {
-      const response = await fetchImpl(endpoint, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-      });
-      if (!response.ok) throw new Error(`RPC request failed with HTTP ${response.status}.`);
-      const payload = await response.json();
-      if (payload?.error) throw new Error(`RPC ${method} failed: ${payload.error.message || "unknown error"}.`);
-      if (!("result" in (payload || {}))) throw new Error(`RPC ${method} returned no result.`);
-      return payload.result;
-    } catch (error) {
-      lastError = error;
-    }
+    try { return await requestReadOnlyRpc(endpoint, method, params, fetchImpl); }
+    catch (error) { lastError = error; }
   }
-  throw lastError || new Error(`No RPC endpoint is configured for ${method}.`);
+  throw lastError || new Error("rpc_unavailable");
 }
 
 /**
