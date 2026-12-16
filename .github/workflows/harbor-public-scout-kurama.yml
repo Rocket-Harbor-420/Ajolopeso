@@ -1,0 +1,43 @@
+name: Harbor public scout and Kurama verifier
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 13 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/harbor-public-scout-kurama.yml'
+      - 'agents/harbor-coordinator/remote-public-scout.mjs'
+      - 'agents/harbor-coordinator/kurama-remote-verifier.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: harbor-public-scout-kurama-${{[github.ref]
+  cancel-in-progress: true
+jobs:
+  scout:
+    name: Harbor public-source scout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      snapshot: ${{[steps.observe.outputs.snapshot]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node --version
+      - id: observe
+        run: node agents/harbor-coordinator/remote-public-scout.mjs
+  kurama:
+    name: Kurama independent verifier
+    needs: scout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    env:
+      SCOUT_SNAPSHOT: ${{[needs.scout.outputs.snapshot]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node --version
+      - run: node agents/harbor-coordinator/kurama-remote-verifier.mjs
