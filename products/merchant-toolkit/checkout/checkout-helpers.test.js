@@ -131,3 +131,15 @@ test("testnet checkout requires the exact chain and never requests a network swi
   assert.deepEqual(calls, [{ method: "eth_chainId" }], "wrong-network rejection must not attempt a wallet switch");
   await assert.rejects(ensureExactEvmChain(provider, 0), /Invalid expected EVM chain ID/);
 });
+
+import { assertPayableOrder } from "./checkout-helpers.js";
+
+test("payment requires a fresh unchanged unpaused unexpired order", () => {
+  const order = { id: "a", chainId: 8453, environment: "production", tokenAddress: "token", recipient: "recipient", amountAtomic: "1", expiresAt: "2026-12-20T00:00:00Z", status: "pending" };
+  const now = Date.parse("2026-12-19T00:00:00Z");
+  assert.doesNotThrow(() => assertPayableOrder(order, { ...order }, now));
+  for (const change of [{ paymentsPaused: true }, { status: "expired" }, { submittedTransactionHash: "0x123" }, { recipient: "other" }, { amountAtomic: "2" }, { expiresAt: "invalid" }]) {
+    assert.throws(() => assertPayableOrder(order, { ...order, ...change }, now), /order_not_payable/);
+  }
+  assert.throws(() => assertPayableOrder(order, order, Date.parse(order.expiresAt)), /order_not_payable/);
+});

@@ -2,6 +2,19 @@ export const BASE_USDC_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 export const BASE_GAS_PRICE_ORACLE = "0x420000000000000000000000000000000000000F";
 const BASE_CHECKOUT_TX_SIZE_UPPER_BOUND = 512;
 
+// Revalidate immediately before requesting a wallet transfer. The wallet may
+// still remain open past expiry, so reconciliation must check block time too.
+export function assertPayableOrder(displayed, fresh, now = Date.now()) {
+  if (!displayed || !fresh || fresh.status !== "pending" || fresh.paymentsPaused || fresh.submittedTransactionHash) {
+    throw new Error("order_not_payable");
+  }
+  const expiry = Date.parse(fresh.expiresAt);
+  if (!Number.isFinite(expiry) || expiry <= now) throw new Error("order_not_payable");
+  for (const key of ["id", "chainId", "environment", "tokenAddress", "tokenSymbol", "tokenDecimals", "recipient", "amountAtomic", "expectedPayer", "expiresAt"]) {
+    if ((displayed[key] ?? null) !== (fresh[key] ?? null)) throw new Error("order_not_payable");
+  }
+}
+
 export function encodeErc20Transfer(recipient, amountAtomic) {
   if (typeof recipient !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(recipient)) throw new Error("Invalid EVM recipient address.");
   if (typeof amountAtomic !== "string" || !/^[1-9][0-9]*$/.test(amountAtomic)) throw new Error("Payment amount must be a positive integer in token base units.");

@@ -1,4 +1,4 @@
-import { BASE_USDC_ADDRESS, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
+import { BASE_USDC_ADDRESS, assertPayableOrder, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
 import { applyCheckoutLanguage, checkoutMessage, chooseCheckoutLanguage } from "./checkout-i18n.js";
 import qrcode from "../../../sdk/vendor/qrcode-generator.mjs";
 import { requestPaymentAuthorization } from "../../../sdk/payment-authorization.js";
@@ -140,6 +140,9 @@ async function pay() {
     text("#fee-estimate", t("fee.unavailable"));
     setStatus(t("fee.unavailable.status"), "error");
   }
+  const fresh = await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
+  try { assertPayableOrder(order, fresh); }
+  catch { await loadOrder(); throw new Error(t("order.changed")); }
   const hash = await window.ethereum.request({ method: "eth_sendTransaction", params: [transaction] });
   txInput.value = hash;
   if (order.environment === "production") rememberHash(hash);
