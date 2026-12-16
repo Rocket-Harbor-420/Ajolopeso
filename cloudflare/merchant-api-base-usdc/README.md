@@ -17,7 +17,7 @@ This service does not deploy or issue the AJOP token. It does not custody custom
 
 Run `npm run build` from this directory to copy `src/` and the binding manifest into `dist/` for a Sites Worker deployment. The deployment must bind project-owned D1 and private R2 resources; never copy staging secrets or data. The two intake gates (`PAYMENT_MODE`, `PRODUCTION_PAYMENTS_ENABLED`) and durable D1 pause must remain closed until the operator verifies the target Site, cost limits, credentials, recovery, monitoring, support, and first-pilot terms.
 
-The original candidate Site is still private and has not been deployed. Publishing this source does not mean the service is available or accepting payments. The existing local restore drill targets in-memory SQLite; it is not a D1 recovery demonstration. No tests were run as part of this source publication preparation.
+The private production candidate is deployed with intake closed. The existing local restore drill targets in-memory SQLite; it is not a D1 recovery demonstration. `scripts/restore-backup-to-d1.mjs` is a recovery implementation draft for a separate D1 database. It requires a scoped D1 API token in `CLOUDFLARE_API_TOKEN`, account and database IDs in environment variables, and the backup key through stdin. It refuses populated targets, forces the restored payment-control row to remain paused, and checks restored row counts. Do not run it against the live service database. Cloudflare documents the D1 REST query batch format but its public docs do not state the same atomic rollback guarantee documented for the Worker binding `DB.batch()`; first validate the REST batch failure behavior in a disposable isolated D1. Real-D1 restoration has not been executed.
 
 ## Provenance
 
