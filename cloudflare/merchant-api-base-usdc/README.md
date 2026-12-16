@@ -2,7 +2,7 @@
 
 Maintained for the Ajolopeso project under operator José Roberto de la Vega Arvizu.
 
-This Worker source is derived from the owner-controlled Sites production-candidate source commit `d79ce9bca3f8284c11e2f0aad674ec92ed32f7e2`. The candidate Site's private project identifier is intentionally omitted. Source files are copied without changes; only the Sites binding metadata and package metadata are adapted for publication in this repository.
+This Worker source is derived from the owner-controlled Sites production-candidate source commit `d79ce9bca3f8284c11e2f0aad674ec92ed32f7e2`. The candidate Site's private project identifier is intentionally omitted. Worker logic, migrations, and build/restore scripts are carried over from that commit. Two frontend files had trailing blank lines normalized; the Site-specific project identifier was removed and package metadata was renamed for this repository.
 
 ## Scope
 
