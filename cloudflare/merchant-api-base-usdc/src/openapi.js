@@ -1,0 +1,145 @@
+export const OPENAPI = {
+  openapi: "3.1.0",
+  info: {
+    title: "Ajolopeso Merchant API",
+    version: "0.6.0",
+    description: "Private staging contract for Base mainnet native USDC payment orders. Production intake remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
+  },
+  paths: {
+    "/pay/{orderId}": {
+      get: {
+        summary: "Hosted buyer payment page",
+        description: "Capability token is read from the URL fragment and removed before API requests. Buyer signs directly with their wallet; the page does not request token approvals or custody wallet secrets.",
+        parameters: [{ in: "path", name: "orderId", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Buyer checkout HTML; the actual order is retrieved with the fragment capability." }, "404": { description: "Unknown route." } },
+      },
+    },
+    "/healthz": {
+      get: { summary: "Liveness probe", responses: { "200": { description: "Worker responds; this does not imply payment readiness." } } },
+    },
+    "/readyz": {
+      get: { summary: "Production configuration readiness", responses: { "200": { description: "Configuration, including encrypted backup storage, is ready; payment intake can still be paused." }, "503": { description: "One or more production dependencies are unavailable, including RPCs, required secrets, or encrypted backup storage." } } },
+    },
+    "/v1/operations/merchants": {
+      post: {
+        summary: "Register a merchant",
+        security: [{ OperationsBearer: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["name", "recipient"], properties: { name: { type: "string", minLength: 2, maxLength: 120 }, recipient: { type: "string", pattern: "^0x[0-9a-fA-F]{40}$" }, allowedOrigins: { type: "array", maxItems: 20, items: { type: "string", format: "uri" } } }, additionalProperties: false } } } },
+        responses: { "201": { description: "Merchant and new API key; the key is shown once." }, "401": { description: "Invalid operator credentials." }, "429": { description: "Operator route rate limit; retry after the Retry-After interval." }, "503": { description: "Rate-limit or merchant storage unavailable." } },
+      },
+    },
+    "/v1/operations/merchants/{merchantId}/rotate-key": {
+      post: {
+        summary: "Rotate a merchant API key",
+        security: [{ OperationsBearer: [] }],
+        parameters: [{ in: "path", name: "merchantId", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "New API key shown once; prior key revoked." }, "404": { description: "Active merchant not found." }, "429": { description: "Operator route rate limit; retry after the Retry-After interval." } },
+      },
+    },
+    "/v1/operations/merchants/{merchantId}/disable": {
+      post: {
+        summary: "Disable a merchant key",
+        security: [{ OperationsBearer: [] }],
+        parameters: [{ in: "path", name: "merchantId", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Merchant disabled." }, "404": { description: "Active merchant not found." }, "429": { description: "Operator route rate limit; retry after the Retry-After interval." } },
+      },
+    },
+    "/v1/operations/payment-intake": {
+      get: { summary: "Read payment intake state", security: [{ OperationsBearer: [] }], responses: { "200": { description: "Current durable pause state." }, "503": { description: "Control row is unavailable." } } },
+      post: {
+        summary: "Pause or resume intake",
+        security: [{ OperationsBearer: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["paused"], properties: { paused: { type: "boolean" } }, additionalProperties: false } } } },
+        responses: { "200": { description: "Control state updated and audited." }, "429": { description: "Operator route rate limit; retry after the Retry-After interval." }, "503": { description: "Resume is allowed only when production readiness checks pass." } },
+      },
+    },
+    "/v1/operations/backups": {
+      get: {
+        summary: "List encrypted operational database backups",
+        security: [{ OperationsBearer: [] }],
+        responses: { "200": { description: "Recent backup object keys and metadata; backup contents are never returned." }, "401": { description: "Invalid operator credentials." }, "503": { description: "Private R2 backup storage is unavailable." } },
+      },
+      post: {
+        summary: "Create an encrypted operational database backup",
+        security: [{ OperationsBearer: [] }],
+        responses: { "201": { description: "AES-256-GCM encrypted, best-effort per-table snapshot stored in private R2; rate-limit rows are excluded and the snapshot is not transactionally atomic." }, "401": { description: "Invalid operator credentials." }, "413": { description: "Snapshot exceeds the configured row or byte limit." }, "429": { description: "Backup creation is rate-limited; retry after Retry-After." }, "503": { description: "Backup encryption key or private R2 storage is unavailable." } },
+      },
+    },
+    "/v1/operations/backups/download": {
+      get: {
+        summary: "Download an encrypted operational backup",
+        security: [{ OperationsBearer: [] }],
+        parameters: [{ in: "query", name: "key", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "Encrypted backup envelope only." }, "400": { description: "Invalid object key." }, "401": { description: "Invalid operator credentials." }, "404": { description: "Backup not found." }, "429": { description: "Download rate limit reached." }, "503": { description: "Backup storage unavailable." } },
+      },
+    },
+    "/v1/merchant/orders": {
+      post: {
+        summary: "Create an idempotent Base USDC order",
+        security: [{ MerchantBearer: [] }],
+        parameters: [{ in: "header", name: "Idempotency-Key", required: true, schema: { type: "string", minLength: 8, maxLength: 128 } }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["amountAtomic"], properties: { amountAtomic: { type: "string", pattern: "^[1-9][0-9]*$", description: "USDC atomic units (6 decimals)." }, expectedPayer: { type: "string", pattern: "^0x[0-9a-fA-F]{40}$" }, ttlSeconds: { type: "integer", minimum: 60, maximum: 86400, default: 900 } }, additionalProperties: false } } } },
+        responses: { "201": { description: "Created; customerToken is returned once and is required for public order access." }, "200": { description: "Idempotent replay of the same request." }, "409": { description: "Idempotency key reused with different input." }, "429": { description: "Merchant rate limit; retry after the Retry-After interval." }, "503": { description: "Payment intake or rate-limit store is unavailable." } },
+      },
+      get: {
+        summary: "List merchant orders",
+        security: [{ MerchantBearer: [] }],
+        parameters: [
+          { in: "query", name: "status", schema: { type: "string", enum: ["pending", "confirmed", "cancelled", "expired"] } },
+          { in: "query", name: "from", schema: { type: "string", format: "date-time" } },
+          { in: "query", name: "to", schema: { type: "string", format: "date-time" } },
+          { in: "query", name: "q", schema: { type: "string", description: "Exact order UUID or transaction hash." } },
+          { in: "query", name: "limit", schema: { type: "integer", minimum: 1, maximum: 100, default: 100 } },
+          { in: "query", name: "offset", schema: { type: "integer", minimum: 0, maximum: 100000, default: 0 } },
+        ],
+        responses: { "200": { description: "Filtered page of merchant orders." }, "401": { description: "Invalid API key." }, "429": { description: "Merchant rate limit; retry after the Retry-After interval." }, "503": { description: "Rate-limit store is unavailable." } },
+      },
+    },
+    "/v1/merchant/orders/export.csv": {
+      get: {
+        summary: "Export reconciliable order records as CSV",
+        security: [{ MerchantBearer: [] }],
+        parameters: [
+          { in: "query", name: "status", schema: { type: "string", enum: ["pending", "confirmed", "cancelled", "expired"] } },
+          { in: "query", name: "from", schema: { type: "string", format: "date-time" } },
+          { in: "query", name: "to", schema: { type: "string", format: "date-time" } },
+          { in: "query", name: "q", schema: { type: "string", description: "Exact order UUID or transaction hash." } },
+          { in: "query", name: "limit", schema: { type: "integer", minimum: 1, maximum: 5000, default: 5000 } },
+        ],
+        responses: { "200": { description: "CSV attachment; x-export-truncated indicates whether more rows exist.", content: { "text/csv": { schema: { type: "string" } } } }, "429": { description: "Export rate limit; retry after the Retry-After interval." } },
+      },
+    },
+    "/v1/merchant/orders/{orderId}/cancel": {
+      post: {
+        summary: "Cancel an unsubmitted pending order",
+        security: [{ MerchantBearer: [] }],
+        parameters: [{ in: "path", name: "orderId", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Cancelled or already terminal." }, "409": { description: "A payment transaction has already been submitted." }, "429": { description: "Merchant rate limit; retry after the Retry-After interval." } },
+      },
+    },
+    "/v1/public/orders/{orderId}": {
+      get: {
+        summary: "Read an order using its customer token",
+        security: [{ CustomerBearer: [] }],
+        parameters: [{ in: "path", name: "orderId", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Order instructions and current status." }, "404": { description: "Order or customer token not found." }, "429": { description: "Order capability rate limit; retry after the Retry-After interval." } },
+      },
+    },
+    "/v1/public/orders/{orderId}/transactions": {
+      post: {
+        summary: "Submit a Base transaction hash for verification",
+        security: [{ CustomerBearer: [] }],
+        parameters: [{ in: "path", name: "orderId", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["transactionHash"], properties: { transactionHash: { type: "string", pattern: "^0x[0-9a-fA-F]{64}$" } }, additionalProperties: false } } } },
+        responses: { "200": { description: "Receipt verified and order reconciled." }, "202": { description: "Transaction observed; awaiting finality." }, "409": { description: "Transaction is already claimed or order state changed." }, "422": { description: "Receipt does not match the order." }, "429": { description: "Order capability rate limit; retry after the Retry-After interval." } },
+      },
+    },
+  },
+  components: {
+    securitySchemes: {
+      OperationsBearer: { type: "http", scheme: "bearer", description: "Private operator credential; never placed in the browser or public clients." },
+      MerchantBearer: { type: "http", scheme: "bearer", description: "Merchant API key; shown once on creation/rotation." },
+      CustomerBearer: { type: "http", scheme: "bearer", description: "Short-lived order access token returned by order creation." },
+    },
+  },
+};

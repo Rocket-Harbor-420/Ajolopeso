@@ -1,0 +1,79 @@
+import { createDecipheriv } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
+import { pathToFileURL } from "node:url";
+
+const tables = [
+  "ajopeso_payment_control", "ajopeso_payment_control_audit",
+  "ajopeso_merchants", "ajopeso_merchant_audit", "ajopeso_orders",
+  "ajopeso_payment_events", "ajopeso_payment_transaction_claims",
+];
+const migrations = [
+  "0001_payment_control.sql", "0002_correct_seed_timestamp.sql",
+  "0003_merchant_orders.sql", "0004_rate_limits.sql",
+];
+
+// All restored data stays in an isolated, in-memory database.
+export async function restoreBackup(envelopeText, keyText) {
+  if (Buffer.byteLength(envelopeText) > 12 * 1024 * 1024) throw new Error("backup_too_large");
+  const envelope = JSON.parse(envelopeText.replace(/^\uFEFF/, ""));
+  if (envelope.format !== "ajolopeso-encrypted-backup-v1" || envelope.algorithm !== "AES-256-GCM" ||
+      !/^[A-Za-z0-9_-]{43}$/.test(keyText) || !/^[A-Za-z0-9_-]{16}$/.test(envelope.iv) ||
+      typeof envelope.ciphertext !== "string" || !/^[A-Za-z0-9_-]+$/.test(envelope.ciphertext)) {
+    throw new Error("invalid_envelope");
+  }
+  const key = Buffer.from(keyText, "base64url");
+  const iv = Buffer.from(envelope.iv, "base64url");
+  const ciphertext = Buffer.from(envelope.ciphertext, "base64url");
+  if (key.length !== 32 || iv.length !== 12 || ciphertext.length < 16) throw new Error("invalid_envelope");
+  const decipher = createDecipheriv("aes-256-gcm", key, iv);
+  decipher.setAuthTag(ciphertext.subarray(-16));
+  const plaintext = Buffer.concat([decipher.update(ciphertext.subarray(0, -16)), decipher.final()]);
+  const snapshot = JSON.parse(plaintext.toString("utf8"));
+  if (snapshot.format !== "ajolopeso-merchant-api-backup-v1" || snapshot.chainId !== 8453 ||
+      !snapshot.tables || Object.keys(snapshot.tables).some((name) => !tables.includes(name))) {
+    throw new Error("invalid_snapshot");
+  }
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec("PRAGMA foreign_keys = ON");
+    for (const migration of migrations) db.exec(await readFile(new URL(`../drizzle/${migration}`, import.meta.url), "utf8"));
+    db.exec("BEGIN; DELETE FROM ajopeso_payment_control;");
+    const rowCounts = {};
+    for (const table of tables) {
+      const rows = snapshot.tables[table];
+      if (!Array.isArray(rows) || rows.length > 100000) throw new Error("invalid_table");
+      const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
+      const insert = db.prepare(`INSERT INTO ${table} (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`);
+      for (const row of rows) {
+        if (!row || typeof row !== "object" || Object.keys(row).some((column) => !columns.includes(column)) ||
+            columns.some((column) => !Object.hasOwn(row, column))) throw new Error("invalid_row");
+        insert.run(...columns.map((column) => row[column]));
+      }
+      rowCounts[table] = rows.length;
+    }
+    db.exec("COMMIT");
+    if (db.prepare("PRAGMA foreign_key_check").all().length) throw new Error("foreign_key_check_failed");
+    const control = db.prepare("SELECT payments_paused, chain_id FROM ajopeso_payment_control WHERE id = 1").get();
+    if (!control || control.chain_id !== 8453) throw new Error("missing_control");
+    return { restored: true, isolated: true, chainId: control.chain_id, paymentsPaused: control.payments_paused === 1,
+      consistency: snapshot.consistency, rowCounts };
+  } finally {
+    db.close();
+    key.fill(0);
+    plaintext.fill(0);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    if (!process.argv[2]) throw new Error("missing_file");
+    let key = "";
+    for await (const chunk of process.stdin) key += chunk.toString("utf8");
+    const result = await restoreBackup(await readFile(process.argv[2], "utf8"), key.trim());
+    process.stdout.write(JSON.stringify(result) + "\n");
+  } catch {
+    process.stderr.write("Backup restore drill failed. No plaintext was written.\n");
+    process.exitCode = 1;
+  }
+}
