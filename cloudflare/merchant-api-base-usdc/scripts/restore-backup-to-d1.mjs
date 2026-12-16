@@ -148,7 +148,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         !/^[a-f0-9-]{36}$/.test(databaseId || "") || !token || token.length < 20) throw new Error("invalid_configuration");
     const key = await readKeyFromStdin();
     const parsed = decryptSnapshot(await readFile(backupPath, "utf8"), key);
-    key.replace(/./g, "\0");
     plaintext = parsed.plaintext;
     const result = await restoreToD1(parsed.snapshot, { accountId, databaseId, token });
     process.stdout.write(`${JSON.stringify(result)}\n`);
