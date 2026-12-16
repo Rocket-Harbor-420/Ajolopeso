@@ -31,6 +31,7 @@ const readSecretFile = async (filePath) => {
 function rpcFetch({ chainId = "0x2105", code = "0x6001600055", decimals = "0x" + "0".repeat(63) + "6" } = {}) {
   return async (_url, init) => {
     assert.equal(init.redirect, "error");
+    assert.equal(init.cache, "no-store");
     assert.ok(init.signal instanceof AbortSignal);
     const { id, method } = JSON.parse(init.body);
     const result = {

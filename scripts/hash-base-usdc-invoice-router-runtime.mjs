@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { keccak256 } from "viem";
+import { canonicalSourceBytes } from "./production-source-manifest.mjs";
 
 const root = process.cwd();
 const artifactPath = path.join(root, "out-solcjs", "BaseUsdcInvoiceRouter.json");
@@ -60,7 +61,7 @@ console.log(JSON.stringify({
     optimizer: build.settings?.optimizer,
     evmVersion: build.settings?.evmVersion,
   },
-  sourceSha256: createHash("sha256").update(source).digest("hex"),
+  sourceSha256: createHash("sha256").update(canonicalSourceBytes(source)).digest("hex"),
   creationBytecodeBytes: artifact.evm.bytecode.object.length / 2,
   creationCodeHash: keccak256(creationCode),
   runtimeBytecodeBytes: runtime.length,

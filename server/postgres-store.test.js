@@ -72,6 +72,34 @@ test("global payment pause migration is idempotent, persisted and audited", asyn
   }
 });
 
+test("merchant API rate-limit migration is idempotent and limits persist by merchant and window", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(await readFile(new URL("../schema/merchant-postgres.sql", import.meta.url), "utf8"));
+    const migration = await readFile(new URL("../schema/merchant-api-rate-limits-migration.sql", import.meta.url), "utf8");
+    await db.exec(migration);
+    await db.exec(migration);
+    const pool = {
+      query: (...args) => db.query(...args),
+      connect: async () => ({ query: (...args) => db.query(...args), release() {} }),
+    };
+    await db.query(
+      `INSERT INTO ajolopeso.merchants (id, name, api_key_sha256, chain_id, token_address, recipient)
+       VALUES ('rate-limit-shop', 'Rate limit shop', $1, 421614, $2, $3)`,
+      ["a".repeat(64), "0x1111111111111111111111111111111111111111", "0x2222222222222222222222222222222222222222"],
+    );
+    const store = createPostgresStore(pool);
+    const firstWindow = 1_800_000_000_000;
+    assert.deepEqual(await store.consumeMerchantRateLimit({ merchantId: "rate-limit-shop", scope: "orders_read", limit: 2, windowSeconds: 60, now: firstWindow }), { allowed: true, retryAfterSeconds: 60 });
+    assert.deepEqual(await store.consumeMerchantRateLimit({ merchantId: "rate-limit-shop", scope: "orders_read", limit: 2, windowSeconds: 60, now: firstWindow + 1000 }), { allowed: true, retryAfterSeconds: 59 });
+    assert.deepEqual(await store.consumeMerchantRateLimit({ merchantId: "rate-limit-shop", scope: "orders_read", limit: 2, windowSeconds: 60, now: firstWindow + 2000 }), { allowed: false, retryAfterSeconds: 58 });
+    assert.deepEqual(await store.consumeMerchantRateLimit({ merchantId: "rate-limit-shop", scope: "orders_create", limit: 1, windowSeconds: 60, now: firstWindow + 2000 }), { allowed: true, retryAfterSeconds: 58 });
+    assert.deepEqual(await store.consumeMerchantRateLimit({ merchantId: "rate-limit-shop", scope: "orders_read", limit: 2, windowSeconds: 60, now: firstWindow + 60_000 }), { allowed: true, retryAfterSeconds: 60 });
+  } finally {
+    await db.close();
+  }
+});
+
 test("merchant access-key migration supports role-scoped sessions and individual key revocation", async () => {
   const db = new PGlite();
   try {
@@ -240,19 +268,6 @@ test("PostgreSQL cancellation is conditional, idempotent, and refuses submitted 
       payer: "0x3333333333333333333333333333333333333333",
     }), true);
     assert.equal((await store.getOrder(finalityWaitId)).status, "confirmed");
-    {
-    const refundId = "a0b4a674-dbc1-4c31-a017-1e68c682e42d";
-    const refund = await store.createMerchantRefundIntent({
-      id: refundId, merchantId, orderId: finalityWaitId, amountAtomic: "10",
-      expiresAt: new Date(Date.now() + 60_000).toISOString(),
-    });
-    assert.equal(refund.ok, true);
-    const storedRefund = await store.getMerchantRefund({ merchantId, refundId });
-    assert.equal(storedRefund.merchantPaymentAddress, recipient);
-    assert.equal(storedRefund.recipient, "0x3333333333333333333333333333333333333333");
-    assert.equal(await store.getMerchantRefund({ merchantId: "another-merchant", refundId }), null);
-    }
-
 
     const endpointId = "a0b4a674-dbc1-4c31-a017-1e68c682e42d";
     await db.query(
@@ -340,6 +355,17 @@ test("PostgreSQL cancellation is conditional, idempotent, and refuses submitted 
     assert.equal(remainingIntent.ok, true);
     assert.equal(await store.cancelMerchantRefundIntent({ merchantId, refundId: remainingIntent.refund.id }), true);
     assert.equal((await store.getMerchantRefund({ merchantId, refundId: remainingIntent.refund.id })).status, "cancelled");
+
+    const expiredId = "b0b4a674-dbc1-4c31-a017-1e68c682e42d";
+    const expiredHash = `0x${"7".repeat(64)}`;
+    await insert({ id: expiredId, expiresAt: new Date(Date.now() - 60_000).toISOString() });
+    await store.expireOrder(expiredId);
+    const claim = { orderId: expiredId, transactionHash: expiredHash, blockNumber: "123", payer: actualPayer };
+    assert.equal(await store.claimTransactionAndConfirm(claim), false);
+    // The verifier supplies allowExpired only after validating the production receipt's time window.
+    assert.equal(await store.claimTransactionAndConfirm({ ...claim, allowExpired: true }), true);
+    assert.equal((await store.getOrder(expiredId)).status, "confirmed");
+    assert.equal(await store.claimTransactionAndConfirm({ ...claim, transactionHash: `0x${"8".repeat(64)}`, orderId: cancellableId, allowExpired: true }), false);
   } finally {
     await db.close();
   }

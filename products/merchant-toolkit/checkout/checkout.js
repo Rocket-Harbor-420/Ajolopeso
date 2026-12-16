@@ -1,6 +1,7 @@
 import { BASE_USDC_ADDRESS, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
 import { applyCheckoutLanguage, checkoutMessage, chooseCheckoutLanguage } from "./checkout-i18n.js";
 import qrcode from "../../../sdk/vendor/qrcode-generator.mjs";
+import { requestPaymentAuthorization } from "../../../sdk/payment-authorization.js";
 
 const apiBaseUrl = String(window.AJOLOPESO_CHECKOUT_CONFIG?.apiBaseUrl || "").replace(/\/$/, "");
 let language = chooseCheckoutLanguage(location.search, navigator.language);
@@ -12,6 +13,10 @@ let order = null;
 let orderId = null;
 let customerToken = null;
 let verificationInFlight = false;
+let cachedAuthorization = null;
+function rememberHash(hash) {
+  try { sessionStorage.setItem(`ajolopeso-payment:${orderId}`, hash); } catch { /* storage may be unavailable */ }
+}
 const SUPPORTED_TESTNETS = new Map([
   [97, "BNB Smart Chain Testnet"],
   [1952, "X Layer Testnet"],
@@ -35,7 +40,8 @@ function text(selector, value) {
 
 function getOrderAccess() {
   const values = new URLSearchParams(location.hash.slice(1));
-  return { id: values.get("orderId"), token: values.get("token") };
+  return { id: values.get("orderId") || history.state?.ajopCheckout?.id,
+    token: values.get("token") || history.state?.ajopCheckout?.token };
 }
 
 async function api(path, init = {}) {
@@ -45,7 +51,7 @@ async function api(path, init = {}) {
     cache: "no-store",
   });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || t("api.failed"));
+  if (!response.ok) throw Object.assign(new Error(body.error || t("api.failed")), { status: response.status });
   return body;
 }
 
@@ -69,6 +75,12 @@ async function loadOrder() {
   document.querySelector("#environment-warning").hidden = production;
   text("#recipient", next.recipient);
   if (next.submittedTransactionHash) txInput.value = next.submittedTransactionHash;
+  else if (production) {
+    try {
+      const saved = sessionStorage.getItem(`ajolopeso-payment:${orderId}`);
+      if (/^0x[0-9a-f]{64}$/i.test(saved || "")) txInput.value = saved;
+    } catch { /* storage may be unavailable */ }
+  }
   text("#fee-estimate", t("fee.initial"));
   text("#expires", new Date(next.expiresAt).toLocaleString(language === "es" ? "es-MX" : "en-US"));
   const checkoutUrl = new URL(location.href);
@@ -81,7 +93,7 @@ async function loadOrder() {
   document.querySelector("#copy-recipient").disabled = Boolean(next.paymentsPaused);
   checkButton.disabled = false;
   const terminal = ["confirmed", "expired", "cancelled"].includes(next.status);
-  payButton.disabled = Boolean(next.paymentsPaused) || terminal || next.status !== "pending";
+  payButton.disabled = Boolean(next.paymentsPaused || next.submittedTransactionHash) || terminal || next.status !== "pending" || Boolean(txInput.value);
   if (next.status === "confirmed") {
     setStatus(t("status.confirmed"), "success");
     if (production) {
@@ -94,7 +106,7 @@ async function loadOrder() {
     } else {
       document.querySelector("#receipt").textContent = `${t("receipt.testnet")}: ${next.transactionHash}`;
     }
-  } else if (next.status === "expired") setStatus(t("status.expired"), "error");
+  } else if (next.status === "expired") setStatus(t(production ? "authorization.expired" : "status.expired"), "error");
   else if (next.status === "cancelled") setStatus(t("status.cancelled"), "error");
   else if (next.paymentsPaused) setStatus(next.submittedTransactionHash ? t("status.paused.submitted") : t("status.paused"), "error");
   else setStatus(next.submittedTransactionHash ? t("status.ready.submitted") : t("status.ready"));
@@ -107,6 +119,10 @@ async function pay() {
   const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
   const payer = accounts?.[0];
   if (!payer) throw new Error(t("wallet.no.account"));
+  if (order.environment === "production") {
+    const code = await window.ethereum.request({ method: "eth_getCode", params: [payer, "latest"] });
+    if (code !== "0x") throw new Error(t("wallet.eoa.required"));
+  }
   if (order.expectedPayer && payer.toLowerCase() !== order.expectedPayer.toLowerCase()) throw new Error(t("wallet.wrong.payer"));
   const data = encodeErc20Transfer(order.recipient, order.amountAtomic);
   const transaction = { from: payer, to: order.tokenAddress, value: "0x0", data };
@@ -126,6 +142,7 @@ async function pay() {
   }
   const hash = await window.ethereum.request({ method: "eth_sendTransaction", params: [transaction] });
   txInput.value = hash;
+  if (order.environment === "production") rememberHash(hash);
   await submitTransaction(hash);
 }
 
@@ -134,11 +151,25 @@ async function submitTransaction(hash) {
   verificationInFlight = true;
   try {
   if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) throw new Error(t("tx.invalid"));
+  let payerAuthorization;
+  if (order.environment === "production") {
+    if (cachedAuthorization?.hash !== hash.toLowerCase()) {
+      if (!window.ethereum) throw new Error(t("wallet.missing"));
+      setStatus(t("authorization.request"));
+      const signature = await requestPaymentAuthorization(window.ethereum, order, hash);
+      cachedAuthorization = { hash: hash.toLowerCase(), signature };
+    }
+    payerAuthorization = cachedAuthorization.signature;
+  }
   setStatus(t("tx.verifying"));
-  const result = await api(`/v1/public/orders/${encodeURIComponent(orderId)}/transactions`, {
+  let result;
+  try { result = await api(`/v1/public/orders/${encodeURIComponent(orderId)}/transactions`, {
     method: "POST",
-    body: JSON.stringify({ transactionHash: hash }),
-  });
+    body: JSON.stringify({ transactionHash: hash, ...(payerAuthorization ? { payerAuthorization } : {}) }),
+  }); } catch (error) {
+    if (order.environment === "production" && error.status !== 503) cachedAuthorization = null;
+    throw error;
+  }
   await loadOrder();
   if (result.state === "confirmed") {
     setStatus(t(order.environment === "testnet" ? "tx.confirmed.testnet" : "tx.confirmed"), "success");
@@ -161,7 +192,7 @@ async function submitTransaction(hash) {
 payButton.addEventListener("click", async () => {
   payButton.disabled = true;
   try { await pay(); } catch (error) { setStatus(error.message || t("wallet.failed"), "error"); }
-  finally { if (order?.status === "pending") payButton.disabled = false; }
+  finally { if (order?.status === "pending" && !order.paymentsPaused && !txInput.value) payButton.disabled = false; }
 });
 
 checkButton.addEventListener("click", async () => {
@@ -196,20 +227,28 @@ async function start() {
   const access = getOrderAccess();
   orderId = access.id;
   customerToken = access.token;
-  history.replaceState(null, "", `${location.pathname}${location.search}`);
+  // Keep the scoped capability out of the URL while allowing a reload of this tab.
+  history.replaceState({ ajopCheckout: access }, "", `${location.pathname}${location.search}`);
   if (!apiBaseUrl || !/^https:\/\//i.test(apiBaseUrl)) throw new Error(t("api.https"));
   if (!orderId || !/^[0-9a-f-]{36}$/i.test(orderId) || !customerToken || !/^[A-Za-z0-9_-]{32,128}$/.test(customerToken)) {
     throw new Error(t("order.invalid"));
   }
   await loadOrder();
   const verifySubmittedPayment = () => {
-    if (document.visibilityState === "hidden" || order?.status !== "pending") return;
+    const recovering = order?.environment === "production" && order?.status === "expired" && cachedAuthorization?.hash === txInput.value.toLowerCase();
+    if (document.visibilityState === "hidden" || (order?.status !== "pending" && !recovering)) return;
     const submittedHash = order.submittedTransactionHash;
     if (submittedHash) {
       txInput.value = submittedHash;
+      if (order.environment === "production" && cachedAuthorization?.hash !== submittedHash.toLowerCase()) {
+        setStatus(t("authorization.resume"), "info");
+        return;
+      }
       submitTransaction(submittedHash).catch(() => setStatus(t("verify.retry"), "info"));
     } else {
-      loadOrder().catch(() => {});
+      if (order.environment === "production" && cachedAuthorization?.hash === txInput.value.toLowerCase()) {
+        submitTransaction(txInput.value).catch(() => setStatus(t("verify.retry"), "info"));
+      } else loadOrder().catch(() => {});
     }
   };
   window.setInterval(verifySubmittedPayment, 30000);

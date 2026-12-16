@@ -7,6 +7,7 @@ import { TRANSFER_TOPIC } from "../sdk/merchant-verifier.js";
 import { EVM_PRODUCTION_NETWORKS } from "../sdk/evm-payment-networks.js";
 import { encodePaymentIntentForTransport, createPaymentIntentTypedData } from "../sdk/payment-intent.js";
 import { privateKeyToAccount } from "viem/accounts";
+import { paymentAuthorizationMessage } from "../sdk/payment-authorization.js";
 
 const merchantKey = `ajop_${"x".repeat(43)}`;
 const customerTokenSecret = "test-only-secret-that-is-at-least-32-bytes";
@@ -25,6 +26,7 @@ function createMemoryStore(chainId = 421614) {
   const merchantSessions = new Map();
   const merchantAccessKeys = new Map();
   const merchantRefunds = new Map();
+  const merchantRateLimits = new Map();
   let confirmationClaims = 0;
   let paymentIntakePause = null;
   const merchant = {
@@ -43,6 +45,13 @@ function createMemoryStore(chainId = 421614) {
     orders,
     merchantAccessKeys,
     async checkDatabase() { return true; },
+    async consumeMerchantRateLimit({ merchantId, scope, limit, windowSeconds, now = Date.now() }) {
+      const windowStart = Math.floor(now / (windowSeconds * 1000)) * windowSeconds;
+      const key = `${merchantId}:${scope}:${windowStart}`;
+      const hits = (merchantRateLimits.get(key) || 0) + 1;
+      merchantRateLimits.set(key, hits);
+      return { allowed: hits <= limit, retryAfterSeconds: Math.max(1, windowStart + windowSeconds - Math.floor(now / 1000)) };
+    },
     async getPaymentIntakePaused({ defaultPaused = true } = {}) {
       if (paymentIntakePause === null) paymentIntakePause = Boolean(defaultPaused);
       return paymentIntakePause;
@@ -251,12 +260,12 @@ function createMemoryStore(chainId = 421614) {
       order.submittedTransactionHash = transactionHash;
       return true;
     },
-    async claimTransactionAndConfirm({ orderId, transactionHash, blockNumber, payer }) {
+    async claimTransactionAndConfirm({ orderId, transactionHash, blockNumber, payer, allowExpired = false }) {
       confirmationClaims += 1;
       const order = orders.get(orderId);
-      if (!order || order.status !== "pending") return false;
+      if (!order || (order.status !== "pending" && !(allowExpired && order.status === "expired"))) return false;
       if (order.submittedTransactionHash && order.submittedTransactionHash !== transactionHash) return false;
-      if (!order.submittedTransactionHash && Date.parse(order.expiresAt) <= Date.now()) return false;
+      if (!allowExpired && !order.submittedTransactionHash && Date.parse(order.expiresAt) <= Date.now()) return false;
       const existingClaim = claimedTransactionHashes.get(transactionHash.toLowerCase());
       if (existingClaim && existingClaim !== orderId) return false;
       claimedTransactionHashes.set(transactionHash.toLowerCase(), orderId);
@@ -346,6 +355,32 @@ test("health endpoint is available without database-derived public data", async 
   const response = await api(apiRequest("/healthz"));
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { ok: true });
+});
+
+test("authenticated merchant API routes enforce persistent rate limits and advertise retry time", async () => {
+  const store = createMemoryStore();
+  const api = createMerchantApi({
+    store,
+    rpcUrl: "https://rpc.example",
+    customerTokenSecret,
+    now: () => 1_800_000_000_000,
+    merchantRateLimits: { merchant_general: { limit: 1, windowSeconds: 60 } },
+  });
+  const request = () => apiRequest("/v1/merchant/session", { headers: { authorization: `Bearer ${merchantKey}` } });
+  assert.equal((await api(request())).status, 200);
+  const limited = await api(request());
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get("retry-after"), "60");
+  assert.equal((await limited.json()).error, "merchant_rate_limit_exceeded");
+});
+
+test("merchant API fails closed when persistent rate-limit storage is unavailable", async () => {
+  const store = createMemoryStore();
+  store.consumeMerchantRateLimit = async () => { throw new Error("database unavailable"); };
+  const api = createMerchantApi({ store, rpcUrl: "https://rpc.example", customerTokenSecret });
+  const response = await api(apiRequest("/v1/merchant/session", { headers: { authorization: `Bearer ${merchantKey}` } }));
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, "merchant_rate_limit_unavailable");
 });
 
 test("merchant webhook management is owner-scoped and never returns endpoint paths, payloads, or signing credentials", async () => {
@@ -495,6 +530,9 @@ test("readiness endpoint checks every configured RPC chain without exposing RPC 
     paymentMode: "production",
     customerTokenSecret,
     fetchImpl: async (_url, init) => {
+      assert.equal(init.redirect, "error");
+      assert.equal(init.cache, "no-store");
+      assert.ok(init.signal instanceof AbortSignal);
       const { id, method } = JSON.parse(init.body);
       const result = method === "eth_chainId" ? "0x2105"
         : method === "eth_getCode" ? "0x60016000"
@@ -644,16 +682,20 @@ test("Base production accepts only native USDC and requires concordant evidence 
   const usdc = EVM_PRODUCTION_NETWORKS[8453].tokens.usdc.address;
   const store = createMemoryStore(8453);
   store.merchant.tokenAddress = usdc;
-  const txHash = `0x${"e".repeat(64)}`;
+  let txHash = `0x${"e".repeat(64)}`;
   const blockHash = `0x${"f".repeat(64)}`;
-  const payer = "0x3333333333333333333333333333333333333333";
+  const testAccount = privateKeyToAccount(`0x${"11".repeat(32)}`);
+  const payer = testAccount.address.toLowerCase();
   const amount = 2_500_000n;
   const input = `0xa9059cbb${recipient.slice(2).padStart(64, "0")}${amount.toString(16).padStart(64, "0")}`;
   const addressTopic = (value) => `0x${value.slice(2).padStart(64, "0")}`;
   const methods = [];
   let finalizedNumber = "0x1ef";
+  let blockTimestamp = `0x${(Math.floor(Date.now() / 1000) - 10).toString(16)}`;
+  let rpcUnavailable = false;
   const queriedProviders = new Set();
   const fetchImpl = async (url, init) => {
+    if (rpcUnavailable) throw new Error("provider secret must not be exposed");
     queriedProviders.add(String(url));
     const { id, method, params } = JSON.parse(init.body);
     methods.push(method);
@@ -665,7 +707,7 @@ test("Base production accepts only native USDC and requires concordant evidence 
         }
           : method === "eth_getBlockByNumber" && params[0] === "latest" ? { number: "0x200", hash: `0x${"a".repeat(64)}` }
             : method === "eth_getBlockByNumber" && params[0] === "finalized" ? { number: finalizedNumber, hash: `0x${"b".repeat(64)}` }
-              : method === "eth_getBlockByNumber" && params[0] === "0x1f0" ? { number: "0x1f0", hash: blockHash }
+              : method === "eth_getBlockByNumber" && params[0] === "0x1f0" ? { number: "0x1f0", hash: blockHash, timestamp: blockTimestamp }
                 : undefined;
     return new Response(JSON.stringify({ jsonrpc: "2.0", id, result }), { status: 200, headers: { "content-type": "application/json" } });
   };
@@ -684,13 +726,27 @@ test("Base production accepts only native USDC and requires concordant evidence 
   }));
   assert.equal(created.status, 201);
   const order = await created.json();
+  store.orders.get(order.id).createdAt = new Date(Date.now() - 20_000).toISOString();
   assert.equal(order.chainId, 8453);
   assert.equal(order.tokenAddress.toLowerCase(), usdc.toLowerCase());
+  const payerAuthorization = await testAccount.signMessage({ message: paymentAuthorizationMessage(order, txHash) });
+  rpcUnavailable = true;
+  const unavailable = await api(apiRequest(`/v1/public/orders/${order.id}/transactions`, {
+    method: "POST", headers: { authorization: `Bearer ${order.customerToken}`, "content-type": "application/json" },
+    body: { transactionHash: txHash, payerAuthorization },
+  }));
+  assert.equal(unavailable.status, 503, "temporary RPC failure must be retryable");
+  rpcUnavailable = false;
+  const unauthorized = await api(apiRequest(`/v1/public/orders/${order.id}/transactions`, {
+    method: "POST", headers: { authorization: `Bearer ${order.customerToken}`, "content-type": "application/json" },
+    body: { transactionHash: txHash },
+  }));
+  assert.equal(unauthorized.status, 422, "a public transaction hash alone cannot settle a production order");
 
   const submitted = await api(apiRequest(`/v1/public/orders/${order.id}/transactions`, {
     method: "POST",
     headers: { authorization: `Bearer ${order.customerToken}`, "content-type": "application/json" },
-    body: { transactionHash: txHash },
+    body: { transactionHash: txHash, payerAuthorization },
   }));
   assert.equal(submitted.status, 202, "12 latest confirmations do not settle before Base finalizes the block");
   assert.equal((await submitted.json()).finalityStatus, "awaiting_finality");
@@ -704,12 +760,32 @@ test("Base production accepts only native USDC and requires concordant evidence 
   const finalized = await api(apiRequest(`/v1/public/orders/${order.id}/transactions`, {
     method: "POST",
     headers: { authorization: `Bearer ${order.customerToken}`, "content-type": "application/json" },
-    body: { transactionHash: txHash },
+    body: { transactionHash: txHash, payerAuthorization },
   }));
   assert.equal(finalized.status, 200);
   assert.equal((await finalized.json()).finalityStatus, "finalized");
   assert.ok(methods.includes("eth_chainId"));
   assert.deepEqual([...queriedProviders].sort(), ["https://base-backup.example", "https://base-primary.example"]);
+
+  const recoveryOrderResponse = await api(apiRequest("/v1/merchant/orders", {
+    method: "POST", headers: { authorization: `Bearer ${merchantKey}`, "content-type": "application/json", "idempotency-key": "base-usdc-recovery-order-2" },
+    body: { amountAtomic: amount.toString(), expectedPayer: payer },
+  }));
+  const recoveryOrder = await recoveryOrderResponse.json();
+  const storedRecovery = store.orders.get(recoveryOrder.id);
+  storedRecovery.createdAt = new Date(Date.now() - 120_000).toISOString();
+  storedRecovery.expiresAt = new Date(Date.now() - 30_000).toISOString();
+  storedRecovery.status = "expired";
+  txHash = `0x${"d".repeat(64)}`;
+  const recoverySignature = await testAccount.signMessage({ message: paymentAuthorizationMessage(recoveryOrder, txHash) });
+  const recover = () => api(apiRequest(`/v1/public/orders/${recoveryOrder.id}/transactions`, {
+    method: "POST", headers: { authorization: `Bearer ${recoveryOrder.customerToken}`, "content-type": "application/json" },
+    body: { transactionHash: txHash, payerAuthorization: recoverySignature },
+  }));
+  assert.equal((await recover()).status, 422, "a transfer included after expiry must not settle an expired order");
+  blockTimestamp = `0x${(Math.floor(Date.now() / 1000) - 60).toString(16)}`;
+  assert.equal((await recover()).status, 200, "an in-window transfer indexed after expiry can be reconciled");
+  assert.equal(storedRecovery.status, "confirmed");
 
   store.merchant.tokenAddress = tokenAddress;
   const wrongToken = await api(apiRequest("/v1/merchant/orders", {

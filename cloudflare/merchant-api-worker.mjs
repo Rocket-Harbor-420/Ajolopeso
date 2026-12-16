@@ -84,8 +84,7 @@ export function createMerchantWorker({
         }
 
         const paymentConfig = configResolver(env);
-        // This attestation must be set only after checking the actual Hyperdrive
-        // configuration. The Worker cannot inspect the binding's cache setting.
+        // The operator must verify the actual Hyperdrive cache configuration.
         if (paymentConfig.mode === "production" && env.HYPERDRIVE_CACHE_DISABLED !== "true") {
           return noStoreJson({ error: "database_cache_configuration_unverified" }, 503);
         }

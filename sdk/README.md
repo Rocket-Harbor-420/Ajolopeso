@@ -16,9 +16,28 @@ Type consumer smoke check passed with TypeScript 5.8.3 in strict NodeNext mode f
 
 ## Browser component
 
-`ajolopeso-pay.js` defines `<ajolopeso-pay>`. Set the token contract, merchant recipient, exact amount, order ID, and an EVM testnet chain ID from the allowlist below. The component asks the visitor's injected wallet to switch to that testnet and submit an ERC-20 `transfer`; it emits `ajolopeso:payment-submitted` with the transaction hash. It never receives a seed phrase or private key. This testnet component does not enable a production sale or establish a production AJOP contract.
+`ajolopeso-pay.js` defines `<ajolopeso-pay>`. In static demo mode, set the token contract, merchant recipient, exact amount, order ID, and an EVM testnet chain ID from the allowlist below. For an API-backed merchant order, set `api-base-url`, `order-id` and `customer-token`; the widget loads and validates the server order, asks the visitor's injected wallet to submit its exact ERC-20 `transfer`, submits the transaction hash to the merchant API and displays the server's pending/confirmed state. While a hash is pending, the widget blocks a second transfer and offers **Check payment status**, which resubmits only the same hash for server verification. If the server cannot verify a sent transaction, the widget preserves and displays its hash and warns the buyer against paying a second time. It never receives a seed phrase or private key. Production checkout still requires production API hosting, configured Base RPC/database/monitoring and launch gates; the widget alone does not enable production payments or establish an AJOP contract.
 
 The browser event is untrusted input. It must not mark an order as paid.
+
+## Hosted merchant API checkout client
+
+`merchant-checkout.js` exports `createMerchantCheckoutClient` for the buyer-facing side of the self-hosted merchant API. The merchant backend creates an order with its private API key, then passes the resulting `orderId` and scoped `customerToken` to the storefront. The browser client can load the authoritative order details and submit a wallet-returned transaction hash; the server remains responsible for chain verification and settlement. It accepts an HTTPS API origin (or loopback HTTP for local development), omits cookies, rejects redirects, and never accepts a merchant API key or signs transactions.
+
+```js
+import { createMerchantCheckoutClient } from "@ajolopeso/pay-widget-prototype/merchant-checkout";
+
+const checkout = createMerchantCheckoutClient({
+  apiBaseUrl: "https://payments.example/",
+  orderId: order.id,
+  customerToken: order.customerToken,
+});
+const details = await checkout.getOrder(); // trust chain/token/amount/recipient from the API
+// After the shopper's wallet submits the exact transfer:
+const result = await checkout.submitTransaction(transactionHash);
+```
+
+This client is a transport helper, not a complete hosted checkout or proof of mainnet readiness. The current API's CORS policy must include the merchant's exact storefront origin. Wallet submission still needs to validate the loaded chain, token, recipient and amount, and the server must confirm the transfer before the merchant fulfills an order. See `server/README.md` for the API runtime and deployment gates.
 
 ## Merchant verification
 

@@ -1,6 +1,7 @@
 import { TRANSFER_TOPIC } from "../sdk/merchant-verifier.js";
 import { EVM_TESTNETS } from "../sdk/evm-testnets.js";
 import { getEvmPaymentNetwork, isTokenAllowedForNetwork } from "../sdk/evm-payment-networks.js";
+import { requestReadOnlyRpc } from "../sdk/read-only-rpc.js";
 
 const TRANSFER_SELECTOR = "0xa9059cbb";
 
@@ -28,15 +29,7 @@ async function rpc(endpoints, method, params, fetchImpl) {
   let lastError;
   for (const endpoint of endpoints) {
     try {
-      const response = await fetchImpl(endpoint, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-      });
-      if (!response.ok) throw new Error("rpc_http_error");
-      const body = await response.json();
-      if (body?.error || !Object.hasOwn(body || {}, "result")) throw new Error("rpc_response_error");
-      return body.result;
+      return await requestReadOnlyRpc(endpoint, method, params, fetchImpl);
     } catch (error) { lastError = error; }
   }
   throw lastError || new Error("rpc_unavailable");

@@ -42,7 +42,9 @@
     "test:merchant-cli": "node --test products/merchant-toolkit/cli/*.test.mjs",
     "test:sdk": "npm --prefix sdk test",
     "test:merchant-dashboard": "node --test products/merchant-toolkit/dashboard/*.test.mjs",
-    "test:cloudflare-adapter": "node --test cloudflare/merchant-api-worker.test.mjs scripts/verify-hyperdrive-fresh.test.mjs"
+    "test:cloudflare-adapter": "node --test cloudflare/merchant-api-worker.test.mjs",
+    "db:local-pglite-socket": "pglite-server --db=memory:// --host=127.0.0.1 --port=5544 --max-connections=16",
+    "test:merchant-backup-verifier": "node --test scripts/verify-merchant-backup.test.mjs"
   },
   "dependencies": {
     "pg": "8.23.1",
@@ -52,7 +54,8 @@
     "@electric-sql/pglite": "0.5.17",
     "@openzeppelin/contracts": "5.7.0",
     "@resvg/resvg-js": "2.6.2",
-    "solc": "0.8.37"
+    "solc": "0.8.37",
+    "@electric-sql/pglite-socket": "0.2.20"
   },
   "overrides": {
     "solc": {

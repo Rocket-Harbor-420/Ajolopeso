@@ -12,7 +12,9 @@
     "./payment-intent": { "types": "./payment-intent.d.ts", "import": "./payment-intent.js" },
     "./offline-intent-verifier": { "types": "./offline-intent-verifier.d.ts", "import": "./offline-intent-verifier.js" },
     "./offline-transport": { "types": "./offline-transport.d.ts", "import": "./offline-transport.js" },
-    "./pending-intent-queue": { "types": "./pending-intent-queue.d.ts", "import": "./pending-intent-queue.js" }
+    "./pending-intent-queue": { "types": "./pending-intent-queue.d.ts", "import": "./pending-intent-queue.js" },
+    "./merchant-checkout": { "types": "./merchant-checkout.d.ts", "import": "./merchant-checkout.js" },
+    "./payment-authorization": { "types": "./payment-authorization.d.ts", "import": "./payment-authorization.js" }
   },
   "scripts": {
     "test": "node --test"

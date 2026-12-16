@@ -1,5 +1,10 @@
 const messages = {
   es: {
+    "authorization.notice": "En producción, después de transferir se solicita una firma de mensaje para asociar el pago a esta orden. No autoriza movimientos de fondos.",
+    "wallet.eoa.required": "Este flujo requiere una cuenta EVM de firma personal compatible. No envíes fondos desde una cuenta de contrato.",
+    "authorization.request": "Firma el mensaje de conciliación de esta orden. No autoriza otra transferencia. Si cancelas, conserva el hash y vuelve a verificarlo.",
+    "authorization.resume": "Para continuar la conciliación, verifica el hash y firma el mensaje con la misma cuenta que pagó. No vuelvas a pagar.",
+    "authorization.expired": "La orden venció. Si ya pagaste antes del vencimiento, verifica el hash con la misma cartera. No envíes otra transferencia.",
     "brand.subtitle": "Pago de comercio", "eyebrow": "PAGO CON CRIPTOMONEDA", "title": "Paga con USDC", "testnet.title": "Prueba con {symbol} sin valor", "qr.title": "Enlace de pago Ajolopeso",
     "intro": "Revisa la red, el importe y el destinatario antes de confirmar.", "qr.alt": "Código QR del enlace de pago; contiene un acceso limitado a esta orden",
     "qr.heading": "Abre el pago en otro dispositivo", "qr.copy": "Escanea este código con la cámara y continúa en un navegador con tu cartera. El enlace da acceso solo a esta orden.",
@@ -19,6 +24,11 @@ const messages = {
     "order.invalid": "El enlace de pago no incluye una orden válida. Pide al comercio un enlace nuevo.", "api.https": "El comercio aún no configuró un endpoint HTTPS para el checkout.", "load.failed": "No se pudo cargar la orden.", "wallet.failed": "No se pudo iniciar el pago.", "verify.failed": "No se pudo verificar el pago.", "language": "English"
   },
   en: {
+    "authorization.notice": "In production, after transferring you sign a message to associate the payment with this order. It does not authorize fund movements.",
+    "wallet.eoa.required": "This flow requires a compatible EVM signing account. Do not send from a contract account.",
+    "authorization.request": "Sign the order reconciliation message. It does not authorize another transfer. If you cancel, keep the hash and verify it again.",
+    "authorization.resume": "To resume reconciliation, verify the hash and sign with the account that paid. Do not pay again.",
+    "authorization.expired": "This order expired. If you paid before expiry, verify the hash with the same wallet. Do not send another transfer.",
     "brand.subtitle": "Merchant payment", "eyebrow": "CRYPTO PAYMENT", "title": "Pay with USDC", "testnet.title": "Test with valueless {symbol}", "qr.title": "Ajolopeso payment link",
     "intro": "Check the network, amount, and recipient before confirming.", "qr.alt": "Payment link QR code; it provides limited access to this order",
     "qr.heading": "Open this payment on another device", "qr.copy": "Scan this code with your camera and continue in a browser with your wallet. The link grants access to this order only.",

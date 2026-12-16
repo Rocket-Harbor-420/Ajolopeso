@@ -2,6 +2,9 @@ import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { createPostgresStore } from "./postgres-store.js";
 import { decodeWebhookEncryptionKey, decryptWebhookSecret, deliverSignedWebhook } from "./webhooks.js";
+import { loadRuntimeSecretFiles } from "./runtime-secret-files.js";
+
+await loadRuntimeSecretFiles();
 
 for (const key of ["DATABASE_URL", "WEBHOOK_ENCRYPTION_KEY"]) {
   if (!process.env[key]) throw new Error(`${key} is required.`);

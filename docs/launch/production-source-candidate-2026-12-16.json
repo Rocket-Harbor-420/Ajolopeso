@@ -1,0 +1,823 @@
+{
+  "format": "ajolopeso-source-candidate-v1",
+  "scope": "local-source-only-not-deployment-approval",
+  "treeSha256": "52b5e450ed666ccc149fe17df6363ff7ef5655639427c61c76c369552bd39bd3",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "sha256": "ea48187bc19446a58042782dc6d505ddd6c7cb11837b918704003ee872054c31"
+    },
+    {
+      "path": ".github/workflows/api-container-smoke.yml",
+      "sha256": "4d7a4d704e25925f226d98fc2c3092926ebabb7d6ab5d97435c1fb11d9018a69"
+    },
+    {
+      "path": "Dockerfile.api",
+      "sha256": "e9a8d0bc1d8a56d2c8c9ec4a6d197010d767c52c80ae18e42160d770fcd258e2"
+    },
+    {
+      "path": "cloudflare/README.merchant-api.md",
+      "sha256": "ee859738fe2d29c619df1b29df96cf2bd5ad8d8289c084cf8039b5b70a9bb1a4"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/.openai/hosting.json",
+      "sha256": "372005183ced1073fee95afe61f7b52c3908a117cc64882018ff9f290fc25ea1"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/README.md",
+      "sha256": "51642ed360a462239947b539f8b15aed17e5fc3a362dceb00cc0d6c997202cfe"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/drizzle/0001_payment_control.sql",
+      "sha256": "4346d2b25887dd95288f5c51f14a7496f3e088808abc8602f82d6765d0985914"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/drizzle/0002_correct_seed_timestamp.sql",
+      "sha256": "6bf3d659539f45a4c2265efa8efe5f3abbb4b61d8b25c7d797a1c775c0e96902"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/drizzle/0003_merchant_orders.sql",
+      "sha256": "a49d21a7d43ab664f3adb058dbab7ed27633be131e0506ab159f8c8332c1cc32"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/drizzle/0004_rate_limits.sql",
+      "sha256": "634f229e1c9cd4b834ec9c8b93bfd21e1dbf13ff006f50d024d0dd792f665fa2"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/package.json",
+      "sha256": "fe6adcc4f7a0cd4e7f6bcef74320bb37e2c58b81f85d11645187a4aae600e42d"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/scripts/build.mjs",
+      "sha256": "7c43c8c9ecaa1671152467941d49aeb925e8b03ecefd2647621ca78a81b84fe8"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/scripts/restore-backup-drill.mjs",
+      "sha256": "6a34748e61167dd7281a5fb965477e5b108d2adb49687fea7e134e46d1d8c3bd"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/src/checkout.js",
+      "sha256": "e45769ba4f2009d70ce194d920759728b6e54ab332efd81835914a4f30d6aec3"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/src/dashboard.js",
+      "sha256": "7c1a2f0c829df5107b43c25edaf2bb569f9ea76ccdc213360fcc300336aa83ae"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/src/index.js",
+      "sha256": "8b86e30057b6b6f9ad7d2774a0d6467bf5fd7e9bdcfdb091b1afe24c9f1f62ec"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/src/lib/evm-payment-networks.js",
+      "sha256": "626bca396d7350758b60a85e39c346ef03d2ca63086846c01107a2262818425e"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/src/lib/evm-testnets.js",
+      "sha256": "37b99891418b1e7f906484a52eaa4a2f4663623925280553afcd686cd835f649"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/src/lib/merchant-verifier.js",
+      "sha256": "87839c305e4b764b1f8c9849217349c73e8d372463faab3496293fe914a4e551"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/src/openapi.js",
+      "sha256": "f1e7952dda0b0d9874091aacf7adce067d61310c2fc94e7bafd347b77606bb9c"
+    },
+    {
+      "path": "cloudflare/merchant-api-worker.mjs",
+      "sha256": "73108280ee6d0624717a6f0e9cc07a25fb285ce271532910dbb3033bdd3eada1"
+    },
+    {
+      "path": "cloudflare/merchant-api-worker.test.mjs",
+      "sha256": "fd216a23a4bfe4d01ad0a3c58502685f1f6cf6dd1842cc84d347ce3658cf2f88"
+    },
+    {
+      "path": "cloudflare/wrangler.merchant-api.example.jsonc",
+      "sha256": "4b4f73cbd0de7a8b2999c4bd15e75a26b06af6bc8f2f4a478d831b76fc1cbf0b"
+    },
+    {
+      "path": "cloudflare/wrangler.merchant-api.no-db-smoke.jsonc",
+      "sha256": "887ef36a210d67751000416e5ba0c9fd3b2c375fc95bb9812adf974aa04ae4ef"
+    },
+    {
+      "path": "deploy/README.production.md",
+      "sha256": "f9c68f7efeff30e9579e9926657efc135d2a54c4e614b11931b67e35519b53f5"
+    },
+    {
+      "path": "deploy/backup-postgres.sh",
+      "sha256": "e0e0911f297958deff73e11024bb854866d9a565cd4805990bad51ba4945649e"
+    },
+    {
+      "path": "deploy/compose.production.yml",
+      "sha256": "6044a38f15b705164c628d6229cc020145e091205dd4720b184ec51b6c6d3eb4"
+    },
+    {
+      "path": "deploy/restore-postgres.sh",
+      "sha256": "fb52e3aa0aac58be08b6832becac20aa9e498cd2456bba5cf290acabe0a37a36"
+    },
+    {
+      "path": "deploy/test-postgres-recovery.sh",
+      "sha256": "c5d9a4ed4a612ac0beca63bea0d102a30ab9b252bec57215397da80ef3ce501d"
+    },
+    {
+      "path": "foundry.toml",
+      "sha256": "63a7c70a6b9431b92d0740b161e0bef9e612399014288428b7348eed146c625f"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "7a0c95389e0122ec054371a7e7e04aaad7f9c70e2695b484b110a2431d9bf60b"
+    },
+    {
+      "path": "package.json",
+      "sha256": "4af87a22a0f745bfc02abf53abc500c4cf9fbfe3ab298b1de61ea9aecf1b8ada"
+    },
+    {
+      "path": "products/merchant-toolkit/README.md",
+      "sha256": "cd893b167e62c7b4969e47158aed9cd79551c0954a17287b76c99364fb7d2e8d"
+    },
+    {
+      "path": "products/merchant-toolkit/SUPPORT.md",
+      "sha256": "fc1a1e3f31c9cea1b54b0b4506a458e7778dca80869a4bd7dc158a913809443c"
+    },
+    {
+      "path": "products/merchant-toolkit/checkout/checkout-config.js",
+      "sha256": "e8dca97c198c756addbbaa5e4386848c906a25ac3d4501a3a2f42d240703a336"
+    },
+    {
+      "path": "products/merchant-toolkit/checkout/checkout-helpers.js",
+      "sha256": "8bcda2942fa8540db3dba82fe4f7f764d1b2d7d41da7748b5d42e4991368830f"
+    },
+    {
+      "path": "products/merchant-toolkit/checkout/checkout-helpers.test.js",
+      "sha256": "1e95f478c3b5d6f6620339411f012f8475cfbf46cb1865825cd9c1571dc4eabe"
+    },
+    {
+      "path": "products/merchant-toolkit/checkout/checkout-i18n.js",
+      "sha256": "b8169c1f6174a8632ee786c8014bcb657351ae0d80a6e64e9fa1e361608e0005"
+    },
+    {
+      "path": "products/merchant-toolkit/checkout/checkout-i18n.test.js",
+      "sha256": "9636963e344f439d467781657c112890b6f4e036f212d050f56eed06255c7a64"
+    },
+    {
+      "path": "products/merchant-toolkit/checkout/checkout.js",
+      "sha256": "ede1e2c7d33c9e17a3156f6c93af164b49f77e946564037a8d1c7ddde0feca73"
+    },
+    {
+      "path": "products/merchant-toolkit/checkout/index.html",
+      "sha256": "194434535457ecfe7d92125c7be84a656fcf1e427ef81d2f5813c0e17e767ebd"
+    },
+    {
+      "path": "products/merchant-toolkit/checkout/style.css",
+      "sha256": "712a6e031381d377ff1ff7ae505a6e94a002b8c07109698867e656f5d94077f8"
+    },
+    {
+      "path": "products/merchant-toolkit/cli/ajopeso.mjs",
+      "sha256": "01cf63d4d78a906fc500899ff49d835597e57267dfb717c8e5473c2bb42b4966"
+    },
+    {
+      "path": "products/merchant-toolkit/cli/ajopeso.test.mjs",
+      "sha256": "4b7ee7a389a8d863d02016aa3ddd9cb0465112e1a1ce864b8a508b5c281bf434"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/node-checkout.d.mts",
+      "sha256": "8ed2a65058a4c0bdb7614a1cd482f272f778a079d4d39d67ed85c59c1c74f935"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/node-checkout.mjs",
+      "sha256": "e431814aa9d2c752c87949eb560efdf33f39f97c4c8b78d5a22ac8863c5d41ce"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/node-checkout.test.mjs",
+      "sha256": "5e100d623b4517bffb237bbae62c0a08c7ecaad18bc60b25d183be4c80e2cfd1"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/reference-webhook-consumer.d.mts",
+      "sha256": "38184b5340c748b6e8b8413ad11b4d57f8175e0f69b8d3673c4569e651913bac"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/reference-webhook-consumer.mjs",
+      "sha256": "d32f17a4cac013f953f002863a6557ea31451ac7add64a8e6823a465bb29441e"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/reference-webhook-consumer.test.mjs",
+      "sha256": "07d53207c08abed8aa423547287f22905a82a94bdd3549d158b0f9118610ae79"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/reference-webhook-schema.sql",
+      "sha256": "057728870c0e1543370947a6f6df812dfc6e6dbbaf80f6490d337d14d7a71095"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/webhook-verifier.d.mts",
+      "sha256": "193fbecc76dfa4fa7887e571cfa1196a3d766424058c9f436e8cd1af7c1f749a"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/webhook-verifier.mjs",
+      "sha256": "b2e81ac5e389c379f17d7efaef8e8ffb225b8f65471e18e2e4151e7df9140d1d"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/webhook-verifier.test.mjs",
+      "sha256": "7577f47e09f3a3c6652f93b73e3ef56f59d49d88aeab30ff5f106048e5cd209c"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/woocommerce-postgres.test.mjs",
+      "sha256": "1dcbd609ff8516a9ef36c3a1ab386285978a851a4a262cdaf712c48229c5840b"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/woocommerce-schema.sql",
+      "sha256": "c8f36482493a1da023d4c332337fcf3caa6e594e29774b239815b309f0fede09"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/woocommerce.d.mts",
+      "sha256": "8e8c1d4de00b578be9e671b4f6dd5bded032d513bf6fc6ba073fdd6f9c2268ca"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/woocommerce.md",
+      "sha256": "5c7d0dc6f5043c27b8327e5f0d05b43869ddad4618358dbbc3fc9dd59378affa"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/woocommerce.mjs",
+      "sha256": "401eb774a371cbc1bc6f3d5d3aeb2faa36bef674d4f0e85cf98a0435ea30799c"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/woocommerce.test.mjs",
+      "sha256": "4bde9615a0c7d3c2379d609e46619fd460884550ff8af1dcfef92d8e51fd67bf"
+    },
+    {
+      "path": "products/merchant-toolkit/dashboard/dashboard-config.js",
+      "sha256": "36d2cab0a754ef75e688a70c58097e30fbe782c59cd778f8cbeb8f8ebf4c6b22"
+    },
+    {
+      "path": "products/merchant-toolkit/dashboard/dashboard-smoke.test.mjs",
+      "sha256": "3899f8bccbb48573db195e2db174a8aaddc9ddc46fc7a7247224cefa4603724a"
+    },
+    {
+      "path": "products/merchant-toolkit/dashboard/dashboard.js",
+      "sha256": "8a127cbb011763f00978da25c57c91c9aec5d063cc7c2a7a548e1c282c151a4c"
+    },
+    {
+      "path": "products/merchant-toolkit/dashboard/dashboard.test.mjs",
+      "sha256": "a91b3c6a71781e91228daf2848b6463e7350d3191e084a08e8b2c25dbc247862"
+    },
+    {
+      "path": "products/merchant-toolkit/dashboard/format.js",
+      "sha256": "bc9a68708c7280ac9e72b96aeeda47a25e171a9be596e9fb0959537734d33aeb"
+    },
+    {
+      "path": "products/merchant-toolkit/dashboard/index.html",
+      "sha256": "de9a613280e964ba3a2f591cbb83d53db90526ff66f4c4b21bf0565e487557e9"
+    },
+    {
+      "path": "products/merchant-toolkit/dashboard/style.css",
+      "sha256": "f7276c2ffeb3b5f755a0634346a78178d2acc3ecc53c944aef55b7fd14c6720c"
+    },
+    {
+      "path": "schema/merchant-access-keys-migration.sql",
+      "sha256": "af00db8149e2ac878af5fdba9208896521ba34b58ecd26b8c7bfed4e18a095b6"
+    },
+    {
+      "path": "schema/merchant-api-key-rotation-migration.sql",
+      "sha256": "3c8dbf711185b3a39325c0bcf745cbb0bdc6ca44149cfbc27c99944a3ff685bb"
+    },
+    {
+      "path": "schema/merchant-api-rate-limits-migration.sql",
+      "sha256": "31bd0f14b2b7d825c82f2ca9a7a4112c84ef03c0c2d65b4beba566bd6b1309bc"
+    },
+    {
+      "path": "schema/merchant-base-production-migration.sql",
+      "sha256": "3728caedf032c1a893157a7b446d16c079df0ee193915db91372546902f1a11a"
+    },
+    {
+      "path": "schema/merchant-global-payment-pause-migration.sql",
+      "sha256": "aa5ee43d9bdf5b7df7e765748d293d8d598c0428500f709761b944c73c1e5f36"
+    },
+    {
+      "path": "schema/merchant-multitestnet-migration.sql",
+      "sha256": "393d944045e0922c8a2275d0189b9b028748ed7fac063c3ed3cd1511cd327da8"
+    },
+    {
+      "path": "schema/merchant-postgres.sql",
+      "sha256": "ba14788fe1894d8a7f497b80b97042ddf777db22ed243ab91e0032516a755e1e"
+    },
+    {
+      "path": "schema/merchant-refunds-migration.sql",
+      "sha256": "29fbacda55135fc414abc7c51ef836087a1fceab8b6d7fe4f30be36bfa61e1d8"
+    },
+    {
+      "path": "schema/merchant-session-management-migration.sql",
+      "sha256": "1c6bf68ce29345ff76e468aa0486693ec85c731c60d4935e24f986bdcd6596cf"
+    },
+    {
+      "path": "schema/merchant-token-metadata-migration.sql",
+      "sha256": "de001b60ba3852cd6c344b397037d3fbaeca07fbc1303200c53c6fc10741a5e8"
+    },
+    {
+      "path": "schema/merchant-webhook-management-migration.sql",
+      "sha256": "fb412c0f45112a6858ded48643b652b51abd6ed8851a2f58f5b5cfdd03c85106"
+    },
+    {
+      "path": "schema/reference-store.sql",
+      "sha256": "5a971aeef06117b1ea56dfa437a0967f2a8b151bbbb2a8d1aa3b0e954ec010a5"
+    },
+    {
+      "path": "script/ArbitrumSepoliaBootstrap.sol",
+      "sha256": "571391d7234a33d30a1457282fa9e77af705e43e3439916d924154990fe4fb68"
+    },
+    {
+      "path": "script/DEPLOYMENT.md",
+      "sha256": "e0b73c999a104caf97a2575925e6569520f7dc9db383da38b9d9ec67bbef426e"
+    },
+    {
+      "path": "script/DeployAjolopeso.s.sol",
+      "sha256": "8e53e9e076179951762c03c1b59c8d66ef24c731e4a761f43b25d25c82a10c3f"
+    },
+    {
+      "path": "script/DeployArbitrumSepoliaBootstrap.s.sol",
+      "sha256": "c5a1ecad841c640060b2e2c4e7b6735e4774a0d25180de83fa50228f23cecae3"
+    },
+    {
+      "path": "script/DeployBaseUsdcInvoiceRouterProduction.s.sol",
+      "sha256": "d67d8989a7e20ed3d82c5fbda75a695183b630abf089391a665409724b3d0231"
+    },
+    {
+      "path": "scripts/compile-ajop-launch.mjs",
+      "sha256": "235b3e57e7f3b50d1b87076bb63d536ac26d241836f61b4e6cf8b737910d4195"
+    },
+    {
+      "path": "scripts/compile-base-usdc-invoice-router.mjs",
+      "sha256": "909cd2f05b51de036ee543b3089e27e4f9b4dee5eb8d2d434ad8fcd83806d898"
+    },
+    {
+      "path": "scripts/compile-solidity.mjs",
+      "sha256": "ae5a7b4f4a632b793db1299061202a6a467e2d19ee17d54e413e9e707944ec8c"
+    },
+    {
+      "path": "scripts/estimate-ajop-factory-deploy.mjs",
+      "sha256": "55266446ac3ee00dec364a0ed250e2d56ce4ab28fd41573c7f4e2644cead2371"
+    },
+    {
+      "path": "scripts/estimate-ajop-factory-deploy.test.mjs",
+      "sha256": "52ffa1ca6d73eed958a2e9102719b06749ef4fa21a4fc7906115e9862df4c5a3"
+    },
+    {
+      "path": "scripts/estimate-base-usdc-invoice-router-deploy.mjs",
+      "sha256": "840430d7c592239de521f74f0bfb3db54d7488529e3b6eb01eff6b88d06f040b"
+    },
+    {
+      "path": "scripts/estimate-base-usdc-invoice-router-deploy.test.mjs",
+      "sha256": "e55313901ed3e27be47c4b2f384fc4c7102187c3243e5cf10a7dd16138b4d158"
+    },
+    {
+      "path": "scripts/hash-base-usdc-invoice-router-runtime.mjs",
+      "sha256": "98ac8dec6054cd6f1fb07d874a861c505c3b788dcb7db92d2d57b1d0b9a43934"
+    },
+    {
+      "path": "scripts/hash-base-usdc-invoice-router-runtime.test.mjs",
+      "sha256": "40c1d475533c915e35fa05292d341c661b1800cbbcf034e1069aa12c356d9dcf"
+    },
+    {
+      "path": "scripts/monitor-production.mjs",
+      "sha256": "89af25e4b9e33a09db70aaf8e011c20ab1987bf472b6f905717106314720e8ae"
+    },
+    {
+      "path": "scripts/monitor-production.test.mjs",
+      "sha256": "aa2656ef8ab5461b0b79db290a2f1070b0304298833d52a5ee5b58a15eb653a3"
+    },
+    {
+      "path": "scripts/network-parity.test.mjs",
+      "sha256": "e816c5340cb79dbcbbe616ac6b70739b8dd6ab403ce9865396aaa0cfbb4da474"
+    },
+    {
+      "path": "scripts/preflight-base-production.mjs",
+      "sha256": "30b2301920d585ab2fb9a21d9d1339c046f391e1627b7e5c95f023bb331cc1b6"
+    },
+    {
+      "path": "scripts/preflight-base-production.test.mjs",
+      "sha256": "6685766f8557442613117f9361ef250b96e80267219e96f3250a4bb7a1fb8320"
+    },
+    {
+      "path": "scripts/preflight-testnet.mjs",
+      "sha256": "5775bd4b6deb48a3aeacfbe3e5d52e18812060f9d5101c43dfe7f3df9c238b7c"
+    },
+    {
+      "path": "scripts/preflight-testnet.test.mjs",
+      "sha256": "a1eada92ff26b010db8bd93b2c555062051c0fcb45682ebdaf91482841be63b8"
+    },
+    {
+      "path": "scripts/prepare-ajop-launch.mjs",
+      "sha256": "fe90e3a0fde008ca2305167950e5db9b3f9e25ea12e59debd075d3ca9bb92358"
+    },
+    {
+      "path": "scripts/prepare-ajop-launch.test.mjs",
+      "sha256": "e822453b0facf67ade2371cd7916d0ab2b6cfca8a4dd9064669b1dc332ebb023"
+    },
+    {
+      "path": "scripts/prepare-base-router-handoff.mjs",
+      "sha256": "3c7cf99248a828de61433b1ca5029dcc34c55ddd2f05d151dbc85039811739cc"
+    },
+    {
+      "path": "scripts/prepare-base-router-handoff.test.mjs",
+      "sha256": "5b2e9117f4bf326ed2a2636d1b670c7701b5fda5c8eca4f9901db5975f67cc08"
+    },
+    {
+      "path": "scripts/prepare-bootstrap-transaction.mjs",
+      "sha256": "7d0f51d4936f08591e32d3cd90b08bde04bef87feab9fc94e2cf0f2b717e40a6"
+    },
+    {
+      "path": "scripts/production-source-manifest.mjs",
+      "sha256": "dcf321b1ecd0548de5e05f03b8adced0a32a11aeb83a115a2aa99892ae008061"
+    },
+    {
+      "path": "scripts/production-source-manifest.test.mjs",
+      "sha256": "d6ad9bc62c9fd1999a6c8c42bd616f7b44fb2cc3c5f0f87296fbf3256cdebf40"
+    },
+    {
+      "path": "scripts/rehearse-merchant-fulfillment-integration.mjs",
+      "sha256": "7e8bc4a7785caa84c777087e36000288adf22b88d63bf0b6614d28a127ce163c"
+    },
+    {
+      "path": "scripts/rehearse-order-recovery.mjs",
+      "sha256": "cb0721b207325093c40c987e1ab227284f54a68baf5e0c1c78104c6f15e09ae1"
+    },
+    {
+      "path": "scripts/rehearse-reference-store-fulfillment.mjs",
+      "sha256": "03f1c138a2d3d7494bb78185388f1212ec0aa665a4b41525a7053813dae4f26d"
+    },
+    {
+      "path": "scripts/run-ledger-bootstrap.ps1",
+      "sha256": "4e5ddc4f6b31d893a6ef2754d7576d085751587376f9d96d52585927f9819d9d"
+    },
+    {
+      "path": "scripts/smoke-production-release-local.mjs",
+      "sha256": "e646f7161209e6641f916066cddc2fe0ffbc9be30b1979c0599e4db5227db9f0"
+    },
+    {
+      "path": "scripts/stage-production-release.mjs",
+      "sha256": "b30d1958f85126b01178168e2a122eaea38f855f3f458a65431208c8326a8b4d"
+    },
+    {
+      "path": "scripts/verify-api-container-context.mjs",
+      "sha256": "17bf490b3b79cd1f3922bda59a807e3857695c4ed68195ec24f64c45a9c43b45"
+    },
+    {
+      "path": "scripts/verify-hyperdrive-fresh.mjs",
+      "sha256": "3cd13818a4f0a5a965c7d5331019cdbff6301679f24a78deab0b4fd39e797cbf"
+    },
+    {
+      "path": "scripts/verify-hyperdrive-fresh.test.mjs",
+      "sha256": "82762773287ab81b29c9ca76139939ffc773347c01f17c953a0f136598664891"
+    },
+    {
+      "path": "scripts/verify-merchant-postgres-e2e.mjs",
+      "sha256": "2000a0f2c28b18669900dd76a770f5b2c70069ff7f2757b0f113d9253836a3c2"
+    },
+    {
+      "path": "scripts/verify-network-references.mjs",
+      "sha256": "f088a5dfa21f4d3a2c7d5889fb7e1c82265b06ab267ddae8512ba57edbc1f7aa"
+    },
+    {
+      "path": "scripts/verify-network-references.test.mjs",
+      "sha256": "4d1df4e2e60e73f8222fe16c705bd3dc78154f69863203d8772c6bdf46eabcc4"
+    },
+    {
+      "path": "sdk/README.md",
+      "sha256": "45f2d96f0416e71e3e9387075772ebec117b71f8e55ec3e2d89d929422b5ec6d"
+    },
+    {
+      "path": "sdk/ajolopeso-pay-widget-api.test.js",
+      "sha256": "2938c69b662b25bb5c6efd5c2bad22fe66844682d3e772458dcdc09aee491397"
+    },
+    {
+      "path": "sdk/ajolopeso-pay.js",
+      "sha256": "9e2b610259e783db2ebfafe1aba626180f610e28999b6074f12608a5a256ab10"
+    },
+    {
+      "path": "sdk/ajolopeso-pay.test.js",
+      "sha256": "9d35d4ddb13ceeb42117f762bbbeec495e91781c48268ac508813231063eea51"
+    },
+    {
+      "path": "sdk/evm-payment-networks.d.ts",
+      "sha256": "8335bbd5b98c263232dc011ae7ea67643bcee7074abaaee56fbad5bba852130d"
+    },
+    {
+      "path": "sdk/evm-payment-networks.js",
+      "sha256": "626bca396d7350758b60a85e39c346ef03d2ca63086846c01107a2262818425e"
+    },
+    {
+      "path": "sdk/evm-testnets.d.ts",
+      "sha256": "679128adfc9d43e8de7014cff3ff162e96cac335450468a858b2aceabe308dae"
+    },
+    {
+      "path": "sdk/evm-testnets.js",
+      "sha256": "37b99891418b1e7f906484a52eaa4a2f4663623925280553afcd686cd835f649"
+    },
+    {
+      "path": "sdk/index.d.ts",
+      "sha256": "8c05c890c5c7b2f864b16d2db1999cff18bba6268c6dd3c7b0718196c4fcb35b"
+    },
+    {
+      "path": "sdk/merchant-checkout.d.ts",
+      "sha256": "4ba19fef6675224c10c3172318d019e072346902b6cc1a43aa7cb16f81c239f5"
+    },
+    {
+      "path": "sdk/merchant-checkout.js",
+      "sha256": "1cb447352b7356d5bff922ed3f15bdf55edec68db2855d82a59a866fe5932438"
+    },
+    {
+      "path": "sdk/merchant-checkout.test.js",
+      "sha256": "42c1ac494ba99475c3b7bca09a215aa1a457ad8cfde99bcc03554aa43f7d8d72"
+    },
+    {
+      "path": "sdk/merchant-verifier.d.ts",
+      "sha256": "f7425e1f73eeee06ef6473548a335b91f7c62a79521ae89779517686fbc043e8"
+    },
+    {
+      "path": "sdk/merchant-verifier.js",
+      "sha256": "65eb084a1a80c922d8d1518ce76d348b9f164e77ccbb9c7bb92a9a94a53b82a0"
+    },
+    {
+      "path": "sdk/merchant-verifier.test.js",
+      "sha256": "faebfd24918fc1d6c1c18f1d862c1a8b7fe9986f479a4bf75867e274d1ddc9e4"
+    },
+    {
+      "path": "sdk/network-types.d.ts",
+      "sha256": "4b1f95125a0db95b572ca878eaf2744110601a1ba2f8e8ce156b8e66d49b39b6"
+    },
+    {
+      "path": "sdk/offline-intent-verifier.d.ts",
+      "sha256": "567eb7f8c17355a3cbde1ea276946f4c742fa560d4ef082764001f478119edae"
+    },
+    {
+      "path": "sdk/offline-intent-verifier.js",
+      "sha256": "5121b66e56196d5b312842fd1711318e76e4fae85c1a0cb5b71fa32b02b09e26"
+    },
+    {
+      "path": "sdk/offline-transport.d.ts",
+      "sha256": "c0f765bed30f33da574bddebd2d0ce62ab57195d8333250a903e574f5b39e3e1"
+    },
+    {
+      "path": "sdk/offline-transport.js",
+      "sha256": "26e5391e6e646ce9dfd3164336a1e626b6c60e515a3126367983deb8e003d62f"
+    },
+    {
+      "path": "sdk/package-lock.json",
+      "sha256": "2e71047eaee5165bcf76abedbbb8df8385794a567c0b9909b523505b99b05e38"
+    },
+    {
+      "path": "sdk/package.json",
+      "sha256": "fc034ee5bb5841eea947d91f7d0f0ca226c311e4452821c1dfc9375bc461b276"
+    },
+    {
+      "path": "sdk/payment-authorization.d.ts",
+      "sha256": "5d823675fe38cab8f45d424c7605c64ece0a81d910620beb2f3832ef250dab43"
+    },
+    {
+      "path": "sdk/payment-authorization.js",
+      "sha256": "253d7304eb2eecb14950f40aeb654bace5b3508ba02a6ace9deb359887bbb723"
+    },
+    {
+      "path": "sdk/payment-authorization.test.js",
+      "sha256": "5ca24636f9e3bedc9d7a1263aa874d0865641b5ec9c1420ce4d429b0fbecfd5a"
+    },
+    {
+      "path": "sdk/payment-intent.d.ts",
+      "sha256": "cd42132fad8b3f1f06c9ada961b46e08232bdbb5accfbb24f662f853c0734f13"
+    },
+    {
+      "path": "sdk/payment-intent.js",
+      "sha256": "e8439040f1559e1947c13051898d45c1cd31b8b7f1f3ee17e29e8f39ab825b5a"
+    },
+    {
+      "path": "sdk/payment-intent.test.js",
+      "sha256": "acb1e9d5103ffcf23de296acef31b4cd9bc2301b8b1af2a7c4339f5225a45bd6"
+    },
+    {
+      "path": "sdk/pending-intent-queue.d.ts",
+      "sha256": "aed6cd29eb2c83cedee6e48138e0a59f1dce7ad77e65a9910be6922cad90c464"
+    },
+    {
+      "path": "sdk/pending-intent-queue.js",
+      "sha256": "a300b2e073847af92f07410cb49b6a367d3af21fc7b526ddd32abf071994c1c0"
+    },
+    {
+      "path": "sdk/pending-intent-queue.test.js",
+      "sha256": "a0e48eb922a0cf1b8637a7dc4dea6884b0fc548b23b5a149c735b0d72b006395"
+    },
+    {
+      "path": "sdk/read-only-rpc.js",
+      "sha256": "71c99bd2053039b17d7e8088d23f5ce0977bfb7ac3e48d0497199457d164c0ed"
+    },
+    {
+      "path": "sdk/read-only-rpc.test.js",
+      "sha256": "373d60992b57230d1b7dd829e7eeb3cc86749e9a06dcaf9c3e047c2dff15c2b9"
+    },
+    {
+      "path": "sdk/vendor/QRCODE-GENERATOR-LICENSE.md",
+      "sha256": "50999ee9974fa6c9cad0c4215252fafabeba4948bc4ac13982ade086406d8fc2"
+    },
+    {
+      "path": "sdk/vendor/qrcode-generator.mjs",
+      "sha256": "ea91d7118a5395289170da848b7c6758b996163bfbccf312591ab65a4911b7c0"
+    },
+    {
+      "path": "server/README.md",
+      "sha256": "994e6198a6e12e29ac670de502f963e2be17b8a31eed4858ee8d60160cdcb4b5"
+    },
+    {
+      "path": "server/backup-postgres.ps1",
+      "sha256": "7fabb0027a3339eadd06900e8227f231727948a3ad298c9ea50ea1bf09ef6327"
+    },
+    {
+      "path": "server/main.js",
+      "sha256": "58c406b24125ec2b27b22a851bbf5784170431587c7908052072e6a1c758141a"
+    },
+    {
+      "path": "server/manage-merchant-access-keys.js",
+      "sha256": "4026bc67e7ac6b1bc4eb45009e9610f330f8731e584e970fd03fc9a086c502cb"
+    },
+    {
+      "path": "server/merchant-access-keys-store.js",
+      "sha256": "03b9a58e1d53e31b44135c76c2e4510fbd8f8cfd56efed7999cd50ec78c9d71a"
+    },
+    {
+      "path": "server/merchant-api-key-rotation.js",
+      "sha256": "af1c68ddd96fcdd18e4cb6f002f28aaa0150105039d8ebd242815c08329d1bc5"
+    },
+    {
+      "path": "server/merchant-api-postgres-integration.test.js",
+      "sha256": "819b0373bfa93f50027ec792be87511b2a0250a4ce1872e52aac3cbf1fdaa23d"
+    },
+    {
+      "path": "server/merchant-api.js",
+      "sha256": "0bf3e3dd7de674997ab131467952bd979f8b8e47fc836f3b4ef0734b01c0b67c"
+    },
+    {
+      "path": "server/merchant-api.test.js",
+      "sha256": "2cf037376dd7c6f39a6984baddbbcccadc075042fc3d02f7579dc3c4b9416c6d"
+    },
+    {
+      "path": "server/merchant-provisioning.js",
+      "sha256": "dfe90f1c33f7e93d0eb143fe9483f591920752e4d63c2d5189e92ace16063404"
+    },
+    {
+      "path": "server/metrics.js",
+      "sha256": "794ac03cf2a6097c363a2fd0b56d624857ccb0929bddfce6f5e28f6b5bc464c3"
+    },
+    {
+      "path": "server/metrics.test.js",
+      "sha256": "702d1489fe8dcf77dd5e6ef2e7e65e781661c14431580859a696cc45aed5bd05"
+    },
+    {
+      "path": "server/migrate.js",
+      "sha256": "49a9e144ba933de5579e2e2ff8af4764ff4677fd8ff31114c6c5dfb1f587c8b1"
+    },
+    {
+      "path": "server/multitestnet-migration.test.js",
+      "sha256": "69d430b4949aae11a98fa050e7dbb3556c84deb21a4d8d429ef42b6c372c323b"
+    },
+    {
+      "path": "server/openapi.json",
+      "sha256": "d5489d422f090a4016484406d223da0f4b2c1f535e3348662ac6ae927d87d064"
+    },
+    {
+      "path": "server/openapi.test.js",
+      "sha256": "80652a19abfe05eb7a4e6345ccfc37040379634dd9020ef3d7f565cf9b9657a0"
+    },
+    {
+      "path": "server/payment-runtime-config.js",
+      "sha256": "c0051bb3fbfdeaf49fe3369c94305f7b853f54b4d96d0b24ae9f8973fb882e88"
+    },
+    {
+      "path": "server/payment-runtime-config.test.js",
+      "sha256": "175d2a840149cd3302b63dee71e325550350da7f6bad24b1b8e919d564a473bc"
+    },
+    {
+      "path": "server/postgres-store.js",
+      "sha256": "d0319aeff5972bdf37b21f30862426a3e5af1d657a7b4e1a8cb22d00214ca2cb"
+    },
+    {
+      "path": "server/postgres-store.test.js",
+      "sha256": "15895aa04f90f5ab58e4d0a09ede72ef64820c2105d4288287b9919450a6a73b"
+    },
+    {
+      "path": "server/provision-merchant.js",
+      "sha256": "9a7dfef9ffc0d9bbec3b6a74446a4b70ab26a5cbbe4d5490bf88f55877b395f6"
+    },
+    {
+      "path": "server/reference-store-fulfillment.js",
+      "sha256": "360e40cb3ec4db25de026730f6553a182d1de5657e9f5797645528e7ddfe0d53"
+    },
+    {
+      "path": "server/refund-verifier.js",
+      "sha256": "9c9e894114a72f5aabf79e30ccf9f926765da5b1be7ad1efb081d89a33d5cff1"
+    },
+    {
+      "path": "server/refund-verifier.test.js",
+      "sha256": "610d8bafbe0d9a611309a8949c687c38a9fe8102dbdb349879d256199f54cfa5"
+    },
+    {
+      "path": "server/register-webhook.js",
+      "sha256": "6b6a4f419248420e8d19168fef53931be4972296c051dd0db305022ebb48576e"
+    },
+    {
+      "path": "server/restore-postgres-drill.ps1",
+      "sha256": "9ba6fbba4741a5efa78572566781d4d9efbbcfb7daa0116d8f7804002c1613d9"
+    },
+    {
+      "path": "server/rotate-merchant-api-key.js",
+      "sha256": "bc5b8020f82eebffa0bc24ec40c3acbc67ffae5372101cc917099bfba1f8a0dd"
+    },
+    {
+      "path": "server/runtime-secret-files.js",
+      "sha256": "f4ecc5af77d84ca1e6c756d9c4e6f65c215d223bbd9cc76e34a5206dbb0e09ab"
+    },
+    {
+      "path": "server/runtime-secret-files.test.js",
+      "sha256": "bdece8b929c28f4d63696a4b87d71c2d3ec59b7b239d083a1d18e2dc0d95ba1d"
+    },
+    {
+      "path": "server/token-metadata-migration.test.js",
+      "sha256": "ac9e2a095f8478685e36dbc8304b2385764419c9159501c746819b2f454b833a"
+    },
+    {
+      "path": "server/webhook-worker.js",
+      "sha256": "e0c041d091bacc7c9df3a5d49f726a3f6e4b8a1b9a9215d64ba87ce5b7fb0ce2"
+    },
+    {
+      "path": "server/webhooks.js",
+      "sha256": "240b254bbdb7c71251635b7ad09d9c75259f53f22ab11d91780fb597716fb688"
+    },
+    {
+      "path": "server/webhooks.test.js",
+      "sha256": "58cf6cd17783f5f4af3804f7c7f6e3d97493bde097b9df24b61682dea5dad775"
+    },
+    {
+      "path": "src/Ajolopeso.sol",
+      "sha256": "cb4aaa34e7dae6e64e1e62e54cb85198c42cb7f3c49ba62e89db5819e387e664"
+    },
+    {
+      "path": "src/AjolopesoReserve.sol",
+      "sha256": "4a4a7d993de7895f6c1b33a45ee61e01f3b8f032adff671d0bb1a654de6e4239"
+    },
+    {
+      "path": "src/Axolote.sol",
+      "sha256": "aebcc3ad6986e6da5c200b7fbec1ec488d74ad9296bf66ea3e422cdf0edbb3c6"
+    },
+    {
+      "path": "src/AxoloteVesting.sol",
+      "sha256": "61901c99b9fa89d4004c43a96eddcf3366dd9eccad27ee55d1bded386d948299"
+    },
+    {
+      "path": "src/MxnPerReserveAssetFeedAdapter.sol",
+      "sha256": "2fa2d318e4df28a2093dcfe371d9b0860ddc082e5a94d4d0de5e8af7b954ce4f"
+    },
+    {
+      "path": "src/launch/AjopLaunchFactory.sol",
+      "sha256": "9603138f4e62603dfef848fa9658958abffc895d4589b5a6507bba28ea190a97"
+    },
+    {
+      "path": "src/payments/BaseUsdcInvoiceRouter.sol",
+      "sha256": "46c1cba69e9e07ee8a8684c8d8e3873f6bec39479b9d7bda335fb9d7842a8f1f"
+    },
+    {
+      "path": "src/sales/BaseUsdcAjopSale.sol",
+      "sha256": "0e62a3dc64f7ed739678b723deac94ee06b2c5cbf5618fed704f9f36dfead1c9"
+    },
+    {
+      "path": "src/testnet/ArbitrumSepoliaMocks.sol",
+      "sha256": "18ea80fe619f9c83fbc6bf5292f016fed4cc93c886ce7900f403e388bf7f1504"
+    },
+    {
+      "path": "src/tokens/AjolopesoFixedSupply.sol",
+      "sha256": "0703ee04762047ec668972daf56edfa9f79332cc5354ac23ca194cab9fc73b4c"
+    },
+    {
+      "path": "src/vesting/AjopSaleMilestoneVault.sol",
+      "sha256": "2af6f41cef2f52d62345143e243d69d936126cb6814c3865b3d105d7854bf368"
+    },
+    {
+      "path": "test/Ajolopeso.t.sol",
+      "sha256": "1538b85f0fa06b830e74833f53577ff042a1cb792b1d50656091177f2b7a97a4"
+    },
+    {
+      "path": "test/AjolopesoFixedSupply.t.sol",
+      "sha256": "e9d352fe7ce5d16d5ebe0fea8c12f8b2fd9a3420266b1e6a3b890caa3a763369"
+    },
+    {
+      "path": "test/AjopLaunchFactory.t.sol",
+      "sha256": "737c87191b03010860a47ca99164d1ae2c057022b43b5aa1070a0705982c4e83"
+    },
+    {
+      "path": "test/AjopSaleMilestoneVault.t.sol",
+      "sha256": "fd4b7d9ae72507bbe2a772e070492c553d8d45093abd071ef28037c21cc1a261"
+    },
+    {
+      "path": "test/BaseUsdcAjopSale.t.sol",
+      "sha256": "d634334bf58ecb4d3335ba8f932a6aa0a4f3373189d038d3bd81e879d00ad7d8"
+    },
+    {
+      "path": "test/BaseUsdcInvoiceRouter.t.sol",
+      "sha256": "5994be4e8bd953e03aa97048cee8169d285a78944f759932b19071f7bc6593a0"
+    }
+  ]
+}

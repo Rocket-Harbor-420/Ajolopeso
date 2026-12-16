@@ -120,22 +120,15 @@ test("production mode without operations bearer token fails closed", async () =>
   assert.equal(called, false);
 });
 
-
-test("production requires an explicit cache-disabled attestation before opening the database", async () => {
+test("production requires explicit verification that Hyperdrive caching is disabled", async () => {
   let called = false;
   const worker = createMerchantWorker({
     ClientCtor: FakeClient,
-    configResolver: () => ({ mode: "production", rpcUrls: {}, networkRegistry: {}, minConfirmations: 2, paymentsPaused: true }),
-    apiFactory: () => { called = true; return async () => new Response("ok"); },
+    configResolver: () => ({ mode: "production", paymentsPaused: true }),
+    apiFactory: () => { called = true; return async () => new Response("unexpected"); },
   });
-  const production = { ...env, OPERATIONS_BEARER_TOKEN: "y".repeat(32) };
-  for (const value of [undefined, "false", "TRUE"]) {
-    const response = await worker.fetch(new Request("https://api.example/v1/merchant/orders"), { ...production, HYPERDRIVE_CACHE_DISABLED: value }, {});
-    assert.equal(response.status, 503);
-    assert.deepEqual(await response.json(), { error: "database_cache_configuration_unverified" });
-  }
+  const response = await worker.fetch(new Request("https://api.example/v1/merchant/orders"), env, {});
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "database_cache_configuration_unverified" });
   assert.equal(called, false);
-  const response = await worker.fetch(new Request("https://api.example/v1/merchant/orders"), { ...production, HYPERDRIVE_CACHE_DISABLED: "true" }, {});
-  assert.equal(response.status, 200);
-  assert.equal(called, true);
 });

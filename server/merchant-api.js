@@ -23,6 +23,15 @@ function apiError(status, code) {
   return error;
 }
 
+function merchantRateLimitScope(request) {
+  const path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
+  const method = request.method.toUpperCase();
+  if (path === "/v1/merchant/orders" && method === "POST") return "orders_create";
+  if (path === "/v1/merchant/orders/export.csv" && method === "GET") return "orders_export";
+  if (path === "/v1/merchant/orders" && ["GET", "HEAD"].includes(method)) return "orders_read";
+  return "merchant_general";
+}
+
 function sha256(value) {
   return createHash("sha256").update(value, "utf8").digest("hex");
 }
@@ -202,9 +211,17 @@ export function createMerchantApi({
   paymentMode = "testnet",
   paymentsPaused = paymentMode === "production",
   operationsBearerToken = null,
+  merchantRateLimits = {},
 }) {
   if (!store) throw new TypeError("A durable merchant store is required.");
   const configuredRpcUrls = {};
+  const rateLimitDefaults = {
+    merchant_general: { limit: 60, windowSeconds: 60 },
+    orders_create: { limit: 30, windowSeconds: 60 },
+    orders_export: { limit: 10, windowSeconds: 60 },
+    orders_read: { limit: 120, windowSeconds: 60 },
+    ...merchantRateLimits,
+  };
   for (const [rawChainId, configuredUrl] of Object.entries(rpcUrls || {})) {
     const chainId = Number(rawChainId);
     if (!Number.isSafeInteger(chainId) || !networkRegistry[chainId]) {
@@ -264,12 +281,36 @@ export function createMerchantApi({
     return `${payload}.${signature}`;
   }
   async function authenticateMerchant(request) {
+    async function enforceRateLimit(merchant) {
+      if (!merchant) return merchant;
+      const scope = merchantRateLimitScope(request);
+      const policy = rateLimitDefaults[scope] || rateLimitDefaults.merchant_general;
+      if (typeof store.consumeMerchantRateLimit !== "function") throw apiError(503, "merchant_rate_limit_unavailable");
+      let result;
+      try {
+        result = await store.consumeMerchantRateLimit({
+          merchantId: merchant.id,
+          scope,
+          limit: policy.limit,
+          windowSeconds: policy.windowSeconds,
+          now: now(),
+        });
+      } catch {
+        throw apiError(503, "merchant_rate_limit_unavailable");
+      }
+      if (!result?.allowed) {
+        const error = apiError(429, "merchant_rate_limit_exceeded");
+        error.retryAfter = Math.max(1, Number(result?.retryAfterSeconds) || policy.windowSeconds);
+        throw error;
+      }
+      return merchant;
+    }
     const authorization = request.headers.get("authorization");
     if (authorization) {
       const apiKey = bearerToken(request);
       const merchant = await store.findMerchantByApiKeyHash(sha256(apiKey));
       if (merchant) enforceMerchantRole(merchant, request);
-      return merchant;
+      return enforceRateLimit(merchant);
     }
     const cookieHeader = request.headers.get("cookie") || "";
     const cookie = cookieHeader.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${MERCHANT_SESSION_COOKIE}=`));
@@ -292,7 +333,7 @@ export function createMerchantApi({
     if (typeof store.findActiveMerchantSession !== "function") return null;
     const merchant = await store.findActiveMerchantSession({ id: session.sessionId, merchantId: session.merchantId, now: now() });
     if (merchant) enforceMerchantRole(merchant, request);
-    return merchant;
+    return enforceRateLimit(merchant);
   }
 
   function enforceMerchantRole(merchant, request) {
@@ -367,10 +408,16 @@ export function createMerchantApi({
             try {
               let rpcId = 0;
               const rpc = async (method, params) => {
+                const endpointUrl = new URL(endpoint);
+                if (endpointUrl.protocol !== "https:" || endpointUrl.username || endpointUrl.password || endpointUrl.hash) {
+                  throw new Error("readiness_rpc_configuration_error");
+                }
                 const id = ++rpcId;
                 const response = await fetchImpl(endpoint, {
                   method: "POST",
                   headers: { "content-type": "application/json" },
+                  redirect: "error",
+                  cache: "no-store",
                   signal: AbortSignal.timeout(5000),
                   body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
                 });
@@ -908,7 +955,9 @@ export function createMerchantApi({
         }
 
         if (!action && method === "GET") return jsonResponse({ ...publicOrder(order, networkFor(order.chainId)), paymentsPaused: await paymentIntakePaused() }, 200, corsHeaders);
-        if (order.status !== "pending") throw apiError(409, `order_${order.status}`);
+        const recoveringExpiredPayment = order.status === "expired" && action === "transactions" && method === "POST"
+          && networkFor(order.chainId).environment === "production";
+        if (order.status !== "pending" && !recoveringExpiredPayment) throw apiError(409, `order_${order.status}`);
 
         if (action === "transactions" && method === "POST") {
           const body = await readJson(request);
@@ -926,6 +975,7 @@ export function createMerchantApi({
               rpcUrl: rpcUrlFor(order.chainId),
               orderId: order.id,
               transactionHash: txHash,
+              payerAuthorization: body.payerAuthorization,
               loadOrder: (id) => store.getOrder(id),
               claimTxHash: (claim) => store.claimTransactionAndConfirm(claim),
               minConfirmations,
@@ -934,7 +984,11 @@ export function createMerchantApi({
             });
           } catch (error) {
             const message = String(error?.message || "");
-            if (/RPC request failed|RPC .* failed|RPC .* returned|fetch failed/i.test(message)) {
+            if (networkFor(order.chainId).environment === "production" && /^Transaction is not yet available on /.test(message)) {
+              recordPaymentOutcome(order.chainId, "rpc_unavailable");
+              throw apiError(503, "transaction_awaiting_chain_indexing");
+            }
+            if (/^rpc_request_failed$|RPC request failed|RPC .* failed|RPC .* returned|fetch failed/i.test(message)) {
               recordPaymentOutcome(order.chainId, "rpc_unavailable");
               throw apiError(503, "chain_verification_temporarily_unavailable");
             }
@@ -947,8 +1001,12 @@ export function createMerchantApi({
           }
 
           if (result.state === "pending") {
-            const recorded = await store.recordPendingTransaction({ orderId: order.id, transactionHash: txHash });
-            if (!recorded) throw apiError(409, "transaction_already_claimed_or_order_changed");
+            // An expired order may be checked again, but is never reopened for new payments.
+            // Only a finalized, in-window production receipt can settle it.
+            if (!recoveringExpiredPayment) {
+              const recorded = await store.recordPendingTransaction({ orderId: order.id, transactionHash: txHash });
+              if (!recorded) throw apiError(409, "transaction_already_claimed_or_order_changed");
+            }
             recordPaymentOutcome(order.chainId, "pending");
           } else if (result.state === "confirmed") {
             recordPaymentOutcome(order.chainId, "confirmed");
@@ -994,7 +1052,7 @@ export function createMerchantApi({
       const status = Number.isInteger(error?.status) ? error.status : 500;
       const code = typeof error?.code === "string" ? error.code : "internal_error";
       try { logger({ requestId, status, code }); } catch {}
-      return jsonResponse({ error: code, requestId }, status, corsHeaders);
+      return jsonResponse({ error: code, requestId }, status, { ...corsHeaders, ...(error?.retryAfter ? { "retry-after": String(error.retryAfter) } : {}) });
     }
   };
 }

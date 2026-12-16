@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ARBITRUM_SEPOLIA_CHAIN_ID, encodeTransfer, isAddress, toAtomicAmount } from "./ajolopeso-pay.js";
+import { ARBITRUM_SEPOLIA_CHAIN_ID, encodeTransfer, fromAtomicAmount, isAddress, toAtomicAmount } from "./ajolopeso-pay.js";
 
 test("targets Arbitrum Sepolia for the prototype", () => {
   assert.equal(ARBITRUM_SEPOLIA_CHAIN_ID, 421614);
@@ -10,6 +10,14 @@ test("converts AJOP display amounts into exact 18-decimal units", () => {
   assert.equal(toAtomicAmount("1", 18), 1_000_000_000_000_000_000n);
   assert.equal(toAtomicAmount("0.000000000000000001", 18), 1n);
   assert.equal(toAtomicAmount("12.3400", 4), 123400n);
+});
+
+test("formats exact atomic order amounts without floating point", () => {
+  assert.equal(fromAtomicAmount("1234500", 6), "1.2345");
+  assert.equal(fromAtomicAmount("1000000", 6), "1");
+  assert.equal(fromAtomicAmount("1", 18), "0.000000000000000001");
+  assert.throws(() => fromAtomicAmount("0", 6), /greater than zero/);
+  assert.throws(() => fromAtomicAmount("1.2", 6), /invalid token amount/);
 });
 
 test("rejects invalid, over-precision, and zero amounts", () => {
