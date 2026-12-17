@@ -72,7 +72,7 @@ class LocalR2 {
 
 async function createDb({ legacy = false, recipientProof = true } = {}) {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql", "0015_recipient_proof.sql"]) {
+  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql", "0013_production_payment_orders.sql", "0014_shared_transaction_claims.sql", "0015_recipient_proof.sql"]) {
     if (legacy && file === "0009_invoice_router.sql") continue;
     if (!recipientProof && file === "0015_recipient_proof.sql") continue;
     db.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
@@ -926,4 +926,33 @@ test("scoped dispatcher credential cannot access operations or merchant routes",
   assert.equal(ok.status,200);assert.deepEqual(await ok.json(),{delivered:0,failed:0,claimed:0});
   assert.equal((await handleRequest(request("/v1/operations/payment-intake",{token:dispatchKey}),env)).status,401);
   assert.equal((await handleRequest(request("/v1/merchant/orders",{token:dispatchKey}),env)).status,401);
+});
+
+test("backup restores commercial orders and rejects a mismatched shared registry", async () => {
+  const db = await createDb(), env = testEnv(db);
+  const hash = "0x" + "ab".repeat(32), payer = "0x" + "22".repeat(20);
+  db.db.exec("INSERT INTO production_payment_control VALUES (1,1,'2026-12-17T00:00:00Z')");
+  db.db.prepare(`INSERT INTO production_payment_orders
+    (id,idempotency_hash,request_hash,order_hash,reference,recipient,amount_atomic,created_at,expires_at,status)
+    VALUES (?,?,?,?,?,?,?, ?,?,'pending')`).run("prod-1","a".repeat(64),"b".repeat(64),"c".repeat(64),
+      "pilot",RECIPIENT,"1000000","2026-12-17T00:00:00Z","2026-12-18T00:00:00Z");
+  db.db.prepare("UPDATE production_payment_orders SET status='confirmed',transaction_hash=?,payer=?,block_number='123',confirmed_at='2026-12-17T00:01:00Z' WHERE id='prod-1'").run(hash,payer);
+  const create = async () => {
+    const response = await handleRequest(request("/v1/operations/backups", {method:"POST",token:OPS}),env);
+    assert.equal(response.status,201);
+    const result = await response.json();
+    const download = await handleRequest(request("/v1/operations/backups/download?key="+encodeURIComponent(result.objectKey),{token:OPS}),env);
+    return {result, encrypted:await download.text()};
+  };
+  try {
+    const first = await create();
+    const restored = await restoreBackup(first.encrypted,env.BACKUP_ENCRYPTION_KEY);
+    assert.equal(restored.productionCoverage,true);
+    assert.equal(restored.integrity.sharedRegistry,true);
+    assert.equal(restored.rowCounts.production_payment_orders,1);
+    assert.equal(restored.rowCounts.base_transaction_registry,1);
+    db.db.prepare("DELETE FROM base_transaction_registry WHERE transaction_hash=?").run(hash);
+    const broken = await create();
+    await assert.rejects(restoreBackup(broken.encrypted,env.BACKUP_ENCRYPTION_KEY),/inconsistent_shared_claims/);
+  } finally { db.db.close(); }
 });
