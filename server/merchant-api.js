@@ -386,6 +386,12 @@ export function createMerchantApi({
         if (typeof body.paused !== "boolean" || Object.keys(body).some((key) => key !== "paused")) {
           throw apiError(400, "paused_boolean_required");
         }
+        // Opening production intake must re-check the same database and RPC
+        // conditions exposed by readiness. Pausing must remain available during outages.
+        if (paymentMode === "production" && body.paused === false) {
+          const readiness = await handle(new Request(new URL("/readyz", request.url)));
+          if (!readiness.ok) throw apiError(503, "production_readiness_required");
+        }
         let state;
         try {
           state = await store.setPaymentIntakePaused({ paused: body.paused, actor: "operations-bearer" });
@@ -462,6 +468,9 @@ export function createMerchantApi({
           const productionTokenContractsVerified = productionTokenChecksRequired
             ? checks.length > 0 && checks.every((check) => check && check.tokenContractsHealthy)
             : null;
+          const distinctOrigins = new Set(endpoints.map(endpoint => {
+            try { return new URL(endpoint).origin; } catch { return null; }
+          }).filter(Boolean)).size;
           return {
             chainId,
             name: network.name,
@@ -470,10 +479,13 @@ export function createMerchantApi({
             rpcEndpointsHealthy,
             productionTokenContractsVerified,
             productionFinalitySupported,
+            productionProviderDiversity: productionTokenChecksRequired ? distinctOrigins >= 2 : null,
             tokenAllowlist: Object.values(network.tokens || {}).map(({ symbol, address, decimals }) => ({ symbol, address, decimals })),
           };
         }));
-        const ok = databaseHealthy && paymentControlHealthy && networks.length > 0 && networks.every((network) => network.rpcEndpointsHealthy === network.rpcEndpointsConfigured);
+        const ok = databaseHealthy && paymentControlHealthy && networks.length > 0 && networks.every((network) =>
+          network.rpcEndpointsHealthy === network.rpcEndpointsConfigured &&
+          (network.environment !== "production" || network.productionProviderDiversity));
         return jsonResponse({ ok, databaseHealthy, paymentControlHealthy, paymentMode, productionPaymentsEnabled: paymentMode === "production", paymentsPaused: paused, networks }, ok ? 200 : 503);
       }
 
