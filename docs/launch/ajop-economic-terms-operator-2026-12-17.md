@@ -1,7 +1,7 @@
 # AJOP — parámetros económicos comunicados por el operador
 
-Fecha 17 de diciembre de 2026  
-Operador José Roberto de la Vega Arvizu  
+Fecha 17 de diciembre de 2026
+Operador José Roberto de la Vega Arvizu
 Estado decisiones comunicadas, diseño técnico pendiente de validación. Sin despliegue ni venta habilitada.
 
 ## Parámetros
