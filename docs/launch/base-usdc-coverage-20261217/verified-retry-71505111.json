@@ -1,0 +1,24 @@
+{
+  "observedAt": "2026-12-17T08:50:07.668Z",
+  "chainId": 8453,
+  "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "recipient": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "fromBlock": "71505111",
+  "toBlock": "71505210",
+  "providers": [
+    {
+      "origin": "https://base-rpc.publicnode.com",
+      "complete": true,
+      "failedRanges": [],
+      "logs": []
+    },
+    {
+      "origin": "https://base.gateway.tenderly.co",
+      "complete": true,
+      "failedRanges": [],
+      "logs": []
+    }
+  ],
+  "agreed": true,
+  "attribution": "Not established by transfer logs. Reconcile against an external source before recording income."
+}

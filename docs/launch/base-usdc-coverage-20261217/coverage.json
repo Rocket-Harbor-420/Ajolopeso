@@ -1,0 +1,29 @@
+{
+  "chainId": 8453,
+  "asset": "native USDC",
+  "recipient": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "fromBlock": 71503711,
+  "toBlock": 71528830,
+  "twoProviderCoverageAfterRetries": true,
+  "incomingTransfersObserved": 0,
+  "externalRevenueRecognized": 0,
+  "limitations": "Bounded finalized USDC Transfer logs only. No conclusion about other assets or blocks. Attribution requires independent evidence.",
+  "files": [
+    {
+      "name": "verified-inflow-71503711-71516270.json",
+      "sha256": "53ed107f5aa78f9afe8cc6b98df427f2c873cf1fc0cf0fc2d504658401c86351"
+    },
+    {
+      "name": "verified-inflow-71516271-71528830.json",
+      "sha256": "882648e0b2639b3eed01c5a7ffc6a7ea28c03cb05e1790f922b9dd2f2ad73185"
+    },
+    {
+      "name": "verified-retry-71505111.json",
+      "sha256": "10e8d6167ce048a7eee5fc015cde1c83444989eb011f4c3d6f2d8540eb548d08"
+    },
+    {
+      "name": "verified-retry-71507211.json",
+      "sha256": "a367e34f0259d7a3ed844433d30688d8c1fa02c70b082ddac91a235d8aecf4c2"
+    }
+  ]
+}
