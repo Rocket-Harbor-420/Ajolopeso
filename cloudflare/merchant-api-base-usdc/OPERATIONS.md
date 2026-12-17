@@ -102,6 +102,9 @@ The authenticated backup list requests custom object metadata. A null
 and restore in isolation to verify authenticated decryption. When `truncated`
 is true, pass the returned opaque `cursor` to the same endpoint as a query
 parameter to continue. The operations console provides a button for this.
+The restore drill also rejects confirmed orders whose transaction claim or
+confirmation event disagrees with the order. A successful local drill cannot
+establish that a real payment occurred or that a future snapshot is complete.
 
 Before commercial activation, confirm merchant control, the operator's backup
 access, a real explicitly authorized minimal Base USDC payment, finality and

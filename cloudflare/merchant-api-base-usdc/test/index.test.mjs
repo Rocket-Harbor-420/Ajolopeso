@@ -640,6 +640,32 @@ test("Base receipt verification confirms once and rejects replay of the same tra
   assert.equal((await dispatchWebhooks(db, env, receive)).claimed, 0, "delivered events are not resent");
   const disabled = await handleRequest(request(`/v1/operations/webhooks/${endpoint.endpointId}/disable`, { method: "POST", token: OPS }), env);
   assert.equal(disabled.status, 200);
+  // Exercise recovery with a populated, locally verified payment and its dependent records.
+  const entry = await handleRequest(request("/v1/merchant/accounting/entries", { method: "POST", token: merchant.apiKey,
+    idempotencyKey: "backup-receipt-001", body: { entryType: "receipt", orderId: first.id,
+      kind: "internal_validation", bucket: "general", evidenceRef: "fixture-receipt-001" } }), env);
+  assert.equal(entry.status, 201, await entry.clone().text());
+  const refund = await handleRequest(request("/v1/merchant/refunds", { method: "POST", token: merchant.apiKey,
+    body: { orderId: first.id } }), env);
+  assert.equal(refund.status, 201, await refund.clone().text());
+  const backupResponse = await handleRequest(request("/v1/operations/backups", { method: "POST", token: OPS }), env);
+  assert.equal(backupResponse.status, 201, await backupResponse.clone().text());
+  const backup = await backupResponse.json();
+  const download = await handleRequest(request("/v1/operations/backups/download?key=" + encodeURIComponent(backup.objectKey), { token: OPS }), env);
+  assert.equal(download.status, 200);
+  const restored = await restoreBackup(await download.text(), env.BACKUP_ENCRYPTION_KEY);
+  assert.equal(restored.restored, true);
+  assert.deepEqual(restored.rowCounts, backup.rowCounts);
+  assert.equal(restored.rowCounts.ajopeso_orders, 2);
+  assert.equal(restored.rowCounts.ajopeso_payment_transaction_claims, 1);
+  assert.equal(restored.rowCounts.ajopeso_accounting_entries, 1);
+  assert.equal(restored.rowCounts.ajopeso_refund_requests, 1);
+  assert.equal(restored.rowCounts.ajopeso_webhook_deliveries, 1);
+  assert.equal(restored.integrity.paymentClaims, true);
+  db.db.prepare("UPDATE ajopeso_payment_transaction_claims SET block_number='999' WHERE order_id=?").run(first.id);
+  const inconsistent = await (await handleRequest(request("/v1/operations/backups", { method: "POST", token: OPS }), env)).json();
+  const inconsistentDownload = await handleRequest(request("/v1/operations/backups/download?key=" + encodeURIComponent(inconsistent.objectKey), { token: OPS }), env);
+  await assert.rejects(restoreBackup(await inconsistentDownload.text(), env.BACKUP_ENCRYPTION_KEY), /inconsistent_payment_records/);
   db.db.close();
 });
 

@@ -61,10 +61,22 @@ export async function restoreBackup(envelopeText, keyText) {
     }
     db.exec("COMMIT");
     if (db.prepare("PRAGMA foreign_key_check").all().length) throw new Error("foreign_key_check_failed");
+    // Snapshots are collected per table. A valid encryption tag does not make
+    // a snapshot transactionally consistent across orders, claims and events.
+    const inconsistentOrders = db.prepare(`SELECT COUNT(*) AS total FROM ajopeso_orders o
+      LEFT JOIN ajopeso_payment_transaction_claims c ON c.order_id=o.id
+      WHERE o.status='confirmed' AND (o.transaction_hash IS NULL OR o.submitted_transaction_hash IS NOT o.transaction_hash
+        OR o.payer_address IS NULL OR o.confirmed_block IS NULL OR o.confirmed_at IS NULL
+        OR c.transaction_hash IS NOT o.transaction_hash OR c.chain_id IS NOT o.chain_id OR c.block_number IS NOT o.confirmed_block
+        OR NOT EXISTS (SELECT 1 FROM ajopeso_payment_events e WHERE e.order_id=o.id
+          AND e.event_type='order.confirmed' AND e.transaction_hash=o.transaction_hash))`).get().total;
+    const inconsistentClaims = db.prepare(`SELECT COUNT(*) AS total FROM ajopeso_payment_transaction_claims c
+      JOIN ajopeso_orders o ON o.id=c.order_id WHERE o.status<>'confirmed' OR o.transaction_hash IS NOT c.transaction_hash`).get().total;
+    if (inconsistentOrders || inconsistentClaims) throw new Error("inconsistent_payment_records");
     const control = db.prepare("SELECT payments_paused, chain_id FROM ajopeso_payment_control WHERE id = 1").get();
     if (!control || control.chain_id !== 8453) throw new Error("missing_control");
     return { restored: true, isolated: true, chainId: control.chain_id, paymentsPaused: control.payments_paused === 1,
-      consistency: snapshot.consistency, rowCounts };
+      consistency: snapshot.consistency, integrity: { foreignKeys: true, paymentClaims: true, confirmedEvents: true }, rowCounts };
   } finally {
     db.close();
     key.fill(0);
