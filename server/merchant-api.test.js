@@ -1566,3 +1566,44 @@ test("merchant operator role can create orders but cannot mutate refunds", async
   }));
   assert.equal(refund.status, 403);
 });
+
+test("router orders persist their method and expose payment only after verified registration", async () => {
+  const { encodeFunctionResult } = await import("viem");
+  const { ROUTER_ABI, BASE_USDC } = await import("./base-invoice-router.js");
+  const store=createMemoryStore(8453);
+  store.merchant.tokenAddress=BASE_USDC;
+  const router="0x"+"33".repeat(20), payer="0x"+"44".repeat(20), runtime="0x6001";
+  const runtimeSha256=createHash("sha256").update(Buffer.from("6001","hex")).digest("hex");
+  let state="missing", registeredExpiry;
+  const fetchImpl=async (_url,options)=>{
+    const {method,params}=JSON.parse(options.body);
+    let result;
+    if(method==="eth_chainId")result="0x2105";
+    else if(method==="eth_getBlockByNumber")result={number:"0x10",hash:"0x"+"55".repeat(32)};
+    else if(method==="eth_getCode")result=runtime;
+    else if(method==="eth_call"){
+      const selector=params[0].data.slice(0,10);
+      const [functionName,value]=selector==="0x61d027b3"?["treasury",recipient]:
+        selector==="0x5c975abb"?["paused",false]:
+        ["invoices",[payer,10000n,registeredExpiry||1n,state==="missing"?0:1]];
+      result=encodeFunctionResult({abi:ROUTER_ABI,functionName,result:value});
+    } else throw Error("unexpected RPC");
+    return Response.json({jsonrpc:"2.0",id:1,result});
+  };
+  const api=createMerchantApi({store,customerTokenSecret,paymentMode:"production",paymentsPaused:false,
+    networkRegistry:EVM_PRODUCTION_NETWORKS,rpcUrls:{8453:["https://one.example","https://two.example"]},
+    routerConfig:{address:router,runtimeSha256},fetchImpl});
+  const create=()=>api(apiRequest("/v1/merchant/orders",{method:"POST",
+    headers:{authorization:`Bearer ${merchantKey}`,"content-type":"application/json","idempotency-key":"router-test-order-0001"},
+    body:{amountAtomic:"10000",expectedPayer:payer,paymentMethod:"base-invoice-router"}}));
+  const response=await create(); assert.equal(response.status,201);
+  const order=await response.json(); assert.equal(order.paymentMethod,"base-invoice-router");
+  assert.ok(order.routerInstructions.create.data);
+  const get=()=>api(apiRequest(`/v1/public/orders/${order.id}`,{headers:{authorization:`Bearer ${order.customerToken}`}}));
+  const pending=await (await get()).json(); assert.equal(pending.routerState,"awaiting_registration");
+  assert.equal(pending.routerPayment,undefined);
+  registeredExpiry=BigInt(Math.floor(Date.parse(order.expiresAt)/1000));state="ready";
+  const ready=await (await get()).json();assert.equal(ready.routerState,"ready");
+  assert.equal(ready.routerPayment.pay.to,router);
+  assert.equal((await create()).status,200);
+});
