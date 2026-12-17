@@ -1,0 +1,32 @@
+name: Optional WDK Base integration
+
+on:
+  pull_request:
+    paths:
+      - 'products/merchant-toolkit/connectors/wdk-base/**'
+      - '.github/workflows/wdk-base-integration.yml'
+  push:
+    branches: [main, agent/production-payment-readiness-20261216]
+    paths:
+      - 'products/merchant-toolkit/connectors/wdk-base/**'
+      - '.github/workflows/wdk-base-integration.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: products/merchant-toolkit/connectors/wdk-base
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: products/merchant-toolkit/connectors/wdk-base/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
