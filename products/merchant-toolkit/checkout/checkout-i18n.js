@@ -1,5 +1,8 @@
 const messages = {
   es: {
+    "router.fee.approve": "Autorización",
+    "router.fee.pay": "Pago",
+    "router.fee.unavailable": "No se pudo estimar el coste de esta operación. No se solicitó la firma de esta operación. Si ya autorizaste USDC, revisa la autorización en tu cartera antes de reintentar.",
     "router.reset": "La autorización existente tiene otro importe. Revisa y revócala en tu cartera antes de continuar.",
     "router.approve": "Revisa la autorización exacta de USDC para el router. Después se solicitará el pago por separado.",
     "router.approval.pending": "La autorización no se confirmó. Revisa su estado en tu cartera antes de continuar.",
@@ -28,6 +31,9 @@ const messages = {
     "order.invalid": "El enlace de pago no incluye una orden válida. Pide al comercio un enlace nuevo.", "api.https": "El comercio aún no configuró un endpoint HTTPS para el checkout.", "load.failed": "No se pudo cargar la orden.", "wallet.failed": "No se pudo iniciar el pago.", "verify.failed": "No se pudo verificar el pago.", "language": "English"
   },
   en: {
+    "router.fee.approve": "Approval",
+    "router.fee.pay": "Payment",
+    "router.fee.unavailable": "The cost of this operation could not be estimated. No signature was requested for this operation. If you already approved USDC, review the allowance in your wallet before retrying.",
     "router.reset": "The existing allowance differs. Review and revoke it in your wallet before continuing.",
     "router.approve": "Review the exact USDC allowance for the router. Payment will be requested separately.",
     "router.approval.pending": "Approval was not confirmed. Check its status in your wallet before continuing.",

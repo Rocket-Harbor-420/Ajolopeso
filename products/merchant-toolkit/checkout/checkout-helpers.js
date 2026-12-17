@@ -77,7 +77,7 @@ function parseRpcQuantity(value, label, { allowZero = false } = {}) {
 /**
  * Estimate a Base Mainnet checkout transfer with the current L2 execution fee,
  * GasPriceOracle L1 data-fee upper bound, and operator fee. The 512-byte size
- * bound deliberately overestimates the current simple ERC-20 transfer. This
+ * bound covers the supported fixed-size transfer and router calls. This
  * is still a quote, not the exact signed transaction fee; the wallet remains
  * authoritative before submission.
  */
@@ -88,7 +88,26 @@ export async function estimateBaseMainnetNativeFee(provider, transaction) {
     || transaction.value !== "0x0" || typeof transaction.data !== "string" || !/^0xa9059cbb[0-9a-fA-F]{128}$/.test(transaction.data)) {
     throw new Error("Base fee estimation only supports a zero-value native-USDC transfer transaction.");
   }
+  return estimateBaseExecutionFee(provider, transaction);
+}
 
+// The router needs two separate transactions. Estimate each immediately before
+// its wallet request, after any prerequisite approval has been confirmed.
+export async function estimateBaseRouterNativeFee(provider, transaction, routerAddress, kind) {
+  const address = value => typeof value === "string" && /^0x[0-9a-f]{40}$/i.test(value) && !/^0x0{40}$/i.test(value);
+  if (!provider || typeof provider.request !== "function" || !address(routerAddress) ||
+      !address(transaction?.from) || transaction.value !== "0x0" || typeof transaction.data !== "string") {
+    throw new Error("Invalid Base router fee request.");
+  }
+  const data = transaction.data.toLowerCase();
+  const approve = kind === "approve" && transaction.to?.toLowerCase() === BASE_USDC_ADDRESS.toLowerCase() &&
+    /^0x095ea7b3[0-9a-f]{128}$/.test(data) && data.slice(10, 74) === routerAddress.slice(2).toLowerCase().padStart(64, "0");
+  const pay = kind === "pay" && transaction.to?.toLowerCase() === routerAddress.toLowerCase() && /^0x222ab347[0-9a-f]{64}$/.test(data);
+  if (!approve && !pay) throw new Error("Invalid Base router fee request.");
+  return estimateBaseExecutionFee(provider, transaction);
+}
+
+async function estimateBaseExecutionFee(provider, transaction) {
   const [gasLimitHex, block, priorityFeeHex] = await Promise.all([
     provider.request({ method: "eth_estimateGas", params: [transaction] }),
     provider.request({ method: "eth_getBlockByNumber", params: ["latest", false] }),
