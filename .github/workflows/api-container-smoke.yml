@@ -14,8 +14,9 @@ on:
       - 'products/merchant-toolkit/**'
       - 'deploy/**'
   push:
-    branches: [main]
+    branches: [main, agent/production-payment-readiness-20261216]
     paths:
+      - '.github/workflows/api-container-smoke.yml'
       - 'scripts/verify-api-container-context.mjs'
       - '.dockerignore'
       - 'Dockerfile.api'
