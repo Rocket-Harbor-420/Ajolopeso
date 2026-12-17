@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { EVM_TESTNETS } from "../sdk/evm-testnets.js";
 import { getProductionPaymentNetworks, getEvmPaymentNetwork, isTokenAllowedForNetwork } from "../sdk/evm-payment-networks.js";
+import { verifyRecipientProof } from "./merchant-recipient-proof.js";
 
 function address(value, label) {
   if (typeof value !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(value)) throw new TypeError(`${label} must be a 20-byte EVM address.`);
@@ -17,7 +18,7 @@ function parseOrigins(values) {
   });
 }
 
-export async function provisionMerchant({ pool, name, chainId, tokenAddress, tokenSymbol, tokenDecimals, recipient, origins, environment, productionPaymentsEnabled = false, arcPaymentsEnabled = false }) {
+export async function provisionMerchant({ pool, name, chainId, tokenAddress, tokenSymbol, tokenDecimals, recipient, origins, recipientProof, environment, productionPaymentsEnabled = false, arcPaymentsEnabled = false }) {
   const merchantName = typeof name === "string" ? name.trim() : "";
   if (!merchantName || merchantName.length > 120) throw new TypeError("name must contain 1–120 characters.");
   if (!Number.isSafeInteger(chainId)) throw new TypeError("chainId must be an integer.");
@@ -52,14 +53,19 @@ export async function provisionMerchant({ pool, name, chainId, tokenAddress, tok
   const treasury = address(recipient, "recipient");
   if (treasury === `0x${"0".repeat(40)}`) throw new TypeError("recipient must not be the zero address.");
   const allowedOrigins = parseOrigins(origins);
+  const proof = environment === "production" ? await verifyRecipientProof({
+    name: merchantName, chainId, tokenAddress: token, recipient: treasury, origins: allowedOrigins,
+  }, recipientProof) : null;
   const apiKey = `ajop_${randomBytes(32).toString("base64url")}`;
   const apiKeyHash = createHash("sha256").update(apiKey, "utf8").digest("hex");
   const id = randomUUID();
   await pool.query(
     `INSERT INTO ajolopeso.merchants
-       (id, name, api_key_sha256, chain_id, token_address, token_symbol, token_decimals, recipient, allowed_origins)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-    [id, merchantName, apiKeyHash, chainId, token, displaySymbol, displayDecimals, treasury, allowedOrigins],
+       (id, name, api_key_sha256, chain_id, token_address, token_symbol, token_decimals, recipient, allowed_origins,
+        recipient_proof_sha256, recipient_verified_at, recipient_verified_address)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+    [id, merchantName, apiKeyHash, chainId, token, displaySymbol, displayDecimals, treasury, allowedOrigins,
+      proof?.messageSha256 ?? null, proof?.verifiedAt ?? null, proof ? treasury : null],
   );
   return { merchantId: id, name: merchantName, chainId, network: network.name, environment, tokenSymbol: displaySymbol, tokenDecimals: displayDecimals, apiKey };
 }

@@ -49,6 +49,8 @@ function createMemoryStore(chainId = 421614) {
     tokenSymbol: "TST",
     tokenDecimals: 6,
     recipient,
+    recipientVerifiedAddress: recipient,
+    recipientVerifiedAt: "2026-12-17T00:00:00.000Z",
     allowedOrigins: [shopOrigin],
     disabledAt: null,
   };
@@ -621,6 +623,21 @@ test("readiness endpoint checks every configured RPC chain without exposing RPC 
   const failedBody = await failedProbe.text();
   assert.match(failedBody, /"databaseHealthy":false/);
   assert.doesNotMatch(failedBody, /private connection detail/);
+});
+
+test("production order creation rejects an unverified or changed recipient", async () => {
+  const store = createMemoryStore(8453);
+  store.merchant.tokenAddress = EVM_PRODUCTION_NETWORKS[8453].tokens.usdc.address;
+  const api = createMerchantApi({ store, customerTokenSecret, paymentMode: "production", paymentsPaused: false,
+    networkRegistry: EVM_PRODUCTION_NETWORKS, rpcUrls: { 8453: ["https://base-a.example", "https://base-b.example"] } });
+  for (const address of [null, `0x${"9".repeat(40)}`]) {
+    store.merchant.recipientVerifiedAddress = address;
+    const response = await api(apiRequest("/v1/merchant/orders", { method: "POST",
+      headers: { authorization: `Bearer ${merchantKey}`, "content-type": "application/json", "idempotency-key": "recipient-proof-test-001" },
+      body: { amountAtomic: "2500000" } }));
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).error, "merchant_recipient_unverified");
+  }
 });
 
 test("production readiness rejects missing USDC bytecode and wrong token decimals", async () => {

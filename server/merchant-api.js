@@ -771,6 +771,10 @@ export function createMerchantApi({
         const tokenAddress = normalizeAddress(merchant.tokenAddress, "merchant_token_address");
         if (!isTokenAllowedForNetwork(tokenAddress, network)) throw apiError(503, "merchant_token_not_supported_on_chain");
         const recipient = normalizeAddress(merchant.recipient, "merchant_recipient");
+        if (network.environment === "production" && (!merchant.recipientVerifiedAt ||
+            merchant.recipientVerifiedAddress?.toLowerCase() !== recipient)) {
+          throw apiError(503, "merchant_recipient_unverified");
+        }
           if (network.environment === "production" && recipient === `0x${"0".repeat(40)}`) {
             throw apiError(503, "merchant_recipient_zero_address");
           }

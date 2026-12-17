@@ -31,6 +31,7 @@ test("opt-in Arc production orders reconcile once and migrations remain repeatab
     const origin = "https://merchant.example";
     await db.query(`INSERT INTO ajolopeso.merchants (id,name,api_key_sha256,chain_id,token_address,token_symbol,token_decimals,recipient,allowed_origins)
       VALUES ($1,$2,$3,5042,$4,'USDC',6,$5,$6)`, ["arc-fixture", "Arc fixture", createHash("sha256").update(key).digest("hex"), token, recipient, [origin]]);
+    await db.query("UPDATE ajolopeso.merchants SET recipient_verified_address=$1, recipient_verified_at=now() WHERE id='arc-fixture'", [recipient]);
     const runtime = resolvePaymentRuntimeConfig({ PAYMENT_MODE: "production", PRODUCTION_PAYMENTS_ENABLED: "true", MIN_CONFIRMATIONS: "2",
       BASE_MAINNET_RPC_URL: "https://base-a.example", BASE_MAINNET_RPC_FALLBACK_URL: "https://base-b.example",
       ARC_PRODUCTION_PAYMENTS_ENABLED: "true", ARC_MAINNET_RPC_URL: "https://arc-a.example", ARC_MAINNET_RPC_FALLBACK_URL: "https://arc-b.example" });
