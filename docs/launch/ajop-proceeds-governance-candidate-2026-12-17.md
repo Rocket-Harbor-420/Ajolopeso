@@ -27,6 +27,32 @@ El fondo admite propuestas de destinatario, importe y hash de descripción. Los 
 
 El operador debe decidir demora de votación, duración, demora de ejecución y quórum en puntos básicos. Se expresan en bloques de Base. El quórum se calcula sobre suministro total, incluidos tokens bloqueados y no delegados. Una configuración demasiado alta impediría gastar el presupuesto. Definir cómo se publicarán las descripciones y se resolverán conflictos de interés. La gobernanza no puede acceder al tesoro permanente.
 
+### Preparar solicitudes y votos sin firmar
+
+`node scripts/prepare-ajop-budget-action.mjs INPUT.json` codifica una acción
+para Base en un archivo JSON de entrada. No consulta la cadena, no firma ni
+envía transacciones. Sustituye las direcciones de ejemplo por las verificadas
+en el despliegue. Un ejemplo de solicitud tiene esta forma.
+
+```json
+{
+  "action": "propose",
+  "budgetVault": "0x1111111111111111111111111111111111111111",
+  "recipient": "0x2222222222222222222222222222222222222222",
+  "usdc": "12.345678",
+  "description": "Presupuesto público de soporte, versión 1"
+}
+```
+
+Publica y conserva el texto exacto de la solicitud por un canal acordado.
+El resultado incluye su hash Keccak-256. Para votar, usa `action` igual a
+`castVote`, `budgetVault`, `id` como cadena decimal positiva y `support` como
+booleano. Para ejecutar, usa `action` igual a `execute`, `budgetVault` e `id`.
+Antes de firmar, verifica en Base el contrato, destinatario, importe, hash,
+estado de la propuesta y saldo. Los votos requieren delegación previa a la
+instantánea. La ejecución requiere mayoría, quórum, demora cumplida y saldo.
+La salida codificada no comprueba ninguna de estas condiciones por sí sola.
+
 ## Inventario y condiciones de lanzamiento
 
 La fábrica exige 42,000,000,000,000 AJOP y 100 AJOP por USDC. El inventario de liquidez equivale a una cuarta parte del inventario de venta. Se descuenta del suministro fijo. Por ejemplo, si la venta utiliza 21 billones de AJOP, el adaptador necesita 5.25 billones adicionales, el 12.5% del suministro. Con 30% para hitos y 5% de equipo, queda 2.5% para otras asignaciones. Hay que decidir cómo financiar esa reserva de AJOP y reconciliar las asignaciones anteriores antes de aprobar el lanzamiento. No se crean tokens adicionales para cubrirla.
