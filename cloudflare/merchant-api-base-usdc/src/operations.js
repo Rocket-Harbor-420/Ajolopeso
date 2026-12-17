@@ -14,6 +14,13 @@ export const OPERATIONS_HTML = String.raw`<!doctype html>
 <section><h2>Esquema de facturas</h2><p>La migración opcional del router requiere recepción pausada. Las transferencias directas siguen disponibles con el esquema anterior.</p>
 <label for="migration-confirm">Escribe MIGRAR FACTURAS para aplicar la migración</label><input id="migration-confirm" autocomplete="off">
 <button id="migrate-router" disabled>Aplicar migración del router</button></section>
+<section><h2>Conciliación del router</h2><p>Consulta el estado y revisa cada incidencia con la cadena y el historial del pedido.</p>
+<button id="router-status">Consultar conciliación</button><p id="router-health" aria-live="polite"></p><div id="router-issues"></div>
+<p>La resolución registra una revisión del operador. No acredita pagos ni envía fondos.</p>
+<label for="issue-selection">Incidencia seleccionada</label><input id="issue-selection" readonly>
+<label for="issue-evidence">Referencia de evidencia de la revisión</label><input id="issue-evidence" maxlength="128" autocomplete="off">
+<label><input id="issue-confirm" type="checkbox"> Confirmo que revisé la incidencia y documenté su resolución.</label>
+<button id="resolve-issue" disabled>Registrar resolución</button></section>
 <section><h2>Alta de comercio</h2><label for="merchant-name">Nombre del comercio</label><input id="merchant-name" maxlength="120">
 <label for="recipient">Dirección receptora Base</label><input id="recipient" spellcheck="false" autocomplete="off">
 <label><input id="ownership" type="checkbox"> Confirmo que el comercio controla esta dirección y autorizó el alta.</label>
@@ -23,7 +30,7 @@ export const OPERATIONS_HTML = String.raw`<!doctype html>
 <div id="backups"></div><p>Los respaldos de varias tablas son de mejor esfuerzo. Verifica la restauración aislada antes de depender de ellos.</p></section></div>
 <p><a href="/merchant">Consola de comercio</a></p></main>
 <script>
-let token = '', intakePaused = false;
+let token = '', intakePaused = false, selectedIssue = null;
 const el = id => document.getElementById(id);
 const status = message => { el('status').textContent = message; };
 async function api(path, method = 'GET', body) {
@@ -34,12 +41,40 @@ async function api(path, method = 'GET', body) {
   return response;
 }
 function disconnect() { token=''; intakePaused=false; el('token').value=''; el('issued').textContent=''; el('issued').hidden=true;
+  clearIssue(); el('router-issues').replaceChildren(); el('router-health').textContent='';
   el('backups').replaceChildren(); el('controls').hidden=true; el('disconnect').disabled=true;
   el('activate').value=''; el('migration-confirm').value=''; el('migrate-router').disabled=true; el('ownership').checked=false; status('Sin conexión.'); }
 async function refresh() { const data=await (await api('/v1/operations/payment-intake')).json(); intakePaused=data.paused;
   el('intake').textContent=data.paused ? 'Recepción en pausa.' : 'Recepción activa.';
   el('migrate-router').disabled=!intakePaused || el('migration-confirm').value!=='MIGRAR FACTURAS'; }
 function guarded(fn) { return async () => { try { await fn(); } catch(error) { status(error.message || 'Error de operación.'); } }; }
+function clearIssue() { selectedIssue=null; el('issue-selection').value=''; el('issue-evidence').value='';
+  el('issue-confirm').checked=false; el('resolve-issue').disabled=true; }
+function updateIssueButton() { el('resolve-issue').disabled=!selectedIssue || !el('issue-confirm').checked ||
+  !/^[A-Za-z0-9][A-Za-z0-9._/-]{7,127}$/.test(el('issue-evidence').value.trim()); }
+async function refreshRouter() {
+  clearIssue(); const list=el('router-issues'); list.replaceChildren();
+  const data=await (await api('/v1/operations/router-reconciliation')).json();
+  el('router-health').textContent=!data.configured ? 'Router sin configurar.' :
+    (data.ready ? 'Conciliación lista.' : 'Conciliación pendiente de revisión o sincronización.') +
+    ' Última comprobación: '+(data.cursor?.checked_at || 'sin registro');
+  for (const issue of data.issues || []) {
+    const row=document.createElement('p'); row.textContent=issue.transaction_hash+' · '+issue.log_index+' · '+issue.reason;
+    if (issue.resolved_at) row.textContent+=' · resuelta: '+issue.evidence_ref;
+    else { const button=document.createElement('button'); button.textContent='Seleccionar para revisión';
+      button.onclick=() => { clearIssue(); selectedIssue={transactionHash:issue.transaction_hash,logIndex:issue.log_index};
+        el('issue-selection').value=issue.transaction_hash+' / '+issue.log_index; updateIssueButton(); }; row.append(button); }
+    list.append(row);
+  }
+}
+el('router-status').onclick=guarded(refreshRouter);
+el('issue-evidence').oninput=updateIssueButton; el('issue-confirm').onchange=updateIssueButton;
+el('resolve-issue').onclick=guarded(async () => {
+  updateIssueButton(); if (el('resolve-issue').disabled || !selectedIssue) return;
+  const body={...selectedIssue,evidenceRef:el('issue-evidence').value.trim()}; el('resolve-issue').disabled=true;
+  await api('/v1/operations/router-reconciliation/resolve','POST',body); await refreshRouter();
+  status('Resolución registrada. No se movieron fondos.');
+});
 el('connect').onclick=guarded(async () => {
   const value=el('token').value.trim(); if (!/^[A-Za-z0-9_-]{32,128}$/.test(value)) throw new Error('Credencial inválida.');
   token=value; el('token').value='';
