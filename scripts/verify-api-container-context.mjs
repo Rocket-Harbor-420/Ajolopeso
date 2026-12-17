@@ -61,8 +61,8 @@ for (const file of browserFiles) {
 }
 
 if (missing.length) {
-  process.stderr.write(`${JSON.stringify({ ok: false, missing }, null, 2)}\n`);
+  process.stderr.write(JSON.stringify({ ok: false, missing }, null, 2) + "\n");
   process.exitCode = 1;
 } else {
-  process.stdout.write(`${JSON.stringify({ ok: true, serverFiles: serverFiles.length, schemaFiles: schemaFiles.length, runtimeSdkFiles: sdkFiles.length })}\n`);
+  process.stdout.write(JSON.stringify({ ok: true, serverFiles: serverFiles.length, schemaFiles: schemaFiles.length, runtimeSdkFiles: sdkFiles.length }) + "\n");
 }

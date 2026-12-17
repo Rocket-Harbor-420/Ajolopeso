@@ -6,6 +6,7 @@
   "type": "module",
   "types": "./index.d.ts",
   "exports": {
+    "./arc-testnet-order-review": { "types": "./arc-testnet-order-review.d.ts", "import": "./arc-testnet-order-review.js" },
     ".": { "types": "./index.d.ts", "import": "./ajolopeso-pay.js" },
     "./merchant-verifier": { "types": "./merchant-verifier.d.ts", "import": "./merchant-verifier.js" },
     "./arc-usdc-inspector": { "types": "./arc-usdc-inspector.d.ts", "import": "./arc-usdc-inspector.js" },

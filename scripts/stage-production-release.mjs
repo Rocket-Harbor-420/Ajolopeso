@@ -15,6 +15,7 @@ const toolkitRuntime = new Set([
   ...["index.html", "style.css", "dashboard-config.js", "dashboard.js"]
     .map(name => `products/merchant-toolkit/dashboard/${name}`),
   "products/merchant-toolkit/cli/ajopeso.mjs", "products/merchant-toolkit/connectors/node-checkout.mjs",
+  "products/merchant-toolkit/integrations/medusa/order-checkout.mjs",
   "products/merchant-toolkit/connectors/webhook-verifier.mjs", "products/merchant-toolkit/connectors/reference-webhook-consumer.mjs",
   "products/merchant-toolkit/connectors/reference-webhook-schema.sql",
 ]);

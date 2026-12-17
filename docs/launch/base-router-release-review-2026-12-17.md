@@ -16,6 +16,8 @@ La [consola publicada](https://ajolopeso-merchant-api-prod-candidate-20261216.su
 
 La revisión automática también arranca el paquete del servidor con una base aislada y comprueba las rutas del navegador, el estado pausado y el rechazo de RPC no disponibles. El ensayo de recuperación restaura datos sintéticos y comprueba que se rechazan duplicados de pagos y entregas. Estas pruebas no restauran el respaldo cifrado del servicio publicado ni acreditan acceso del operador a sus carteras.
 
+La candidata incorpora las integraciones de la rama principal del 17 de diciembre. El paquete Node incluye el adaptador de órdenes Medusa, que requiere una cotización aprobada y autenticación del comercio. La revisión Arc se mantiene como herramienta de lectura de testnet y sus resultados no acreditan pedidos ni mueven fondos.
+
 ## Ficha para revisión del operador
 
 Completar una copia de `scripts/base-router-release-policy.example.json` con las tres direcciones públicas distintas, el rol de cada una y el máximo propuesto en wei. `deployer` paga el gas, `treasury` queda fijada en el contrato e `invoiceManager` registra facturas y controla la pausa. Verificar la custodia y recuperación de cada rol. Nunca introducir claves o frases semilla en la ficha.

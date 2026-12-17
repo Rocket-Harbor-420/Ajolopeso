@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "79bda2d00a3ac18d9e32e2dc18a313b1c01c8f5f0db1d01ae2ded60a2a9fdb4b",
+  "treeSha256": "46ea20f136aa75819099255af8d0d18c38b028ea6fa5429308a1bb80b58a10d6",
   "files": [
     {
       "path": ".dockerignore",
@@ -13,7 +13,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "469197abe797263d62c5765cd78b3945bd693cf2592bdfa3b782bd1c39f27a2e"
+      "sha256": "565b25beabb95ba73386e4f164b226a9f801ead82dad07189562c29bf6df9317"
     },
     {
       "path": ".github/workflows/postgres-recovery-drill.yml",
@@ -436,6 +436,18 @@
       "sha256": "f7276c2ffeb3b5f755a0634346a78178d2acc3ecc53c944aef55b7fd14c6720c"
     },
     {
+      "path": "products/merchant-toolkit/integrations/medusa/README.md",
+      "sha256": "79aeefd64c221923defa387bf0fb18df213f1f361b69c7bffa1b37351c4b5960"
+    },
+    {
+      "path": "products/merchant-toolkit/integrations/medusa/order-checkout.mjs",
+      "sha256": "4ba535933c4682cc01aa0374ce2d74945e6c54bdb03507e8774b72b064627de0"
+    },
+    {
+      "path": "products/merchant-toolkit/integrations/medusa/order-checkout.test.mjs",
+      "sha256": "e1a8f1ece4ac97ee3a13e43b36f62fb7197743c5e68b3c84dcf5fa05546bd25b"
+    },
+    {
       "path": "schema/merchant-access-keys-migration.sql",
       "sha256": "af00db8149e2ac878af5fdba9208896521ba34b58ecd26b8c7bfed4e18a095b6"
     },
@@ -522,6 +534,10 @@
     {
       "path": "scripts/compile-solidity.mjs",
       "sha256": "ae5a7b4f4a632b793db1299061202a6a467e2d19ee17d54e413e9e707944ec8c"
+    },
+    {
+      "path": "scripts/demo-arc-testnet-order-review.mjs",
+      "sha256": "1cff0eb5edd0c27d2d8d8054b603425cb0f4013ad896a9451a0e523e2896fb17"
     },
     {
       "path": "scripts/dispatch-sites-webhooks.ps1",
@@ -669,11 +685,11 @@
     },
     {
       "path": "scripts/stage-production-release.mjs",
-      "sha256": "b435e7f6cfb6ff81d4343e491a4930f88ecf6667b292532cef449ffada235626"
+      "sha256": "69cbe549294d7988d30f24ace8371715abbe5b6f0c0205e0dc7e69e3b7994174"
     },
     {
       "path": "scripts/verify-api-container-context.mjs",
-      "sha256": "0a1b914d84c728bec954f321fc7aa080370b8110c661130109ccf28fb9058b69"
+      "sha256": "cfe1cb696cdc43983f93522d5fd5fe917060153fb545c692e262d0ef74fb40dd"
     },
     {
       "path": "scripts/verify-base-router-deployment.mjs",
@@ -734,6 +750,18 @@
     {
       "path": "sdk/ajolopeso-pay.test.js",
       "sha256": "9d35d4ddb13ceeb42117f762bbbeec495e91781c48268ac508813231063eea51"
+    },
+    {
+      "path": "sdk/arc-testnet-order-review.d.ts",
+      "sha256": "0b609b761b6ab72c985b2c4420b3dd9934423502a9a57e4f607f8ec4f9ecde70"
+    },
+    {
+      "path": "sdk/arc-testnet-order-review.js",
+      "sha256": "165e321f7d95aa737bbf4197694ae2c019a04cf413811f71d2c34c98dd4cd78a"
+    },
+    {
+      "path": "sdk/arc-testnet-order-review.test.js",
+      "sha256": "d5cf27930df1b19307a368fb8493599f2bb484cd73f78772ede2380625c27c3e"
     },
     {
       "path": "sdk/arc-usdc-inspector.d.ts",
@@ -829,7 +857,7 @@
     },
     {
       "path": "sdk/package.json",
-      "sha256": "5514731d223d34bb7f3a013db167350f6480e95fd6580c0ef4270a13d52c019e"
+      "sha256": "3632d66974cacfa67c7d3ebe296713b08e424939b968a17fd804a2eb4c5484a2"
     },
     {
       "path": "sdk/payment-authorization.d.ts",
