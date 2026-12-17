@@ -46,4 +46,3 @@ test("recipient proof migration preserves legacy merchants without implicitly ve
     assert.equal(db.prepare("SELECT payments_paused FROM ajopeso_payment_control WHERE id=1").get().payments_paused, 1);
   } finally { db.close(); }
 });
-
