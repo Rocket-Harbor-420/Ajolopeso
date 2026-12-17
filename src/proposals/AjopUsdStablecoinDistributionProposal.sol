@@ -19,7 +19,8 @@ contract AjopUsdStablecoinDistributionProposal is ERC20, Ownable, Pausable, Reen
     uint256 public constant SALE_ALLOCATION = MAX_SUPPLY - OPERATOR_ALLOCATION;
     IERC20 public immutable paymentToken;
     address public immutable treasury;
-    uint256 public immutable priceUnitsPerAjop;
+    uint256 public immutable priceUnitsPerLot;
+    uint256 public immutable ajopUnitsPerLot;
     uint256 public sold;
 
     error InvalidConfiguration();
@@ -30,23 +31,25 @@ contract AjopUsdStablecoinDistributionProposal is ERC20, Ownable, Pausable, Reen
 
     event Purchased(address indexed buyer, address indexed paymentAsset, uint256 ajopAmount, uint256 paid, uint256 totalSold);
 
-    /// @param priceUnits_ Payment token smallest units per whole AJOP.
-    constructor(address operator_, address treasury_, address owner_, address paymentToken_, uint256 priceUnits_)
+    /// @param priceUnits_ Payment token smallest units per lot.
+    /// @param lotUnits_ AJOP base units per lot (18 decimals).
+    constructor(address operator_, address treasury_, address owner_, address paymentToken_, uint256 priceUnits_, uint256 lotUnits_)
         ERC20("Ajolopeso", "AJOP") Ownable(owner_)
     {
         if (operator_ == address(0) || operator_ == address(this) || treasury_ == address(0) ||
             treasury_ == address(this) || paymentToken_ == address(this) || paymentToken_.code.length == 0 ||
-            priceUnits_ == 0) revert InvalidConfiguration();
+            priceUnits_ == 0 || lotUnits_ == 0) revert InvalidConfiguration();
         treasury = treasury_;
         paymentToken = IERC20(paymentToken_);
-        priceUnitsPerAjop = priceUnits_;
+        priceUnitsPerLot = priceUnits_;
+        ajopUnitsPerLot = lotUnits_;
         _mint(operator_, OPERATOR_ALLOCATION);
         _mint(address(this), SALE_ALLOCATION);
         _pause();
     }
 
     function quote(uint256 amount) public view returns (uint256) {
-        return Math.mulDiv(amount, priceUnitsPerAjop, 1 ether, Math.Rounding.Ceil);
+        return Math.mulDiv(amount, priceUnitsPerLot, ajopUnitsPerLot, Math.Rounding.Ceil);
     }
 
     function buy(uint256 amount, uint256 maxPayment) external whenNotPaused nonReentrant {
