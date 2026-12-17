@@ -284,6 +284,14 @@ contract AjopLaunchFactoryTest {
         (bool ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
         require(!ok && !factory.launched(), "staking cap");
         c = config();
+        c.stakingBudget -= 1;
+        (ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "staking below allocation");
+        c = config();
+        c.developerShareBps = 499;
+        (ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "developer share changed");
+        c = config();
         c.stakingDuration = 0;
         (ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
         require(!ok && !factory.launched(), "staking duration");

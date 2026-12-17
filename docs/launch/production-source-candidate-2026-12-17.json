@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "3a82d8c2ce7a7adc3c2056ff1308508fcbbe6854562be588a7c01ffc1a4d0143",
+  "treeSha256": "1776023ebfbef0318dd572102ee719a1c74a5d2021c466529ccc20ce5f405069",
   "files": [
     {
       "path": ".dockerignore",
@@ -765,11 +765,11 @@
     },
     {
       "path": "scripts/prepare-ajop-launch.mjs",
-      "sha256": "baac21cb93235cd337b0368be927d6dcf60b5dd32d886c5b2ddc5a789ef960a7"
+      "sha256": "17bfb932ee11e0cef30bfb7f0c5bc5ae1bf5732b3580ca7b60624db63ddf5554"
     },
     {
       "path": "scripts/prepare-ajop-launch.test.mjs",
-      "sha256": "889517588cfb6d361fbe28412ea8c8a1394c872be95e819afba08fa67de9699b"
+      "sha256": "19250d23c7e981f943b0d8301c4ece3b8cfaa13744371510de2def19466abd4d"
     },
     {
       "path": "scripts/prepare-base-router-handoff.mjs",
@@ -1345,7 +1345,7 @@
     },
     {
       "path": "src/launch/AjopLaunchFactory.sol",
-      "sha256": "76777951553531a92aba08b2c1eee76daccd98bc1b941afda2f8049fe109b59c"
+      "sha256": "5ea81e183645814e003cf2b8eff073a9504534cd18f561617145b4faad92b9f1"
     },
     {
       "path": "src/launch/AjopLiquidityManager.sol",
@@ -1405,7 +1405,7 @@
     },
     {
       "path": "test/AjopLaunchFactory.t.sol",
-      "sha256": "f1532757e55b27ff006bf923b154cfaa7c981e87cd342b3b0f3dd47c829f855d"
+      "sha256": "51fdefc1bd057363169b730dc82f1d9c04ff3e5640f03d5e6e16d5a40e3e53f8"
     },
     {
       "path": "test/AjopSaleMilestoneVault.t.sol",

@@ -141,9 +141,9 @@ contract AjopLaunchFactory is ReentrancyGuard {
     function _validate(LaunchConfig calldata config) private view returns (uint256 saleInventory) {
         if (block.chainid != 8453 || config.supply != 42_000_000_000_000 ether ||
             config.developer == address(0) || config.developer == address(this) ||
-            config.developerShareBps == 0 || config.developerShareBps >= 10_000 ||
+            config.developerShareBps != 500 ||
             config.developerUnlockAt != AjopDeveloperSchedule.UNLOCK_AT ||
-            config.stakingBudget == 0 || config.stakingBudget > config.supply / 10 ||
+            config.stakingBudget != config.supply / 10 ||
             config.stakingDuration == 0 || config.stakingRefundRecipient == address(0) ||
             config.stakingRefundRecipient == address(this) ||
             config.liquidityManager == address(this) || config.budgetVault == address(this) ||

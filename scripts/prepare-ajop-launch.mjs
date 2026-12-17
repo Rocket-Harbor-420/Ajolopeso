@@ -35,8 +35,8 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
     "saleStartsAt", "saleEndsAt", "tierCaps", "ajopPerUsdc", "milestoneThresholds",
     "milestoneBeneficiaries", "otherAllocations"], "launch");
   const supply = uint(c.supply, 256, "supply");
-  if (supply !== 42_000_000_000_000n * 10n ** 18n || !Number.isInteger(c.developerShareBps) ||
-      c.developerShareBps < 1 || c.developerShareBps > 9999) throw new Error("Invalid supply or developer share.");
+  if (supply !== 42_000_000_000_000n * 10n ** 18n || c.developerShareBps !== 500)
+    throw new Error("Supply must match the approved amount and developer share must be 5%.");
   const developerUnlockAt = uint(c.developerUnlockAt, 64, "developer unlock timestamp");
   if (developerUnlockAt !== DEVELOPER_UNLOCK_AT) throw new Error("Developer unlock must match the approved 2027-01-01 date.");
   const developer = address(c.developer, "developer");
@@ -45,7 +45,7 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
   const stakingBudget = uint(c.stakingBudget, 256, "staking budget");
   const stakingDuration = uint(c.stakingDuration, 64, "staking duration");
   const stakingRefundRecipient = address(c.stakingRefundRecipient, "staking refund recipient");
-  if (stakingBudget > supply / 10n) throw new Error("Staking budget exceeds 10% of supply.");
+  if (stakingBudget !== supply / 10n) throw new Error("Staking budget must equal 10% of supply.");
   if (liquidityManager === budgetVault) throw new Error("Proceeds managers must be distinct.");
   const saleOwner = address(c.saleOwner, "saleOwner");
   const unsoldRecipient = address(c.unsoldRecipient, "unsoldRecipient");
