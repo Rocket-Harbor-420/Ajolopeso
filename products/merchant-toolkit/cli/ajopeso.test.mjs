@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { runAjolopesoCli } from "./ajopeso.mjs";
 import { encodeFunctionData, parseAbi } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { recipientProofMessage } from "../../../server/merchant-recipient-proof.js";
 
 const API_KEY = "k".repeat(48);
 const ORDER_ID = "123e4567-e89b-42d3-a456-426614174000";
@@ -189,19 +191,29 @@ test("production merchant provisioning is closed until both explicit runtime fla
     async query() { writes += 1; },
     async end() {},
   });
+  const account = privateKeyToAccount(`0x${"42".repeat(32)}`);
+  const config = { name: "Example Store", chainId: 8453, tokenAddress: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    recipient: account.address, origins: ["https://shop.example"] };
+  const issuedAt = Date.now();
+  const signature = await account.signMessage({ message: recipientProofMessage({ ...config, issuedAt }) });
   const args = [
     "merchant", "provision", "--environment", "production", "--name", "Example Store",
     "--chain-id", "8453", "--token-address", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-    "--recipient", "0x2222222222222222222222222222222222222222", "--origins", "https://shop.example",
+    "--recipient", account.address, "--origins", "https://shop.example",
   ];
   await assert.rejects(
     runAjolopesoCli(args, { env: { DATABASE_URL: "postgres://merchant-db" }, poolFactory, write() {} }),
     /requires PAYMENT_MODE=production/,
   );
   assert.equal(writes, 0);
-  await runAjolopesoCli(args, {
+  await assert.rejects(runAjolopesoCli(args, {
     env: { DATABASE_URL: "postgres://merchant-db", PAYMENT_MODE: "production", PRODUCTION_PAYMENTS_ENABLED: "true" },
     poolFactory, write() {},
+  }), /ownership signature/);
+  assert.equal(writes, 0);
+  await runAjolopesoCli([...args, "--recipient-proof-file", "proof.json"], {
+    env: { DATABASE_URL: "postgres://merchant-db", PAYMENT_MODE: "production", PRODUCTION_PAYMENTS_ENABLED: "true" },
+    poolFactory, readProofFile: async () => JSON.stringify({ issuedAt, signature }), write() {},
   });
   assert.equal(writes, 1);
 });

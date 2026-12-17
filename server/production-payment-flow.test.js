@@ -40,6 +40,7 @@ test("Base production flow over HTTP persists one finalized payment and exports 
       (id, name, api_key_sha256, chain_id, token_address, token_symbol, token_decimals, recipient, allowed_origins)
       VALUES ($1, $2, $3, 8453, $4, 'USDC', 6, $5, $6)`,
     ["production-fixture", "Fixture", createHash("sha256").update(key).digest("hex"), usdc, recipient, [origin]]);
+    await pool.query("UPDATE ajolopeso.merchants SET recipient_verified_address=$1, recipient_verified_at=now() WHERE id='production-fixture'", [recipient]);
     let finalized = false;
     let blockTimestamp;
     const topic = value => `0x${value.slice(2).padStart(64, "0")}`;

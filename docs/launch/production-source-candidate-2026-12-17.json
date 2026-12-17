@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "264b2daddec5b83a13da0c7cc2ec87baef4757345845cba8e3142eaa5dfd4ecb",
+  "treeSha256": "1fbf44c0cfd298d0836e8c8c6faf018a7f71a5075793ef13747cc249ceb565cd",
   "files": [
     {
       "path": ".dockerignore",
@@ -409,11 +409,11 @@
     },
     {
       "path": "products/merchant-toolkit/cli/ajopeso.mjs",
-      "sha256": "93280a4e33eb33567f6414acef16dbb45f6ea9aaf12f2087713c1725652b5f9d"
+      "sha256": "3e9b3c95e2c5049fbc2089a65f7a6a4efe3ff08aefbb43e23ea43c0160fb433a"
     },
     {
       "path": "products/merchant-toolkit/cli/ajopeso.test.mjs",
-      "sha256": "851f5b02ba31a579d40393f389c8ceb80f3200cd02b0425d85c06998bbc13e02"
+      "sha256": "f612f3383d5455d08f8f154339128d6128758446cf334ff16e31ae7e7f748211"
     },
     {
       "path": "products/merchant-toolkit/cli/production.mjs",
@@ -581,7 +581,11 @@
     },
     {
       "path": "schema/merchant-postgres.sql",
-      "sha256": "ba14788fe1894d8a7f497b80b97042ddf777db22ed243ab91e0032516a755e1e"
+      "sha256": "8d45940e1df8966daa92c1adba87c5741d17df3ce0f34303b98c027737ed5937"
+    },
+    {
+      "path": "schema/merchant-recipient-proof-migration.sql",
+      "sha256": "e78bcc1e28135f17c89953424b004a214cc40569b32d00654cdbfb2411d60c62"
     },
     {
       "path": "schema/merchant-refunds-migration.sql",
@@ -794,6 +798,10 @@
     {
       "path": "scripts/prepare-bootstrap-transaction.mjs",
       "sha256": "7d0f51d4936f08591e32d3cd90b08bde04bef87feab9fc94e2cf0f2b717e40a6"
+    },
+    {
+      "path": "scripts/prepare-merchant-recipient-proof.mjs",
+      "sha256": "b58a43059a1ad4dcfd29025d988de5a7413bb1575f900e0739d6c3f8d9bba51d"
     },
     {
       "path": "scripts/production-source-manifest.mjs",
@@ -1169,7 +1177,7 @@
     },
     {
       "path": "server/arc-production-payment-flow.test.js",
-      "sha256": "6cc6b0b4ee6007a18c04f4b4543b8c6b3cf80a6647b94574954851e57a32563d"
+      "sha256": "68ab1ad3bfec335f37879610e31e939cda5b24dde269dda367588e3a1bb927ed"
     },
     {
       "path": "server/backup-postgres.ps1",
@@ -1205,15 +1213,23 @@
     },
     {
       "path": "server/merchant-api.js",
-      "sha256": "fd9b96ebe98feb8442d22ea0a689255b5c132a74d72a87005a8800858ecca7f3"
+      "sha256": "9af0f873bac47faa8778f3f10c4f9aef677b4d094b6327f91e137ab3968d9a97"
     },
     {
       "path": "server/merchant-api.test.js",
-      "sha256": "09aa6dcf3bfee34920739ea0663244720594bea16a69070de6529da2f3761785"
+      "sha256": "6fb12e95977b97181aeb244e4fc67ee378a870ae892d16803e7050d4efdf3268"
     },
     {
       "path": "server/merchant-provisioning.js",
-      "sha256": "40031a05449cec62a8cf6c257f1d88b724c1cc5a7e7ab198886d61d9a33e7a00"
+      "sha256": "3031d39d7bed2b823704533b05cefb4b8f492adb3efb07b535730c8c778bc9e0"
+    },
+    {
+      "path": "server/merchant-recipient-proof.js",
+      "sha256": "1b0faf9f8ffed9efe82e2dd3f090dcfd4d3e5815011f8b76b9384d7a281bc2f5"
+    },
+    {
+      "path": "server/merchant-recipient-proof.test.js",
+      "sha256": "d0a05a0958a17949a2ce776f77d8991ef24db0c63537978a1e9ce79d2af64fcf"
     },
     {
       "path": "server/merchant-web-assets.js",
@@ -1233,7 +1249,7 @@
     },
     {
       "path": "server/migrate.js",
-      "sha256": "bab00ce55ba35cfd26707d035596ddaccc78502e27d922def3f09758bb8c0bb2"
+      "sha256": "e219e8701cfe66a7e518e4f3a865c7246abbec217b9f2c3da982d74e0a5d981a"
     },
     {
       "path": "server/multitestnet-migration.test.js",
@@ -1265,7 +1281,7 @@
     },
     {
       "path": "server/postgres-store.js",
-      "sha256": "a673d1f7fce4b35d2e252514256e78a1beef2f364527967af61be95512b9b21b"
+      "sha256": "844ade1ed629fb3cf787620afc153ccaf935d79af5444cef9ca6a5ddf2429589"
     },
     {
       "path": "server/postgres-store.test.js",
@@ -1273,11 +1289,11 @@
     },
     {
       "path": "server/production-payment-flow.test.js",
-      "sha256": "4c8276a675e0eeba4a576c930357ce25ae014b86d3c5af17e3c3960e6b7c767d"
+      "sha256": "88956d184542f26d70a0be3e80370f8a1ff6ba257bad63fa3868711ac5835b17"
     },
     {
       "path": "server/provision-merchant.js",
-      "sha256": "ba0005616e24a9ce0c07bd1bc864c2ecb45d4fd83a0fcf36b9eb19ea221f6554"
+      "sha256": "b555b1b8f1bc66d7f3a393e480d4ddf13d5df08f87f07772202c6e36f7de3ca2"
     },
     {
       "path": "server/reference-store-fulfillment.js",
@@ -1314,6 +1330,10 @@
     {
       "path": "server/token-metadata-migration.test.js",
       "sha256": "ac9e2a095f8478685e36dbc8304b2385764419c9159501c746819b2f454b833a"
+    },
+    {
+      "path": "server/verify-merchant-recipient.js",
+      "sha256": "11a0e83ea0dcefeab76543f3ecaf2eef96ab2097381a1fda508eef2ea1088d08"
     },
     {
       "path": "server/webhook-worker.js",

@@ -1,6 +1,7 @@
 import { createAjolopesoCheckout } from "../connectors/node-checkout.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { provisionMerchant } from "../../../server/merchant-provisioning.js";
 import { EVM_TESTNETS } from "../../../sdk/evm-testnets.js";
@@ -137,6 +138,7 @@ export async function runAjolopesoCli(argv, {
   env = process.env,
   fetchImpl = globalThis.fetch,
   poolFactory = (options) => new Pool(options),
+  readProofFile = readFile,
   write = (text) => process.stdout.write(`${text}\n`),
 } = {}) {
   const [resource, action, ...rest] = argv;
@@ -158,6 +160,8 @@ export async function runAjolopesoCli(argv, {
     const tokenDecimals = tokenDecimalsRaw === null ? undefined : Number(tokenDecimalsRaw);
     const recipient = option(rest, "recipient", { required: true });
     const origins = option(rest, "origins", { required: true }).split(",");
+    const proofPath = option(rest, "recipient-proof-file");
+    const recipientProof = proofPath ? JSON.parse(await readProofFile(proofPath, "utf8")) : undefined;
     const pool = poolFactory({
       connectionString: env.DATABASE_URL,
       max: 1,
@@ -166,7 +170,7 @@ export async function runAjolopesoCli(argv, {
     });
     try {
       const result = await provisionMerchant({
-        pool, name, chainId: Number(chainIdRaw), tokenAddress, tokenSymbol: tokenSymbol ?? undefined, tokenDecimals, recipient, origins, environment,
+        pool, name, chainId: Number(chainIdRaw), tokenAddress, tokenSymbol: tokenSymbol ?? undefined, tokenDecimals, recipient, origins, environment, recipientProof,
         productionPaymentsEnabled: env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true",
       });
       write(JSON.stringify({ ...result, apiKeyWarning: "Shown once. Store in the merchant server secret manager; never commit or send it to the browser." }, null, 2));

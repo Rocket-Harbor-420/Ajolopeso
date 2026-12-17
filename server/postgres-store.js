@@ -10,6 +10,8 @@ function mapMerchant(row) {
     tokenSymbol: row.token_symbol || null,
     tokenDecimals: row.token_decimals == null ? null : Number(row.token_decimals),
     recipient: row.recipient,
+    recipientVerifiedAddress: row.recipient_verified_address || null,
+    recipientVerifiedAt: row.recipient_verified_at ? new Date(row.recipient_verified_at).toISOString() : null,
     allowedOrigins: row.allowed_origins || [],
     disabledAt: row.disabled_at ? new Date(row.disabled_at).toISOString() : null,
     accessRole: row.access_role || row.api_role || "owner",
@@ -170,7 +172,7 @@ export function createPostgresStore(pool) {
 
     async findMerchantByApiKeyHash(apiKeyHash) {
       const accessKey = await pool.query(
-        `SELECT m.id, m.name, m.chain_id, m.token_address, m.recipient, m.allowed_origins,
+        `SELECT m.id, m.name, m.chain_id, m.token_address, m.recipient, m.recipient_verified_address, m.recipient_verified_at, m.allowed_origins,
                 m.disabled_at, k.role AS api_role, k.id AS access_key_id
            FROM ajolopeso.merchant_access_keys k
            JOIN ajolopeso.merchants m ON m.id = k.merchant_id
@@ -179,7 +181,7 @@ export function createPostgresStore(pool) {
       );
       if (accessKey.rows[0]) return mapMerchant(accessKey.rows[0]);
       const result = await pool.query(
-        `SELECT id, name, chain_id, token_address, recipient, allowed_origins, disabled_at
+        `SELECT id, name, chain_id, token_address, recipient, recipient_verified_address, recipient_verified_at, allowed_origins, disabled_at
            FROM ajolopeso.merchants
           WHERE api_key_sha256 = $1`,
         [apiKeyHash],
@@ -189,7 +191,7 @@ export function createPostgresStore(pool) {
 
     async findMerchantById(id) {
       const result = await pool.query(
-        `SELECT id, name, chain_id, token_address, recipient, allowed_origins, disabled_at
+        `SELECT id, name, chain_id, token_address, recipient, recipient_verified_address, recipient_verified_at, allowed_origins, disabled_at
            FROM ajolopeso.merchants WHERE id = $1`,
         [id],
       );
@@ -222,7 +224,7 @@ export function createPostgresStore(pool) {
     async findActiveMerchantSession({ id, merchantId, now = Date.now() }) {
       const result = await pool.query(
         `SELECT s.id AS session_id, s.access_role, s.access_key_id, m.id, m.name, m.chain_id, m.token_address,
-                m.recipient, m.allowed_origins, m.disabled_at
+                m.recipient, m.recipient_verified_address, m.recipient_verified_at, m.allowed_origins, m.disabled_at
            FROM ajolopeso.merchant_sessions s
            JOIN ajolopeso.merchants m ON m.id = s.merchant_id
           WHERE s.id = $1 AND s.merchant_id = $2 AND s.revoked_at IS NULL

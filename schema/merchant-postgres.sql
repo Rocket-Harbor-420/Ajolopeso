@@ -13,6 +13,9 @@ CREATE TABLE IF NOT EXISTS ajolopeso.merchants (
   token_symbol text CHECK (token_symbol IS NULL OR token_symbol ~ '^[A-Za-z0-9._-]{1,12}$'),
   token_decimals smallint CHECK (token_decimals IS NULL OR token_decimals BETWEEN 0 AND 36),
   recipient text NOT NULL CHECK (recipient ~ '^0x[0-9a-fA-F]{40}$'),
+  recipient_proof_sha256 text,
+  recipient_verified_at timestamptz,
+  recipient_verified_address text,
   allowed_origins text[] NOT NULL DEFAULT '{}',
   created_at timestamptz NOT NULL DEFAULT now(),
   disabled_at timestamptz
