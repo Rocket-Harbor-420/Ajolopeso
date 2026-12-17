@@ -1,0 +1,24 @@
+name: Commercial USDC invoice tests
+on:
+  pull_request:
+    paths:
+      - scripts/commercial-usdc-invoice.mjs
+      - scripts/commercial-usdc-invoice.test.mjs
+      - .github/workflows/commercial-usdc-invoice-tests.yml
+  push:
+    branches: [main]
+    paths:
+      - scripts/commercial-usdc-invoice.mjs
+      - scripts/commercial-usdc-invoice.test.mjs
+      - .github/workflows/commercial-usdc-invoice-tests.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test scripts/commercial-usdc-invoice.test.mjs
