@@ -20,7 +20,7 @@ function setLanguage(next){
   language=next;document.documentElement.lang=next;
 }
 let token="",order=null,sentHash="";const $=id=>document.getElementById(id),USDC="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",CHAIN="0x2105";
-function amountLabel(v){const n=BigInt(v),w=n/1000000n,f=(n%1000000n).toString().padStart(6,"0");return w.toString()+"."+f+" USDC"}function ethFeeLabel(v){const n=BigInt(v),w=n/1000000000000000000n,f=(n%1000000000000000000n).toString().padStart(18,"0").slice(0,8);return w.toString()+"."+f}
+function amountLabel(v){const n=BigInt(v),w=n/1000000n,f=(n%1000000n).toString().padStart(6,"0");return w.toString()+"."+f+" USDC"}function ethFeeLabel(v){const n=BigInt(v),w=n/1000000000000000000n,f=(n%1000000000000000000n).toString().padStart(18,"0").replace(/0+$/,"");return f?w.toString()+"."+f:w.toString()}
 function show(message,success=false){$("message").textContent=translate(message);$("message").className=success?"message success":"message"}
 function canPay(){return Boolean(!sentHash&&order&&order.status==="pending"&&!order.paymentsPaused&&!order.submittedTransactionHash&&!order.transactionHash&&Date.parse(order.expiresAt)>Date.now()&&(order.paymentMethod!=="base-invoice-router"||order.routerState==="ready"))}
 function refreshButtons(){ $("pay").disabled=!canPay()||!window.ethereum; $("verify").disabled=!order||!$("tx").value.trim() }

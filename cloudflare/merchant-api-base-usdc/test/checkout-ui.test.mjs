@@ -3,6 +3,16 @@ import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
 import { CHECKOUT_HTML } from "../src/checkout.js";
 
+test("checkout displays nonzero sub-satoshi ETH fees without truncation", () => {
+  const script = CHECKOUT_HTML.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  const formatter = script?.match(/function ethFeeLabel\(v\)\{[^}]+\}/)?.[0];
+  assert.ok(formatter);
+  const format = runInNewContext(`(${formatter})`, { BigInt });
+  assert.equal(format("1"), "0.000000000000000001");
+  assert.equal(format("1000000000000000"), "0.001");
+  assert.equal(format("0"), "0");
+});
+
 for (const scenario of ["unchanged", "changed order", "changed wallet", "changed chain"]) test(`buyer checkout: ${scenario}`, async () => {
   const account = `0x${"22".repeat(20)}`;
   const recipient = `0x${"33".repeat(20)}`;
