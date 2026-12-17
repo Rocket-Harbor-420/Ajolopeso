@@ -304,9 +304,10 @@ async function checkRpcHealth(url, fetchImpl) {
       : error?.name === "TimeoutError" || error?.name === "AbortError" ? "timeout"
         : error?.message === "rpc_response_error" ? "invalid_rpc_response" : "request_failed";
     const results = [];
-    // Some providers reject batches of four. Keep batches small and sequential.
-    for (let offset = 0; offset < checks.length; offset += 2) {
-      const group = checks.slice(offset, offset + 2);
+    // One bounded read-only batch avoids back-to-back requests consuming a
+    // shared provider's short rate-limit window.
+    for (let offset = 0; offset < checks.length; offset += 4) {
+      const group = checks.slice(offset, offset + 4);
       try {
         const response = await healthFetch(url, {
           method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(6000),
@@ -435,7 +436,7 @@ async function productionReady(env, fetchImpl = fetch) {
   const confirmationsReady = typeof env.MIN_CONFIRMATIONS === "string" && /^\d+$/.test(env.MIN_CONFIRMATIONS) && Number(env.MIN_CONFIRMATIONS) >= 2;
   // Share live probes across isolates. Test transports remain isolated.
   const rpcChecks = urls ? await Promise.all(urls.map(async (url) => fetchImpl === fetch
-    ? sharedRpcHealth(db, await digest("ajolopeso-rpc-health-v1\n" + url), () => checkRpcHealth(url, fetchImpl))
+    ? sharedRpcHealth(db, await digest("ajolopeso-rpc-health-v2\n" + url), () => checkRpcHealth(url, fetchImpl))
     : rpcHealth(url, fetchImpl))) : [];
   const ready = Boolean(db && pilotReady && recipientSchemaReady && (orderSchemaReady || env.BASE_INVOICE_ROUTER_ENABLED !== "true") && controlMatchesNetwork(control) && urls && secretsReady && backupReady && confirmationsReady && rpcChecks.length === 2 && rpcChecks.every((x) => x.healthy));
   const configuredToAccept = env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true";
