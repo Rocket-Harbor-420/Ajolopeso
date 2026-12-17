@@ -36,6 +36,18 @@ al pool, el inventario de liquidez equivale al 25% del inventario de venta.
 Con 50% de venta serían 12.5% adicionales del suministro. Se requiere resolver
 esa diferencia y confirmar la asignación del equipo antes de cambiar la fábrica.
 
+Una alternativa aritmética para revisión conserva 30% de hitos, 10% de staking
+y dos partidas de 5%, y reduce la venta a 40%. Su inventario de liquidez sería
+10%, completando el 100%. Son 16,800,000,000,000 AJOP para venta y
+4,200,000,000,000 AJOP para liquidez. Esta alternativa cambia la cuota de venta
+y requiere aprobación del operador. No se ha aplicado al contrato.
+
+Para comparar el escenario histórico y la alternativa sin firmar, ejecutar
+`node scripts/compare-ajop-allocation.mjs` y
+`node scripts/compare-ajop-allocation.mjs 4000`. El argumento expresa la cuota
+de venta en puntos básicos. El resultado comprueba la suma del suministro y no
+constituye autorización de lanzamiento.
+
 ## Verificación
 
 Las pruebas están en `test/AjopStakingPool.t.sol`. Cubren distribución por tiempo,
