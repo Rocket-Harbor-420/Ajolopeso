@@ -34,11 +34,11 @@ no son una cotización válida.
 
 ```powershell
 $db = 'C:\\ruta-privada\\ajolopeso\\invoices.sqlite'
-node scripts/commercial-usdc-invoice.mjs $db create 'C:\\ruta-privada\\quote.json'
-node scripts/commercial-usdc-invoice.mjs $db verify ID 0xHASH
-node scripts/commercial-usdc-invoice.mjs $db status ID
-node scripts/commercial-usdc-invoice.mjs $db attest ID 'referencia-evidencia-externa'
-node scripts/commercial-usdc-invoice.mjs $db sync-log
+node operations/commercial-invoices/commercial-usdc-invoice.mjs $db create 'C:\\ruta-privada\\quote.json'
+node operations/commercial-invoices/commercial-usdc-invoice.mjs $db verify ID 0xHASH
+node operations/commercial-invoices/commercial-usdc-invoice.mjs $db status ID
+node operations/commercial-invoices/commercial-usdc-invoice.mjs $db attest ID 'referencia-evidencia-externa'
+node operations/commercial-invoices/commercial-usdc-invoice.mjs $db sync-log
 ```
 
 Ejecute los comandos desde la raíz del repositorio. El comando `create` devuelve una URI
@@ -61,7 +61,7 @@ atestación. `completed.log`, junto a la base privada, incluye solo registros
 atestados. `sync-log` recupera entradas faltantes sin duplicarlas.
 
 Las pruebas se ejecutan con
-`node --test scripts/commercial-usdc-invoice.test.mjs`. Usan recibos
+`node --test operations/commercial-invoices/commercial-usdc-invoice.test.mjs`. Usan recibos
 sintéticos y no mueven fondos. Conserve respaldos privados de la base y del
 registro conforme al procedimiento del operador.
 
