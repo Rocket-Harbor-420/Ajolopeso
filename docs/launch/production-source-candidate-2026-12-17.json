@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "566c36bd260b8c986e6f5af30e93da8089293ecdf0c871d1afbf59b019e2cb34",
+  "treeSha256": "439d0a011fb3e4dfa8027b1ce8d8724be05e9320e917bb149feaf8d93ca60409",
   "files": [
     {
       "path": ".dockerignore",
@@ -10,6 +10,10 @@
     {
       "path": ".github/workflows/api-container-smoke.yml",
       "sha256": "3c2ce2b6c0a48fb3fe41db6c7cd3a200a3952d538a02f4a5c03278494a9c225f"
+    },
+    {
+      "path": ".github/workflows/base-candidate-monitor.yml",
+      "sha256": "b1d865ded8cdbce80fb7b7334e2f8553425dda4a1a07e7768790888cf2906816"
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
@@ -532,6 +536,14 @@
       "sha256": "aa0f340988569384024189d6560833715153b1bc15c3b978142ca157e412138b"
     },
     {
+      "path": "scripts/check-base-candidate.mjs",
+      "sha256": "d50d43cd2b14c5b529565c44030b2841296434331543eff91c0c43055d01d794"
+    },
+    {
+      "path": "scripts/check-base-candidate.test.mjs",
+      "sha256": "09c551ed0671ca8532577f3882a6a108c5eb9eb3dc6577ecd65f105597fad916"
+    },
+    {
       "path": "scripts/compile-ajop-launch.mjs",
       "sha256": "58c98a7bd07be3f85aedc3a12f597bd20d89b7ed862cc559b305714850950969"
     },
@@ -641,7 +653,7 @@
     },
     {
       "path": "scripts/production-source-manifest.mjs",
-      "sha256": "84ac238e64578ce50e999723cc3d0432e700f53eab813130096a1e5902a2c530"
+      "sha256": "fcdeb55a2ec31dbc94de604e3bf7542b5663acf432ca12c2dda87c27dd704f7f"
     },
     {
       "path": "scripts/production-source-manifest.test.mjs",
