@@ -5,13 +5,13 @@ Responsable José Roberto de la Vega Arvizu
 
 ## Estado
 
-El router existe como código Solidity y el adaptador de servidor genera llamadas sin firma y verifica pagos contra dos RPC. El servicio público v10 sigue usando transferencias directas. La rama Node incorpora una ruta optativa con migración PostgreSQL, instrucciones del administrador y checkout. El servicio público v10 conserva transferencias directas. La ruta Node todavía no está desplegada ni validada con un pago real. No se ha desplegado el router ni se han enviado transacciones.
+El router existe como código Solidity y el adaptador de servidor genera llamadas sin firma y verifica pagos contra dos RPC. El servicio público v14 incorpora preparación optativa del router y conciliación mediante un escáner de eventos finalizados con cursor persistente. Los pagos permanecen pausados. La integración requiere configurar y verificar un despliegue real antes de activar esa ruta. No se ha desplegado el router ni se ha validado un pago real.
 
 ## Simulación de solo lectura
 
 La evidencia base-router-readonly-verification-2026-12-17.json registra dos RPC, bloque, nonce, saldo observado, hash SHA-256 del runtime simulado y límite estimado. El código se recompiló con solc 0.8.37 mediante prepare-base-router-handoff.mjs. El borrador sin firma se guarda fuera del repositorio en .local-ops/ajolopeso.
 
-Los tres roles de la simulación usan la dirección pública del operador como hipótesis. El administrador y la tesorería son inmutables. El operador debe confirmar los roles y su recuperación antes de desplegar. El uso de una sola dirección concentra el control y exige un plan de recuperación de esa cartera. La dirección predicha depende del nonce y no acredita un contrato desplegado.
+Los tres roles de la simulación usan la dirección pública del operador como hipótesis. La tesorería es inmutable. El gestor de facturas puede rotarse en dos pasos mientras los pagos están pausados, mediante propuesta y aceptación por la nueva cuenta. El operador debe confirmar los roles y su recuperación antes de desplegar. El uso de una sola dirección concentra el control y exige un plan de recuperación de esa cartera. La dirección predicha depende del nonce y no acredita un contrato desplegado.
 
 La cotización caduca a los cinco minutos. Para una nueva propuesta, desde la raíz del repositorio, configurar dos RPC HTTPS independientes en el proceso y ejecutar
 
