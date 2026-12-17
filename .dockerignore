@@ -52,6 +52,7 @@ sdk/*
 !sdk/offline-intent-verifier.js
 !sdk/payment-intent.js
 !sdk/payment-authorization.js
+!sdk/arc-usdc-inspector.js
 !sdk/vendor
 sdk/vendor/*
 !sdk/vendor/qrcode-generator.mjs

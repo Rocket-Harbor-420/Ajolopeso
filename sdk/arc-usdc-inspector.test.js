@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ARC_USDC_SYSTEM_EMITTER, ARC_USDC_ERC20, decodeArcUsdcTransfers, inspectArcUsdcReceipt } from "./arc-usdc-inspector.js";
+import { ARC_USDC_SYSTEM_EMITTER, ARC_USDC_ERC20, decodeArcUsdcTransfers, assertArcUsdcSystemPayment, inspectArcUsdcReceipt } from "./arc-usdc-inspector.js";
 
 const hash = "0x" + "a".repeat(64), blockHash = "0x" + "b".repeat(64);
 const topic = byte => "0x" + "0".repeat(24) + byte.repeat(20);
@@ -9,6 +9,16 @@ const word = n => "0x" + n.toString(16).padStart(64, "0");
 const system = { address: ARC_USDC_SYSTEM_EMITTER, topics: [transferTopic, topic("11"), topic("22")],
   data: word(1250000000000000000n), logIndex: "0x1", transactionHash: hash };
 const mirror = { ...system, address: ARC_USDC_ERC20, data: word(1250000n), logIndex: "0x2" };
+
+test("commercial Arc payment requires one matching system transfer as well as the ERC-20 mirror", () => {
+  const payment = { payer: "0x" + "11".repeat(20), recipient: "0x" + "22".repeat(20), amountAtomic6: 1250000n };
+  assert.doesNotThrow(() => assertArcUsdcSystemPayment([system, mirror], hash, payment));
+  for (const logs of [[mirror], [{ ...system, data: word(1250000000000000001n) }, mirror],
+    [system, { ...system, logIndex: "0x3" }, mirror], [{ ...system, topics: [transferTopic, topic("33"), topic("22")] }, mirror]]) {
+    assert.throws(() => assertArcUsdcSystemPayment(logs, hash, payment), /arc_system_payment_mismatch/);
+  }
+  assert.throws(() => assertArcUsdcSystemPayment([{ ...system, removed: true }, mirror], hash, payment), /arc_invalid/);
+});
 
 test("counts the native system stream once, preserving 18 decimals", () => {
   assert.equal(ARC_USDC_SYSTEM_EMITTER.length, 42);
