@@ -7,8 +7,8 @@ Herramienta de planificación, versión 1, 17 de diciembre de 2026. Dirección d
 Desde la raíz del repositorio
 
 ```sh
-node --test scripts/estimate-ajop-fixed-stablecoin.test.mjs
-node scripts/estimate-ajop-fixed-stablecoin.mjs --supply=42000000000000 --tokens-per-stable=100 --operator-bps=500 --payment=10
+node --test tools/finance/estimate-ajop-fixed-stablecoin.test.mjs
+node tools/finance/estimate-ajop-fixed-stablecoin.mjs --supply=42000000000000 --tokens-per-stable=100 --operator-bps=500 --payment=10
 ```
 
 El parámetro opcional `--property-value-usd` registra una valoración inmobiliaria declarada como dato separado. Su uso para calcular un precio hipotético no crea derechos sobre el inmueble.
