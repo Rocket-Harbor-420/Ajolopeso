@@ -7,6 +7,20 @@ function noStoreJson(body, status) {
   return Response.json(body, { status, headers: { "cache-control": "no-store" } });
 }
 
+// An unconfigured router stays disabled. Reject partial configuration rather
+// than silently falling back to direct transfers.
+export function resolveWorkerRouterConfig(env, paymentMode) {
+  const address = env.BASE_USDC_ROUTER_ADDRESS;
+  const runtimeSha256 = env.BASE_USDC_ROUTER_RUNTIME_SHA256;
+  if (address === undefined && runtimeSha256 === undefined) return null;
+  if (paymentMode !== "production" || typeof address !== "string" ||
+      !/^0x[0-9a-f]{40}$/i.test(address) || /^0x0{40}$/i.test(address) ||
+      typeof runtimeSha256 !== "string" || !/^[0-9a-f]{64}$/.test(runtimeSha256)) {
+    throw new Error("Invalid production router configuration.");
+  }
+  return { address, runtimeSha256 };
+}
+
 /**
  * A node-postgres compatible facade for one Worker invocation.
  * Hyperdrive owns the cross-request connection pool. Direct queries reuse one
@@ -84,6 +98,7 @@ export function createMerchantWorker({
         }
 
         const paymentConfig = configResolver(env);
+        const routerConfig = resolveWorkerRouterConfig(env, paymentConfig.mode);
         // The operator must verify the actual Hyperdrive cache configuration.
         if (paymentConfig.mode === "production" && env.HYPERDRIVE_CACHE_DISABLED !== "true") {
           return noStoreJson({ error: "database_cache_configuration_unverified" }, 503);
@@ -107,6 +122,7 @@ export function createMerchantWorker({
           operationsBearerToken: env.OPERATIONS_BEARER_TOKEN || null,
           customerTokenSecret: env.CUSTOMER_TOKEN_HMAC_SECRET,
           minConfirmations: paymentConfig.minConfirmations,
+          routerConfig,
           logger: (event) => console.log(JSON.stringify({ service: "ajolopeso-merchant-api", ...event })),
           onPaymentVerification: (event) => console.log(JSON.stringify({ service: "ajolopeso-merchant-api", type: "payment_verification", ...event })),
         });
