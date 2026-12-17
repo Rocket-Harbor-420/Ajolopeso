@@ -10,4 +10,6 @@ Provision an Arc merchant explicitly with native USDC, six decimals, the approve
 
 ## Verification and limits
 
-The automated flow checks exact direct transfer calldata, receipt, matching transfer event, expected payer, confirmation depth and duplicate claims. Rehearse in a controlled environment and independently confirm a real payment before declaring production acceptance. The public Sites deployment does not automatically receive these changes. Cross-chain settlement, minting and refunds require separate design and review.
+The automated flow checks exact direct transfer calldata, receipt, matching transfer event, expected payer, confirmation depth and duplicate claims. For Arc, the ERC-20 event must also match exactly one canonical system transfer after converting six-decimal amounts to eighteen decimals. The two streams describe the same movement and must never be added together.
+
+The public third-party receipt `0x387a007076b6263d993ca60b17fc4d694e6ba7294a9ac687a1adc17fe845c176` showed both matching streams on two RPCs. It was a contract interaction, so it does not establish that the direct-transfer checkout completed a real payment. Rehearse in a controlled environment and independently confirm an authorized real payment before declaring production acceptance. The public Sites deployment does not automatically receive these changes. Cross-chain settlement, minting and refunds require separate design and review.

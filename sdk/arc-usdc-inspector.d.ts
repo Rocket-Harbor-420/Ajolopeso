@@ -9,6 +9,9 @@ export interface ArcUsdcTransfer {
   kind: "transfer" | "mint" | "burn";
 }
 export function decodeArcUsdcTransfers(logs: unknown[], transactionHash: string): ArcUsdcTransfer[];
+export function assertArcUsdcSystemPayment(logs: unknown[], transactionHash: string, payment: {
+  payer: string; recipient: string; amountAtomic6: bigint | string;
+}): void;
 export function inspectArcUsdcReceipt(options: {
   rpcUrl: string;
   chainId: 5042 | 5042002;

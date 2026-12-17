@@ -6,6 +6,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { privateKeyToAccount } from "viem/accounts";
 import { encodeTransfer } from "../sdk/ajolopeso-pay.js";
 import { TRANSFER_TOPIC } from "../sdk/merchant-verifier.js";
+import { ARC_USDC_SYSTEM_EMITTER } from "../sdk/arc-usdc-inspector.js";
 import { paymentAuthorizationMessage } from "../sdk/payment-authorization.js";
 import { EVM_ARC_PRODUCTION_NETWORK } from "../sdk/evm-payment-networks.js";
 import { createMerchantApi } from "./merchant-api.js";
@@ -43,7 +44,8 @@ test("opt-in Arc production orders reconcile once and migrations remain repeatab
         const result = method === "eth_chainId" ? "0x13b2"
           : method === "eth_getTransactionByHash" ? { hash, blockHash, from: payer, to: token, value: "0x0", input: encodeTransfer(recipient, BigInt(amount)) }
           : method === "eth_getTransactionReceipt" ? { transactionHash: hash, blockHash, blockNumber: "0x64", status: "0x1", logs: [
-            { address: token, topics: [TRANSFER_TOPIC, topic(payer), topic(recipient)], data: `0x${BigInt(amount).toString(16).padStart(64, "0")}` }] }
+            { address: token, topics: [TRANSFER_TOPIC, topic(payer), topic(recipient)], data: `0x${BigInt(amount).toString(16).padStart(64, "0")}`, logIndex: "0x2" },
+            { address: ARC_USDC_SYSTEM_EMITTER, topics: [TRANSFER_TOPIC, topic(payer), topic(recipient)], data: `0x${(BigInt(amount) * 10n ** 12n).toString(16).padStart(64, "0")}`, logIndex: "0x1", transactionHash: hash }] }
           : method === "eth_getBlockByNumber" && params[0] === "latest" ? { number: "0x80", hash: blockHash }
           : method === "eth_getBlockByNumber" && params[0] === "finalized" ? { number: finalized ? "0x64" : "0x63", hash: blockHash }
           : method === "eth_getBlockByNumber" && params[0] === "0x64" ? { number: "0x64", hash: blockHash, timestamp: `0x${Math.floor(Date.now()/1000).toString(16)}` }

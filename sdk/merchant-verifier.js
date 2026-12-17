@@ -6,6 +6,7 @@ import { EVM_PRODUCTION_NETWORKS, getEvmPaymentNetwork, isTokenAllowedForNetwork
 import { requestReadOnlyRpc } from "./read-only-rpc.js";
 import { verifyMessage } from "viem";
 import { paymentAuthorizationMessage } from "./payment-authorization.js";
+import { assertArcUsdcSystemPayment } from "./arc-usdc-inspector.js";
 
 function normalizeAddress(value, label) {
   if (typeof value !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(value)) {
@@ -218,6 +219,9 @@ export async function verifyAjopPayment({
       && decodeEventAmount(log.data) === amountAtomic;
   });
   if (matchingTransfers.length !== 1) throw new Error("Receipt does not contain exactly one matching ERC-20 Transfer event.");
+  if (production && chainId === 5042n) {
+    assertArcUsdcSystemPayment(receipt.logs, txHash, { payer, recipient, amountAtomic6: amountAtomic });
+  }
 
   const blockNumber = parseQuantity(receipt.blockNumber, "Receipt block number");
   const head = parseQuantity(production ? headValue?.number : headValue, "Current block number");

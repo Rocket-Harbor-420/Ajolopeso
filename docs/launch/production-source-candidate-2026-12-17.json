@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "cb608b92fda75c67656a1955f58ebaa38ae1c5278f43cb3af33e21752538573c",
+  "treeSha256": "8eb60d93ecf88eec22ad06f383c199bf7362dc125b7d0106b1321d7943b6d573",
   "files": [
     {
       "path": ".dockerignore",
@@ -853,15 +853,15 @@
     },
     {
       "path": "sdk/arc-usdc-inspector.d.ts",
-      "sha256": "9441745750516b7920a791ede60f476c83e4ee2d37d3d481c11d92059dfe53e0"
+      "sha256": "7c103e888ba914496636e912979bb68c4ad1d9cf3bbb7587066d3af1ebe2d732"
     },
     {
       "path": "sdk/arc-usdc-inspector.js",
-      "sha256": "690f056ebd1e0498e476fa3a18f83f74ccfad4233df901d774a0e39cb4f6d763"
+      "sha256": "14ed73f6fa4a2026b43d94043f6da99dabf2ff5fc913ea705752bf8ee17866c1"
     },
     {
       "path": "sdk/arc-usdc-inspector.test.js",
-      "sha256": "23b19291b01092d365335446f123b36b24582f8e895802c3b59afcf74264df29"
+      "sha256": "76c8d41680e84a6f0148a52bc0a2b4fed5ad4c213a0681820c0db1bc93315bb8"
     },
     {
       "path": "sdk/cctp-fee-quote.d.ts",
@@ -925,7 +925,7 @@
     },
     {
       "path": "sdk/merchant-verifier.js",
-      "sha256": "175844d8b61e183b86e909272ace51220147042b87057169dbec9d738807055e"
+      "sha256": "385193e872d6a45ac30c8545ca053b19d3eb3eafcc632c5f32e538d4da001149"
     },
     {
       "path": "sdk/merchant-verifier.test.js",
@@ -1017,7 +1017,7 @@
     },
     {
       "path": "server/arc-production-payment-flow.test.js",
-      "sha256": "a377c8ee936d7cc93608c003c6a64950653b9076783d349bb140b3dfc529912d"
+      "sha256": "32adbd43febb52d349dfc69025c93a93c62c222c6eff79464393a0aaae04249c"
     },
     {
       "path": "server/backup-postgres.ps1",

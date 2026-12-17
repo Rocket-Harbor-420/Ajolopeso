@@ -50,6 +50,16 @@ export function decodeArcUsdcTransfers(logs, transactionHash) {
   return transfers;
 }
 
+/** Confirm the system stream agrees with the six-decimal ERC-20 payment. */
+export function assertArcUsdcSystemPayment(logs, transactionHash, { payer, recipient, amountAtomic6 }) {
+  const expected = BigInt(amountAtomic6) * 10n ** 12n;
+  if (expected <= 0n) throw new Error("arc_invalid_payment_amount");
+  const matches = decodeArcUsdcTransfers(logs, transactionHash).filter(transfer =>
+    transfer.kind === "transfer" && transfer.from === payer.toLowerCase() &&
+    transfer.to === recipient.toLowerCase() && BigInt(transfer.amountAtomic18) === expected);
+  if (matches.length !== 1) throw new Error("arc_system_payment_mismatch");
+}
+
 /**
  * Read-only receipt inspection. A result is evidence for review, never a
  * merchant credit. This does not establish payer authorization or order identity.
