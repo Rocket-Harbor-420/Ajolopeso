@@ -1,4 +1,5 @@
 import { productionPayments } from "./production-payments.js";
+import { verifyRecipientSignature } from "./lib/recipient-proof.js";
 import { staffMayAccess, listStaff, createStaff, changeStaff } from "./lib/staff.js";
 import { appendAccountingEntry, accountingReport } from "./lib/accounting.js";
 import { verifyAjopBaseUsdcPayment } from "./lib/merchant-verifier.js";
@@ -353,6 +354,32 @@ async function routerSchemaReady(db) {
   catch { return false; }
 }
 
+async function recipientProofSchemaReady(db) {
+  try {
+    await db.prepare("SELECT recipient_proof_sha256, recipient_verified_at, recipient_verified_address FROM ajopeso_merchants LIMIT 0").all();
+    const index = await db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='ajopeso_recipient_proof_unique'").first();
+    return Boolean(index);
+  }
+  catch { return false; }
+}
+
+async function migrateRecipientProof(request, env, db) {
+  await authenticateOperations(request, env);
+  const body = await readJson(request);
+  if (Object.keys(body).length !== 1 || body.confirm !== "MIGRAR TITULARIDAD") fail(400, "migration_confirmation_required");
+  const control = await readControl(db);
+  if (!controlMatchesNetwork(control) || Number(control.payments_paused) !== 1) fail(409, "pause_intake_before_migration");
+  const columns = new Set((await db.prepare("PRAGMA table_info(ajopeso_merchants)").all()).results.map(row => row.name));
+  if (!columns.has("id")) fail(503, "merchant_schema_unavailable");
+  const missing = ["recipient_proof_sha256", "recipient_verified_at", "recipient_verified_address"].filter(name => !columns.has(name));
+  try {
+    await db.batch([...missing.map(name => db.prepare(`ALTER TABLE ajopeso_merchants ADD COLUMN ${name} TEXT`)),
+      db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS ajopeso_recipient_proof_unique ON ajopeso_merchants(recipient_proof_sha256) WHERE recipient_proof_sha256 IS NOT NULL")]);
+  } catch { fail(503, "recipient_proof_migration_failed"); }
+  if (!await recipientProofSchemaReady(db)) fail(503, "recipient_proof_migration_failed");
+  return json({ ok: true, recipientProofSchemaReady: true, changed: missing.length > 0 });
+}
+
 async function migrateRouterSchema(request, env, db) {
   await authenticateOperations(request, env);
   const body = await readJson(request);
@@ -386,6 +413,7 @@ async function productionReady(env, fetchImpl = fetch) {
   const db = env.AJOLPESO_PAYMENT_DB;
   const control = await readControl(db);
   const orderSchemaReady = await routerSchemaReady(db);
+  const recipientSchemaReady = await recipientProofSchemaReady(db);
   const pilotReady = await pilotSchemaReady(db);
   const urls = rpcUrls(env);
   const secretsReady = typeof env.OPERATIONS_BEARER_TOKEN === "string" && env.OPERATIONS_BEARER_TOKEN.length >= 32
@@ -396,12 +424,13 @@ async function productionReady(env, fetchImpl = fetch) {
   const backupReady = backupKeyReady && Boolean(env.AJOLPESO_PAYMENT_BACKUPS?.put && env.AJOLPESO_PAYMENT_BACKUPS?.list);
   const confirmationsReady = typeof env.MIN_CONFIRMATIONS === "string" && /^\d+$/.test(env.MIN_CONFIRMATIONS) && Number(env.MIN_CONFIRMATIONS) >= 2;
   const rpcChecks = urls ? await Promise.all(urls.map((url) => rpcHealth(url, fetchImpl))) : [];
-  const ready = Boolean(db && pilotReady && (orderSchemaReady || env.BASE_INVOICE_ROUTER_ENABLED !== "true") && controlMatchesNetwork(control) && urls && secretsReady && backupReady && confirmationsReady && rpcChecks.length === 2 && rpcChecks.every((x) => x.healthy));
+  const ready = Boolean(db && pilotReady && recipientSchemaReady && (orderSchemaReady || env.BASE_INVOICE_ROUTER_ENABLED !== "true") && controlMatchesNetwork(control) && urls && secretsReady && backupReady && confirmationsReady && rpcChecks.length === 2 && rpcChecks.every((x) => x.healthy));
   const configuredToAccept = env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true";
   return {
     ready,
     control,
     orderSchemaReady,
+    recipientProofSchemaReady: recipientSchemaReady,
     pilotReady,
     urls,
     secretsReady,
@@ -422,11 +451,11 @@ async function authenticateMerchant(request, db) {
   const key = bearer(request);
   const apiKeyHash = await digest(key);
   const row = await db.prepare(
-    "SELECT id, name, recipient, allowed_origins, disabled_at FROM ajopeso_merchants WHERE api_key_sha256 = ?",
+    "SELECT * FROM ajopeso_merchants WHERE api_key_sha256 = ?",
   ).bind(apiKeyHash).first();
   let merchant = row ? {...row,role:"owner"} : null;
   if (!merchant) {
-    const staff = await db.prepare("SELECT m.id,m.name,m.recipient,m.allowed_origins,m.disabled_at,s.id AS staff_id,s.role FROM ajopeso_merchant_staff s JOIN ajopeso_merchants m ON m.id=s.merchant_id WHERE s.api_key_sha256=? AND s.revoked_at IS NULL")
+    const staff = await db.prepare("SELECT m.*,s.id AS staff_id,s.role FROM ajopeso_merchant_staff s JOIN ajopeso_merchants m ON m.id=s.merchant_id WHERE s.api_key_sha256=? AND s.revoked_at IS NULL")
       .bind(apiKeyHash).first();
     if (!staff) fail(401, "invalid_merchant_credentials");
     merchant=staff;
@@ -463,6 +492,26 @@ async function newMerchant(request, env, db) {
   ]);
   if (Number(results?.[0]?.meta?.changes || 0) !== 1 || Number(results?.[1]?.meta?.changes || 0) !== 1) fail(503, "merchant_storage_unavailable");
   return json({ merchant: { id, name: body.name.trim(), chainId: CHAIN_ID, tokenAddress: TOKEN_CHECKSUM, tokenSymbol: "USDC", tokenDecimals: TOKEN_DECIMALS, recipient, allowedOrigins }, apiKey, keyShownOnce: true }, 201);
+}
+
+async function verifyMerchantRecipient(request, env, db, merchantId) {
+  await authenticateOperations(request, env);
+  await enforceRateLimit(db, "operations:recipient-proof", 30, 3600);
+  if (!UUID.test(merchantId)) fail(400, "invalid_merchant_id");
+  const proof = await readJson(request);
+  if (!proof || Object.keys(proof).some(key => !["issuedAt", "signature"].includes(key))) fail(400, "invalid_recipient_proof");
+  const merchant = await db.prepare("SELECT * FROM ajopeso_merchants WHERE id=? AND disabled_at IS NULL").bind(merchantId).first();
+  if (!merchant) fail(404, "merchant_not_found");
+  const message = await verifyRecipientSignature({ name: merchant.name, chainId: Number(merchant.chain_id),
+    tokenAddress: merchant.token_address, recipient: merchant.recipient, origins: jsonArray(merchant.allowed_origins) }, proof);
+  if (!message) fail(422, "invalid_recipient_proof");
+  const hash = await digest(message), timestamp = new Date().toISOString();
+  const result = await db.prepare(`UPDATE ajopeso_merchants SET recipient_proof_sha256=?,recipient_verified_at=?,recipient_verified_address=?
+    WHERE id=? AND recipient=? AND name=? AND chain_id=? AND token_address=? AND allowed_origins=? AND disabled_at IS NULL`)
+    .bind(hash, timestamp, merchant.recipient.toLowerCase(), merchant.id, merchant.recipient, merchant.name,
+      merchant.chain_id, merchant.token_address, merchant.allowed_origins).run();
+  if (Number(result.meta?.changes || 0) !== 1) fail(409, "merchant_configuration_changed");
+  return json({ merchantId, recipient: merchant.recipient, verifiedAt: timestamp, messageSha256: hash });
 }
 
 async function manageMerchantCredential(request, env, db, merchantId, action) {
@@ -527,6 +576,9 @@ async function createOrder(request, env, db, pilotMerchant = null) {
     fail(503, "payments_paused");
   }
   const merchant = pilotMerchant || await authenticateMerchant(request, db);
+  if (!merchant.recipient_verified_at || merchant.recipient_verified_address?.toLowerCase() !== merchant.recipient.toLowerCase()) {
+    fail(503, "merchant_recipient_unverified");
+  }
   await enforceRateLimit(db, `merchant:${merchant.id}:create-order`, 30);
   const idempotencyKey = request.headers.get("idempotency-key") || "";
   if (!IDEMPOTENCY.test(idempotencyKey)) fail(400, "valid_idempotency_key_required");
@@ -635,7 +687,7 @@ async function createPilotOrder(request, env, db, fetchImpl) {
   const ready = await productionReady(env, fetchImpl);
   if (!ready.ready || Number(ready.control?.payments_paused) !== 1 || env.PAYMENT_MODE !== "production" ||
       env.PRODUCTION_PAYMENTS_ENABLED !== "true") fail(503, "pilot_requires_ready_paused_service");
-  const merchant = await db.prepare("SELECT id, name, recipient, allowed_origins, disabled_at, chain_id, token_address, token_decimals FROM ajopeso_merchants WHERE id = ?")
+  const merchant = await db.prepare("SELECT * FROM ajopeso_merchants WHERE id = ?")
     .bind(body.merchantId).first();
   if (!merchant || merchant.disabled_at || Number(merchant.chain_id) !== CHAIN_ID ||
       String(merchant.token_address).toLowerCase() !== TOKEN || Number(merchant.token_decimals) !== TOKEN_DECIMALS) fail(404, "pilot_merchant_unavailable");
@@ -953,7 +1005,7 @@ export async function handleRequest(request, env = {}, ctx = {}) {
     }
     if (method === "GET" && url.pathname === "/readyz") {
       const state = await productionReady(env, fetchImpl);
-      return json({ ok: state.ready, service: "ajolopeso-merchant-api", paymentMode: "production", chainId: CHAIN_ID, token: "USDC", databaseHealthy: Boolean(state.control), orderSchemaReady: state.orderSchemaReady, pilotSchemaReady: state.pilotReady, paymentControlHealthy: controlMatchesNetwork(state.control), rpcChecks: state.rpcChecks.length, rpcEndpointsHealthy: state.rpcChecks.filter((x) => x.healthy).length, rpcDiagnostics: state.rpcChecks.map(x => ({ healthy: x.healthy, failures: x.failures || {} })), secretsConfigured: state.secretsReady, backupStorageConfigured: state.backupReady, confirmationPolicyConfigured: state.confirmationsReady, paymentsPaused: Number(state.control?.payments_paused) !== 0, paymentIntakeOpen: state.paymentIntakeOpen, transactionsSent: false }, state.ready ? 200 : 503);
+      return json({ ok: state.ready, service: "ajolopeso-merchant-api", paymentMode: "production", chainId: CHAIN_ID, token: "USDC", databaseHealthy: Boolean(state.control), orderSchemaReady: state.orderSchemaReady, pilotSchemaReady: state.pilotReady, recipientProofSchemaReady: state.recipientProofSchemaReady, paymentControlHealthy: controlMatchesNetwork(state.control), rpcChecks: state.rpcChecks.length, rpcEndpointsHealthy: state.rpcChecks.filter((x) => x.healthy).length, rpcDiagnostics: state.rpcChecks.map(x => ({ healthy: x.healthy, failures: x.failures || {} })), secretsConfigured: state.secretsReady, backupStorageConfigured: state.backupReady, confirmationPolicyConfigured: state.confirmationsReady, paymentsPaused: Number(state.control?.payments_paused) !== 0, paymentIntakeOpen: state.paymentIntakeOpen, transactionsSent: false }, state.ready ? 200 : 503);
     }
     if (!db?.prepare) fail(503, "payment_database_unavailable");
 
@@ -1092,6 +1144,9 @@ export async function handleRequest(request, env = {}, ctx = {}) {
     }
 
     if (method === "POST" && url.pathname === "/v1/operations/merchants") return await newMerchant(request, env, db);
+    if (method === "POST" && url.pathname === "/v1/operations/migrations/recipient-proof") return await migrateRecipientProof(request, env, db);
+    const recipientProof = /^\/v1\/operations\/merchants\/([0-9a-f-]{36})\/verify-recipient$/.exec(url.pathname);
+    if (recipientProof && method === "POST") return await verifyMerchantRecipient(request, env, db, recipientProof[1]);
     if (method === "POST" && url.pathname === "/v1/operations/backups") return await createBackup(request, env, db);
     if (method === "GET" && url.pathname === "/v1/operations/backups") return await listBackups(request, env);
     if (method === "GET" && url.pathname === "/v1/operations/backups/download") return await downloadBackup(request, env, db);

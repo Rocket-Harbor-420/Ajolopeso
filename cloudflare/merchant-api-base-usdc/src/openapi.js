@@ -6,6 +6,21 @@ export const OPENAPI = {
     description: "Base mainnet native USDC payment orders. Intake is controlled by the operator and remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
   },
   paths: {
+    "/v1/operations/migrations/recipient-proof": { post: {
+      summary: "Apply the recipient verification schema while intake is paused",
+      security: [{ OperationsBearer: [] }],
+      requestBody: { required: true, content: { "application/json": { schema: { type: "object", additionalProperties: false,
+        required: ["confirm"], properties: { confirm: { const: "MIGRAR TITULARIDAD" } } } } } },
+      responses: { "200": { description: "Schema ready." }, "409": { description: "Intake must be paused." }, "503": { description: "Migration unavailable." } },
+    } },
+    "/v1/operations/merchants/{merchantId}/verify-recipient": { post: {
+      summary: "Verify an EOA recipient with an expiring personal message signature",
+      security: [{ OperationsBearer: [] }],
+      parameters: [{ name: "merchantId", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+      requestBody: { required: true, content: { "application/json": { schema: { type: "object", additionalProperties: false,
+        required: ["issuedAt", "signature"], properties: { issuedAt: { type: "integer" }, signature: { type: "string", pattern: "^0x[0-9a-fA-F]{130}$" } } } } } },
+      responses: { "200": { description: "Recipient verified. No funds moved." }, "422": { description: "Invalid or expired proof." }, "503": { description: "Storage unavailable." } },
+    } },
     "/v1/operations/router-reconciliation/resolve": { post: {
       summary: "Record an operator-reviewed incident disposition without crediting or transferring funds",
       security: [{ OperationsBearer: [] }],

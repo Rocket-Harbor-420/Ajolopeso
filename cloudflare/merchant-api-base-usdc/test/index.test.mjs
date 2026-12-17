@@ -5,6 +5,8 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash, createHmac } from "node:crypto";
 import { privateKeyToAccount } from "viem/accounts";
 import { paymentAuthorizationMessage } from "../src/lib/payment-authorization.js";
+import { recipientProofMessage } from "../src/lib/recipient-proof.js";
+import { recipientProofMessage as nodeRecipientProofMessage } from "../../../server/merchant-recipient-proof.js";
 import { verifyRouterPayment } from "../src/lib/base-invoice-router.js";
 import { initializeRouterScan, routerScanConfig } from "../src/lib/router-reconciliation.js";
 import { Script } from "node:vm";
@@ -14,6 +16,7 @@ import { restoreBackup } from "../scripts/restore-backup-drill.mjs";
 
 const OPS = "staging-operations-secret-01234567890123456789";
 const CUSTOMER_SECRET = "staging-customer-token-hmac-0123456789";
+const recipientAccount = privateKeyToAccount(`0x${"33".repeat(32)}`);
 const RECIPIENT = `0x${"33".repeat(20)}`;
 // Public, deterministic test account. Never funded or used outside local fixtures.
 const PAYER = "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf";
@@ -67,10 +70,11 @@ class LocalR2 {
   async get(key) { return this.objects.get(key) || null; }
 }
 
-async function createDb({ legacy = false } = {}) {
+async function createDb({ legacy = false, recipientProof = true } = {}) {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql"]) {
+  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql", "0015_recipient_proof.sql"]) {
     if (legacy && file === "0009_invoice_router.sql") continue;
+    if (!recipientProof && file === "0015_recipient_proof.sql") continue;
     db.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
   }
   return new LocalD1(db);
@@ -154,13 +158,67 @@ async function createMerchant(db, env) {
     body: { name: "Test shop", recipient: RECIPIENT, allowedOrigins: ["https://shop.example"] },
   }), env);
   assert.equal(response.status, 201);
-  return (await response.json());
+  const merchant = await response.json();
+  // Existing test vectors use a fixed recipient without a known signing key.
+  db.db.prepare("UPDATE ajopeso_merchants SET recipient_verified_address=recipient,recipient_verified_at=? WHERE id=?")
+    .run(new Date().toISOString(), merchant.merchant.id);
+  return merchant;
+}
+
+async function verifyMerchant(db, env, merchant, account, name, origins) {
+  const issuedAt = Date.now();
+  const config = { name, chainId: 8453, tokenAddress: TOKEN, recipient: account.address, origins, issuedAt };
+  assert.equal(recipientProofMessage(config), nodeRecipientProofMessage(config));
+  const signature = await account.signMessage({ message: recipientProofMessage(config) });
+  const response = await handleRequest(request(`/v1/operations/merchants/${merchant.merchant.id}/verify-recipient`, {
+    method: "POST", token: OPS, body: { issuedAt, signature },
+  }), env);
+  assert.equal(response.status, 200, await response.clone().text());
 }
 
 async function enableIntake(env) {
   const response = await handleRequest(request("/v1/operations/payment-intake", { method: "POST", token: OPS, body: { paused: false } }), env);
   assert.equal(response.status, 200, await response.clone().text());
 }
+
+test("recipient verification requires the receiving EOA and blocks orders until verified", async () => {
+  const db = await createDb(), env = testEnv(db);
+  try {
+    const created = await handleRequest(request("/v1/operations/merchants", { method: "POST", token: OPS,
+      body: { name: "Proof shop", recipient: recipientAccount.address, allowedOrigins: ["https://shop.example"] } }), env);
+    const merchant = await created.json();
+    await enableIntake(env);
+    const order = () => handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey,
+      idempotencyKey: "proof-order-0001", body: { amountAtomic: "10000" } }), env);
+    const blocked = await order();
+    assert.equal(blocked.status, 503);
+    assert.equal((await blocked.json()).error, "merchant_recipient_unverified");
+    const bad = await handleRequest(request(`/v1/operations/merchants/${merchant.merchant.id}/verify-recipient`, {
+      method: "POST", token: OPS, body: { issuedAt: Date.now(), signature: "0x" + "11".repeat(65) },
+    }), env);
+    assert.equal(bad.status, 422);
+    await verifyMerchant(db, env, merchant, recipientAccount, "Proof shop", ["https://shop.example"]);
+    assert.equal((await order()).status, 201);
+    db.db.prepare("UPDATE ajopeso_merchants SET recipient=? WHERE id=?").run(RECIPIENT, merchant.merchant.id);
+    assert.equal((await order()).status, 503);
+  } finally { db.db.close(); }
+});
+
+test("recipient proof migration is authenticated, paused and idempotent", async () => {
+  const db = await createDb({ recipientProof: false }), env = testEnv(db);
+  try {
+    assert.equal((await handleRequest(request("/readyz"), env)).status, 503);
+    const migrate = token => handleRequest(request("/v1/operations/migrations/recipient-proof", {
+      method: "POST", token, body: { confirm: "MIGRAR TITULARIDAD" },
+    }), env);
+    assert.equal((await migrate("invalid-operations-token")).status, 401);
+    assert.equal((await migrate(OPS)).status, 200);
+    assert.equal((await (await migrate(OPS)).json()).changed, false);
+    assert.equal((await handleRequest(request("/readyz"), env)).status, 200);
+    await enableIntake(env);
+    assert.equal((await migrate(OPS)).status, 409);
+  } finally { db.db.close(); }
+});
 
 test("legacy direct orders survive the authenticated paused router migration", async () => {
   const db = await createDb({ legacy: true }), env = testEnv(db);
@@ -743,6 +801,8 @@ test("full refund requests are scoped and verify a separate merchant transfer wi
     const created = await handleRequest(request("/v1/operations/merchants", { method: "POST", token: OPS,
       body: { name: "Refund merchant", recipient: PAYER } }), env);
     const merchant = await created.json();
+    db.db.prepare("UPDATE ajopeso_merchants SET recipient_verified_address=recipient,recipient_verified_at=? WHERE id=?")
+      .run(new Date().toISOString(), merchant.merchant.id);
     await enableIntake(env);
     const orderResponse = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey,
       idempotencyKey: "refund-order-0001", body: { amountAtomic: "123456", expectedPayer: RECIPIENT } }), env);
