@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "35df539f9135486c8f25741d16bc89a8256f32f4ac92e66d42210e71fce66fcc",
+  "treeSha256": "860913f98d04cc2807667dd8d08b7d8500b34006eda4c18e2877289fa7cd230b",
   "files": [
     {
       "path": ".dockerignore",
@@ -13,7 +13,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "0fff430d8c9bc5cfb6d3c3e6f887267ab4c3a87318670123169cb50fcdd7dba2"
+      "sha256": "91c4df05c52a029b25c218ea53c59669277ec798689f26d32baf7d972e371955"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -580,6 +580,10 @@
       "sha256": "a055cb6a33d35dbea023cfa312b46ab053b174f668c208ce30260bba49f73b0a"
     },
     {
+      "path": "scripts/install-sites-health-monitor.ps1",
+      "sha256": "b5f8f661cbaee04eb4c50bfe758567cb974abe52549925822e943395dedac2af"
+    },
+    {
       "path": "scripts/install-sites-webhook-dispatch.ps1",
       "sha256": "f01a4692d59fe25282d7534fea9e49dad0046f1a129173fe000de3659865410f"
     },
@@ -593,7 +597,7 @@
     },
     {
       "path": "scripts/monitor-sites-production.ps1",
-      "sha256": "8e65c5ca9d975f5901db70898f11f5220d23b64c20c77a1029fec943fccc92ac"
+      "sha256": "091c7d235aac64270e268e0a29ce885ec6f37ebe260e5c72a8738ebee3745afc"
     },
     {
       "path": "scripts/network-parity.test.mjs",
