@@ -16,7 +16,7 @@ const migrations = [
   "0001_payment_control.sql", "0002_correct_seed_timestamp.sql",
   "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0010_router_reconciliation.sql",
   "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql",
-  "0013_production_payment_orders.sql", "0014_shared_transaction_claims.sql", "0015_recipient_proof.sql",
+  "0013_production_payment_orders.sql", "0014_shared_transaction_claims.sql", "0015_recipient_proof.sql", "0016_shared_rpc_health.sql",
 ];
 
 // All restored data stays in an isolated, in-memory database.

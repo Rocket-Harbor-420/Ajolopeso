@@ -54,6 +54,6 @@ test("readiness does not retry a long rate limit or mark it healthy", async () =
   const body = await response.json();
   assert.equal(response.status, 503);
   assert.equal(body.paymentIntakeOpen, false);
-  assert.equal(calls, 4);
+  assert.equal(calls, 2);
   assert.ok(body.rpcDiagnostics.every(item => !item.healthy && item.failures.chain === "http_429"));
 });
