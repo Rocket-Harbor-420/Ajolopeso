@@ -92,8 +92,9 @@ An in-flight request may finish after disabling an endpoint.
 
 Apply the SQL migrations in order. Webhook tables can also be initialized by
 authenticated operations. Encrypted backups include webhook configuration and
-delivery state. Snapshots are best effort across tables, so pause intake and
-quiesce dispatch before a recovery snapshot when possible. Restore only into
+delivery state. New snapshots use a single D1 batch transaction for all table
+reads. Older snapshots marked `best-effort-per-table-not-atomic` remain
+non-atomic. Restore only into
 an isolated database first with `scripts/restore-backup-drill.mjs`. Keep the
 encryption key separately recoverable. Never commit credentials.
 

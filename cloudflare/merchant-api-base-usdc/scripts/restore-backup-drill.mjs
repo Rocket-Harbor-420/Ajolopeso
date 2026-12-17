@@ -61,8 +61,8 @@ export async function restoreBackup(envelopeText, keyText) {
     }
     db.exec("COMMIT");
     if (db.prepare("PRAGMA foreign_key_check").all().length) throw new Error("foreign_key_check_failed");
-    // Snapshots are collected per table. A valid encryption tag does not make
-    // a snapshot transactionally consistent across orders, claims and events.
+    // Older snapshots were collected per table. Check all snapshots even when
+    // the encryption tag and declared transaction consistency are valid.
     const inconsistentOrders = db.prepare(`SELECT COUNT(*) AS total FROM ajopeso_orders o
       LEFT JOIN ajopeso_payment_transaction_claims c ON c.order_id=o.id
       WHERE o.status='confirmed' AND (o.transaction_hash IS NULL OR o.submitted_transaction_hash IS NOT o.transaction_hash

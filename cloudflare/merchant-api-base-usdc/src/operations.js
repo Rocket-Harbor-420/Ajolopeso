@@ -27,7 +27,7 @@ export const OPERATIONS_HTML = String.raw`<!doctype html>
 <button id="create-merchant" disabled>Crear comercio y emitir clave</button><p>La clave se muestra una sola vez. Guárdala directamente en el almacén seguro del comercio.</p>
 <pre id="issued" hidden></pre></section>
 <section><h2>Respaldo cifrado</h2><button id="backup">Crear respaldo</button><button id="list">Consultar respaldos</button><button id="more-backups" hidden>Ver más respaldos</button>
-<div id="backups"></div><p>Los respaldos de varias tablas son de mejor esfuerzo. Verifica la restauración aislada antes de depender de ellos.</p></section></div>
+<div id="backups"></div><p>Los respaldos nuevos usan una transacción de lectura de D1. Verifica la restauración aislada antes de depender de ellos. Los respaldos anteriores pueden no ser atómicos.</p></section></div>
 <p><a href="/merchant">Consola de comercio</a></p></main>
 <script>
 let token = '', intakePaused = false, selectedIssue = null;

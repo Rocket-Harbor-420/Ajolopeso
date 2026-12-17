@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "dc7f5380a09de7741e6ad7e1bb4c9e9133cf21122d586090e4f7aed9aee9c815",
+  "treeSha256": "35df539f9135486c8f25741d16bc89a8256f32f4ac92e66d42210e71fce66fcc",
   "files": [
     {
       "path": ".dockerignore",
@@ -41,7 +41,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/OPERATIONS.md",
-      "sha256": "596d89a1964ba2f25fccd267164415ee1f93db0faf4b98b8401cd6d71274e2c2"
+      "sha256": "b13850c2d0d1e90daad0c433b078e73ad646c1fd404516e4f2c7cb1798a532ec"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/README.md",
@@ -101,7 +101,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/scripts/restore-backup-drill.mjs",
-      "sha256": "e35813aa73996707375ad258a7a527a3ba05c062081a14c1096697c27cd16d1a"
+      "sha256": "2726cd8139a853419f2af31c92e013935e6694eb3f7c80ffa580780dcd4804b1"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/scripts/run-router-reconciliation.mjs",
@@ -121,7 +121,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/index.js",
-      "sha256": "53d6c1ca8eb47d2d8f61e021ea2cb64ca36bac24bf456ffd1b8d2c0f215afdca"
+      "sha256": "73dc0d0f8165fb77ba3dee56cdc917831b7d95a8731a3d14956796b15a9797d0"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/accounting.js",
@@ -173,11 +173,11 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/openapi.js",
-      "sha256": "8ec2a1a93a8bc74fe8e97fa551272a75aef1fc09ab81d8697a7e27de9a3f11c4"
+      "sha256": "c425ac37a6e5fc53fa8d9909e11459f8f94b63e428f4ac5158c8b05736ccdd83"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/operations.js",
-      "sha256": "4dd3d9bb40911f1cbe50e2e14b4be9acf41db8ca17dc7bf8ed7b0c8491419039"
+      "sha256": "6d8a7b6703c361771c054a35eb34bfc2ddc629acd229221f5b31531821fc5618"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/staff-ui.js",
@@ -193,7 +193,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/index.test.mjs",
-      "sha256": "f4a157fe3c452a26a1e531a5fb93d8f16c4b23e75c4f3d9d0d77dd8c87ee1f5a"
+      "sha256": "c114910687aa71e4a0dabaa983561d4202c3cd8ed5df292a5d63d9f9a6dff65c"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/operations-ui.test.mjs",

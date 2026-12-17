@@ -154,7 +154,7 @@ export const OPENAPI = {
       post: {
         summary: "Create an encrypted operational database backup",
         security: [{ OperationsBearer: [] }],
-        responses: { "201": { description: "AES-256-GCM encrypted, best-effort per-table snapshot stored in private R2; rate-limit rows are excluded and the snapshot is not transactionally atomic." }, "401": { description: "Invalid operator credentials." }, "413": { description: "Snapshot exceeds the configured row or byte limit." }, "429": { description: "Backup creation is rate-limited; retry after Retry-After." }, "503": { description: "Backup encryption key or private R2 storage is unavailable." } },
+        responses: { "201": { description: "AES-256-GCM encrypted D1 transaction snapshot stored in private R2; rate-limit rows are excluded." }, "401": { description: "Invalid operator credentials." }, "413": { description: "Snapshot exceeds the configured row or byte limit." }, "429": { description: "Backup creation is rate-limited; retry after Retry-After." }, "503": { description: "Backup encryption key or private R2 storage is unavailable." } },
       },
     },
     "/v1/operations/backups/download": {

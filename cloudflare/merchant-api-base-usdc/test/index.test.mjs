@@ -33,6 +33,7 @@ class LocalD1 {
     const db = this.db;
     let values = [];
     const statement = {
+      isRead: /^\s*SELECT\b/i.test(sql),
       bind(...args) { values = args; return this; },
       first() { return db.prepare(sql).get(...values) ?? null; },
       all() { return { results: db.prepare(sql).all(...values) }; },
@@ -43,7 +44,7 @@ class LocalD1 {
   batch(statements) {
     this.db.exec("BEGIN IMMEDIATE");
     try {
-      const result = statements.map((statement) => statement.run());
+      const result = statements.map((statement) => statement.isRead ? statement.all() : statement.run());
       this.db.exec("COMMIT");
       return result;
     } catch (error) {
@@ -299,6 +300,25 @@ test("migrations create a paused Base-USDC control and complete merchant schema 
   db.db.close();
 });
 
+test("backup refuses to upload when the atomic read batch fails", async () => {
+  const db = await createDb();
+  const env = testEnv(db);
+  const batch = db.batch.bind(db);
+  let attempted = false;
+  db.batch = statements => {
+    if (statements.every(statement => statement.isRead)) {
+      attempted = true;
+      throw new Error("simulated D1 read failure");
+    }
+    return batch(statements);
+  };
+  const result = await handleRequest(request("/v1/operations/backups", { method: "POST", token: OPS }), env);
+  assert.equal(attempted, true);
+  assert.equal(result.status, 503);
+  assert.equal(env.AJOLPESO_PAYMENT_BACKUPS.objects.size, 0);
+  db.db.close();
+});
+
 test("operator backups encrypt bounded D1 snapshots into private R2 and list metadata only", async () => {
   const db = await createDb();
   const env = testEnv(db);
@@ -313,7 +333,7 @@ test("operator backups encrypt bounded D1 snapshots into private R2 and list met
   assert.equal(saved.status, 201, await saved.clone().text());
   const backup = await saved.json();
   assert.equal(backup.encrypted, true);
-  assert.equal(backup.consistency, "best-effort-per-table-not-atomic");
+  assert.equal(backup.consistency, "atomic-d1-batch");
   assert.deepEqual(backup.excludedTables, ["ajopeso_rate_limits"]);
   assert.equal(backup.rowCounts.ajopeso_merchants, 1);
   assert.equal(backup.rowCounts.ajopeso_merchant_audit, 1);

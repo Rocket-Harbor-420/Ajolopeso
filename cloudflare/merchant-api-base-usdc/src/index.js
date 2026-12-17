@@ -750,7 +750,7 @@ const BACKUP_TABLES = [
   "ajopeso_refund_requests",
 ];
 const ROUTER_BACKUP_TABLES = ["ajopeso_router_scan", "ajopeso_router_scan_issues", "ajopeso_router_scan_resolutions"];
-const BACKUP_PAGE_SIZE = 500;
+const BACKUP_MAX_ROWS = 100_000;
 const BACKUP_MAX_BYTES = 8 * 1024 * 1024;
 
 function base64Url(bytes) {
@@ -780,16 +780,16 @@ async function createBackup(request, env, db) {
   if (!bucket?.put) fail(503, "backup_storage_unavailable");
   const key = await crypto.subtle.importKey("raw", decodeBackupKey(env.BACKUP_ENCRYPTION_KEY), { name: "AES-GCM" }, false, ["encrypt"]);
   const createdAt = new Date().toISOString();
-  const snapshot = { format: "ajolopeso-merchant-api-backup-v1", createdAt, chainId: CHAIN_ID, consistency: "best-effort-per-table-not-atomic", excludedTables: ["ajopeso_rate_limits"], tables: {} };
-  for (const table of backupTables) {
-    const rows = [];
-    for (let offset = 0; ; offset += BACKUP_PAGE_SIZE) {
-      const page = await db.prepare(`SELECT * FROM ${table} ORDER BY rowid LIMIT ? OFFSET ?`).bind(BACKUP_PAGE_SIZE, offset).all();
-      const values = page?.results || [];
-      rows.push(...values);
-      if (values.length < BACKUP_PAGE_SIZE) break;
-      if (rows.length > 100_000) fail(413, "backup_row_limit_exceeded");
-    }
+  const snapshot = { format: "ajolopeso-merchant-api-backup-v1", createdAt, chainId: CHAIN_ID, consistency: "atomic-d1-batch", excludedTables: ["ajopeso_rate_limits"], tables: {} };
+  // D1 executes the batch in one SQLite transaction. Separate paginated reads
+  // could otherwise capture an order and its claim at different moments.
+  const pages = await db.batch(backupTables.map(table =>
+    db.prepare(`SELECT * FROM ${table} ORDER BY rowid LIMIT ?`).bind(BACKUP_MAX_ROWS + 1)));
+  if (!Array.isArray(pages) || pages.length !== backupTables.length) fail(503, "backup_snapshot_unavailable");
+  for (const [index, table] of backupTables.entries()) {
+    const rows = pages[index]?.results;
+    if (!Array.isArray(rows) || pages[index]?.success === false) fail(503, "backup_snapshot_unavailable");
+    if (rows.length > BACKUP_MAX_ROWS) fail(413, "backup_row_limit_exceeded");
     snapshot.tables[table] = rows;
   }
   const plaintext = new TextEncoder().encode(JSON.stringify(snapshot));
