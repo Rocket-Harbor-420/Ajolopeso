@@ -40,6 +40,10 @@ try {
   if ($Mode -eq 'Prepare') {
     if (-not $ConfirmOpenPilot) { throw 'Explicit pilot activation required.' }
     if ($ExpectedPayer -notmatch '^0x[0-9a-fA-F]{40}$' -or $ExpectedPayer -match '^0x0{40}$' -or $ExpectedPayer -eq $recipient) { throw 'A distinct public payer address is required.' }
+    $preflightText = & node (Join-Path $PSScriptRoot 'preflight-base-usdc-pilot.mjs') $ExpectedPayer
+    if ($LASTEXITCODE -ne 0) { throw 'Read-only payer preflight failed.' }
+    $preflight = $preflightText | ConvertFrom-Json
+    if (-not $preflight.readyForWalletReview) { throw 'Payer balance or simulation is not ready.' }
     if (Test-Path -LiteralPath $file) { throw 'Pilot record already exists.' }
     if (-not (Test-Path -LiteralPath ([IO.Path]::GetDirectoryName($file)) -PathType Container)) { throw 'Output directory must exist.' }
     $ready = Invoke-RestMethod "$base/readyz" -MaximumRedirection 0

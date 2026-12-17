@@ -31,3 +31,10 @@ El script `scripts/sites-mainnet-pilot.ps1` del repositorio principal prepara
 la orden y conserva su token en un registro cifrado con DPAPI. Usar `Check`
 para verificar la conciliación y `Pause` para cerrar todos los pilotos si se
 abandona la operación. Una transferencia interna se registra como tal.
+
+Antes de crear la orden, `Prepare` ejecuta
+`node scripts/preflight-base-usdc-pilot.mjs <direccion-publica-del-pagador>`.
+La comprobación consulta dos RPC, compara saldos en un bloque finalizado y
+simula la transferencia exacta de 0.01 USDC. También estima el gas de ejecución.
+La cartera debe mostrar y confirmar la comisión total, incluidos los costes de
+datos de Base. La comprobación no firma, transmite ni autoriza gastos.
