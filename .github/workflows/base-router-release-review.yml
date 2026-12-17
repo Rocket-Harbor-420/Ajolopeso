@@ -66,7 +66,7 @@ jobs:
           node scripts/stage-production-release.mjs --stage
       - name: Rehearse isolated recovery and staged server startup
         run: |
-          node --test products/merchant-toolkit/integrations/medusa/order-checkout.test.mjs sdk/arc-testnet-order-review.test.js scripts/monitor-production.test.mjs scripts/run-webhook-dispatch.test.mjs
+          node --test products/merchant-toolkit/integrations/medusa/order-checkout.test.mjs sdk/arc-testnet-order-review.test.js sdk/arc-mainnet-order-review.test.js scripts/monitor-production.test.mjs scripts/run-webhook-dispatch.test.mjs
           node scripts/rehearse-order-recovery.mjs node_modules/@electric-sql/pglite/dist/index.js
           release=$(node scripts/stage-production-release.mjs --stage | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>console.log(JSON.parse(s).directory))')
           node scripts/smoke-production-release-local.mjs "$release"

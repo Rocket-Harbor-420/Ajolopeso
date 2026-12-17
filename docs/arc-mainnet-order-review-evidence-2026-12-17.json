@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-17T09:12:16.642Z",
+  "purpose": "public third-party mainnet sample; no Ajolopeso payment",
+  "rpcOrigins": [
+    "https://rpc.mainnet.arc.io",
+    "https://arc.drpc.org"
+  ],
+  "result": {
+    "state": "match_candidate",
+    "credited": false,
+    "orderId": "public_mainnet_demo_001",
+    "chainId": 5042,
+    "transactionHash": "0x387a007076b6263d993ca60b17fc4d694e6ba7294a9ac687a1adc17fe845c176",
+    "blockHash": "0xf907aae94e85542e353a91d0700ccf1683413f8d82bb3691981b15e314443e9f",
+    "blockNumber": "36749503",
+    "receiptKey": "5042:0x387a007076b6263d993ca60b17fc4d694e6ba7294a9ac687a1adc17fe845c176:1",
+    "transfer": {
+      "logIndex": "1",
+      "from": "0xa94ae34f17bfad3d22458f05ce77cb2b5d970876",
+      "to": "0x82916bee18fcef517b26c72d7cb5f13694e1db41",
+      "amountAtomic18": "777743450000000000000",
+      "amountUsdc": "777.74345",
+      "kind": "transfer"
+    }
+  }
+}

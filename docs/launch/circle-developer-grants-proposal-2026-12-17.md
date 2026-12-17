@@ -12,6 +12,12 @@ La integración Arc existente es un inspector y revisor de órdenes de solo lect
 
 Demo [Arc Lab](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/arc-usdc-lab.html) · [API candidata](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/) · [Código y revisión](https://github.com/Rocket-Harbor-420/Ajolopeso/pull/11).
 
+El SDK incluye también revisión de candidatos de órdenes en Arc Mainnet con
+dos RPC, pagador y destinatario esperados, importe exacto y finalidad. Se
+verificó una transacción pública de terceros sin acreditarla al proyecto.
+La integración con el libro comercial y la activación de cobros en Arc siguen
+pendientes. Evidencia reproducible en `docs/arc-mainnet-order-review.md`.
+
 ### Integración demostrable de Circle
 
 El SDK consulta directamente la API pública CCTP V2 de Circle Iris y calcula
@@ -51,7 +57,6 @@ El modelo previsto combina servicios de integración, soporte y herramientas par
 
 Confirmar en el formulario oficial los requisitos de entidad, equipo, KYC, uso de materiales y términos de desembolso. Incorporar únicamente datos proporcionados o respaldados por el operador. Registrar por separado solicitud, adjudicación, restricciones y pagos liquidados. No contar fondos hasta su recepción verificable.
 
-El 17 de diciembre el portal de Questbook mostraba abierta la cohorte 2,
-mientras que la página informativa localizada de Circle mostraba cierre.
+El 17 de diciembre el portal de Questbook mostraba abierta la cohorte 2.
 El acceso de solicitante y los términos de esa cohorte siguen pendientes de
 verificación. No se ha enviado una candidatura desde esta revisión.

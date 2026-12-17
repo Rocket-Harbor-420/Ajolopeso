@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "8d265045ad39ecd6f6a84a1edc4513768cb0dc5a91ba210c9fe9c661c894010c",
+  "treeSha256": "b95a9a9d457e3834a240ba516eba0026e85c22700f997a3d9785afcd3a5e50d1",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "7a16963582db2220b12a0a9cd4a3d36bd7a839a20e35ec5f01089fd8a52576c2"
+      "sha256": "65ff941b6b1033faeb25164a5c9b946364ae8e27e1dca9a080c9b3fa907d53b0"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -560,6 +560,10 @@
       "sha256": "ae5a7b4f4a632b793db1299061202a6a467e2d19ee17d54e413e9e707944ec8c"
     },
     {
+      "path": "scripts/demo-arc-mainnet-order-review.mjs",
+      "sha256": "e42e5bbc535493e26162b4224101fd4bbc179fba298c077eb900f99218f86bd5"
+    },
+    {
       "path": "scripts/demo-arc-testnet-order-review.mjs",
       "sha256": "1cff0eb5edd0c27d2d8d8054b603425cb0f4013ad896a9451a0e523e2896fb17"
     },
@@ -820,12 +824,28 @@
       "sha256": "9d35d4ddb13ceeb42117f762bbbeec495e91781c48268ac508813231063eea51"
     },
     {
+      "path": "sdk/arc-mainnet-order-review.d.ts",
+      "sha256": "57593ada9313f10420d56aa9d9c287bcfe9dd92abe300c4f6a2ef2d046151591"
+    },
+    {
+      "path": "sdk/arc-mainnet-order-review.js",
+      "sha256": "83775badb6dba7e4b350a6bc33a87e8e61838a5a0a8116870606b5648c70ff55"
+    },
+    {
+      "path": "sdk/arc-mainnet-order-review.test.js",
+      "sha256": "8d7406ffdd3a40698e31c7d2e40f5b3c185e1de56ea25fee30383ebf59e090b1"
+    },
+    {
+      "path": "sdk/arc-order-review.js",
+      "sha256": "9f8df9db1b23b59d87c20263c577e3e9e3e0aa5671e725f3be72bc1aafa167de"
+    },
+    {
       "path": "sdk/arc-testnet-order-review.d.ts",
       "sha256": "0b609b761b6ab72c985b2c4420b3dd9934423502a9a57e4f607f8ec4f9ecde70"
     },
     {
       "path": "sdk/arc-testnet-order-review.js",
-      "sha256": "165e321f7d95aa737bbf4197694ae2c019a04cf413811f71d2c34c98dd4cd78a"
+      "sha256": "b85470c4d549a7da977719a01236237bf4c1461762b6db81c4a0314f604754f1"
     },
     {
       "path": "sdk/arc-testnet-order-review.test.js",
@@ -937,7 +957,7 @@
     },
     {
       "path": "sdk/package.json",
-      "sha256": "0d471d4ae761858670b5f218ec6fa6d0891256eadb2184be6660a048a6da02b1"
+      "sha256": "e0351416dec35a884bcdd526e9b2db95ccd831b2f0e16ec36eafb6271add6636"
     },
     {
       "path": "sdk/payment-authorization.d.ts",
