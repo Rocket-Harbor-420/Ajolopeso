@@ -78,7 +78,7 @@ jobs:
       - name: Restore a disposable backup and verify merchant records
         run: |
           set -euo pipefail
-          pg_ci() { docker run --rm --network host -e PGPASSWORD=ci-only-password postgres:16 "$@"; }
+          pg_ci() { docker run --rm -i --network host -e PGPASSWORD=ci-only-password postgres:16 "$@"; }
           pg_ci psql -h 127.0.0.1 -U postgres -d ajolopeso_ci -v ON_ERROR_STOP=1 <<'SQL'
           INSERT INTO ajolopeso.merchants (id,name,api_key_sha256,chain_id,token_address,recipient)
           VALUES ('recovery-ci','Recovery CI',repeat('a',64),84532,'0x' || repeat('1',40),'0x' || repeat('2',40));
