@@ -8,6 +8,7 @@
   "exports": {
     ".": { "types": "./index.d.ts", "import": "./ajolopeso-pay.js" },
     "./merchant-verifier": { "types": "./merchant-verifier.d.ts", "import": "./merchant-verifier.js" },
+    "./arc-usdc-inspector": { "types": "./arc-usdc-inspector.d.ts", "import": "./arc-usdc-inspector.js" },
     "./evm-payment-networks": { "types": "./evm-payment-networks.d.ts", "import": "./evm-payment-networks.js" },
     "./payment-intent": { "types": "./payment-intent.d.ts", "import": "./payment-intent.js" },
     "./offline-intent-verifier": { "types": "./offline-intent-verifier.d.ts", "import": "./offline-intent-verifier.js" },

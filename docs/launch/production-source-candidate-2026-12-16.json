@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "b43a620ff7ba757860f08fad4172c241ad43a295de1aa63f3d6ee260bc6100c4",
+  "treeSha256": "6ad3e8640a10dab66ec215c59729c0aeed5a286281f55c015d862a5a2df1ca65",
   "files": [
     {
       "path": ".dockerignore",
@@ -380,6 +380,10 @@
       "sha256": "40c1d475533c915e35fa05292d341c661b1800cbbcf034e1069aa12c356d9dcf"
     },
     {
+      "path": "scripts/inspect-arc-usdc-receipt.mjs",
+      "sha256": "a055cb6a33d35dbea023cfa312b46ab053b174f668c208ce30260bba49f73b0a"
+    },
+    {
       "path": "scripts/monitor-production.mjs",
       "sha256": "89af25e4b9e33a09db70aaf8e011c20ab1987bf472b6f905717106314720e8ae"
     },
@@ -457,7 +461,7 @@
     },
     {
       "path": "scripts/stage-production-release.mjs",
-      "sha256": "b30d1958f85126b01178168e2a122eaea38f855f3f458a65431208c8326a8b4d"
+      "sha256": "c13cee945a7abbdd11143bf5b3590ba77e4a1775a7ae49e0e4de5cdf0dd11719"
     },
     {
       "path": "scripts/verify-api-container-context.mjs",
@@ -498,6 +502,18 @@
     {
       "path": "sdk/ajolopeso-pay.test.js",
       "sha256": "9d35d4ddb13ceeb42117f762bbbeec495e91781c48268ac508813231063eea51"
+    },
+    {
+      "path": "sdk/arc-usdc-inspector.d.ts",
+      "sha256": "9441745750516b7920a791ede60f476c83e4ee2d37d3d481c11d92059dfe53e0"
+    },
+    {
+      "path": "sdk/arc-usdc-inspector.js",
+      "sha256": "690f056ebd1e0498e476fa3a18f83f74ccfad4233df901d774a0e39cb4f6d763"
+    },
+    {
+      "path": "sdk/arc-usdc-inspector.test.js",
+      "sha256": "23b19291b01092d365335446f123b36b24582f8e895802c3b59afcf74264df29"
     },
     {
       "path": "sdk/evm-payment-networks.d.ts",
@@ -569,7 +585,7 @@
     },
     {
       "path": "sdk/package.json",
-      "sha256": "fc034ee5bb5841eea947d91f7d0f0ca226c311e4452821c1dfc9375bc461b276"
+      "sha256": "7e6684b07ae7b24af0bc7b847e0d298a24f168e3429829fb7af710cd0d53bdef"
     },
     {
       "path": "sdk/payment-authorization.d.ts",

@@ -7,7 +7,7 @@ import { buildManifest, canonicalSourceBytes } from "./production-source-manifes
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sdkRuntime = new Set(["sdk/evm-testnets.js", "sdk/evm-payment-networks.js", "sdk/merchant-verifier.js",
   "sdk/read-only-rpc.js", "sdk/offline-intent-verifier.js", "sdk/payment-intent.js", "sdk/payment-authorization.js", "sdk/merchant-checkout.js",
-  "sdk/ajolopeso-pay.js", "sdk/offline-transport.js", "sdk/pending-intent-queue.js",
+  "sdk/ajolopeso-pay.js", "sdk/offline-transport.js", "sdk/pending-intent-queue.js", "sdk/arc-usdc-inspector.js",
   "sdk/vendor/qrcode-generator.mjs", "sdk/vendor/QRCODE-GENERATOR-LICENSE.md"]);
 const toolkitRuntime = new Set([
   ...["index.html", "style.css", "checkout-config.js", "checkout.js", "checkout-helpers.js", "checkout-i18n.js"]
@@ -19,7 +19,7 @@ const toolkitRuntime = new Set([
   "products/merchant-toolkit/connectors/reference-webhook-schema.sql",
 ]);
 const fixed = new Set(["package.json", "package-lock.json", "Dockerfile.api", ".dockerignore",
-  "scripts/preflight-base-production.mjs", "scripts/monitor-production.mjs"]);
+  "scripts/preflight-base-production.mjs", "scripts/monitor-production.mjs", "scripts/inspect-arc-usdc-receipt.mjs"]);
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const runtimeFile = file => fixed.has(file) || sdkRuntime.has(file) || toolkitRuntime.has(file) ||
   /^sdk\/[^/]+\.d\.ts$/.test(file) || /^products\/merchant-toolkit\/connectors\/[^/]+\.d\.mts$/.test(file) ||
