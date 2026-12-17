@@ -41,3 +41,18 @@ test("rejects a different chain or insecure endpoint", async () => {
   await assert.rejects(estimateAjopFactory({ artifact, operator, deployer: operator,
     rpcUrl: "http://rpc.example" }), /HTTPS/);
 });
+
+test("L1 fee size includes full-width signature fields", async () => {
+  const mock = transport();
+  let dataBytes = 0, oracleSize = 0n;
+  const fetchImpl = async (url, init) => {
+    const request = JSON.parse(init.body);
+    if (request.method === "eth_estimateGas") dataBytes = (request.params[0].data.length - 2) / 2;
+    if (request.method === "eth_call" && request.params[0].data.length === 74 && !oracleSize) {
+      oracleSize = BigInt("0x" + request.params[0].data.slice(10));
+    }
+    return mock.fetchImpl(url, init);
+  };
+  await estimateAjopFactory({ artifact, operator, deployer: operator, rpcUrl: "https://rpc.example", fetchImpl });
+  assert.ok(oracleSize >= BigInt(dataBytes + 64));
+});

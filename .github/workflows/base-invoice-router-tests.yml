@@ -30,6 +30,8 @@ on:
       - '.github/workflows/base-invoice-router-tests.yml'
   pull_request:
     paths:
+      - 'scripts/estimate-ajop-factory-deploy*'
+      - 'scripts/*base-usdc-invoice-router*'
       - 'src/payments/**'
       - 'src/sales/**'
       - 'src/vesting/**'
