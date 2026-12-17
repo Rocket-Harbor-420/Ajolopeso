@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-17T07:24:29.351Z",
+  "service": "Ajolopeso Merchant API — production candidate",
+  "origin": "https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site",
+  "siteVersion": 17,
+  "sourceCommit": "5156bea3c8aacbb42a14f10d51d31c9fef58e7a3",
+  "deploymentId": "appgdep_6b238e0f96788191824c795b04c9403d",
+  "deploymentStatus": "succeeded",
+  "healthHttp": 200,
+  "readinessHttp": 200,
+  "chainId": 8453,
+  "healthyRpcCount": 2,
+  "paymentsPaused": true,
+  "paymentIntakeOpen": false,
+  "operationsConsoleHttp": 200,
+  "paginationButtonPresent": true,
+  "authenticatedBackupList": { "count": 5, "encryptedMetadataTrue": 5, "unknown": 0, "truncated": false },
+  "limitations": "Encryption metadata is not proof of decryption. Existing local snapshot restoration is documented separately. No contract deployment, payment activation or real transfer occurred."
+}
