@@ -23,15 +23,26 @@ function quantity(value, label) {
 /** Read-only estimate for factory deployment. It never signs or broadcasts. */
 export async function estimateAjopFactory({ artifact, operator, deployer, rpcUrl, fetchImpl = fetch, now = Date.now }) {
   const owner = publicAddress(operator, "operator");
+  const data = encodeDeployData({
+    abi: artifact.contract.abi, bytecode: "0x" + artifact.contract.evm.bytecode.object, args: [owner],
+  });
+  return estimateAjopCreation({ data, deployer, rpcUrl, fetchImpl, now, scope: "factory deployment only", operator: owner });
+}
+
+// Also supports later, unsigned creations in a proposed sequence. The offset
+// affects fee serialization only and never changes the observed chain nonce.
+export async function estimateAjopCreation({ data, deployer, rpcUrl, fetchImpl = fetch, now = Date.now,
+  scope, operator, nonceOffset = 0 }) {
   const sender = publicAddress(deployer, "deployer");
+  const owner = publicAddress(operator, "operator");
+  if (!/^0x(?:[0-9a-fA-F]{2})+$/.test(data || "") || !Number.isSafeInteger(nonceOffset) || nonceOffset < 0) {
+    throw new Error("Invalid creation data or nonce offset.");
+  }
   let endpoint;
   try { endpoint = new URL(rpcUrl); } catch { throw new Error("An HTTPS RPC URL is required."); }
   if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.hash) {
     throw new Error("An HTTPS RPC URL without userinfo or a fragment is required.");
   }
-  const data = encodeDeployData({
-    abi: artifact.contract.abi, bytecode: "0x" + artifact.contract.evm.bytecode.object, args: [owner],
-  });
   let id = 0;
   async function rpc(method, params) {
     try {
@@ -48,23 +59,25 @@ export async function estimateAjopFactory({ artifact, operator, deployer, rpcUrl
   if (quantity(await rpc("eth_chainId", []), "chain ID") !== 8453n) throw new Error("Base Mainnet is required.");
   const block = await rpc("eth_blockNumber", []);
   quantity(block, "block number");
-  const [header, priorityRaw, gasRaw, balanceRaw, nonceRaw] = await Promise.all([
+  const [header, priorityRaw, gasRaw, balanceRaw, nonceRaw, pendingNonceRaw] = await Promise.all([
     rpc("eth_getBlockByNumber", [block, false]),
     rpc("eth_maxPriorityFeePerGas", []),
     rpc("eth_estimateGas", [{ from: sender, data, value: "0x0" }, block]),
     rpc("eth_getBalance", [sender, block]),
     rpc("eth_getTransactionCount", [sender, block]),
+    rpc("eth_getTransactionCount", [sender, "pending"]),
   ]);
   const baseFee = quantity(header?.baseFeePerGas, "base fee");
   const priority = quantity(priorityRaw, "priority fee");
   const gas = quantity(gasRaw, "gas estimate");
   const balance = quantity(balanceRaw, "balance");
   const nonce = quantity(nonceRaw, "nonce");
-  if (!gas || nonce > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Invalid gas or nonce.");
+  if (quantity(pendingNonceRaw, "pending nonce") !== nonce) throw new Error("Pending nonce differs from observed nonce.");
+  if (!gas || nonce + BigInt(nonceOffset) > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Invalid gas or nonce.");
   const gasLimit = (gas * 12000n + 9999n) / 10000n;
   const maxFeePerGas = ((2n * baseFee + priority) * 12000n + 9999n) / 10000n;
   const sizeProbe = serializeTransaction({
-    type: "eip1559", chainId: 8453, nonce: Number(nonce), gas: gasLimit, maxFeePerGas,
+    type: "eip1559", chainId: 8453, nonce: Number(nonce) + nonceOffset, gas: gasLimit, maxFeePerGas,
     maxPriorityFeePerGas: priority, value: 0n, data,
   // Full-width placeholders preserve signature length in RLP. Small integers are trimmed.
   }, { r: "0x" + "11".repeat(32), s: "0x" + "22".repeat(32), yParity: 1 });
@@ -78,10 +91,10 @@ export async function estimateAjopFactory({ artifact, operator, deployer, rpcUrl
   const total = gasLimit * maxFeePerGas + l1Fee + operatorFee;
   const timestamp = now();
   return {
-    scope: "factory deployment only", chainId: 8453, block: quantity(block, "block").toString(),
+    scope, chainId: 8453, block: quantity(block, "block").toString(),
     operator: owner, deployer: sender, observedAt: new Date(timestamp).toISOString(),
     expiresAt: new Date(timestamp + 300000).toISOString(), estimatedGas: gas.toString(),
-    deployerNonce: nonce.toString(), priorityFeePerGasWei: priority.toString(),
+    deployerNonce: (nonce + BigInt(nonceOffset)).toString(), observedNonce: nonce.toString(), priorityFeePerGasWei: priority.toString(),
     transactionSizeBytesForL1UpperBound: (sizeProbe.length - 2) / 2,
     gasLimitWithBuffer: gasLimit.toString(), maxFeePerGasWei: maxFeePerGas.toString(),
     l1FeeUpperBoundWei: l1Fee.toString(), operatorFeeWei: operatorFee.toString(),

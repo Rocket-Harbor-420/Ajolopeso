@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "c3fb31e912bbf7199b1700ffc54b12998afad6b809ecd799b94ada4a55c917c8",
+  "treeSha256": "7cc1cee3efd2b00588798fe737929493e01ba1ca8eea65e8c8fcad00e07c934e",
   "files": [
     {
       "path": ".dockerignore",
@@ -365,7 +365,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "4fe285024c1fe4474f707b13f34420e8fd4acade141a0eb298581d926041c3c9"
+      "sha256": "3542e5f7e01a7a939dda910233081eca801af309372ebcb11374f8ac99446eb6"
     },
     {
       "path": "products/merchant-toolkit/README.md",
@@ -673,11 +673,11 @@
     },
     {
       "path": "scripts/estimate-ajop-factory-deploy.mjs",
-      "sha256": "eb64cd3dbda39b8261a9c3578ad31baa3b2c9d89091501f8622c3afdb8e4887a"
+      "sha256": "891f3c66a162be0579ce41718f8c127c644914337452842ca1818500d6b25828"
     },
     {
       "path": "scripts/estimate-ajop-factory-deploy.test.mjs",
-      "sha256": "29b9f2bb0dc54f6e583f7e99f49b64717df6b40bad1f98646b35351eb73822da"
+      "sha256": "393c9b206111a1564b72007e7ca19b984c42c073286f10df40119c55deceb2af"
     },
     {
       "path": "scripts/estimate-base-usdc-invoice-router-deploy.mjs",
@@ -798,6 +798,14 @@
     {
       "path": "scripts/quote-ajop-economic-terms.test.mjs",
       "sha256": "7c04b3844c25b9c8e7f3ab987f00d6a996b798540d58fbac40b21d9ac7634bcd"
+    },
+    {
+      "path": "scripts/quote-ajop-infrastructure.mjs",
+      "sha256": "4f06ede69852c380bb038d1d70981da1d8bf196a5638636eec2c3b5eb13f65c2"
+    },
+    {
+      "path": "scripts/quote-ajop-infrastructure.test.mjs",
+      "sha256": "d1a856458e94e5eac69d03db9597d34f0e470bb57b7305da8ca951ddafed7230"
     },
     {
       "path": "scripts/quote-cctp-usdc-fees.mjs",
