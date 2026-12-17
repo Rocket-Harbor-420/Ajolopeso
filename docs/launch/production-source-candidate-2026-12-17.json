@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "b95a9a9d457e3834a240ba516eba0026e85c22700f997a3d9785afcd3a5e50d1",
+  "treeSha256": "cb608b92fda75c67656a1955f58ebaa38ae1c5278f43cb3af33e21752538573c",
   "files": [
     {
       "path": ".dockerignore",
@@ -293,11 +293,11 @@
     },
     {
       "path": "products/merchant-toolkit/checkout/checkout-helpers.js",
-      "sha256": "876f0dc0686abb8c639375cbe29d9c13151fe33720f6db7d80f9bbcb916345a3"
+      "sha256": "1ac6ed44d9c1ebd957724f5aa8695dbf2367d91c16bc8da7f96caa616242b6c1"
     },
     {
       "path": "products/merchant-toolkit/checkout/checkout-helpers.test.js",
-      "sha256": "f7c6d578b56300a613795de4164ab0d8a698165dbaeaf61e06faf2674bc43a30"
+      "sha256": "82cb1ac75151f84ed40019690cd93f1080b423c807838df8e5a7831c489967f2"
     },
     {
       "path": "products/merchant-toolkit/checkout/checkout-i18n.js",
@@ -309,7 +309,7 @@
     },
     {
       "path": "products/merchant-toolkit/checkout/checkout.js",
-      "sha256": "414d5a087aadd5229d670d889ff15ba4a28db61f68b3d914fc3eba28c6f4d4e0"
+      "sha256": "0bd50c3bcd97acebb0cd4be52be667dd00de9ca24cd4719c1041ef382d729518"
     },
     {
       "path": "products/merchant-toolkit/checkout/index.html",
@@ -477,7 +477,7 @@
     },
     {
       "path": "schema/merchant-base-production-migration.sql",
-      "sha256": "3728caedf032c1a893157a7b446d16c079df0ee193915db91372546902f1a11a"
+      "sha256": "7a5b3d79f7a0a8f29e81353ef6f475ea73a27d4a41989ee8fc91d6bc6d2eab94"
     },
     {
       "path": "schema/merchant-base-router-migration.sql",
@@ -489,7 +489,7 @@
     },
     {
       "path": "schema/merchant-multitestnet-migration.sql",
-      "sha256": "393d944045e0922c8a2275d0189b9b028748ed7fac063c3ed3cd1511cd327da8"
+      "sha256": "863f655f95509576945a9964fca246be3b13df80152df3a942bb0b98f8b7f3f2"
     },
     {
       "path": "schema/merchant-postgres.sql",
@@ -877,11 +877,11 @@
     },
     {
       "path": "sdk/evm-payment-networks.d.ts",
-      "sha256": "8335bbd5b98c263232dc011ae7ea67643bcee7074abaaee56fbad5bba852130d"
+      "sha256": "d63567c3621a25460eb4eabf813452a01aa376c90d3e48d578444a6e4962ca57"
     },
     {
       "path": "sdk/evm-payment-networks.js",
-      "sha256": "626bca396d7350758b60a85e39c346ef03d2ca63086846c01107a2262818425e"
+      "sha256": "42be5b3ebb0c6e694a2ecb0b2054b297f24dc6afb902d2a7fbf3a375a03fef74"
     },
     {
       "path": "sdk/evm-testnets.d.ts",
@@ -1016,6 +1016,10 @@
       "sha256": "994e6198a6e12e29ac670de502f963e2be17b8a31eed4858ee8d60160cdcb4b5"
     },
     {
+      "path": "server/arc-production-payment-flow.test.js",
+      "sha256": "a377c8ee936d7cc93608c003c6a64950653b9076783d349bb140b3dfc529912d"
+    },
+    {
       "path": "server/backup-postgres.ps1",
       "sha256": "7fabb0027a3339eadd06900e8227f231727948a3ad298c9ea50ea1bf09ef6327"
     },
@@ -1049,7 +1053,7 @@
     },
     {
       "path": "server/merchant-api.js",
-      "sha256": "385af1c1bf65a9e76d290e8b7362f0f6cbe2b23548091fea6bd50bbd38003cc1"
+      "sha256": "cbea98fd76c84626965ce4dcb291f777bcab4eb7ca6a0763fc57b776e968def1"
     },
     {
       "path": "server/merchant-api.test.js",
@@ -1057,7 +1061,7 @@
     },
     {
       "path": "server/merchant-provisioning.js",
-      "sha256": "6bc02e98f27dfdf04479773959a47d0a9227b46465aea0ca0a0681d4d374803f"
+      "sha256": "40031a05449cec62a8cf6c257f1d88b724c1cc5a7e7ab198886d61d9a33e7a00"
     },
     {
       "path": "server/merchant-web-assets.js",
@@ -1093,11 +1097,11 @@
     },
     {
       "path": "server/payment-runtime-config.js",
-      "sha256": "c0051bb3fbfdeaf49fe3369c94305f7b853f54b4d96d0b24ae9f8973fb882e88"
+      "sha256": "aa87b7f06960c8604c54ea44e9adafc3393700db2ffbb4619becd6203d3208a8"
     },
     {
       "path": "server/payment-runtime-config.test.js",
-      "sha256": "175d2a840149cd3302b63dee71e325550350da7f6bad24b1b8e919d564a473bc"
+      "sha256": "9b8f1fd47c0daddb646a275dd4032685f1879d8e8fbdd88361582bcc17fdd8fc"
     },
     {
       "path": "server/postgres-connection.js",
@@ -1121,7 +1125,7 @@
     },
     {
       "path": "server/provision-merchant.js",
-      "sha256": "9c67919c5264ae0dc610ff4bbf10edc09a77d29ff715f7f16bdec8979bff0e71"
+      "sha256": "ba0005616e24a9ce0c07bd1bc864c2ecb45d4fd83a0fcf36b9eb19ea221f6554"
     },
     {
       "path": "server/reference-store-fulfillment.js",
@@ -1149,7 +1153,7 @@
     },
     {
       "path": "server/runtime-secret-files.js",
-      "sha256": "f4ecc5af77d84ca1e6c756d9c4e6f65c215d223bbd9cc76e34a5206dbb0e09ab"
+      "sha256": "9ca85ed6bec9985bf84b48f3935473922ae860305bd459f413a292b978ee0b0a"
     },
     {
       "path": "server/runtime-secret-files.test.js",

@@ -6,7 +6,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
      WHERE conrelid = 'ajolopeso.merchants'::regclass
-       AND conname = 'merchants_testnet_chain_id_check'
+       AND conname IN ('merchants_testnet_chain_id_check', 'merchants_payment_chain_id_check')
   ) THEN
     ALTER TABLE ajolopeso.merchants
       ADD CONSTRAINT merchants_testnet_chain_id_check
@@ -17,7 +17,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
      WHERE conrelid = 'ajolopeso.orders'::regclass
-       AND conname = 'orders_testnet_chain_id_check'
+       AND conname IN ('orders_testnet_chain_id_check', 'orders_payment_chain_id_check')
   ) THEN
     ALTER TABLE ajolopeso.orders
       ADD CONSTRAINT orders_testnet_chain_id_check
@@ -28,7 +28,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
      WHERE conrelid = 'ajolopeso.payment_transaction_claims'::regclass
-       AND conname = 'payment_transaction_claims_testnet_chain_id_check'
+       AND conname IN ('payment_transaction_claims_testnet_chain_id_check', 'payment_transaction_claims_payment_chain_id_check')
   ) THEN
     ALTER TABLE ajolopeso.payment_transaction_claims
       ADD CONSTRAINT payment_transaction_claims_testnet_chain_id_check

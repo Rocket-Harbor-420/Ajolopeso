@@ -43,3 +43,18 @@ test("production mode is closed unless its explicit flag and two distinct HTTPS 
   assert.equal(enabled.paymentsPaused, false);
   assert.throws(() => resolvePaymentRuntimeConfig({ ...base, PRODUCTION_PAYMENTS_ENABLED: "true", PAYMENTS_PAUSED: "yes" }), /PAYMENTS_PAUSED must be either true or false/);
 });
+
+test("Arc mainnet is separately opt-in and requires two distinct secure providers", () => {
+  const base = { PAYMENT_MODE: "production", PRODUCTION_PAYMENTS_ENABLED: "true", MIN_CONFIRMATIONS: "2",
+    BASE_MAINNET_RPC_URL: "https://base-a.example", BASE_MAINNET_RPC_FALLBACK_URL: "https://base-b.example" };
+  assert.equal(resolvePaymentRuntimeConfig(base).networkRegistry[5042], undefined);
+  const arc = { ...base, ARC_PRODUCTION_PAYMENTS_ENABLED: "true", ARC_MAINNET_RPC_URL: "https://arc-a.example",
+    ARC_MAINNET_RPC_FALLBACK_URL: "https://arc-b.example" };
+  const result = resolvePaymentRuntimeConfig(arc);
+  assert.equal(result.networkRegistry[5042].tokens.usdc.decimals, 6);
+  assert.deepEqual(result.rpcUrls[5042], [arc.ARC_MAINNET_RPC_URL, arc.ARC_MAINNET_RPC_FALLBACK_URL]);
+  for (const fallback of [undefined, "http://arc-b.example", "https://arc-a.example/other", "https://user:pass@arc-b.example"]) {
+    assert.throws(() => resolvePaymentRuntimeConfig({ ...arc, ARC_MAINNET_RPC_FALLBACK_URL: fallback }), /distinct HTTPS/);
+  }
+  assert.throws(() => resolvePaymentRuntimeConfig({ ...base, ARC_PRODUCTION_PAYMENTS_ENABLED: "yes" }), /must be true or false/);
+});

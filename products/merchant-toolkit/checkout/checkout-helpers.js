@@ -1,6 +1,14 @@
 export const BASE_USDC_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+export const ARC_USDC_ADDRESS = "0x3600000000000000000000000000000000000000";
 export const BASE_GAS_PRICE_ORACLE = "0x420000000000000000000000000000000000000F";
 const BASE_CHECKOUT_TX_SIZE_UPPER_BOUND = 512;
+
+// Explicit production allowlist. The server must separately enable each network.
+export function productionCheckoutNetwork(chainId) {
+  if (Number(chainId) === 8453) return { name: "Base mainnet", token: BASE_USDC_ADDRESS, explorer: "https://basescan.org", gasSymbol: "ETH" };
+  if (Number(chainId) === 5042) return { name: "Arc Mainnet", token: ARC_USDC_ADDRESS, explorer: "https://explorer.arc.io", gasSymbol: "USDC" };
+  return null;
+}
 
 // Revalidate immediately before requesting a wallet transfer. The wallet may
 // still remain open past expiry, so reconciliation must check block time too.

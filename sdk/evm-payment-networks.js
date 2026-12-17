@@ -17,6 +17,22 @@ export const EVM_PRODUCTION_NETWORKS = Object.freeze({
   }),
 });
 
+// Arc is opt-in. The default production registry remains Base-only.
+export const EVM_ARC_PRODUCTION_NETWORK = Object.freeze({
+  chainId: 5042,
+  name: "Arc Mainnet",
+  environment: "production",
+  tokens: Object.freeze({
+    usdc: Object.freeze({ symbol: "USDC", address: "0x3600000000000000000000000000000000000000", decimals: 6 }),
+  }),
+});
+
+export function getProductionPaymentNetworks({ arcEnabled = false } = {}) {
+  return arcEnabled === true
+    ? Object.freeze({ ...EVM_PRODUCTION_NETWORKS, 5042: EVM_ARC_PRODUCTION_NETWORK })
+    : EVM_PRODUCTION_NETWORKS;
+}
+
 export const EVM_PAYMENT_NETWORKS = Object.freeze({
   ...EVM_TESTNETS,
   ...EVM_PRODUCTION_NETWORKS,

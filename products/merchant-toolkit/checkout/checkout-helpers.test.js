@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BASE_GAS_PRICE_ORACLE, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee } from "./checkout-helpers.js";
+import { ARC_USDC_ADDRESS, BASE_GAS_PRICE_ORACLE, BASE_USDC_ADDRESS, productionCheckoutNetwork, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee } from "./checkout-helpers.js";
+
+test("production checkout only accepts explicit network and token metadata", () => {
+  assert.equal(productionCheckoutNetwork(8453).token, BASE_USDC_ADDRESS);
+  assert.equal(productionCheckoutNetwork(5042).token, ARC_USDC_ADDRESS);
+  assert.equal(productionCheckoutNetwork(5042002), null);
+  assert.equal(productionCheckoutNetwork(1), null);
+  assert.equal(productionCheckoutNetwork(5042).gasSymbol, "USDC");
+});
 
 const transaction = {
   from: "0x1111111111111111111111111111111111111111",

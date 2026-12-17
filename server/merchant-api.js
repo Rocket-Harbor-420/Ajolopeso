@@ -738,6 +738,9 @@ export function createMerchantApi({
         const amount = BigInt(body.amountAtomic);
         if (amount <= 0n || amount > UINT256_MAX) throw apiError(400, "amount_atomic_out_of_range");
         const expectedPayer = body.expectedPayer == null ? null : normalizeAddress(body.expectedPayer, "expected_payer");
+        if (Number(merchant.chainId) === 5042 && (!expectedPayer || /^0x0{40}$/i.test(expectedPayer))) {
+          throw apiError(400, "arc_expected_payer_required");
+        }
         const paymentMethod = body.paymentMethod || "direct";
         if (!["direct", "base-invoice-router"].includes(paymentMethod)) throw apiError(400, "invalid_payment_method");
         if (paymentMethod === "base-invoice-router" && (!routerConfig || Number(merchant.chainId) !== 8453 ||

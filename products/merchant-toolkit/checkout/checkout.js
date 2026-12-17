@@ -1,4 +1,4 @@
-import { routerCheckoutCalls, BASE_USDC_ADDRESS, assertPayableOrder, assertCurrentWallet, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
+import { routerCheckoutCalls, BASE_USDC_ADDRESS, productionCheckoutNetwork, assertPayableOrder, assertCurrentWallet, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
 import { applyCheckoutLanguage, checkoutMessage, chooseCheckoutLanguage } from "./checkout-i18n.js";
 import qrcode from "../../../sdk/vendor/qrcode-generator.mjs";
 import { requestPaymentAuthorization } from "../../../sdk/payment-authorization.js";
@@ -58,9 +58,10 @@ async function api(path, init = {}) {
 async function loadOrder() {
   const next = await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
   order = next;
-  const production = Number(next.chainId) === 8453 && next.environment === "production";
+  const productionNetwork = next.environment === "production" ? productionCheckoutNetwork(next.chainId) : null;
+  const production = Boolean(productionNetwork);
   if (production) {
-    if (next.tokenAddress?.toLowerCase() !== BASE_USDC_ADDRESS.toLowerCase() || next.tokenSymbol !== "USDC" || Number(next.tokenDecimals) !== 6) {
+    if (next.tokenAddress?.toLowerCase() !== productionNetwork.token.toLowerCase() || next.tokenSymbol !== "USDC" || Number(next.tokenDecimals) !== 6) {
       throw new Error(t("invalid.production"));
     }
   } else if (next.environment !== "testnet" || !SUPPORTED_TESTNETS.has(Number(next.chainId))
@@ -71,7 +72,7 @@ async function loadOrder() {
   }
   text("#title", production ? t("title") : t("testnet.title", { symbol: next.tokenSymbol }));
   text("#amount", `${formatTokenAmount(next.amountAtomic, Number(next.tokenDecimals))} ${next.tokenSymbol}${production ? "" : " · TESTNET"}`);
-  text("#network", production ? "Base mainnet" : `${SUPPORTED_TESTNETS.get(Number(next.chainId))} · TESTNET`);
+  text("#network", production ? productionNetwork.name : `${SUPPORTED_TESTNETS.get(Number(next.chainId))} · TESTNET`);
   document.querySelector("#environment-warning").hidden = production;
   text("#recipient", next.recipient);
   if (next.submittedTransactionHash) txInput.value = next.submittedTransactionHash;
@@ -98,7 +99,7 @@ async function loadOrder() {
     setStatus(t("status.confirmed"), "success");
     if (production) {
       const link = document.createElement("a");
-      link.href = `https://basescan.org/tx/${next.transactionHash}`;
+      link.href = `${productionNetwork.explorer}/tx/${next.transactionHash}`;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = t("receipt.link");
@@ -114,7 +115,7 @@ async function loadOrder() {
 
 async function pay() {
   if (!window.ethereum) throw new Error(t("wallet.missing"));
-  if (order.environment === "production") await ensureBaseMainnet(window.ethereum);
+  if (order.environment === "production" && Number(order.chainId) === 8453) await ensureBaseMainnet(window.ethereum);
   else await ensureExactEvmChain(window.ethereum, Number(order.chainId));
   const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
   const payer = accounts?.[0];
@@ -159,9 +160,12 @@ async function pay() {
   const transaction = { from: payer, to: order.tokenAddress, value: "0x0", data };
   setStatus(t("fee.calculating"));
   try {
-    if (order.environment === "production") {
+    if (order.environment === "production" && Number(order.chainId) === 8453) {
       const feeEstimate = await estimateBaseMainnetNativeFee(window.ethereum, transaction);
       text("#fee-estimate", `≈ ${formatNativeEthFee(feeEstimate.total)} ETH · ${t("fee.includes.base.l1")}`);
+    } else if (order.environment === "production" && Number(order.chainId) === 5042) {
+      const fee = await estimateEvmNativeFee(window.ethereum, transaction);
+      text("#fee-estimate", `≈ ${formatTokenAmount(fee, 18)} USDC`);
     } else {
       const estimatedFeeWei = await estimateEvmNativeFee(window.ethereum, transaction);
       text("#fee-estimate", `≈ ${formatTokenAmount(estimatedFeeWei, 18)} ${t("testnet.nativeGas")}`);
@@ -170,6 +174,7 @@ async function pay() {
   } catch {
     text("#fee-estimate", t("fee.unavailable"));
     setStatus(t("fee.unavailable.status"), "error");
+    if (order.environment === "production") throw new Error(t("fee.unavailable.status"));
   }
   const fresh = await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
   try { assertPayableOrder(order, fresh); }

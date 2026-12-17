@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { EVM_TESTNETS } from "../sdk/evm-testnets.js";
-import { EVM_PRODUCTION_NETWORKS, getEvmPaymentNetwork, isTokenAllowedForNetwork } from "../sdk/evm-payment-networks.js";
+import { getProductionPaymentNetworks, getEvmPaymentNetwork, isTokenAllowedForNetwork } from "../sdk/evm-payment-networks.js";
 
 function address(value, label) {
   if (typeof value !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(value)) throw new TypeError(`${label} must be a 20-byte EVM address.`);
@@ -17,14 +17,14 @@ function parseOrigins(values) {
   });
 }
 
-export async function provisionMerchant({ pool, name, chainId, tokenAddress, tokenSymbol, tokenDecimals, recipient, origins, environment, productionPaymentsEnabled = false }) {
+export async function provisionMerchant({ pool, name, chainId, tokenAddress, tokenSymbol, tokenDecimals, recipient, origins, environment, productionPaymentsEnabled = false, arcPaymentsEnabled = false }) {
   const merchantName = typeof name === "string" ? name.trim() : "";
   if (!merchantName || merchantName.length > 120) throw new TypeError("name must contain 1–120 characters.");
   if (!Number.isSafeInteger(chainId)) throw new TypeError("chainId must be an integer.");
   if (!pool || typeof pool.query !== "function") throw new TypeError("A PostgreSQL-compatible pool is required.");
   if (!new Set(["testnet", "production"]).has(environment)) throw new TypeError("environment must be explicitly testnet or production.");
   if (environment === "production" && productionPaymentsEnabled !== true) throw new Error("Production merchant setup requires PAYMENT_MODE=production and PRODUCTION_PAYMENTS_ENABLED=true.");
-  const networkRegistry = environment === "production" ? EVM_PRODUCTION_NETWORKS : EVM_TESTNETS;
+  const networkRegistry = environment === "production" ? getProductionPaymentNetworks({ arcEnabled: arcPaymentsEnabled }) : EVM_TESTNETS;
   let network;
   try { network = getEvmPaymentNetwork(chainId, networkRegistry); } catch {
     throw new TypeError(`chainId is not enabled for the explicit ${environment} environment.`);
