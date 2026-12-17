@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "bcf8d89bd3ae96da16982e352df0441e7b2fc5d6033ef1e5916e2575eb1be3df",
+  "treeSha256": "af46d82219f08f8722425a45ad9debd7e9c1c2f9562c3da8dc3dab06247acef8",
   "files": [
     {
       "path": ".dockerignore",
@@ -1285,7 +1285,7 @@
     },
     {
       "path": "test/AjopLaunchFactory.t.sol",
-      "sha256": "23af5067e31d4c38ae0b5f17c2d97f43f7c8fa97557dc87a894791c6ef4ac265"
+      "sha256": "b80d7ca47aac6e98d55e93f16dbae53aedc241f65ddf1a08ba77bbfde125c422"
     },
     {
       "path": "test/AjopSaleMilestoneVault.t.sol",
