@@ -12,6 +12,7 @@ const sdkFiles = [
   "sdk/offline-intent-verifier.js",
   "sdk/payment-intent.js",
   "sdk/payment-authorization.js",
+  "sdk/arc-usdc-inspector.js",
 ];
 
 async function filesUnder(directory) {

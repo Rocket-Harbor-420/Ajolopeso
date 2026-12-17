@@ -14,7 +14,7 @@ RUN npm ci --omit=dev --ignore-scripts \
 
 COPY --chown=node:node server ./server
 COPY --chown=node:node schema ./schema
-COPY --chown=node:node sdk/evm-testnets.js sdk/evm-payment-networks.js sdk/merchant-verifier.js sdk/read-only-rpc.js sdk/offline-intent-verifier.js sdk/payment-intent.js sdk/payment-authorization.js ./sdk/
+COPY --chown=node:node sdk/evm-testnets.js sdk/evm-payment-networks.js sdk/merchant-verifier.js sdk/read-only-rpc.js sdk/offline-intent-verifier.js sdk/payment-intent.js sdk/payment-authorization.js sdk/arc-usdc-inspector.js ./sdk/
 COPY --chown=node:node sdk/vendor/qrcode-generator.mjs ./sdk/vendor/
 COPY --chown=node:node products/merchant-toolkit/dashboard/index.html products/merchant-toolkit/dashboard/style.css products/merchant-toolkit/dashboard/dashboard-config.js products/merchant-toolkit/dashboard/dashboard.js ./products/merchant-toolkit/dashboard/
 COPY --chown=node:node products/merchant-toolkit/checkout/index.html products/merchant-toolkit/checkout/style.css products/merchant-toolkit/checkout/checkout-config.js products/merchant-toolkit/checkout/checkout.js products/merchant-toolkit/checkout/checkout-helpers.js products/merchant-toolkit/checkout/checkout-i18n.js ./products/merchant-toolkit/checkout/
