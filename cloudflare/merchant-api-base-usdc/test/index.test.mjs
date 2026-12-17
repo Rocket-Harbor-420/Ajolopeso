@@ -62,7 +62,7 @@ class LocalR2 {
 
 async function createDb({ legacy = false } = {}) {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql"]) {
+  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0011_router_issue_resolutions.sql"]) {
     if (legacy && file === "0009_invoice_router.sql") continue;
     db.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
   }
@@ -301,6 +301,8 @@ test("operator backups encrypt bounded D1 snapshots into private R2 and list met
   await db.prepare("INSERT INTO ajopeso_router_scan (router_key,next_block,next_log_index) VALUES ('fixture','100','2')").run();
   await db.prepare("INSERT INTO ajopeso_router_scan_issues (router_key,transaction_hash,log_index,reason,created_at) VALUES ('fixture',?,'2','unknown_invoice',?)")
     .bind(TX_HASH, new Date().toISOString()).run();
+  await db.prepare("INSERT INTO ajopeso_router_scan_resolutions (router_key,transaction_hash,log_index,evidence_ref,resolved_at) VALUES ('fixture',?,'2','review/fixture-123',?)")
+    .bind(TX_HASH, new Date().toISOString()).run();
   const saved = await handleRequest(request("/v1/operations/backups", { method: "POST", token: OPS }), env);
   assert.equal(saved.status, 201, await saved.clone().text());
   const backup = await saved.json();
@@ -311,6 +313,7 @@ test("operator backups encrypt bounded D1 snapshots into private R2 and list met
   assert.equal(backup.rowCounts.ajopeso_merchant_audit, 1);
   assert.equal(backup.rowCounts.ajopeso_router_scan, 1);
   assert.equal(backup.rowCounts.ajopeso_router_scan_issues, 1);
+  assert.equal(backup.rowCounts.ajopeso_router_scan_resolutions, 1);
   const object = env.AJOLPESO_PAYMENT_BACKUPS.objects.get(backup.objectKey);
   assert.ok(object);
   const envelope = JSON.parse(object.body);
@@ -337,6 +340,25 @@ test("operator backups encrypt bounded D1 snapshots into private R2 and list met
   tampered.ciphertext = (tampered.ciphertext[0] === "A" ? "B" : "A") + tampered.ciphertext.slice(1);
   await assert.rejects(restoreBackup(JSON.stringify(tampered), env.BACKUP_ENCRYPTION_KEY));
   db.db.close();
+});
+
+test("router incident disposition requires operator authentication and never credits a payment", async () => {
+  const db = await createDb();
+  try {
+    const router = "0x" + "11".repeat(20);
+    const env = testEnv(db, { BASE_INVOICE_ROUTER_ADDRESS: router, BASE_INVOICE_ROUTER_RUNTIME_SHA256: "a".repeat(64), BASE_INVOICE_ROUTER_SCAN_FROM_BLOCK: "100" });
+    await initializeRouterScan(db);
+    const key = router + ":" + "a".repeat(64);
+    await db.prepare("INSERT INTO ajopeso_router_scan_issues (router_key,transaction_hash,log_index,reason,created_at) VALUES (?,?,'2','unknown_invoice',?)")
+      .bind(key, TX_HASH, new Date().toISOString()).run();
+    const path = "/v1/operations/router-reconciliation/resolve";
+    const body = { transactionHash: TX_HASH, logIndex: "2", evidenceRef: "review/fixture-123" };
+    assert.equal((await handleRequest(request(path, { method: "POST", body }), env)).status, 401);
+    assert.equal((await handleRequest(request(path, { method: "POST", token: OPS, body: { ...body, evidenceRef: "" } }), env)).status, 400);
+    assert.equal((await handleRequest(request(path, { method: "POST", token: OPS, body }), env)).status, 200);
+    assert.equal((await handleRequest(request(path, { method: "POST", token: OPS, body }), env)).status, 409);
+    assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM ajopeso_payment_transaction_claims").first()).n, 0);
+  } finally { db.db.close(); }
 });
 
 test("health endpoint is available and explicitly reports no payment intake", async () => {

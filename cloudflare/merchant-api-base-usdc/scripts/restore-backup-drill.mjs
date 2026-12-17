@@ -9,11 +9,12 @@ const tables = [
   "ajopeso_payment_events", "ajopeso_payment_transaction_claims",
   "ajopeso_webhook_endpoints", "ajopeso_webhook_deliveries",
   "ajopeso_refund_requests", "ajopeso_accounting_entries",
-  "ajopeso_router_scan", "ajopeso_router_scan_issues",
+  "ajopeso_router_scan", "ajopeso_router_scan_issues", "ajopeso_router_scan_resolutions",
 ];
 const migrations = [
   "0001_payment_control.sql", "0002_correct_seed_timestamp.sql",
   "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0010_router_reconciliation.sql",
+  "0011_router_issue_resolutions.sql",
 ];
 
 // All restored data stays in an isolated, in-memory database.

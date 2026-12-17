@@ -2,10 +2,22 @@ export const OPENAPI = {
   openapi: "3.1.0",
   info: {
     title: "Ajolopeso Merchant API",
-    version: "0.13.0",
+    version: "0.14.0",
     description: "Base mainnet native USDC payment orders. Intake is controlled by the operator and remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
   },
   paths: {
+    "/v1/operations/router-reconciliation/resolve": { post: {
+      summary: "Record an operator-reviewed incident disposition without crediting or transferring funds",
+      security: [{ OperationsBearer: [] }],
+      requestBody: { required: true, content: { "application/json": { schema: {
+        type: "object", additionalProperties: false, required: ["transactionHash", "logIndex", "evidenceRef"],
+        properties: { transactionHash: { type: "string", pattern: "^0x[0-9a-fA-F]{64}$" },
+          logIndex: { type: "string", pattern: "^(0|[1-9][0-9]{0,9})$" },
+          evidenceRef: { type: "string", pattern: "^[A-Za-z0-9][A-Za-z0-9._/-]{7,127}$" } }
+      } } } },
+      responses: { "200": { description: "Disposition recorded." }, "400": { description: "Invalid input." },
+        "401": { description: "Operator credential required." }, "409": { description: "Issue missing or already resolved." } }
+    } },
     "/v1/automation/router-reconciliation": { post: {
       summary: "Advance bounded finalized router reconciliation", security: [{ RouterAutomationBearer: [] }],
       responses: { "200": { description: "Cursor processing state. No transaction is signed or sent." },

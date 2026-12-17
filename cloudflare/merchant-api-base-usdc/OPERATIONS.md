@@ -177,7 +177,14 @@ An unknown invoice is also flagged. No credit is made for either case.
 
 Use authenticated `GET /v1/operations/router-reconciliation` to inspect cursor,
 last error, recent issues and readiness. New router orders fail closed unless
-the scanner has caught up within ten minutes. Alert on failed scheduler runs,
+the scanner has caught up within ten minutes and no unresolved incidents exist
+for the configured router. Review each incident against the finalized chain,
+order history and any manual refund or accounting action. After resolving it,
+an authenticated operator may POST `transactionHash`, decimal string `logIndex`
+and a non-secret `evidenceRef` to `/v1/operations/router-reconciliation/resolve`.
+This records a disposition without crediting an order or moving funds. Retain
+the incident and resolution records in backups. Apply migration 0011 before
+using the new endpoint. Alert on failed scheduler runs,
 stale `caught_up_at`, `last_error` and any issues. A fresh heartbeat alone does
 not prove the scheduler will continue running. Preserve the scanner settings
 when disabling new router orders so outstanding payments can still reconcile.

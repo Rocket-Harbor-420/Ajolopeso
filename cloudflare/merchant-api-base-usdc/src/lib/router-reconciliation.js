@@ -33,10 +33,27 @@ export async function routerScanReady(db, env) {
   const config = routerScanConfig(env);
   if (!config) return false;
   try {
-    const row = await db.prepare("SELECT caught_up_at,last_error FROM ajopeso_router_scan WHERE router_key=?").bind(config.key).first();
+    const row = await db.prepare(`SELECT caught_up_at,last_error FROM ajopeso_router_scan WHERE router_key=?
+      AND NOT EXISTS (SELECT 1 FROM ajopeso_router_scan_issues i WHERE i.router_key=ajopeso_router_scan.router_key
+        AND NOT EXISTS (SELECT 1 FROM ajopeso_router_scan_resolutions r WHERE r.router_key=i.router_key
+          AND r.transaction_hash=i.transaction_hash AND r.log_index=i.log_index))`).bind(config.key).first();
     const at = Date.parse(row?.caught_up_at || "");
     return Boolean(row && !row.last_error && Number.isFinite(at) && Date.now() >= at && Date.now() - at < 600000);
   } catch { return false; }
+}
+
+// Records an operator's documented disposition only. Never credits or transfers funds.
+export async function resolveRouterScanIssue(db, env, { transactionHash, logIndex, evidenceRef }) {
+  const config = routerScanConfig(env);
+  if (!config || !hash(transactionHash) || typeof logIndex !== "string" || !/^(0|[1-9][0-9]{0,9})$/.test(logIndex)
+      || typeof evidenceRef !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._/-]{7,127}$/.test(evidenceRef)) return "invalid";
+  await initializeRouterScan(db);
+  const result = await db.prepare(`INSERT OR IGNORE INTO ajopeso_router_scan_resolutions
+    (router_key,transaction_hash,log_index,evidence_ref,resolved_at)
+    SELECT router_key,transaction_hash,log_index,?,? FROM ajopeso_router_scan_issues
+    WHERE router_key=? AND transaction_hash=? AND log_index=?`)
+    .bind(evidenceRef,new Date().toISOString(),config.key,transactionHash.toLowerCase(),logIndex).run();
+  return Number(result.meta?.changes || 0) === 1 ? "resolved" : "not_open";
 }
 
 export async function claimOrderPayment(db, { transactionHash, orderId, blockNumber, payer, finalizedRecovery = false }) {

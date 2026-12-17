@@ -8,7 +8,7 @@ import { OPERATIONS_HTML } from "./operations.js";
 import { initializeWebhooks, registerWebhook, dispatchWebhooks } from "./lib/webhooks.js";
 import { initializeRefunds, createRefund, refundOrder } from "./lib/refunds.js";
 import { inspectRouterInvoice, routerCalls, verifyRouterPayment, verifyRouterSettlement } from "./lib/base-invoice-router.js";
-import { initializeRouterScan, reconcileRouterEvents, routerScanConfig, routerScanReady } from "./lib/router-reconciliation.js";
+import { initializeRouterScan, reconcileRouterEvents, resolveRouterScanIssue, routerScanConfig, routerScanReady } from "./lib/router-reconciliation.js";
 
 const CHAIN_ID = 8453;
 const TOKEN = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
@@ -749,7 +749,7 @@ const BACKUP_TABLES = [
   "ajopeso_webhook_deliveries",
   "ajopeso_refund_requests",
 ];
-const ROUTER_BACKUP_TABLES = ["ajopeso_router_scan", "ajopeso_router_scan_issues"];
+const ROUTER_BACKUP_TABLES = ["ajopeso_router_scan", "ajopeso_router_scan_issues", "ajopeso_router_scan_resolutions"];
 const BACKUP_PAGE_SIZE = 500;
 const BACKUP_MAX_BYTES = 8 * 1024 * 1024;
 
@@ -1027,8 +1027,21 @@ export async function handleRequest(request, env = {}, ctx = {}) {
       if (!config) return json({ configured: false });
       await initializeRouterScan(db);
       const cursor = await db.prepare("SELECT next_block,next_log_index,checked_at,last_error,finalized_block,caught_up_at FROM ajopeso_router_scan WHERE router_key=?").bind(config.key).first();
-      const issues = await db.prepare("SELECT transaction_hash,log_index,order_id,reason,created_at FROM ajopeso_router_scan_issues WHERE router_key=? ORDER BY created_at DESC LIMIT 100").bind(config.key).all();
+      const issues = await db.prepare(`SELECT i.transaction_hash,i.log_index,i.order_id,i.reason,i.created_at,r.evidence_ref,r.resolved_at
+        FROM ajopeso_router_scan_issues i LEFT JOIN ajopeso_router_scan_resolutions r ON r.router_key=i.router_key
+          AND r.transaction_hash=i.transaction_hash AND r.log_index=i.log_index
+        WHERE i.router_key=? ORDER BY (r.resolved_at IS NULL) DESC,i.created_at DESC LIMIT 100`).bind(config.key).all();
       return json({ configured: true, ready: await routerScanReady(db, env), cursor, issues: issues.results || [] });
+    }
+    if (method === "POST" && url.pathname === "/v1/operations/router-reconciliation/resolve") {
+      await authenticateOperations(request, env);
+      await enforceRateLimit(db, "operations:router-issue-resolve", 30);
+      const body = await readJson(request);
+      if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some(k => !["transactionHash", "logIndex", "evidenceRef"].includes(k))) fail(400, "invalid_router_issue_resolution");
+      const result = await resolveRouterScanIssue(db, env, body);
+      if (result === "invalid") fail(400, "invalid_router_issue_resolution");
+      if (result !== "resolved") fail(409, "router_issue_not_open");
+      return json({ state: "resolved" });
     }
     if (method === "POST" && url.pathname === "/v1/operations/payment-intake") return await setPause(request, env, db, fetchImpl);
 

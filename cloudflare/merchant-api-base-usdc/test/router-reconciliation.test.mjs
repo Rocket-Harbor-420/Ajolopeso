@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { initializeRouterScan, reconcileRouterEvents, routerScanConfig, routerScanReady } from "../src/lib/router-reconciliation.js";
+import { readFileSync } from "node:fs";
+import { initializeRouterScan, reconcileRouterEvents, resolveRouterScanIssue, routerScanConfig, routerScanReady } from "../src/lib/router-reconciliation.js";
 
 const router = "0x" + "11".repeat(20), invoice = "0x" + "22".repeat(32), tx = "0x" + "33".repeat(32);
 const blockHash = "0x" + "44".repeat(32), paid = "0x787fcac3b50ab9534e1ef2e289dfa2a75eb9481de9f9061d4773232074751582";
@@ -9,6 +10,7 @@ const env = { BASE_INVOICE_ROUTER_ADDRESS: router, BASE_INVOICE_ROUTER_RUNTIME_S
 const urls = ["https://a.example", "https://b.example"];
 function database() {
   const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync(new URL("../drizzle/0011_router_issue_resolutions.sql", import.meta.url), "utf8"));
   db.exec(`CREATE TABLE ajopeso_orders (id TEXT PRIMARY KEY, chain_id INTEGER, status TEXT, payment_method TEXT,
     router_address TEXT,router_runtime_sha256 TEXT,order_hash TEXT,expires_at TEXT,submitted_transaction_hash TEXT,
     transaction_hash TEXT,confirmed_block TEXT,payer_address TEXT,confirmed_at TEXT);
@@ -69,6 +71,15 @@ test("cancelled order is flagged for review without credit", async () => {
     assert.equal((await scan(d1)).state,"processed");
     assert.equal(db.prepare("SELECT status FROM ajopeso_orders").get().status,"cancelled");
     assert.equal(db.prepare("SELECT reason FROM ajopeso_router_scan_issues").get().reason,"order_state_conflict");
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM ajopeso_payment_transaction_claims").get().n,0);
+    await scan(d1); // Cursor is caught up, but the incident still blocks new orders.
+    assert.equal(await routerScanReady(d1,env),false);
+    const resolution = { transactionHash: tx, logIndex: "2", evidenceRef: "review/incident-123" };
+    assert.equal(await resolveRouterScanIssue(d1,env,{ ...resolution, evidenceRef: "" }),"invalid");
+    assert.equal(await resolveRouterScanIssue(d1,env,{ ...resolution, logIndex: "3" }),"not_open");
+    assert.equal(await resolveRouterScanIssue(d1,env,resolution),"resolved");
+    assert.equal(await resolveRouterScanIssue(d1,env,resolution),"not_open");
+    assert.equal(await routerScanReady(d1,env),true);
     assert.equal(db.prepare("SELECT COUNT(*) n FROM ajopeso_payment_transaction_claims").get().n,0);
   } finally { db.close(); }
 });
