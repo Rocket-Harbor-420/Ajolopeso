@@ -1,0 +1,33 @@
+name: Merchant Cloudflare checkout
+
+on:
+  pull_request:
+    paths:
+      - 'cloudflare/merchant-api-base-usdc/**'
+      - '.github/workflows/merchant-cloudflare-checkout.yml'
+  push:
+    branches: [main, agent/production-payment-readiness-20261216]
+    paths:
+      - 'cloudflare/merchant-api-base-usdc/**'
+      - '.github/workflows/merchant-cloudflare-checkout.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Build and validate the Cloudflare merchant API
+        working-directory: cloudflare/merchant-api-base-usdc
+        run: |
+          npm run build
+          npm test
