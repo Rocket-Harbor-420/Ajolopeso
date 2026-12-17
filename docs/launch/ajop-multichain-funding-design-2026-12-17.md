@@ -1,7 +1,7 @@
 # Ajolopeso — recepción multirred y propuesta de emisión
 
-Fecha 17 de diciembre de 2026  
-Responsable técnico José Roberto de la Vega Arvizu / equipo técnico  
+Fecha 17 de diciembre de 2026
+Responsable técnico José Roberto de la Vega Arvizu / equipo técnico
 Estado propuesta de diseño, pendiente de decisiones económicas y revisión especializada. No habilita ventas ni despliegues.
 
 ## Valoración declarada
@@ -16,8 +16,8 @@ Un contrato en Base solo observa su propia cadena. Para aceptar pagos desde otra
 
 Circle CCTP permite mover USDC entre redes admitidas mediante quema en origen y emisión en destino por el protocolo de Circle. Base, Ethereum, Arbitrum y Polygon PoS figuran en la lista consultada. BNB Smart Chain figura para USYC solamente y no debe anunciarse como ruta CCTP para USDC. Verificar de nuevo la lista, contratos oficiales y disponibilidad antes de cada activación. Cosmos/ATOM requiere una integración separada. CCTP no cubre cualquier stablecoin ni sustituye la lógica de AJOP. La quema se efectúa por el mecanismo del emisor, no por una función arbitraria del contrato Ajolopeso.
 
-Fuentes  
-- [Circle CCTP](https://developers.circle.com/cctp)  
+Fuentes
+- [Circle CCTP](https://developers.circle.com/cctp)
 - [Redes, dominios y activos admitidos](https://developers.circle.com/cctp/concepts/supported-chains-and-domains)
 
 ## Diseño propuesto por etapas
