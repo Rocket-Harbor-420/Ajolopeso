@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "bab8c9590adfade45a1a08680facb224969a00fc7075528e4e9c0f408452569f",
+  "treeSha256": "52ffb011a6ffde80ce4a5e171c6bd759eabc02752f1f767a74de606d66407cb5",
   "files": [
     {
       "path": ".dockerignore",
@@ -669,7 +669,7 @@
     },
     {
       "path": "scripts/prepare-base-router-handoff.mjs",
-      "sha256": "d5c2c7782005d2cbaa484976bf9abce6239e86948dc83d2b962c16fac68e34a3"
+      "sha256": "998b30369ed0a44532f36cd84c5ee340d49bcb941d67cce6872096afb8b4fb26"
     },
     {
       "path": "scripts/prepare-base-router-handoff.test.mjs",
@@ -789,11 +789,11 @@
     },
     {
       "path": "scripts/verify-base-router-draft.mjs",
-      "sha256": "6e2bebb7e3eba04a020d7060c62d07b68c458bd024952a130e9d764416e4d688"
+      "sha256": "3f29480ff13ab78a00368007bcffb5bc58c9ea18e1d954a22aa8b737a316c7df"
     },
     {
       "path": "scripts/verify-base-router-draft.test.mjs",
-      "sha256": "35ae621aa359e9be99a49abac97ce8c298f872c5f230be1fd4ed5f7eed2db926"
+      "sha256": "85aa503441fdf9e2d2437d0e5d4190f474cf5b9c853b1c79944e0d6217e778ef"
     },
     {
       "path": "scripts/verify-base-usdc-coverage-20261217.mjs",
