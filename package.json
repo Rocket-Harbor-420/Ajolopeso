@@ -7,6 +7,7 @@
     "compile:solidity": "node scripts/compile-solidity.mjs",
     "compile:payment-router": "node scripts/compile-base-usdc-invoice-router.mjs",
     "hash:payment-router-runtime": "node scripts/hash-base-usdc-invoice-router-runtime.mjs",
+    "test:router-handoff": "node --test scripts/verify-base-router-draft.test.mjs scripts/verify-base-router-deployment.test.mjs server/base-invoice-router.test.js",
     "test:payment-router-runtime": "npm run compile:payment-router && node --test scripts/hash-base-usdc-invoice-router-runtime.test.mjs",
     "estimate:payment-router-deployment": "node scripts/estimate-base-usdc-invoice-router-deploy.mjs",
     "test:payment-router-estimator": "npm run compile:payment-router && node --test scripts/estimate-base-usdc-invoice-router-deploy.test.mjs",
