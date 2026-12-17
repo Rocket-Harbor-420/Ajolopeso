@@ -7,7 +7,9 @@ Estado candidato de código, sin despliegue, financiación ni recompensas activa
 
 `src/staking/AjopStakingPool.sol` recibe AJOP existentes mediante una única
 financiación autorizada. El máximo es el 10% del suministro al financiarse.
-La financiación inicia un plazo fijo elegido al crear el contrato. El presupuesto
+La financiación fija un inicio y un plazo elegidos al crear el contrato. En la
+fábrica, las recompensas comienzan al abrirse la venta. Se admiten depósitos
+anteriores al inicio, sin recompensas hasta esa fecha. El presupuesto
 se distribuye linealmente en el tiempo entre las participaciones activas,
 en proporción al saldo depositado durante cada intervalo. Los depósitos y retiros
 actualizan la contabilidad antes de cambiar el saldo. El participante puede

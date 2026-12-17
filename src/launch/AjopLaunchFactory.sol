@@ -104,7 +104,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
         AjopStakingPool staking = new AjopStakingPool(asset, address(this), config.stakingRefundRecipient, config.stakingDuration);
         stakingPool = address(staking);
         asset.forceApprove(address(staking), config.stakingBudget);
-        staking.fund(config.stakingBudget);
+        staking.fund(config.stakingBudget, config.saleStartsAt);
         asset.forceApprove(address(staking), 0);
         emit StakingPoolCreated(address(staking), config.stakingBudget, config.stakingDuration, config.stakingRefundRecipient);
         asset.safeTransfer(address(sale), saleInventory);

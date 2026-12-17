@@ -103,6 +103,7 @@ contract AjopLaunchFactoryTest {
         AjopStakingPool staking = AjopStakingPool(factory.stakingPool());
         require(staking.budget() == 4_200_000_000_000 ether &&
             token.balanceOf(address(staking)) == staking.budget(), "staking budget");
+        require(staking.start() == config().saleStartsAt, "staking start");
         require(token.balanceOf(vaultAddress) == 12_600_000_000_000 ether, "vault inventory");
         require(token.balanceOf(OTHER) == 2_100_000_000_000 ether, "other allocation");
         require(token.balanceOf(address(factory)) == 0, "factory balance");

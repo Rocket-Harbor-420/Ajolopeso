@@ -48,15 +48,17 @@ contract AjopStakingPool is ReentrancyGuard {
         duration = duration_;
     }
 
-    /// @notice The proposed maximum is 10% of the fixed token supply.
-    function fund(uint256 amount) external nonReentrant {
+    /// @notice Fund once, with rewards starting at the specified future timestamp.
+    /// @dev The proposed maximum is 10% of the fixed token supply.
+    function fund(uint256 amount, uint64 startsAt) external nonReentrant {
         if (msg.sender != funder) revert Unauthorized();
-        if (start != 0 || amount == 0 || amount > token.totalSupply() / 10) revert InvalidAmount();
+        if (start != 0 || amount == 0 || amount > token.totalSupply() / 10 ||
+            startsAt == 0 || startsAt < block.timestamp) revert InvalidAmount();
         uint256 beforeBalance = token.balanceOf(address(this));
         token.safeTransferFrom(msg.sender, address(this), amount);
         if (token.balanceOf(address(this)) != beforeBalance + amount) revert InexactTransfer();
         budget = amount;
-        start = block.timestamp;
+        start = startsAt;
         end = start + duration;
         emit Funded(amount, start, end);
     }
