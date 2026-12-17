@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "0d060fd7c006c7761504087a09df7dcd4196d32c5eae0292236f6680cffbfdd4",
+  "treeSha256": "bd5fab8dba02348e60429fc2359849e60cbf9fef33e1aa7240705d0bcf8aa5bd",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "9cce3349ac9fbe943cc3120a2fdd7319a1e358e4a288eea12827d552eba81950"
+      "sha256": "6b46534b536885b7d84a4aad8299d5e572226b03d8ac04e17e4b16227e6ecd04"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -264,16 +264,20 @@
       "sha256": "767129b7186508342922eb792683658111fcf7dbcc080007be227666b1811521"
     },
     {
+      "path": "cloudflare/sites-production-payments/worker/production-checkout-ui.mjs",
+      "sha256": "d26f0c992c195a52b82dd0e62836787a988f43ed0851fbd5e3973af78721b0b5"
+    },
+    {
       "path": "cloudflare/sites-production-payments/worker/production-payments.bundle.js",
-      "sha256": "d0341bcbec1b8b837fa93a2c86f17c9f8c058bc1e8ad415ea4e76f274a2859d6"
+      "sha256": "983ff6322cb7b626d1867e97ae5e521490f5d7fa5c800b752c29157037fac6b0"
     },
     {
       "path": "cloudflare/sites-production-payments/worker/production-payments.mjs",
-      "sha256": "c285f8e4076be3a65e2645f4424817a007916b5808853b95032b6acbdf47a2c8"
+      "sha256": "e87b88e2aa264775ea22c4a936f5f4773621e1a62419aa25ac42eca10765818a"
     },
     {
       "path": "cloudflare/sites-production-payments/worker/production-payments.test.mjs",
-      "sha256": "db45c786ab7f4a640206ee953b88e9dab48c56eafa6779d0d78637770f349597"
+      "sha256": "df3bd1c7bf91e805c7ffda39d6a6898ae19b7376349f9685ca9d82437f1b25c6"
     },
     {
       "path": "cloudflare/sites-production-payments/worker/vendor/sdk/arc-usdc-inspector.js",

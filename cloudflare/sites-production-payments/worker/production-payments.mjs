@@ -1,5 +1,6 @@
 import { verifyAjopBaseUsdcPayment } from "./vendor/sdk/merchant-verifier.js";
 import { paymentAuthorizationMessage } from "./vendor/sdk/payment-authorization.js";
+import { checkoutHtml, checkoutScript, checkoutStyle } from "./production-checkout-ui.mjs";
 
 const TOKEN = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const ADDRESS = /^0x[0-9a-f]{40}$/i;
@@ -17,6 +18,21 @@ async function matches(actual, expected) {
   let diff = 0;
   for (let i=0;i<a.length;i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
+}
+async function checkoutToken(key, order) {
+  const secret=await crypto.subtle.importKey("raw",encoder.encode(key),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const bytes=new Uint8Array(await crypto.subtle.sign("HMAC",secret,encoder.encode(
+    "ajop-checkout-v1:"+order.id+":"+order.orderHash.toLowerCase())));
+  return Array.from(bytes,byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+function publicOrder(order, canPay) {
+  const {id,chainId,tokenAddress,recipient,amountAtomic,orderHash,status,expiresAt,transactionHash}=order;
+  return {id,chainId,tokenAddress,recipient,amountAtomic,orderHash,status,expiresAt,transactionHash,canPay};
+}
+function checkoutAsset(content, type) {
+  return new Response(content,{headers:{"content-type":type,"cache-control":"no-store",
+    "referrer-policy":"no-referrer","x-content-type-options":"nosniff",
+    "content-security-policy":"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
 }
 function reply(body, status=200) {
   return Response.json(body, { status, headers: { "cache-control":"no-store", "x-content-type-options":"nosniff" } });
@@ -72,8 +88,14 @@ async function load(db,id) {
 // Production stays disabled until configuration and a separate persistent operator action exist.
 export function createProductionPayments({ verify=verifyAjopBaseUsdcPayment, now=Date.now }={}) {
   return async function productionPayments(request,env) {
-    const path=new URL(request.url).pathname;
+    const url=new URL(request.url);
+    let path=url.pathname;
     if (path!==BASE && !path.startsWith(BASE+"/")) return null;
+    if (request.method==="GET") {
+      if (path===BASE+"/checkout-ui") return checkoutAsset(checkoutHtml,"text/html; charset=utf-8");
+      if (path===BASE+"/checkout-ui.js") return checkoutAsset(checkoutScript,"text/javascript; charset=utf-8");
+      if (path===BASE+"/checkout-ui.css") return checkoutAsset(checkoutStyle,"text/css; charset=utf-8");
+    }
     const db=env?.AJOLPESO_DB;
     const cfg=config(env || {});
     if (path===BASE+"/health" && request.method==="GET") {
@@ -84,9 +106,19 @@ export function createProductionPayments({ verify=verifyAjopBaseUsdcPayment, now
       } catch { return reply({error:"production_storage_unavailable"},503); }
     }
     if (!cfg) return reply({error:"production_not_configured"},503);
+    const checkout=path.match(/^\/api\/v1\/production\/checkout\/([a-f0-9-]{36})(?:\/(authorization|verify))?$/i);
+    let checkoutOrder=null;
+    if (checkout) {
+      const token=request.headers.get("authorization")?.match(/^Checkout ([a-f0-9]{64})$/)?.[1];
+      if (!token) return reply({error:"unauthorized"},401);
+      try { checkoutOrder=await load(db,checkout[1]); } catch { return reply({error:"production_storage_unavailable"},503); }
+      if (!checkoutOrder || !await matches(token,await checkoutToken(env.AJOP_PRODUCTION_OPERATOR_KEY,checkoutOrder)))
+        return reply({error:"unauthorized"},401);
+      path=BASE+"/orders/"+checkout[1]+(checkout[2]?"/"+checkout[2]:"");
+    }
     const bearer=request.headers.get("authorization")?.match(/^Bearer ([^\s]+)$/)?.[1];
     const control=path===BASE+"/control";
-    if (!await matches(bearer,control ? env.AJOP_PRODUCTION_OPERATOR_KEY : env.AJOP_PRODUCTION_MERCHANT_KEY)) {
+    if (!checkout && !await matches(bearer,control ? env.AJOP_PRODUCTION_OPERATOR_KEY : env.AJOP_PRODUCTION_MERCHANT_KEY)) {
       return reply({error:"unauthorized"},401);
     }
     try {
@@ -119,19 +151,25 @@ export function createProductionPayments({ verify=verifyAjopBaseUsdcPayment, now
         const row=await db.prepare("SELECT * FROM production_payment_orders WHERE idempotency_hash=?").bind(keyHash).first();
         if (!row) return reply({error:"payment_intake_paused"},503);
         if (row.request_hash!==requestHash) return reply({error:"idempotency_conflict"},409);
-        return reply({order:orderFrom(row)},insert.meta?.changes===1 ? 201 : 200);
+        const order=orderFrom(row);
+        const token=await checkoutToken(env.AJOP_PRODUCTION_OPERATOR_KEY,order);
+        const checkoutUrl=url.origin+BASE+"/checkout-ui#id="+encodeURIComponent(order.id)+"&token="+token;
+        return reply({order,checkoutUrl},insert.meta?.changes===1 ? 201 : 200);
       }
       const match=path.match(/^\/api\/v1\/production\/orders\/([a-f0-9-]{36})(?:\/(authorization|verify))?$/i);
       if (!match) return reply({error:"not_found"},404);
       const order=await load(db,match[1]);
       if (!order) return reply({error:"order_not_found"},404);
-      if (!match[2] && request.method==="GET") return reply({order});
+      if (!match[2] && request.method==="GET") {
+        if (checkout) return reply({order:publicOrder(order,!await paused(db) && order.status==="pending" && Date.parse(order.expiresAt)>now())});
+        return reply({order});
+      }
       if (request.method!=="POST" || !match[2]) return reply({error:"method_not_allowed"},405);
       const input=await body(request);
       if (!HASH.test(input.transactionHash || "")) return reply({error:"invalid_transaction_hash"},400);
       if (match[2]==="authorization") return reply({message:paymentAuthorizationMessage(order,input.transactionHash)});
       if (order.status==="confirmed") {
-        return order.transactionHash===input.transactionHash.toLowerCase() ? reply({order}) : reply({error:"order_already_confirmed"},409);
+        return order.transactionHash===input.transactionHash.toLowerCase() ? reply({order:checkout?publicOrder(order,false):order}) : reply({error:"order_already_confirmed"},409);
       }
       const result=await verify({rpcUrl:cfg.urls,orderId:order.id,transactionHash:input.transactionHash,
         payerAuthorization:input.payerAuthorization,minConfirmations:12,loadOrder:async()=>order,
@@ -147,7 +185,8 @@ export function createProductionPayments({ verify=verifyAjopBaseUsdcPayment, now
             throw error;
           }
         }});
-      return reply({verification:result,order:await load(db,order.id)});
+      const updated=await load(db,order.id);
+      return reply({verification:result,order:checkout?publicOrder(updated,false):updated});
     } catch (error) {
       if (error?.message==="invalid_body" || error instanceof SyntaxError) return reply({error:"invalid_body"},400);
       if (error?.code==="transaction_already_claimed") return reply({error:"transaction_already_claimed"},409);

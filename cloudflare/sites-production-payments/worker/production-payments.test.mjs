@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
-import { runInThisContext } from "node:vm";
+import { runInThisContext, Script } from "node:vm";
 
 const bundle=readFileSync(new URL("./production-payments.bundle.js",import.meta.url),"utf8");
 const {createProductionPayments}=runInThisContext(bundle+"\n;AjolopesoProductionPayments;");
@@ -27,8 +27,8 @@ function setup(verify) {
     AJOP_PRODUCTION_MAX_ATOMIC:"100000000",AJOP_PRODUCTION_MERCHANT_KEY:"m".repeat(32),AJOP_PRODUCTION_OPERATOR_KEY:"o".repeat(32),
     AJOP_BASE_RPC_PRIMARY:"https://one.example",AJOP_BASE_RPC_SECONDARY:"https://two.example"};
   const handler=createProductionPayments({verify,now:()=>Date.parse("2026-12-17T12:00:00Z")});
-  async function call(path,{method="GET",key="m".repeat(32),body,idempotency}={}) {
-    const headers={}; if(key) headers.authorization="Bearer "+key;
+  async function call(path,{method="GET",key="m".repeat(32),checkoutToken,body,idempotency}={}) {
+    const headers={}; if(checkoutToken) headers.authorization="Checkout "+checkoutToken; else if(key) headers.authorization="Bearer "+key;
     if(idempotency) headers["idempotency-key"]=idempotency;
     const res=await handler(new Request("https://example.test/api/v1/production"+path,{method,headers,...(body?{body:JSON.stringify(body)}:{})}),env);
     return {status:res.status,data:await res.json()};
@@ -82,6 +82,35 @@ test("returns an order-bound authorization message and pauses new intake",async(
   assert.equal(r.status,200);assert.match(r.data.message,new RegExp(a.data.order.id));
   await t.call("/control",{method:"POST",key:"o".repeat(32),body:{paused:true}});
   assert.equal((await t.call("/orders",{...orderInput,idempotency:"order-key-00000003"})).status,503);t.close();
+});
+
+test("checkout links are scoped to one order and respect the pause",async()=>{
+  const t=setup();await unpause(t.call);
+  const a=await t.call("/orders",orderInput);
+  const b=await t.call("/orders",{...orderInput,idempotency:"order-key-00000002"});
+  const link=new URL(a.data.checkoutUrl), params=new URLSearchParams(link.hash.slice(1));
+  const token=params.get("token"), id=params.get("id");
+  assert.equal(id,a.data.order.id);assert.match(token,/^[a-f0-9]{64}$/);
+  const read=await t.call("/checkout/"+id,{checkoutToken:token});
+  assert.equal(read.status,200);assert.equal(read.data.order.canPay,true);
+  assert.equal("reference" in read.data.order,false);
+  assert.equal((await t.call("/checkout/"+b.data.order.id,{checkoutToken:token})).status,401);
+  assert.equal((await t.call("/checkout/"+id,{key:null})).status,401);
+  assert.equal((await t.call("/control",{method:"POST",checkoutToken:token,body:{paused:true}})).status,401);
+  const auth=await t.call("/checkout/"+id+"/authorization",{method:"POST",checkoutToken:token,body:{transactionHash:"0x"+"a".repeat(64)}});
+  assert.equal(auth.status,200);assert.match(auth.data.message,new RegExp(id));
+  await t.call("/control",{method:"POST",key:"o".repeat(32),body:{paused:true}});
+  assert.equal((await t.call("/checkout/"+id,{checkoutToken:token})).data.order.canPay,false);
+  t.close();
+});
+
+test("checkout assets are served with a restrictive policy and valid JavaScript",async()=>{
+  const t=setup();
+  const get=path=>createProductionPayments()(new Request("https://example.test/api/v1/production"+path),t.env);
+  const html=await get("/checkout-ui");assert.match(html.headers.get("content-security-policy"),/frame-ancestors 'none'/);
+  assert.match(await html.text(),/checkout-ui\.js/);
+  const js=await get("/checkout-ui.js");new Script(await js.text());
+  assert.equal((await get("/checkout-ui.css")).status,200);t.close();
 });
 
 test("verifies a signed Base USDC receipt against two simulated RPC providers",async()=>{
