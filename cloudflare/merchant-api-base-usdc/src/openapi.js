@@ -2,10 +2,18 @@ export const OPENAPI = {
   openapi: "3.1.0",
   info: {
     title: "Ajolopeso Merchant API",
-    version: "0.12.0",
+    version: "0.13.0",
     description: "Base mainnet native USDC payment orders. Intake is controlled by the operator and remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
   },
   paths: {
+    "/v1/automation/router-reconciliation": { post: {
+      summary: "Advance bounded finalized router reconciliation", security: [{ RouterAutomationBearer: [] }],
+      responses: { "200": { description: "Cursor processing state. No transaction is signed or sent." },
+        "401": { description: "Invalid scoped automation credential." }, "503": { description: "Reconciliation unavailable." } } } },
+    "/v1/operations/router-reconciliation": { get: {
+      summary: "Inspect router reconciliation readiness and recent review issues", security: [{ OperationsBearer: [] }],
+      responses: { "200": { description: "Configuration, cursor, readiness and up to 100 recent issues." },
+        "401": { description: "Operator credential required." } } } },
     "/v1/automation/webhooks/dispatch": { post: { summary:"Dispatch due webhooks with a scoped automation bearer", security:[{DispatchBearer:[]}], responses:{"200":{description:"Delivery counts."},"401":{description:"Invalid dispatcher credential."}} } },
     "/v1/merchant/staff": {
       get:{summary:"List staff access metadata",security:[{MerchantBearer:[]}],responses:{"200":{description:"Owner-only staff list."},"403":{description:"Owner access required."}}},
@@ -212,6 +220,7 @@ export const OPENAPI = {
   },
   components: {
     securitySchemes: {
+      RouterAutomationBearer: { type: "http", scheme: "bearer", description: "Scoped router reconciliation credential derived from the operations bearer." },
       DispatchBearer: { type:"http", scheme:"bearer", description:"Scoped HMAC-derived webhook dispatcher credential." },
       OperationsBearer: { type: "http", scheme: "bearer", description: "Private operator credential; never placed in the browser or public clients." },
       MerchantBearer: { type: "http", scheme: "bearer", description: "Merchant API key; shown once on creation/rotation." },

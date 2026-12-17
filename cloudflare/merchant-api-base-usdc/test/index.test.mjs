@@ -297,6 +297,10 @@ test("operator backups encrypt bounded D1 snapshots into private R2 and list met
   const db = await createDb();
   const env = testEnv(db);
   await createMerchant(db, env);
+  await initializeRouterScan(db);
+  await db.prepare("INSERT INTO ajopeso_router_scan (router_key,next_block,next_log_index) VALUES ('fixture','100','2')").run();
+  await db.prepare("INSERT INTO ajopeso_router_scan_issues (router_key,transaction_hash,log_index,reason,created_at) VALUES ('fixture',?,'2','unknown_invoice',?)")
+    .bind(TX_HASH, new Date().toISOString()).run();
   const saved = await handleRequest(request("/v1/operations/backups", { method: "POST", token: OPS }), env);
   assert.equal(saved.status, 201, await saved.clone().text());
   const backup = await saved.json();
@@ -305,6 +309,8 @@ test("operator backups encrypt bounded D1 snapshots into private R2 and list met
   assert.deepEqual(backup.excludedTables, ["ajopeso_rate_limits"]);
   assert.equal(backup.rowCounts.ajopeso_merchants, 1);
   assert.equal(backup.rowCounts.ajopeso_merchant_audit, 1);
+  assert.equal(backup.rowCounts.ajopeso_router_scan, 1);
+  assert.equal(backup.rowCounts.ajopeso_router_scan_issues, 1);
   const object = env.AJOLPESO_PAYMENT_BACKUPS.objects.get(backup.objectKey);
   assert.ok(object);
   const envelope = JSON.parse(object.body);
@@ -343,6 +349,8 @@ test("health endpoint is available and explicitly reports no payment intake", as
   assert.equal(body.openapi, "3.1.0");
   assert.ok(body.paths["/v1/operations/merchants/{merchantId}/rotate-key"]);
   assert.ok(body.paths["/v1/operations/payment-intake"]);
+  assert.ok(body.paths["/v1/operations/router-reconciliation"]);
+  assert.ok(body.paths["/v1/automation/router-reconciliation"]);
   assert.ok(body.paths["/v1/merchant/orders/export.csv"]);
   assert.ok(body.paths["/v1/public/orders/{orderId}/transactions"]);
   assert.ok(body.paths["/pay/{orderId}"]);
