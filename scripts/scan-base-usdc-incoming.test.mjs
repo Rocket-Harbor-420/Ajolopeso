@@ -5,10 +5,13 @@ import { scanIncoming } from "./scan-base-usdc-incoming.mjs";
 const urls = ["https://one.example", "https://two.example"];
 function mock(mode) {
   return async (url, options) => {
-    const { method } = JSON.parse(options.body);
+    const { method, params } = JSON.parse(options.body);
     let result;
     if (method === "eth_chainId") result = "0x2105";
-    if (method === "eth_getBlockByNumber") result = { number: "0x200" };
+    if (method === "eth_getBlockByNumber") result = {
+      number: params[0] === "finalized" ? "0x200" : params[0],
+      hash: "0x" + (mode === "fork" && url === urls[0] ? "22" : "11").repeat(32),
+    };
     if (method === "eth_getLogs") {
       if (mode === "fail" && url === urls[0]) throw Error("limited");
       result = mode === "invalid" && url === urls[0] ? [{ removed: true }] : [];
@@ -25,7 +28,9 @@ test("bounds configurable RPC log windows and covers the inclusive range", async
   const ranges = [];
   const fetchImpl = async (_url, options) => {
     const { method, params } = JSON.parse(options.body);
-    let result = method === "eth_chainId" ? "0x2105" : { number: "0x1000" };
+    let result = method === "eth_chainId" ? "0x2105" : {
+      number: params?.[0] === "finalized" ? "0x1000" : params?.[0], hash: "0x" + "11".repeat(32),
+    };
     if (method === "eth_getLogs") {
       ranges.push([BigInt(params[0].fromBlock), BigInt(params[0].toBlock)]);
       result = [];
@@ -47,4 +52,5 @@ test("reports agreement only for complete scans", async () => {
     assert.equal(result.agreed, false);
     assert.equal(result.providers[0].failedRanges.length, 2);
   }
+  assert.equal((await scanIncoming({ ...params, fetchImpl: mock("fork") })).agreed, false);
 });

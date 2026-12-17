@@ -33,6 +33,11 @@ export async function scanIncoming({ urls, from, to, windowSize = 100, fetchImpl
     const finalized = await rpc(url, "eth_getBlockByNumber", ["finalized", false]);
     if (BigInt(chain) !== 8453n || !quantity.test(finalized?.number ?? "") ||
         BigInt(finalized.number) < to) throw Error("Range is not finalized on Base.");
+    // Compare the same finalized block across providers before trusting log agreement.
+    const anchor = await rpc(url, "eth_getBlockByNumber", [hex(to), false]);
+    if (!quantity.test(anchor?.number ?? "") || BigInt(anchor.number) !== to || !word.test(anchor?.hash ?? "")) {
+      throw Error("Finalized anchor unavailable.");
+    }
     const logs = [], failedRanges = [];
     const window = BigInt(windowSize);
     for (let n = from; n <= to; n += window) {
@@ -66,13 +71,14 @@ export async function scanIncoming({ urls, from, to, windowSize = 100, fetchImpl
     const keys = logs.map(x => x.transactionHash + ":" + x.logIndex);
     return {
       origin: new URL(url).origin,
+      anchorHash: anchor.hash.toLowerCase(),
       complete: failedRanges.length === 0 && new Set(keys).size === keys.length,
       failedRanges, logs
     };
   }));
   const normalized = p => JSON.stringify([...p.logs].sort((a, b) =>
     (a.transactionHash + ":" + a.logIndex).localeCompare(b.transactionHash + ":" + b.logIndex)));
-  const agreed = providers.every(p => p.complete) &&
+  const agreed = providers.every(p => p.complete && p.anchorHash === providers[0].anchorHash) &&
     normalized(providers[0]) === normalized(providers[1]);
   return {
     observedAt: new Date().toISOString(), chainId: 8453, token: USDC, recipient: RECIPIENT,
