@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const roots = ["src", "script", "test", "server", "sdk", "cloudflare", "products/merchant-toolkit", "deploy", "schema", "scripts"];
-const topFiles = ["package.json", "package-lock.json", "foundry.toml", "Dockerfile.api", ".dockerignore", ".github/workflows/api-container-smoke.yml", ".github/workflows/postgres-recovery-drill.yml", ".github/workflows/base-router-release-review.yml"];
+const topFiles = ["package.json", "package-lock.json", "foundry.toml", "Dockerfile.api", ".dockerignore", ".github/workflows/api-container-smoke.yml", ".github/workflows/postgres-recovery-drill.yml", ".github/workflows/base-router-release-review.yml", ".github/workflows/public-service-monitor.yml"];
 const extensions = new Set([".sol", ".js", ".mjs", ".ts", ".mts", ".json", ".jsonc", ".sql", ".html", ".css", ".yml", ".yaml", ".sh", ".ps1", ".md", ".toml"]);
 const excluded = new Set(["node_modules", ".git", ".secrets", "secrets", ".tmp", ".wrangler", "tmp", "out", "dist", "cache", "coverage"]);
 const digest = data => createHash("sha256").update(data).digest("hex");

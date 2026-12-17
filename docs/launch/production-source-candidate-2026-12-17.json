@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "2816e6bee039b9770758271efb7d282879da254fa15b521441145e8d7228ac5b",
+  "treeSha256": "b590f8f4db330a1d8feda0da3072672d8fb7e40bd2416a021ddf41bb79c8058d",
   "files": [
     {
       "path": ".dockerignore",
@@ -18,6 +18,10 @@
     {
       "path": ".github/workflows/postgres-recovery-drill.yml",
       "sha256": "52e4807dad41323727422592731a92262c935fbfceeb8c180310e9327190cd09"
+    },
+    {
+      "path": ".github/workflows/public-service-monitor.yml",
+      "sha256": "ee4a37ac77720a0b249403cc8df0c76e62b78310b4c8aaf4ef10aca2eda559f4"
     },
     {
       "path": "Dockerfile.api",
@@ -629,7 +633,7 @@
     },
     {
       "path": "scripts/production-source-manifest.mjs",
-      "sha256": "dbd24d4a5b02a8187534c0211e77897855c535066f794f4e97ada948a92f7791"
+      "sha256": "5d8cf529938543021181fda67cf77316a046de6b357db8e0ba32ab41c6dc4d7d"
     },
     {
       "path": "scripts/production-source-manifest.test.mjs",

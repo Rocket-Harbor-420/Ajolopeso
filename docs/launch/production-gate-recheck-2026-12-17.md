@@ -17,3 +17,7 @@ El adaptador Cloudflare ahora transmite a la API la configuración opcional del 
 - El cuadro maestro de AJOP y sus beneficiarios requieren conciliación antes de definir un mint. El 30% por hitos permanece como asignación confirmada, con mecanismo y métricas pendientes.
 
 No se enviaron fondos ni se firmaron transacciones durante esta revisión.
+
+## Vigilancia externa de la API candidata
+
+El flujo `public-service-monitor.yml` comprueba también `/healthz` y `/readyz` del candidato Sites con el perfil `sites`. Espera la recepción pausada y falla si cambia el estado esperado. La ejecución programada cada seis horas se habilita desde la rama predeterminada cuando se incorpore allí este cambio. Antes de activar cobros se debe actualizar explícitamente el estado esperado del monitor y revisar la alerta resultante. El monitor no verifica cobros ni sustituye las alertas de incidentes o el envío de webhooks.
