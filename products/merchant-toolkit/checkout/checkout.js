@@ -1,4 +1,4 @@
-import { routerCheckoutCalls, BASE_USDC_ADDRESS, assertPayableOrder, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
+import { routerCheckoutCalls, BASE_USDC_ADDRESS, assertPayableOrder, assertCurrentWallet, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
 import { applyCheckoutLanguage, checkoutMessage, chooseCheckoutLanguage } from "./checkout-i18n.js";
 import qrcode from "../../../sdk/vendor/qrcode-generator.mjs";
 import { requestPaymentAuthorization } from "../../../sdk/payment-authorization.js";
@@ -132,6 +132,10 @@ async function pay() {
     let approved=await allowance();
     if (approved!==0n && approved!==BigInt(order.amountAtomic)) throw new Error(t("router.reset"));
     if (approved===0n) {
+      const beforeApproval=await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
+      assertPayableOrder(order,beforeApproval);
+      routerCheckoutCalls(beforeApproval);
+      await assertCurrentWallet(window.ethereum,order.chainId,payer);
       setStatus(t("router.approve"));
       const approval=await window.ethereum.request({method:"eth_sendTransaction",params:[{from:payer,...calls.approve,value:"0x0"}]});
       let receipt=null;
@@ -146,9 +150,7 @@ async function pay() {
     const fresh=await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
     assertPayableOrder(order,fresh);
     const freshCalls=routerCheckoutCalls(fresh);
-    await ensureBaseMainnet(window.ethereum);
-    const current=await window.ethereum.request({method:"eth_accounts"});
-    if(current?.[0]?.toLowerCase()!==payer.toLowerCase()) throw new Error(t("wallet.wrong.payer"));
+    await assertCurrentWallet(window.ethereum,order.chainId,payer);
     setStatus(t("router.pay"));
     const hash=await window.ethereum.request({method:"eth_sendTransaction",params:[{from:payer,...freshCalls.pay,value:"0x0"}]});
     txInput.value=hash; rememberHash(hash); await submitTransaction(hash); return;
@@ -172,6 +174,8 @@ async function pay() {
   const fresh = await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
   try { assertPayableOrder(order, fresh); }
   catch { await loadOrder(); throw new Error(t("order.changed")); }
+  try { await assertCurrentWallet(window.ethereum,order.chainId,payer); }
+  catch { throw new Error(t("wallet.wrong.payer")); }
   const hash = await window.ethereum.request({ method: "eth_sendTransaction", params: [transaction] });
   txInput.value = hash;
   if (order.environment === "production") rememberHash(hash);

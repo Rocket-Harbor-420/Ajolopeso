@@ -132,16 +132,31 @@ test("testnet checkout requires the exact chain and never requests a network swi
   await assert.rejects(ensureExactEvmChain(provider, 0), /Invalid expected EVM chain ID/);
 });
 
-import { assertPayableOrder } from "./checkout-helpers.js";
+import { assertPayableOrder, assertCurrentWallet } from "./checkout-helpers.js";
 
 test("payment requires a fresh unchanged unpaused unexpired order", () => {
-  const order = { id: "a", chainId: 8453, environment: "production", tokenAddress: "token", recipient: "recipient", amountAtomic: "1", expiresAt: "2026-12-20T00:00:00Z", status: "pending" };
+  const order = { id: "a", chainId: 8453, environment: "production", tokenAddress: "token", recipient: "recipient", amountAtomic: "1", orderHash: "invoice-a", expiresAt: "2026-12-20T00:00:00Z", status: "pending" };
   const now = Date.parse("2026-12-19T00:00:00Z");
   assert.doesNotThrow(() => assertPayableOrder(order, { ...order }, now));
-  for (const change of [{ paymentsPaused: true }, { status: "expired" }, { submittedTransactionHash: "0x123" }, { recipient: "other" }, { amountAtomic: "2" }, { expiresAt: "invalid" }]) {
+  for (const change of [{ paymentsPaused: true }, { status: "expired" }, { submittedTransactionHash: "0x123" }, { recipient: "other" }, { amountAtomic: "2" }, { orderHash: "invoice-b" }, { expiresAt: "invalid" }]) {
     assert.throws(() => assertPayableOrder(order, { ...order, ...change }, now), /order_not_payable/);
   }
   assert.throws(() => assertPayableOrder(order, order, Date.parse(order.expiresAt)), /order_not_payable/);
+});
+
+test("rechecks the active wallet and chain without requesting a switch before sending", async () => {
+  const payer = "0x" + "11".repeat(20);
+  const calls = [];
+  const provider = { request: async (request) => {
+    calls.push(request.method);
+    if (request.method === "eth_chainId") return "0x2105";
+    if (request.method === "eth_accounts") return [payer];
+    throw Error("Unexpected request");
+  } };
+  await assertCurrentWallet(provider, 8453, payer);
+  assert.deepEqual(calls, ["eth_chainId", "eth_accounts"]);
+  await assert.rejects(() => assertCurrentWallet(provider, 1, payer), /Switch your wallet manually/);
+  await assert.rejects(() => assertCurrentWallet(provider, 8453, "0x" + "22".repeat(20)), /wallet_wrong_payer/);
 });
 
 test("router checkout validates exact approval and invoice calldata", async () => {

@@ -10,9 +10,15 @@ export function assertPayableOrder(displayed, fresh, now = Date.now()) {
   }
   const expiry = Date.parse(fresh.expiresAt);
   if (!Number.isFinite(expiry) || expiry <= now) throw new Error("order_not_payable");
-  for (const key of ["id", "chainId", "environment", "tokenAddress", "tokenSymbol", "tokenDecimals", "recipient", "amountAtomic", "expectedPayer", "expiresAt", "paymentMethod", "routerAddress", "routerState"]) {
+  for (const key of ["id", "chainId", "environment", "tokenAddress", "tokenSymbol", "tokenDecimals", "recipient", "amountAtomic", "expectedPayer", "expiresAt", "paymentMethod", "routerAddress", "routerState", "orderHash"]) {
     if ((displayed[key] ?? null) !== (fresh[key] ?? null)) throw new Error("order_not_payable");
   }
+}
+
+export async function assertCurrentWallet(provider, chainId, payer) {
+  await ensureExactEvmChain(provider, Number(chainId));
+  const accounts = await provider.request({ method: "eth_accounts" });
+  if (!payer || accounts?.[0]?.toLowerCase() !== payer.toLowerCase()) throw new Error("wallet_wrong_payer");
 }
 
 export function encodeErc20Transfer(recipient, amountAtomic) {
