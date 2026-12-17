@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, Heading, Stack, Text, Textfield, Label } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { usdcToAtomic } from './amount.mjs';
 
 function App() {
   const [fields, setFields] = useState({ order: '', recipient: '', amount: '', transaction: '' });
@@ -16,7 +17,7 @@ function App() {
   async function run(action) {
     setBusy(true); setMessage('');
     try {
-      const result = await invoke(action, fields);
+      const result = await invoke(action, { ...fields, amount: usdcToAtomic(fields.amount) });
       setProof(result);
       setMessage(action === 'save' ? 'Evidence saved to this Jira issue.' : 'A matching finalized transfer was found.');
     } catch (error) {
@@ -24,12 +25,12 @@ function App() {
     } finally { setBusy(false); }
   }
   const entries = [['order', 'Order reference'], ['recipient', 'Recipient address'],
-    ['amount', 'Amount in USDC atomic units (1 USDC = 1000000)'], ['transaction', 'Transaction hash']];
+    ['amount', 'Amount in USDC (e.g. 12.50)'], ['transaction', 'Transaction hash']];
   return <Box padding="space.200"><Stack space="space.150">
     <Heading size="medium">Base USDC payment review</Heading>
     <Text>Check a public transaction against an expected order. The transaction hash is sent to two public Base RPC providers. No funds are moved.</Text>
     {entries.map(([key, label]) => <Stack key={key} space="space.050">
-      <Label labelFor={key}>{label}</Label><Textfield id={key} value={fields[key]} onChange={e => change(key, e.target.value)} />
+      <Label labelFor={key}>{label}</Label><Textfield id={key} isDisabled={busy} value={fields[key]} onChange={e => change(key, e.target.value)} />
     </Stack>)}
     <Button isDisabled={busy} onClick={() => run('verify')}>Verify transfer</Button>
     <Button isDisabled={busy || !proof || !fields.transaction} onClick={() => run('save')}>Save evidence to this issue</Button>
