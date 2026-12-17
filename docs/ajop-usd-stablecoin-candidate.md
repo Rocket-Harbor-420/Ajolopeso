@@ -17,3 +17,7 @@ Confirm the network and independently verify its canonical USDC and USDT contrac
 Run `node scripts/test-ajop-usd-stablecoin-distribution-local.mjs` with repository dependencies and Ganache 7.9.2 installed. If Ganache is installed separately, set `AJOP_GANACHE_MODULE` to its module path. The tests start an ephemeral loopback chain with two mock payment tokens of different decimals. They cover supply, allocation, initial pause, both payment paths, delivery, rounding, invalid inputs, native ETH rejection and unauthorized controls. No production token or public network is used.
 
 The earlier multi-asset proposal in PR #22 remains a separate historical draft and includes ETH. This candidate supersedes its payment choices for review.
+
+## Deployment cost estimate
+
+Run `node scripts/estimate-ajop-usd-stablecoin-deployment.mjs` with the same local dependencies. The isolated Ganache deployment, using Solidity 0.8.37, Shanghai and optimizer runs 200, consumed 1,300,274 gas. At illustrative prices of 1, 10 and 30 gwei, that is 0.001300274, 0.013002740 and 0.039008220 ETH respectively. These are scenario estimates for deployment only. Actual network conditions, compiler settings and constructor arguments may change the cost. Unpausing, user transactions, liquidity, infrastructure, legal and operating costs are excluded. No production transaction was sent.
