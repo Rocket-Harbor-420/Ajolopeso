@@ -1,3 +1,7 @@
+# Historical factory guide
+
+The current candidate changes the factory ABI and replaces direct treasury transfers with a permanent treasury, automatic liquidity and a voting-controlled budget. Follow [the current candidate guide](ajop-proceeds-governance-candidate-2026-12-17.md) for its prerequisites. Prior deployment reviews and calldata are obsolete.
+
 # AJOP launch factory
 
 The Base launch factory creates a fixed-supply AJOP token, a native-USDC sale

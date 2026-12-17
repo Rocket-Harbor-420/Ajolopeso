@@ -31,16 +31,18 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
   const operator = address(input.operator, "operator");
   const factoryAddress = input.factoryAddress == null ? null : address(input.factoryAddress, "factoryAddress");
   const c = input.launch;
-  keys(c, ["supply", "developer", "developerShareBps", "developerUnlockAt", "treasury", "saleOwner", "unsoldRecipient",
+  keys(c, ["supply", "developer", "developerShareBps", "developerUnlockAt", "liquidityManager", "budgetVault", "saleOwner", "unsoldRecipient",
     "saleStartsAt", "saleEndsAt", "tierCaps", "ajopPerUsdc", "milestoneThresholds",
     "milestoneBeneficiaries", "otherAllocations"], "launch");
   const supply = uint(c.supply, 256, "supply");
-  if (supply % 10000n !== 0n || !Number.isInteger(c.developerShareBps) ||
+  if (supply !== 42_000_000_000_000n * 10n ** 18n || !Number.isInteger(c.developerShareBps) ||
       c.developerShareBps < 1 || c.developerShareBps > 9999) throw new Error("Invalid supply or developer share.");
   const developerUnlockAt = uint(c.developerUnlockAt, 64, "developer unlock timestamp");
   if (developerUnlockAt !== DEVELOPER_UNLOCK_AT) throw new Error("Developer unlock must match the approved 2027-01-01 date.");
   const developer = address(c.developer, "developer");
-  const treasury = address(c.treasury, "treasury");
+  const liquidityManager = address(c.liquidityManager, "liquidityManager");
+  const budgetVault = address(c.budgetVault, "budgetVault");
+  if (liquidityManager === budgetVault) throw new Error("Proceeds managers must be distinct.");
   const saleOwner = address(c.saleOwner, "saleOwner");
   const unsoldRecipient = address(c.unsoldRecipient, "unsoldRecipient");
   const saleStartsAt = uint(c.saleStartsAt, 64, "saleStartsAt");
@@ -50,8 +52,9 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
       !Array.isArray(c.ajopPerUsdc) || c.ajopPerUsdc.length !== c.tierCaps.length) throw new Error("Invalid tiers.");
   const tierCaps = c.tierCaps.map((v) => uint(v, 256, "tier cap"));
   const ajopPerUsdc = c.ajopPerUsdc.map((v) => uint(v, 256, "tier rate"));
-  if (ajopPerUsdc.some((v) => v > ((1n << 256n) - 1n) / (10n ** 18n))) throw new Error("Tier rate is too large.");
+  if (ajopPerUsdc.some(v => v !== 100n)) throw new Error("All sale rates must be 100 AJOP per USDC.");
   const inventory = tierCaps.reduce((sum, v) => sum + v, 0n);
+  if (inventory % 4n !== 0n) throw new Error("Sale inventory must be divisible by four.");
   if (!Array.isArray(c.milestoneThresholds) || c.milestoneThresholds.length !== 3 ||
       !Array.isArray(c.milestoneBeneficiaries) || c.milestoneBeneficiaries.length !== 3) throw new Error("Three milestones are required.");
   const milestoneThresholds = c.milestoneThresholds.map((v) => uint(v, 256, "milestone"));
@@ -69,9 +72,9 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
     return { recipient, amount: uint(item.amount, 256, "allocation amount") };
   });
   const allocated = supply / 10000n * BigInt(c.developerShareBps) + supply / 10n * 3n +
-    inventory + otherAllocations.reduce((sum, item) => sum + item.amount, 0n);
+    inventory + inventory / 4n + otherAllocations.reduce((sum, item) => sum + item.amount, 0n);
   if (allocated !== supply) throw new Error("Allocations must equal the full supply.");
-  const launch = { supply, developer, developerShareBps: c.developerShareBps, developerUnlockAt, treasury, saleOwner,
+  const launch = { supply, developer, developerShareBps: c.developerShareBps, developerUnlockAt, liquidityManager, budgetVault, saleOwner,
     unsoldRecipient, saleStartsAt, saleEndsAt, tierCaps, ajopPerUsdc, milestoneThresholds,
     milestoneBeneficiaries, otherAllocations };
   const bytecode = "0x" + artifact.contract.evm.bytecode.object;

@@ -6,6 +6,11 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {AjolopesoFixedSupply, AjopDeveloperSchedule} from "../tokens/AjolopesoFixedSupply.sol";
 import {BaseUsdcAjopSale} from "../sales/BaseUsdcAjopSale.sol";
+import {AjopUsdcProceedsVault, IAjopLiquidityManager, IAjopBudgetVault} from "./AjopUsdcProceedsVault.sol";
+import {AjopTokenDeployer} from "./AjopTokenDeployer.sol";
+import {AjopLiquidityManager} from "./AjopLiquidityManager.sol";
+import {AjopBudgetVault} from "./AjopBudgetVault.sol";
+import {BaseUsdcAjopSplitSale} from "../sales/BaseUsdcAjopSplitSale.sol";
 import {AjopSaleMilestoneVault} from "../vesting/AjopSaleMilestoneVault.sol";
 
 /// @notice Atomically creates and funds the fixed-supply token, sale and
@@ -25,7 +30,8 @@ contract AjopLaunchFactory is ReentrancyGuard {
         address developer;
         uint16 developerShareBps;
         uint64 developerUnlockAt;
-        address treasury;
+        address liquidityManager;
+        address budgetVault;
         address saleOwner;
         address unsoldRecipient;
         uint64 saleStartsAt;
@@ -38,6 +44,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
     }
 
     address public immutable operator;
+    AjopTokenDeployer public tokenDeployer;
     bool public launched;
 
     error Unauthorized();
@@ -45,11 +52,13 @@ contract AjopLaunchFactory is ReentrancyGuard {
     error AlreadyLaunched();
     error AllocationMismatch(uint256 expected, uint256 actual);
 
+    event ProceedsVaultCreated(address indexed sale, address indexed proceedsVault);
     event LaunchCreated(address indexed token, address indexed sale, address indexed vault, address developerVesting);
 
     constructor(address operator_) {
         if (operator_ == address(0)) revert InvalidConfiguration();
         operator = operator_;
+        tokenDeployer = new AjopTokenDeployer();
     }
 
     function launch(LaunchConfig calldata config)
@@ -60,18 +69,21 @@ contract AjopLaunchFactory is ReentrancyGuard {
         uint256 saleInventory = _validate(config);
         launched = true;
 
-        AjolopesoFixedSupply.Allocation[] memory initial = new AjolopesoFixedSupply.Allocation[](1);
-        uint256 developerAmount = (config.supply / 10_000) * config.developerShareBps;
-        initial[0] = AjolopesoFixedSupply.Allocation(address(this), config.supply - developerAmount);
-        AjolopesoFixedSupply token = new AjolopesoFixedSupply(
-            config.supply, config.developer, config.developerShareBps, config.developerUnlockAt, initial
+        AjolopesoFixedSupply token = tokenDeployer.create(
+            config.supply, config.developer, config.developerShareBps, config.developerUnlockAt
         );
-        BaseUsdcAjopSale sale = _createSale(address(token), config);
+        AjopUsdcProceedsVault proceeds = new AjopUsdcProceedsVault(config.liquidityManager, config.budgetVault);
+        if (IAjopLiquidityManager(config.liquidityManager).binder() != address(this) ||
+            IAjopBudgetVault(config.budgetVault).binder() != address(this)) revert InvalidConfiguration();
+        AjopLiquidityManager(config.liquidityManager).bind(address(token), address(proceeds));
+        AjopBudgetVault(config.budgetVault).bindToken(address(token));
+        BaseUsdcAjopSale sale = _createSale(address(token), address(proceeds), config);
+        proceeds.bindSale(address(sale));
+        emit ProceedsVaultCreated(address(sale), address(proceeds));
         AjopSaleMilestoneVault vault = new AjopSaleMilestoneVault(
             address(token), address(sale), config.milestoneThresholds, config.milestoneBeneficiaries
         );
-        if (_isLaunchContract(config.treasury, address(token), address(sale), address(vault)) ||
-            _isLaunchContract(config.saleOwner, address(token), address(sale), address(vault)) ||
+        if (_isLaunchContract(config.saleOwner, address(token), address(sale), address(vault)) ||
             _isLaunchContract(config.unsoldRecipient, address(token), address(sale), address(vault)) ||
             _isLaunchContract(config.developer, address(token), address(sale), address(vault))) {
             revert InvalidConfiguration();
@@ -85,10 +97,12 @@ contract AjopLaunchFactory is ReentrancyGuard {
         IERC20 asset = IERC20(address(token));
         asset.safeTransfer(address(sale), saleInventory);
         asset.safeTransfer(address(vault), config.supply / 10 * 3);
+        asset.safeTransfer(config.liquidityManager, saleInventory / 4);
         for (uint256 i; i < config.otherAllocations.length; ++i) {
             Allocation calldata allocation = config.otherAllocations[i];
             if (allocation.recipient == address(token) || allocation.recipient == address(sale)
-                || allocation.recipient == address(vault)) revert InvalidConfiguration();
+                || allocation.recipient == address(vault) || allocation.recipient == address(proceeds)
+                || allocation.recipient == config.liquidityManager || allocation.recipient == config.budgetVault) revert InvalidConfiguration();
             asset.safeTransfer(allocation.recipient, allocation.amount);
         }
         if (asset.balanceOf(address(this)) != 0) revert InvalidConfiguration();
@@ -98,9 +112,9 @@ contract AjopLaunchFactory is ReentrancyGuard {
         emit LaunchCreated(tokenAddress, saleAddress, vaultAddress, token.developerVesting());
     }
 
-    function _createSale(address token, LaunchConfig calldata config) private returns (BaseUsdcAjopSale) {
-        return new BaseUsdcAjopSale(
-            token, config.treasury, config.saleOwner, config.unsoldRecipient,
+    function _createSale(address token, address proceeds, LaunchConfig calldata config) private returns (BaseUsdcAjopSale) {
+        return new BaseUsdcAjopSplitSale(
+            token, proceeds, config.saleOwner, config.unsoldRecipient,
             config.saleStartsAt, config.saleEndsAt, config.tierCaps, config.ajopPerUsdc
         );
     }
@@ -112,22 +126,28 @@ contract AjopLaunchFactory is ReentrancyGuard {
     }
 
     function _validate(LaunchConfig calldata config) private view returns (uint256 saleInventory) {
-        if (block.chainid != 8453 || config.supply == 0 || config.supply % 10_000 != 0 ||
+        if (block.chainid != 8453 || config.supply != 42_000_000_000_000 ether ||
             config.developer == address(0) || config.developer == address(this) ||
             config.developerShareBps == 0 || config.developerShareBps >= 10_000 ||
             config.developerUnlockAt != AjopDeveloperSchedule.UNLOCK_AT ||
-            config.treasury == address(this) || config.saleOwner == address(this) ||
+            config.liquidityManager == address(this) || config.budgetVault == address(this) ||
+            config.liquidityManager == config.budgetVault ||
+            config.saleOwner == address(this) ||
             config.unsoldRecipient == address(this) ||
             config.otherAllocations.length > 16 || config.tierCaps.length == 0 ||
             config.tierCaps.length > 8 || config.tierCaps.length != config.ajopPerUsdc.length) {
             revert InvalidConfiguration();
         }
-        for (uint256 i; i < config.tierCaps.length; ++i) saleInventory += config.tierCaps[i];
+        for (uint256 i; i < config.tierCaps.length; ++i) {
+            if (config.ajopPerUsdc[i] != 100) revert InvalidConfiguration();
+            saleInventory += config.tierCaps[i];
+        }
+        if (saleInventory == 0 || saleInventory % 4 != 0) revert InvalidConfiguration();
         for (uint256 i; i < 3; ++i) {
             if (config.milestoneBeneficiaries[i] == address(this)) revert InvalidConfiguration();
         }
         uint256 allocated = (config.supply / 10_000) * config.developerShareBps
-            + config.supply / 10 * 3 + saleInventory;
+            + config.supply / 10 * 3 + saleInventory + saleInventory / 4;
         for (uint256 i; i < config.otherAllocations.length; ++i) {
             Allocation calldata allocation = config.otherAllocations[i];
             if (allocation.recipient == address(0) || allocation.recipient == address(this) ||

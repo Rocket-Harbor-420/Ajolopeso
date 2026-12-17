@@ -6,16 +6,17 @@ import { DEVELOPER_UNLOCK_AT, prepareAjopLaunch } from "./prepare-ajop-launch.mj
 
 const artifact = JSON.parse(fs.readFileSync("out-solcjs/ajop-launch/AjopLaunchFactory.json", "utf8"));
 const addr = (digit) => "0x" + digit.repeat(40);
+const units = n => (n * 10n ** 18n).toString();
 const input = () => ({
   operator: addr("1"), factoryAddress: addr("2"),
   launch: {
-    supply: "1000000000000000000000", developer: addr("3"), developerShareBps: 500, developerUnlockAt: "1798783200",
-    treasury: addr("4"), saleOwner: addr("1"), unsoldRecipient: addr("5"),
+    supply: units(42_000_000_000_000n), developer: addr("3"), developerShareBps: 500, developerUnlockAt: "1798783200",
+    liquidityManager: addr("7"), budgetVault: addr("8"), saleOwner: addr("1"), unsoldRecipient: addr("5"),
     saleStartsAt: "200", saleEndsAt: "1000",
-    tierCaps: ["500000000000000000000"], ajopPerUsdc: ["50"],
+    tierCaps: [units(21_000_000_000_000n)], ajopPerUsdc: ["100"],
     milestoneThresholds: ["100000000000000000000", "250000000000000000000", "400000000000000000000"],
     milestoneBeneficiaries: [addr("5"), addr("5"), addr("5")],
-    otherAllocations: [{ recipient: addr("6"), amount: "150000000000000000000" }],
+    otherAllocations: [{ recipient: addr("6"), amount: units(1_050_000_000_000n) }],
   },
 });
 
@@ -27,7 +28,7 @@ test("encodes an explicit launch without signing or broadcasting", () => {
   assert.equal(result.launchCall.to, addr("2"));
   const decoded = decodeFunctionData({ abi: artifact.contract.abi, data: result.launchCall.data });
   assert.equal(decoded.functionName, "launch");
-  assert.equal(decoded.args[0].supply, 1000n * 10n ** 18n);
+  assert.equal(decoded.args[0].supply, 42_000_000_000_000n * 10n ** 18n);
   assert.equal(decoded.args[0].developerUnlockAt, DEVELOPER_UNLOCK_AT);
   assert.ok(result.factoryDeployment.data.startsWith("0x" + artifact.contract.evm.bytecode.object));
 });
@@ -35,6 +36,10 @@ test("encodes an explicit launch without signing or broadcasting", () => {
 test("rejects inconsistent allocations, stale dates and unexpected fields", () => {
   for (const change of [
     (v) => { v.launch.otherAllocations[0].amount = "1"; },
+    (v) => { v.launch.budgetVault = v.launch.liquidityManager; },
+    (v) => { v.launch.ajopPerUsdc = ["50"]; },
+    (v) => { v.launch.supply = units(1000n); },
+    (v) => { v.launch.otherAllocations[0].recipient = v.launch.developer; },
     (v) => { v.launch.saleStartsAt = "99"; },
     (v) => { v.launch.milestoneThresholds[1] = v.launch.milestoneThresholds[0]; },
     (v) => { v.privateKey = "must-not-be-used"; },

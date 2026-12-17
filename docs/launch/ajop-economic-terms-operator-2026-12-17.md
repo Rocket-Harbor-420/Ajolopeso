@@ -1,3 +1,7 @@
+# Ficha histórica de parámetros económicos
+
+La decisión posterior establece tesoro permanente, aportación automática de liquidez y presupuesto sujeto a voto de titulares. Consultar [la candidata actual](ajop-proceeds-governance-candidate-2026-12-17.md). Los ejemplos anteriores siguen siendo aritméticos.
+
 # AJOP â€” parÃ¡metros econÃ³micos comunicados por el operador
 
 Fecha 17 de diciembre de 2026

@@ -15,8 +15,10 @@ on:
       - 'test/AjopSaleMilestoneVault.t.sol'
       - 'test/AjolopesoFixedSupply.t.sol'
       - 'test/AjopLaunchFactory.t.sol'
+      - 'test/AjopUsdcProceedsVault.t.sol'
+      - 'test/AjopBudgetVault.t.sol'
       - 'scripts/compile-ajop-launch.mjs'
-      - 'scripts/prepare-ajop-launch*'
+      - 'scripts/prepare-ajop-*'
       - 'scripts/estimate-ajop-factory-deploy*'
       - 'scripts/*base-usdc-invoice-router*'
       - 'foundry.toml'
@@ -26,6 +28,12 @@ on:
   pull_request:
     paths:
       - 'src/payments/**'
+      - 'src/sales/**'
+      - 'src/vesting/**'
+      - 'src/tokens/**'
+      - 'src/launch/**'
+      - 'test/Ajop*.t.sol'
+      - 'test/BaseUsdcAjopSale.t.sol'
       - 'test/BaseUsdcInvoiceRouter.t.sol'
       - 'scripts/*base-usdc-invoice-router*'
       - 'scripts/*base-router*'
@@ -60,6 +68,8 @@ jobs:
           forge test --match-path test/AjopSaleMilestoneVault.t.sol -vv
           forge test --match-path test/AjolopesoFixedSupply.t.sol -vv
           forge test --match-path test/AjopLaunchFactory.t.sol -vv
+          forge test --match-path test/AjopUsdcProceedsVault.t.sol -vv
+          forge test --match-path test/AjopBudgetVault.t.sol -vv
       - name: Check router build and deployment tools
         run: |
           npm run test:payment-router-runtime
