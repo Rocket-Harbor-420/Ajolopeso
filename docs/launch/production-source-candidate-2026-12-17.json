@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "e851e10ed668699902212ab4983860267b71c71f3794eedfcd8aaa94c0daac6f",
+  "treeSha256": "bab8c9590adfade45a1a08680facb224969a00fc7075528e4e9c0f408452569f",
   "files": [
     {
       "path": ".dockerignore",
@@ -697,11 +697,11 @@
     },
     {
       "path": "scripts/quote-ajop-economic-terms.mjs",
-      "sha256": "15287954eefdb771f9f318f0d32f1a9d3806792f0eedca1fbf0d13ebd86e2e8a"
+      "sha256": "28f052ee4707384e294663c71a2bffade5e01c01c9633dd7766c1c08f6e48bc4"
     },
     {
       "path": "scripts/quote-ajop-economic-terms.test.mjs",
-      "sha256": "9aea3aebd92096e751611dd295371f12e52bb24241c42ba04286ebda18cddeac"
+      "sha256": "7c04b3844c25b9c8e7f3ab987f00d6a996b798540d58fbac40b21d9ac7634bcd"
     },
     {
       "path": "scripts/quote-cctp-usdc-fees.mjs",

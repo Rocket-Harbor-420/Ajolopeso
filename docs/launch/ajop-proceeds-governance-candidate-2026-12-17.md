@@ -4,6 +4,13 @@ Fecha 17 de diciembre de 2026
 
 Estado código candidato local. No desplegado, no auditado externamente y sin venta habilitada. Las decisiones comunicadas por José Roberto de la Vega Arvizu se reflejan en la candidata. Quedan parámetros operativos por aprobar.
 
+## Aclaración del operador del 17 de diciembre
+
+- El tesoro del 50% permanece bloqueado. No hay función de liberación, retiro ni redención de ese saldo.
+- El contrato aporta automáticamente el 25% a liquidez durante la compra. La operación revierte si no puede aportar la proporción prevista.
+- El otro 25% va a un fondo separado. Su liberación se realiza mediante solicitud de presupuesto, votación de titulares con poder delegado y ejecución tras la demora configurada. Esa gobernanza no tiene acceso al tesoro bloqueado.
+- Solo se consideran comisiones que efectivamente apliquen. Su base de cálculo es el importe bruto pagado. La candidata no cobra una comisión de protocolo. No se ha definido una tasa ni un beneficiario para otra comisión, ni cómo financiarla si se descuenta del pago. Las tres partidas actuales suman el 100% del bruto. Antes de introducir una comisión que se descuente de ese importe se requiere definir y aprobar cómo conservar los fondos y las proporciones. El gas se informa por separado.
+
 ## Flujos
 
 Con 100 USDC recibidos y el supuesto de 1 USDC = USD 1, el comprador recibe 10,000 AJOP. El contrato conserva 50 USDC en el tesoro sin función de retiro. Envía 25 USDC al adaptador de liquidez y otros 25 USDC al fondo de presupuestos. No cobra una comisión propia. Gas y eventuales cargos del proveedor se informan por separado y los porcentajes de venta se calculan sobre el USDC bruto recibido.
@@ -36,3 +43,6 @@ Para mantener proporciones exactas, la compra requiere un importe USDC divisible
 ## Riesgos y decisiones abiertas
 
 El tesoro permanente no tiene ruta de recuperación. Una vez depositado USDC no puede destinarse a gastos ni redenciones. Una pausa de venta no recupera ese saldo. La provisión automática puede bloquear ventas si el mercado se separa del precio inicial. El control de LP, las asignaciones finales de AJOP, el quórum y los plazos todavía requieren decisión. El fondo de presupuesto depende de delegación de voto y disponibilidad de titulares; los votos delegados y los préstamos de tokens introducen riesgos de concentración. La revisión local y las pruebas no constituyen auditoría independiente.
+## Simulación sin transacciones
+
+`node scripts/quote-ajop-economic-terms.mjs 100` muestra las tres partidas. El segundo argumento opcional expresa una tasa hipotética de comisión en puntos básicos, por ejemplo `100 125` calcula 1.25 USDC sobre 100 USDC. Es solo una estimación y no modifica el reparto ni representa una comisión activa. El cálculo redondea hacia abajo a la unidad mínima de USDC. El importe bruto debe ser divisible entre cuatro unidades mínimas, como exige la candidata.
