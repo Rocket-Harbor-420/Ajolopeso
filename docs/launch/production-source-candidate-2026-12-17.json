@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "5710bd65186b581b9fc683d6ffb127437c461c3946e52cbf2c35375c16a4fed6",
+  "treeSha256": "1fbf44c0cfd298d0836e8c8c6faf018a7f71a5075793ef13747cc249ceb565cd",
   "files": [
     {
       "path": ".dockerignore",
@@ -409,11 +409,11 @@
     },
     {
       "path": "products/merchant-toolkit/cli/ajopeso.mjs",
-      "sha256": "93280a4e33eb33567f6414acef16dbb45f6ea9aaf12f2087713c1725652b5f9d"
+      "sha256": "3e9b3c95e2c5049fbc2089a65f7a6a4efe3ff08aefbb43e23ea43c0160fb433a"
     },
     {
       "path": "products/merchant-toolkit/cli/ajopeso.test.mjs",
-      "sha256": "851f5b02ba31a579d40393f389c8ceb80f3200cd02b0425d85c06998bbc13e02"
+      "sha256": "f612f3383d5455d08f8f154339128d6128758446cf334ff16e31ae7e7f748211"
     },
     {
       "path": "products/merchant-toolkit/cli/production.mjs",
