@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "439d0a011fb3e4dfa8027b1ce8d8724be05e9320e917bb149feaf8d93ca60409",
+  "treeSha256": "2bfeaf04db0a29d7b7ee0c1ae4dcd70e74fc0e217d7cc4aa2fb20aa00bf93b9c",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "42e6ec3cff18e125300910bcc2e10e32e4813df96daf13390d3434185ab45b07"
+      "sha256": "8f674fe36380468a4d64eadc96e7651b32ad965c496a44d900ca6e317897c055"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -653,7 +653,7 @@
     },
     {
       "path": "scripts/production-source-manifest.mjs",
-      "sha256": "fcdeb55a2ec31dbc94de604e3bf7542b5663acf432ca12c2dda87c27dd704f7f"
+      "sha256": "2eee8d78ccb3d81d10c6101d635b022db2a84ca0883e3da876dfab70f21050ea"
     },
     {
       "path": "scripts/production-source-manifest.test.mjs",
@@ -662,6 +662,10 @@
     {
       "path": "scripts/provision-sites-merchant.ps1",
       "sha256": "7d3bc95faff35dcdb6fc2a9b1e2d68b4b980ef67b69d46a9fd45878b6f9af00b"
+    },
+    {
+      "path": "scripts/quote-cctp-usdc-fees.mjs",
+      "sha256": "18db4c71decc2636d4c2edc808396d887e53ad2a505067b713f42e0dbd0f943a"
     },
     {
       "path": "scripts/rehearse-merchant-fulfillment-integration.mjs",
@@ -674,6 +678,10 @@
     {
       "path": "scripts/rehearse-reference-store-fulfillment.mjs",
       "sha256": "03f1c138a2d3d7494bb78185388f1212ec0aa665a4b41525a7053813dae4f26d"
+    },
+    {
+      "path": "scripts/render-cctp-fee-demo.py",
+      "sha256": "9fd42b9cde6239287f4e5be5d78f5e04faa9a82b61d01f770a53d7aab5caf9b1"
     },
     {
       "path": "scripts/review-ajop-factory-deployment.mjs",
@@ -725,7 +733,7 @@
     },
     {
       "path": "scripts/stage-production-release.mjs",
-      "sha256": "69cbe549294d7988d30f24ace8371715abbe5b6f0c0205e0dc7e69e3b7994174"
+      "sha256": "3d697842bad6d2e9ee51908421a8deffaab1730dabed2559c457644e9726c8bc"
     },
     {
       "path": "scripts/verify-api-container-context.mjs",
@@ -816,6 +824,18 @@
       "sha256": "23b19291b01092d365335446f123b36b24582f8e895802c3b59afcf74264df29"
     },
     {
+      "path": "sdk/cctp-fee-quote.d.ts",
+      "sha256": "59a4b1d46e56c283314952dbaac86d2d7bc1fd886434d26bc0fff2f84e2ea589"
+    },
+    {
+      "path": "sdk/cctp-fee-quote.js",
+      "sha256": "3a830b6fb98df0affd62dc2169012227fa21fa68822a1b6b9e86a8f6f32d1ac6"
+    },
+    {
+      "path": "sdk/cctp-fee-quote.test.js",
+      "sha256": "7ea9ca215565905d1812dfb15495c38dbbc0977ced14321b1486c89013f4b873"
+    },
+    {
       "path": "sdk/evm-payment-networks.d.ts",
       "sha256": "8335bbd5b98c263232dc011ae7ea67643bcee7074abaaee56fbad5bba852130d"
     },
@@ -897,7 +917,7 @@
     },
     {
       "path": "sdk/package.json",
-      "sha256": "3632d66974cacfa67c7d3ebe296713b08e424939b968a17fd804a2eb4c5484a2"
+      "sha256": "0d471d4ae761858670b5f218ec6fa6d0891256eadb2184be6660a048a6da02b1"
     },
     {
       "path": "sdk/payment-authorization.d.ts",

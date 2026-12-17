@@ -58,6 +58,7 @@ jobs:
         run: |
           npm run compile:payment-router
           node --test scripts/prepare-base-router-handoff.test.mjs scripts/review-base-router-release.test.mjs scripts/verify-base-router-draft.test.mjs scripts/verify-base-router-deployment.test.mjs scripts/hash-base-usdc-invoice-router-runtime.test.mjs scripts/production-source-manifest.test.mjs
+          node --test sdk/cctp-fee-quote.test.js
           node scripts/production-source-manifest.mjs --check
           node scripts/stage-base-router-contract.mjs --stage
           node scripts/stage-production-release.mjs --stage

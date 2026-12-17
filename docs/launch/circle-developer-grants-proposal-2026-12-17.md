@@ -12,6 +12,24 @@ La integración Arc existente es un inspector y revisor de órdenes de solo lect
 
 Demo [Arc Lab](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/arc-usdc-lab.html) · [API candidata](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/) · [Código y revisión](https://github.com/Rocket-Harbor-420/Ajolopeso/pull/11).
 
+### Integración demostrable de Circle
+
+El SDK consulta directamente la API pública CCTP V2 de Circle Iris y calcula
+en unidades enteras la comisión de protocolo para una cantidad de USDC.
+La demostración consulta Base → Arc en mainnet sin conectar una cartera.
+El vídeo presenta la salida de una consulta real fechada, renderizada como
+diapositivas. No es una grabación de una transferencia ni acredita liquidación.
+
+- Código y uso reproducible `sdk/cctp-fee-quote.js` y
+  `node scripts/quote-cctp-usdc-fees.mjs base arc 10`.
+- Evidencia de la consulta `circle-cctp-demo-evidence-2026-12-17.json`.
+- Vídeo `circle-cctp-demo-2026-12-17.mp4`.
+- Referencias [dominios CCTP](https://developers.circle.com/cctp/concepts/supported-chains-and-domains)
+  y [comisiones](https://developers.circle.com/cctp/concepts/fees).
+
+Las comisiones de gas, el relayer y otras comisiones quedan fuera del cálculo.
+El módulo no quema ni acuña USDC y no sustituye la validación de atestaciones.
+
 ## Propuesta de trabajo
 
 Solicitar USD 15,000 equivalentes en USDC para un piloto de ocho semanas en el que Arc sea la ruta de liquidación de una orden comercial separada. Los importes son estimaciones para negociar. No hay desembolsos comprometidos ni contratación realizada.
@@ -32,3 +50,8 @@ El modelo previsto combina servicios de integración, soporte y herramientas par
 ## Condiciones para presentar
 
 Confirmar en el formulario oficial los requisitos de entidad, equipo, KYC, uso de materiales y términos de desembolso. Incorporar únicamente datos proporcionados o respaldados por el operador. Registrar por separado solicitud, adjudicación, restricciones y pagos liquidados. No contar fondos hasta su recepción verificable.
+
+El 17 de diciembre el portal de Questbook mostraba abierta la cohorte 2,
+mientras que la página informativa localizada de Circle mostraba cierre.
+El acceso de solicitante y los términos de esa cohorte siguen pendientes de
+verificación. No se ha enviado una candidatura desde esta revisión.
