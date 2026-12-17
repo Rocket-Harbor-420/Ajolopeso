@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "4e555fed4e36f4c24a339c8eb04a7bbddbddae9817cfbfebd5616c3de18a35b9",
+  "treeSha256": "b9ede7efac792e2788648ebc87757fa426d8ce2dfe49ae7d4b4c41678e4b870f",
   "files": [
     {
       "path": ".dockerignore",
@@ -826,6 +826,14 @@
     {
       "path": "scripts/render-cctp-fee-demo.py",
       "sha256": "9fd42b9cde6239287f4e5be5d78f5e04faa9a82b61d01f770a53d7aab5caf9b1"
+    },
+    {
+      "path": "scripts/report-marketing-funnel.mjs",
+      "sha256": "54ae881e7e22ce81075fcbe6ed1324a2b59e2a1ac418fd3b46c0df2a2a748408"
+    },
+    {
+      "path": "scripts/report-marketing-funnel.test.mjs",
+      "sha256": "80d26566ee248d6f1d2977fb1f168d59398a9af520764001789fb744a807dcc0"
     },
     {
       "path": "scripts/review-ajop-factory-deployment.mjs",
