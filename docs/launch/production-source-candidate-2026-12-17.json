@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "2ebaf1a4ddd865b208237a9167c2e4e2af3d058e68117402da153e3878d4b140",
+  "treeSha256": "bcf8d89bd3ae96da16982e352df0441e7b2fc5d6033ef1e5916e2575eb1be3df",
   "files": [
     {
       "path": ".dockerignore",
@@ -585,19 +585,19 @@
     },
     {
       "path": "scripts/estimate-ajop-factory-deploy.mjs",
-      "sha256": "55266446ac3ee00dec364a0ed250e2d56ce4ab28fd41573c7f4e2644cead2371"
+      "sha256": "eb64cd3dbda39b8261a9c3578ad31baa3b2c9d89091501f8622c3afdb8e4887a"
     },
     {
       "path": "scripts/estimate-ajop-factory-deploy.test.mjs",
-      "sha256": "52ffa1ca6d73eed958a2e9102719b06749ef4fa21a4fc7906115e9862df4c5a3"
+      "sha256": "29b9f2bb0dc54f6e583f7e99f49b64717df6b40bad1f98646b35351eb73822da"
     },
     {
       "path": "scripts/estimate-base-usdc-invoice-router-deploy.mjs",
-      "sha256": "840430d7c592239de521f74f0bfb3db54d7488529e3b6eb01eff6b88d06f040b"
+      "sha256": "1176935a628ffb4433e0b013fadf2fa8bb223c184c2ec94b6b624f3eba9cd2e9"
     },
     {
       "path": "scripts/estimate-base-usdc-invoice-router-deploy.test.mjs",
-      "sha256": "e55313901ed3e27be47c4b2f384fc4c7102187c3243e5cf10a7dd16138b4d158"
+      "sha256": "3a189c0c6c4ca703b3bf2336d4b1004767bcf5b300562b546171ac7799d28501"
     },
     {
       "path": "scripts/hash-base-usdc-invoice-router-runtime.mjs",
