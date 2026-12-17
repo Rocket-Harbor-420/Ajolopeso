@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "d257d17e915667fd92b5d36343fc27689122d2eaaa10cd8eec5dfd7a6c6eb26b",
+  "treeSha256": "cdb781e08d6f3803fe73e35900b23f53ec751128e339c8d804bdc5749044684e",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "8f674fe36380468a4d64eadc96e7651b32ad965c496a44d900ca6e317897c055"
+      "sha256": "c4900af029d52d0efba0716c929a980ca22adf889e3481b467ba27f429a1232e"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -628,6 +628,14 @@
       "sha256": "18695610b42a7022a32c92e14b3f774372900776180252f0c6289664a49e36bc"
     },
     {
+      "path": "scripts/preflight-base-usdc-pilot.mjs",
+      "sha256": "90ac2dd589683a5e8a6b81d21a454c97d716e6de31132161423af2bb98bb82f0"
+    },
+    {
+      "path": "scripts/preflight-base-usdc-pilot.test.mjs",
+      "sha256": "039348fc706981fe5a7ed8f1937188a06deb42cb05e3e105ca5cd46ead3e3f13"
+    },
+    {
       "path": "scripts/preflight-testnet.mjs",
       "sha256": "5775bd4b6deb48a3aeacfbe3e5d52e18812060f9d5101c43dfe7f3df9c238b7c"
     },
@@ -725,7 +733,7 @@
     },
     {
       "path": "scripts/sites-mainnet-pilot.ps1",
-      "sha256": "1ee1f0bade86ea905b40acbbc091f9967cb4c581b23f52be47acfc961f436849"
+      "sha256": "cb23c56f0affc04375bb13f8bcdf1633deb24d11201a504212c85c95fc17687d"
     },
     {
       "path": "scripts/smoke-production-release-local.mjs",
