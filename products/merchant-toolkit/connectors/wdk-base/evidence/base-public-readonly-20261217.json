@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-17T18:03:33.860Z",
+  "evidenceType": "public-readonly-advisory",
+  "provider": "Base public RPC",
+  "wdkVersion": "1.0.0-beta.29",
+  "chainId": 8453,
+  "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  "tokenDecimals": 6,
+  "payer": "0x1111111111111111111111111111111111111111",
+  "recipient": "0x2222222222222222222222222222222222222222",
+  "amountAtomic": "1000000",
+  "payerBalanceAtomic": "282055203",
+  "sufficientTokenBalance": true,
+  "executionFeeEstimateWei": "499829000000",
+  "quoteStatus": "estimated",
+  "settlementVerified": false,
+  "limitations": [
+    "single RPC",
+    "fee estimate may omit L1 data fees",
+    "no signature or transfer",
+    "not settlement evidence"
+  ]
+}

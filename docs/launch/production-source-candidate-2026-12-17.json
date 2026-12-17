@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "816c56121925702083f71861d7e37db02e7904d08adb4b91911979e5c57a6cc5",
+  "treeSha256": "4a0f6c81a6ce8876deabdafcf4b3817969a94b8dd5dd6fe84615b9055b603794",
   "files": [
     {
       "path": ".dockerignore",
@@ -461,7 +461,7 @@
     },
     {
       "path": "products/merchant-toolkit/connectors/wdk-base/README.md",
-      "sha256": "8f1e62c18537559d0749575008916a3a8316c6c3cce4d0bb82f5d307dfe4192f"
+      "sha256": "3b012378f0fc1a837fa8927184c58f65a74ed8b3f9c480842c9892410a65ccc8"
     },
     {
       "path": "products/merchant-toolkit/connectors/wdk-base/connect.mjs",
@@ -470,6 +470,10 @@
     {
       "path": "products/merchant-toolkit/connectors/wdk-base/connect.test.mjs",
       "sha256": "c20704436366486bf3951d7d43bbd4155dfa8c6edf2898ff5fe0d5dcd86ca8c9"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/wdk-base/evidence/base-public-readonly-20261217.json",
+      "sha256": "1140c084b02a0b2d2962e05699faf508758034cab53cc81a74603f801a3c1e6d"
     },
     {
       "path": "products/merchant-toolkit/connectors/wdk-base/package-lock.json",
@@ -486,6 +490,10 @@
     {
       "path": "products/merchant-toolkit/connectors/wdk-base/quote.test.mjs",
       "sha256": "c2ca5477e37ff4a3557c1dbce14341b7e97a0eea87e15574beb60bb71155938a"
+    },
+    {
+      "path": "products/merchant-toolkit/connectors/wdk-base/scripts/public-readonly-check.mjs",
+      "sha256": "4d9dc9e391eb462d05eb9f5eba24340ae5b55b1394642bc3b3f5eed778ac7e6c"
     },
     {
       "path": "products/merchant-toolkit/connectors/webhook-verifier.d.mts",

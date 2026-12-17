@@ -6,6 +6,8 @@ Version 0.1.0 is an integration candidate, with no production payment execution.
 
 From this directory, run `npm ci --ignore-scripts` and `npm test`. Node.js 20 or newer is required. The lockfile pins the dependency tree. The tests use fake providers and do not move funds.
 
+For an optional live, read-only check, run `node scripts/public-readonly-check.mjs`. It queries the public Base RPC by default using fixed public sample addresses. Set `BASE_READONLY_RPC_URL` to use a trusted HTTPS RPC instead. The output never includes the endpoint URL. Results can report an advisory fee estimate or insufficient balance. The check does not sign, send or verify a payment.
+
 ## Integration
 
 1. On an explicit connect-button click, call `connectBasePayer(window.ethereum)` from `connect.mjs`. It checks Base mainnet before and after requesting account access. Handle wallet rejection and network changes in the UI. This only identifies an account and does not prove ownership.
