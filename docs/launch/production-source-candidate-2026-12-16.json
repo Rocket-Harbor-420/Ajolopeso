@@ -1,11 +1,11 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "f16c7d847fa4b98ed27598648ac23033366efc0a9c2559b17fbb93ef87068900",
+  "treeSha256": "ba2131b1c27233ba5c5d71fa3e491de840562cd662c6b90a724dbeaf9b1a8dbd",
   "files": [
     {
       "path": ".dockerignore",
-      "sha256": "ea48187bc19446a58042782dc6d505ddd6c7cb11837b918704003ee872054c31"
+      "sha256": "7593255967b6c4d724fcba31b3930074e863211d878722696a1641c6e758f725"
     },
     {
       "path": ".github/workflows/api-container-smoke.yml",
@@ -13,7 +13,7 @@
     },
     {
       "path": "Dockerfile.api",
-      "sha256": "e9a8d0bc1d8a56d2c8c9ec4a6d197010d767c52c80ae18e42160d770fcd258e2"
+      "sha256": "530988d5d4c419898457268216bdc7da35d7ff11d54c301753d9cf7da84a82cb"
     },
     {
       "path": "cloudflare/README.merchant-api.md",
@@ -101,7 +101,7 @@
     },
     {
       "path": "deploy/README.production.md",
-      "sha256": "f9c68f7efeff30e9579e9926657efc135d2a54c4e614b11931b67e35519b53f5"
+      "sha256": "bafc05bc55cf0838fa3a0baca1534910a54be3f543ead839e9a86ac6f3840e8d"
     },
     {
       "path": "deploy/backup-postgres.sh",
@@ -245,7 +245,7 @@
     },
     {
       "path": "products/merchant-toolkit/dashboard/dashboard-config.js",
-      "sha256": "36d2cab0a754ef75e688a70c58097e30fbe782c59cd778f8cbeb8f8ebf4c6b22"
+      "sha256": "a1c346ed334319758ce0b614ffc4866744d047ad5f86d53a916e01cc6521f84a"
     },
     {
       "path": "products/merchant-toolkit/dashboard/dashboard-smoke.test.mjs",
@@ -265,7 +265,7 @@
     },
     {
       "path": "products/merchant-toolkit/dashboard/index.html",
-      "sha256": "de9a613280e964ba3a2f591cbb83d53db90526ff66f4c4b21bf0565e487557e9"
+      "sha256": "abbbae46d64df8407dbe08f9352509c7abe78251f249d9a2c67ec591e45371ab"
     },
     {
       "path": "products/merchant-toolkit/dashboard/style.css",
@@ -449,7 +449,7 @@
     },
     {
       "path": "scripts/smoke-production-release-local.mjs",
-      "sha256": "e646f7161209e6641f916066cddc2fe0ffbc9be30b1979c0599e4db5227db9f0"
+      "sha256": "71beda870e870eb3d506c40e666cb53356c6c6e0f1856b619bef11214c89dcbe"
     },
     {
       "path": "scripts/stage-production-release.mjs",
@@ -457,7 +457,7 @@
     },
     {
       "path": "scripts/verify-api-container-context.mjs",
-      "sha256": "17bf490b3b79cd1f3922bda59a807e3857695c4ed68195ec24f64c45a9c43b45"
+      "sha256": "0a1b914d84c728bec954f321fc7aa080370b8110c661130109ccf28fb9058b69"
     },
     {
       "path": "scripts/verify-hyperdrive-fresh.mjs",
@@ -629,7 +629,7 @@
     },
     {
       "path": "server/main.js",
-      "sha256": "58c406b24125ec2b27b22a851bbf5784170431587c7908052072e6a1c758141a"
+      "sha256": "7139f0453a95dc07a6660505b08e52a62b211ece2f7378ccf8ced8e9f1f534da"
     },
     {
       "path": "server/manage-merchant-access-keys.js",
@@ -658,6 +658,14 @@
     {
       "path": "server/merchant-provisioning.js",
       "sha256": "6bc02e98f27dfdf04479773959a47d0a9227b46465aea0ca0a0681d4d374803f"
+    },
+    {
+      "path": "server/merchant-web-assets.js",
+      "sha256": "2e67395cf38106bc344e17fb866eadd50ffa2238e41f1b7582d25d9dccdd63e1"
+    },
+    {
+      "path": "server/merchant-web-assets.test.js",
+      "sha256": "d4c01ea4f67a0af8b1aaaa167ff90e4acf8ddf3090ad25d5c2d9cd5d33d47894"
     },
     {
       "path": "server/metrics.js",

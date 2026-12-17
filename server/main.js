@@ -5,6 +5,7 @@ import { createPostgresStore } from "./postgres-store.js";
 import { resolvePaymentRuntimeConfig } from "./payment-runtime-config.js";
 import { createHttpMetrics, metricsResponse } from "./metrics.js";
 import { loadRuntimeSecretFiles } from "./runtime-secret-files.js";
+import { merchantWebAsset } from "./merchant-web-assets.js";
 
 await loadRuntimeSecretFiles();
 
@@ -59,6 +60,12 @@ const server = createServer(async (incoming, outgoing) => {
   let requestPath = "/unmatched";
   try {
     requestPath = new URL(incoming.url || "/", "http://localhost").pathname;
+    const asset = await merchantWebAsset(method, requestPath);
+    if (asset) {
+      outgoing.writeHead(asset.status, Object.fromEntries(asset.headers.entries()));
+      outgoing.end(Buffer.from(await asset.arrayBuffer()));
+      return;
+    }
     if (requestPath === "/metrics" && method === "GET") {
       const response = metricsResponse(httpMetrics, process.env.METRICS_BEARER_TOKEN, incoming.headers.authorization);
       outgoing.writeHead(response.status, Object.fromEntries(response.headers.entries()));

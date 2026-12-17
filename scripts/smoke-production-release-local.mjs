@@ -54,13 +54,31 @@ try {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   if (!live) throw new Error("Local API did not become live.");
+  const origin = `http://127.0.0.1:${apiPort}`;
+  for (const [entry, target] of [["/merchant", "/products/merchant-toolkit/dashboard/index.html"],
+    ["/checkout", "/products/merchant-toolkit/checkout/index.html"]]) {
+    const redirect = await fetch(origin + entry, { redirect: "manual" });
+    if (redirect.status !== 302 || redirect.headers.get("location") !== target) throw new Error("Browser entry redirect failed.");
+  }
+  const publicAssets = ["dashboard/index.html", "dashboard/style.css", "dashboard/dashboard-config.js", "dashboard/dashboard.js",
+    "checkout/index.html", "checkout/style.css", "checkout/checkout-config.js", "checkout/checkout.js", "checkout/checkout-helpers.js", "checkout/checkout-i18n.js"]
+    .map(name => `/products/merchant-toolkit/${name}`).concat(["/sdk/payment-authorization.js", "/sdk/vendor/qrcode-generator.mjs"]);
+  for (const asset of publicAssets) {
+    const response = await fetch(origin + asset);
+    if (response.status !== 200 || !response.headers.get("content-security-policy") || !(await response.arrayBuffer()).byteLength) {
+      throw new Error(`Staged browser asset unavailable: ${asset}`);
+    }
+  }
+  const privateFile = await fetch(origin + "/server/main.js");
+  if (privateFile.status !== 404) throw new Error("Private server source must not be served.");
   const readiness = await fetch(`http://127.0.0.1:${apiPort}/readyz`, { signal: AbortSignal.timeout(10000) });
   const body = await readiness.json();
   if (readiness.status !== 503 || !body.databaseHealthy || !body.paymentsPaused) {
     throw new Error("Local readiness did not fail closed with a healthy database and paused intake.");
   }
   console.log(JSON.stringify({ migration: "passed", liveness: "passed", databaseHealthy: true,
-    paused: true, unavailableRpcFailsReadiness: true, productionActivated: false }));
+    paused: true, browserAssetsServed: publicAssets.length, privateSourceExposed: false,
+    unavailableRpcFailsReadiness: true, productionActivated: false }));
 } finally {
   if (api && api.exitCode === null) {
     api.kill();
