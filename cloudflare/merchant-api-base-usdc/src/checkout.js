@@ -41,6 +41,26 @@ function routerInstructions(o){
     String(o.routerPayment?.pay?.to).toLowerCase()!==router||String(o.routerPayment?.pay?.data).toLowerCase()!==pay.data)throw Error("La orden cambio. No se envio la transferencia.");
   return {approve,pay,allowance:"0xdd62ed3e"+o.expectedPayer.slice(2).toLowerCase().padStart(64,"0")+router.slice(2).padStart(64,"0")};
 }
+async function quoteRouterFee(provider,transaction,kind){
+  const quantity=v=>{if(typeof v!=="string"||!/^0x[0-9a-f]+$/i.test(v))throw Error("No se pudo estimar el coste de esta operacion. Revisa las autorizaciones en tu cartera antes de reintentar.");return BigInt(v)};
+  try{
+    const oracle="0x420000000000000000000000000000000000000F";
+    const [gas,block,priority]=await Promise.all([
+      provider.request({method:"eth_estimateGas",params:[transaction]}),
+      provider.request({method:"eth_getBlockByNumber",params:["latest",false]}),
+      provider.request({method:"eth_maxPriorityFeePerGas"})]);
+    const gasUnits=quantity(gas),baseFee=quantity(block?.baseFeePerGas),tip=quantity(priority);
+    if(gasUnits===0n||baseFee===0n)throw Error("Invalid fee estimate");
+    const [l1,operator]=await Promise.all([
+      provider.request({method:"eth_call",params:[{to:oracle,data:"0xf1c7a58b"+BigInt(512).toString(16).padStart(64,"0")},"latest"]}),
+      provider.request({method:"eth_call",params:[{to:oracle,data:"0x275aedd2"+gasUnits.toString(16).padStart(64,"0")},"latest"]})]);
+    const total=gasUnits*(baseFee+tip)+quantity(l1)+quantity(operator);
+    $("fee").textContent=translate(kind==="approve"?"Autorizacion":"Pago")+" ≈ "+ethFeeLabel(total)+" ETH (L2 + límite superior L1 + operador)";
+  }catch{
+    $("fee").textContent=translate("No disponible; revisa el coste total en tu cartera");
+    throw Error("No se pudo estimar el coste de esta operacion. Revisa las autorizaciones en tu cartera antes de reintentar.");
+  }
+}
 async function payRouter(){
   let broadcast=false;
   try{
@@ -59,11 +79,16 @@ async function payRouter(){
     let approved=await allowance(), amount=BigInt(order.amountAtomic);
     if(approved!==0n&&approved!==amount)throw Error("Revisa la autorizacion existente de USDC antes de continuar.");
     if(approved===0n){
+      const balance=await provider.request({method:"eth_call",params:[{to:USDC,data:"0x70a08231"+payer.slice(2).padStart(64,"0")},"latest"]});
+      if(BigInt(balance)<amount)throw Error("La cartera no tiene suficiente USDC nativo en Base.");
+      await quoteRouterFee(provider,{from:payer,...calls.approve,value:"0x0"},"approve");
       await wallet();await live();show("Confirma la autorizacion exacta de USDC en tu cartera.");
       const approval=await provider.request({method:"eth_sendTransaction",params:[{from:payer,...calls.approve,value:"0x0"}]});
       let receipt=null;for(let i=0;i<60&&!receipt;i++){receipt=await provider.request({method:"eth_getTransactionReceipt",params:[approval]});if(!receipt)await new Promise(resolve=>setTimeout(resolve,2000));}
       if(!receipt||receipt.status!=="0x1"||await allowance()!==amount)throw Error("Revisa el estado de la autorizacion antes de continuar.");
     }
+    await live();
+    await quoteRouterFee(provider,{from:payer,...calls.pay,value:"0x0"},"pay");
     await live();await wallet();show("Revisa el pago de la factura en tu cartera.");
     const hash=await provider.request({method:"eth_sendTransaction",params:[{from:payer,...calls.pay,value:"0x0"}]});
     broadcast=true;showTx(hash);$("pay").disabled=true;await verify();

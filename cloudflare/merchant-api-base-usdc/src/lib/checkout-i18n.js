@@ -1,4 +1,7 @@
 export const CHECKOUT_EN = {
+  "Autorizacion": "Approval",
+  "Pago": "Payment",
+  "No se pudo estimar el coste de esta operacion. Revisa las autorizaciones en tu cartera antes de reintentar.": "The cost of this operation could not be estimated. Review your wallet allowances before retrying.",
   "Este pago requiere una autorización de USDC por el importe exacto y después el pago de la factura. Revisa ambas solicitudes en tu cartera.": "This payment requires an exact USDC approval followed by the invoice payment. Review both requests in your wallet.",
   "La factura del contrato aún no está disponible para pago. Recarga cuando el comercio confirme su registro.": "The contract invoice is not ready for payment. Reload after the merchant confirms registration.",
   "La orden cambio. No se envio la transferencia.": "The order changed. No transfer was sent.",
