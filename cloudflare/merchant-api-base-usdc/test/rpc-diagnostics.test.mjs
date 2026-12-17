@@ -40,7 +40,7 @@ test("readiness retries a rate-limited read once and validates both providers", 
   const response = await handleRequest(new Request("https://example.invalid/readyz"), env);
   const body = await response.json();
   assert.ok(body.rpcDiagnostics.every(item => item.healthy));
-  assert.deepEqual([...calls.values()], [3, 3]);
+  assert.deepEqual([...calls.values()], [2, 2]);
 });
 
 test("readiness does not retry a long rate limit or mark it healthy", async () => {
