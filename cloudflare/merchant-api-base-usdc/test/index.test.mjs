@@ -585,3 +585,13 @@ test("staff credentials enforce least privilege, rotation, revocation and mercha
   assert.equal(list.staff.length,3);assert.equal(JSON.stringify(list).includes("apiKey"),false);
   assert.equal(db.db.prepare("SELECT COUNT(*) AS n FROM ajopeso_merchant_staff_audit").get().n,5);
 });
+
+test("scoped dispatcher credential cannot access operations or merchant routes",async()=>{
+  const db=await createDb(),env=testEnv(db);
+  const dispatchKey=createHmac("sha256",OPS).update("ajolopeso-webhook-dispatch-v1").digest("base64url");
+  assert.equal((await handleRequest(request("/v1/automation/webhooks/dispatch",{method:"POST",token:OPS}),env)).status,401);
+  const ok=await handleRequest(request("/v1/automation/webhooks/dispatch",{method:"POST",token:dispatchKey}),env);
+  assert.equal(ok.status,200);assert.deepEqual(await ok.json(),{delivered:0,failed:0,claimed:0});
+  assert.equal((await handleRequest(request("/v1/operations/payment-intake",{token:dispatchKey}),env)).status,401);
+  assert.equal((await handleRequest(request("/v1/merchant/orders",{token:dispatchKey}),env)).status,401);
+});

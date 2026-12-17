@@ -806,6 +806,14 @@ export async function handleRequest(request, env = {}, ctx = {}) {
       try { return json(await registerWebhook(db, env, body.merchantId, body.url, body.secret), 201); }
       catch { fail(400, "invalid_webhook_configuration"); }
     }
+    if (method === "POST" && url.pathname === "/v1/automation/webhooks/dispatch") {
+      const root=env.OPERATIONS_BEARER_TOKEN;
+      if(typeof root!=="string" || root.length<32) fail(503,"dispatcher_unavailable");
+      const scoped=await hmac(root,"ajolopeso-webhook-dispatch-v1");
+      if(!equalSecret(bearer(request),scoped)) fail(401,"invalid_dispatch_credentials");
+      await enforceRateLimit(db,"automation:webhook-dispatch",120,3600);
+      return json(await dispatchWebhooks(db,env,fetchImpl));
+    }
     if (method === "POST" && url.pathname === "/v1/operations/webhooks/dispatch") {
       await authenticateOperations(request, env);
       await enforceRateLimit(db, "operations:webhook-dispatch", 120);

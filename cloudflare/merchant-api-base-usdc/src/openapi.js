@@ -2,10 +2,11 @@ export const OPENAPI = {
   openapi: "3.1.0",
   info: {
     title: "Ajolopeso Merchant API",
-    version: "0.10.0",
+    version: "0.11.0",
     description: "Base mainnet native USDC payment orders. Intake is controlled by the operator and remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
   },
   paths: {
+    "/v1/automation/webhooks/dispatch": { post: { summary:"Dispatch due webhooks with a scoped automation bearer", security:[{DispatchBearer:[]}], responses:{"200":{description:"Delivery counts."},"401":{description:"Invalid dispatcher credential."}} } },
     "/v1/merchant/staff": {
       get:{summary:"List staff access metadata",security:[{MerchantBearer:[]}],responses:{"200":{description:"Owner-only staff list."},"403":{description:"Owner access required."}}},
       post:{summary:"Create a scoped staff key",security:[{MerchantBearer:[]}],
@@ -211,6 +212,7 @@ export const OPENAPI = {
   },
   components: {
     securitySchemes: {
+      DispatchBearer: { type:"http", scheme:"bearer", description:"Scoped HMAC-derived webhook dispatcher credential." },
       OperationsBearer: { type: "http", scheme: "bearer", description: "Private operator credential; never placed in the browser or public clients." },
       MerchantBearer: { type: "http", scheme: "bearer", description: "Merchant API key; shown once on creation/rotation." },
       CustomerBearer: { type: "http", scheme: "bearer", description: "Short-lived order access token returned by order creation." },

@@ -109,3 +109,12 @@ Staff changes have a separate audit trail included in backups. A lost key must
 be revoked or rotated. Owner key rotation does not revoke existing staff keys.
 The dashboard holds issued keys in memory only. There is no password-based
 individual session or identity verification in this release.
+
+## Scheduled webhook dispatch
+
+POST /v1/automation/webhooks/dispatch accepts only a scoped credential derived
+as base64url HMAC-SHA256 of the UTF-8 string ajolopeso-webhook-dispatch-v1
+using the operations bearer as the HMAC key. This credential cannot administer
+merchants or change payment intake. Rotate the local derived credential after
+rotating the operations bearer. The endpoint only delivers previously
+registered, due webhooks. A scheduler must call it while the host is online.
