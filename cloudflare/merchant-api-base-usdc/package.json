@@ -8,5 +8,8 @@
   },
   "devDependencies": {
     "viem": "2.58.8"
+  },
+  "overrides": {
+    "ws": "8.23.0"
   }
 }
