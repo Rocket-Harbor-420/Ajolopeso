@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "06079761df90392891bdb660ae008289899fe0486a7e784bc0b1a292c6331ad4",
+  "treeSha256": "4994de180b9e18e7f29fc83ac0275ed97d59bd95ed66bebfee72dae503044091",
   "files": [
     {
       "path": ".dockerignore",
@@ -269,7 +269,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "4dc9c43a04bf2954ec46356e6187b80a97b5e7121fbb485caaca61bdd5b19edb"
+      "sha256": "f734283653c210eae40a37712ddf25427a05701442991b8368217d2a1171db56"
     },
     {
       "path": "products/merchant-toolkit/README.md",
@@ -533,7 +533,7 @@
     },
     {
       "path": "scripts/compile-ajop-launch.mjs",
-      "sha256": "235b3e57e7f3b50d1b87076bb63d536ac26d241836f61b4e6cf8b737910d4195"
+      "sha256": "58c98a7bd07be3f85aedc3a12f597bd20d89b7ed862cc559b305714850950969"
     },
     {
       "path": "scripts/compile-base-usdc-invoice-router.mjs",
@@ -662,6 +662,14 @@
     {
       "path": "scripts/rehearse-reference-store-fulfillment.mjs",
       "sha256": "03f1c138a2d3d7494bb78185388f1212ec0aa665a4b41525a7053813dae4f26d"
+    },
+    {
+      "path": "scripts/review-ajop-factory-deployment.mjs",
+      "sha256": "0e88d564b525e77c0ea7714969c3e32e1724a7eda70329866e28310ec474853e"
+    },
+    {
+      "path": "scripts/review-ajop-factory-deployment.test.mjs",
+      "sha256": "d6a3a7154c0bd417a7e6b6337e639df838620e0710f34d7cf1ade8d161307332"
     },
     {
       "path": "scripts/review-base-router-release.mjs",

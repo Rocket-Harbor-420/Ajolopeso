@@ -79,6 +79,14 @@ the operator fee. It expires after five minutes. It covers the factory
 deployment only. The launch call creates the token, vesting, sale and vault
 and requires its own estimate after the factory and approved inputs exist.
 
+For a stronger read-only review, set `BASE_MAINNET_RPC_URL` and
+`BASE_MAINNET_RPC_FALLBACK_URL` to independent HTTPS origins and run
+`node scripts/review-ajop-factory-deployment.mjs --operator ADDRESS --deployer ADDRESS`.
+The review recompiles the source, checks the exact runtime including the operator
+immutable against both RPCs, and checks the pending nonce, predicted address,
+balance and gas. It never signs or broadcasts. The predicted address is not a
+deployment. The role addresses and fee ceiling still require operator approval.
+
 ## Deployment sequence
 
 1. Verify Base chain ID 8453, the operator address, all allocations and the
