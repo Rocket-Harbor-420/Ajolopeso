@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { verifyAjopPayment } from "../sdk/merchant-verifier.js";
+import { buildRouterInvoiceCalls, inspectRouterInvoice, verifyBaseRouterPayment } from "./base-invoice-router.js";
 import { verifyMerchantRefund } from "./refund-verifier.js";
 import { verifyOfflinePaymentIntent } from "../sdk/offline-intent-verifier.js";
 import { EVM_TESTNETS } from "../sdk/evm-testnets.js";
@@ -158,6 +159,7 @@ function publicOrder(order, network) {
     orderNonce: order.orderNonce,
     orderHash: order.orderHash,
     expectedPayer: order.expectedPayer,
+    ...(order.paymentMethod === "base-invoice-router" ? { paymentMethod: order.paymentMethod, routerAddress: order.routerAddress } : {}),
     expiresAt: order.expiresAt,
     createdAt: order.createdAt || null,
     transactionHash: order.transactionHash,
@@ -212,8 +214,13 @@ export function createMerchantApi({
   paymentsPaused = paymentMode === "production",
   operationsBearerToken = null,
   merchantRateLimits = {},
+  routerConfig = null,
 }) {
   if (!store) throw new TypeError("A durable merchant store is required.");
+  if (routerConfig && (paymentMode !== "production" || !/^0x[0-9a-f]{40}$/i.test(routerConfig.address || "") ||
+      /^0x0{40}$/i.test(routerConfig.address) || !/^[0-9a-f]{64}$/.test(routerConfig.runtimeSha256 || ""))) {
+    throw new TypeError("A production router address and pinned runtime SHA-256 are required.");
+  }
   const configuredRpcUrls = {};
   const rateLimitDefaults = {
     merchant_general: { limit: 60, windowSeconds: 60 },
@@ -731,6 +738,12 @@ export function createMerchantApi({
         const amount = BigInt(body.amountAtomic);
         if (amount <= 0n || amount > UINT256_MAX) throw apiError(400, "amount_atomic_out_of_range");
         const expectedPayer = body.expectedPayer == null ? null : normalizeAddress(body.expectedPayer, "expected_payer");
+        const paymentMethod = body.paymentMethod || "direct";
+        if (!["direct", "base-invoice-router"].includes(paymentMethod)) throw apiError(400, "invalid_payment_method");
+        if (paymentMethod === "base-invoice-router" && (!routerConfig || Number(merchant.chainId) !== 8453 ||
+            !expectedPayer || /^0x0{40}$/i.test(expectedPayer) || BigInt(body.amountAtomic) > 1000000000000n)) {
+          throw apiError(400, "router_configuration_or_payer_invalid");
+        }
         const ttlSeconds = body.ttlSeconds === undefined ? 900 : body.ttlSeconds;
         if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds < 60 || ttlSeconds > 86400) {
           throw apiError(400, "ttl_seconds_must_be_between_60_and_86400");
@@ -760,6 +773,7 @@ export function createMerchantApi({
           orderNonce,
           expectedPayer,
           expiresAt,
+          ...(paymentMethod === "base-invoice-router" ? { paymentMethod, routerAddress: routerConfig.address.toLowerCase() } : {}),
         });
         const orderHash = `0x${sha256(canonical)}`;
         const publicToken = createHmac("sha256", customerTokenSecret)
@@ -775,8 +789,16 @@ export function createMerchantApi({
           tokenSymbol: tokenDisplay.symbol,
           tokenDecimals: tokenDisplay.decimals,
           recipient,
+          ...(paymentMethod === "base-invoice-router" ? { paymentMethod, routerAddress: routerConfig.address.toLowerCase(), routerRuntimeSha256: routerConfig.runtimeSha256 } : {}),
         }));
 
+        if (paymentMethod === "base-invoice-router") {
+          try {
+            await inspectRouterInvoice({ order: { chainId: 8453, tokenAddress, recipient, expectedPayer,
+              amountAtomic: amount.toString(), orderHash, expiresAt }, router: routerConfig.address,
+              runtimeSha256: routerConfig.runtimeSha256, rpcUrls: rpcUrlFor(8453), fetchImpl });
+          } catch { throw apiError(503, "router_configuration_unverified"); }
+        }
         let created;
         try {
           created = await store.createOrGetOrder({
@@ -795,6 +817,9 @@ export function createMerchantApi({
             idempotencyKey,
             requestDigest,
             expiresAt,
+            paymentMethod,
+            routerAddress: paymentMethod === "base-invoice-router" ? routerConfig.address : null,
+            routerRuntimeSha256: paymentMethod === "base-invoice-router" ? routerConfig.runtimeSha256 : null,
           });
         } catch (error) {
           if (error?.code === "payments_paused") throw apiError(503, "payments_paused");
@@ -808,6 +833,7 @@ export function createMerchantApi({
         return jsonResponse({
           ...publicOrder(order, network),
           customerToken: publicToken,
+          ...(order.paymentMethod === "base-invoice-router" ? { routerInstructions: buildRouterInvoiceCalls(order, order.routerAddress) } : {}),
           replayed,
         }, replayed ? 200 : 201);
       }
@@ -960,7 +986,22 @@ export function createMerchantApi({
           order = await store.getPublicOrder(rawOrderId, sha256(customerToken));
         }
 
-        if (!action && method === "GET") return jsonResponse({ ...publicOrder(order, networkFor(order.chainId)), paymentsPaused: await paymentIntakePaused() }, 200, corsHeaders);
+        if (!action && method === "GET") {
+          const paused = await paymentIntakePaused();
+          let routerDetails = {};
+          if (order.paymentMethod === "base-invoice-router") {
+            let state = "paused";
+            if (!paused && order.status === "pending") {
+              try {
+                state = (await inspectRouterInvoice({ order, router: order.routerAddress, runtimeSha256: order.routerRuntimeSha256,
+                  rpcUrls: rpcUrlFor(8453), fetchImpl })).state;
+              } catch { throw apiError(503, "router_configuration_unverified"); }
+            }
+            const calls = state === "ready" ? buildRouterInvoiceCalls(order, order.routerAddress) : null;
+            routerDetails = { routerState: state, ...(calls ? { routerPayment: { approveExact: calls.approveExact, pay: calls.pay } } : {}) };
+          }
+          return jsonResponse({ ...publicOrder(order, networkFor(order.chainId)), paymentsPaused: paused, ...routerDetails }, 200, corsHeaders);
+        }
         const recoveringExpiredPayment = order.status === "expired" && action === "transactions" && method === "POST"
           && networkFor(order.chainId).environment === "production";
         if (order.status !== "pending" && !recoveringExpiredPayment) throw apiError(409, `order_${order.status}`);
@@ -977,7 +1018,12 @@ export function createMerchantApi({
 
           let result;
           try {
-            result = await verifyAjopPayment({
+            if (order.paymentMethod === "base-invoice-router") {
+              result = await verifyBaseRouterPayment({ order, router: order.routerAddress,
+                runtimeSha256: order.routerRuntimeSha256, transactionHash: txHash,
+                payerAuthorization: body.payerAuthorization, rpcUrls: rpcUrlFor(order.chainId), fetchImpl,
+                claimTxHash: (claim) => store.claimTransactionAndConfirm(claim) });
+            } else result = await verifyAjopPayment({
               rpcUrl: rpcUrlFor(order.chainId),
               orderId: order.id,
               transactionHash: txHash,

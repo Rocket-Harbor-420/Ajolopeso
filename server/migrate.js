@@ -35,6 +35,8 @@ try {
   await pool.query(merchantGlobalPaymentPauseMigration);
   const merchantApiRateLimitsMigration = await readFile(new URL("../schema/merchant-api-rate-limits-migration.sql", import.meta.url), "utf8");
   await pool.query(merchantApiRateLimitsMigration);
+  const routerMigration = await readFile(new URL("../schema/merchant-base-router-migration.sql", import.meta.url), "utf8");
+  await pool.query(routerMigration);
   process.stdout.write("Ajolopeso merchant schema and gated Base production/token metadata/webhook/session/refund/global-pause/rate-limit migrations applied.\n");
 } finally {
   await pool.end();

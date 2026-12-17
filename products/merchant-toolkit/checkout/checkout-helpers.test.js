@@ -143,3 +143,15 @@ test("payment requires a fresh unchanged unpaused unexpired order", () => {
   }
   assert.throws(() => assertPayableOrder(order, order, Date.parse(order.expiresAt)), /order_not_payable/);
 });
+
+test("router checkout validates exact approval and invoice calldata", async () => {
+  const { routerCheckoutCalls, BASE_USDC_ADDRESS } = await import("./checkout-helpers.js");
+  const router="0x"+"33".repeat(20), payer="0x"+"11".repeat(20), id="0x"+"44".repeat(32);
+  const approve={to:BASE_USDC_ADDRESS,data:"0x095ea7b3"+router.slice(2).padStart(64,"0")+(10000n).toString(16).padStart(64,"0")};
+  const pay={to:router,data:"0x222ab347"+id.slice(2)};
+  const order={paymentMethod:"base-invoice-router",routerState:"ready",chainId:8453,tokenAddress:BASE_USDC_ADDRESS,
+    routerAddress:router,expectedPayer:payer,orderHash:id,amountAtomic:"10000",routerPayment:{approveExact:approve,pay}};
+  assert.equal(routerCheckoutCalls(order).pay.data,pay.data);
+  assert.throws(()=>routerCheckoutCalls({...order,routerState:"paused"}));
+  assert.throws(()=>routerCheckoutCalls({...order,routerPayment:{approveExact:{...approve,data:"0x00"},pay}}));
+});

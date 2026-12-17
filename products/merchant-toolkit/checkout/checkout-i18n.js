@@ -1,5 +1,9 @@
 const messages = {
   es: {
+    "router.reset": "La autorización existente tiene otro importe. Revisa y revócala en tu cartera antes de continuar.",
+    "router.approve": "Revisa la autorización exacta de USDC para el router. Después se solicitará el pago por separado.",
+    "router.approval.pending": "La autorización no se confirmó. Revisa su estado en tu cartera antes de continuar.",
+    "router.pay": "Confirma el pago de la factura al comercio en tu cartera.",
     "authorization.notice": "En producción, después de transferir se solicita una firma de mensaje para asociar el pago a esta orden. No autoriza movimientos de fondos.",
     "wallet.eoa.required": "Este flujo requiere una cuenta EVM de firma personal compatible. No envíes fondos desde una cuenta de contrato.",
     "authorization.request": "Firma el mensaje de conciliación de esta orden. No autoriza otra transferencia. Si cancelas, conserva el hash y vuelve a verificarlo.",
@@ -24,6 +28,10 @@ const messages = {
     "order.invalid": "El enlace de pago no incluye una orden válida. Pide al comercio un enlace nuevo.", "api.https": "El comercio aún no configuró un endpoint HTTPS para el checkout.", "load.failed": "No se pudo cargar la orden.", "wallet.failed": "No se pudo iniciar el pago.", "verify.failed": "No se pudo verificar el pago.", "language": "English"
   },
   en: {
+    "router.reset": "The existing allowance differs. Review and revoke it in your wallet before continuing.",
+    "router.approve": "Review the exact USDC allowance for the router. Payment will be requested separately.",
+    "router.approval.pending": "Approval was not confirmed. Check its status in your wallet before continuing.",
+    "router.pay": "Confirm the invoice payment to the merchant in your wallet.",
     "authorization.notice": "In production, after transferring you sign a message to associate the payment with this order. It does not authorize fund movements.",
     "wallet.eoa.required": "This flow requires a compatible EVM signing account. Do not send from a contract account.",
     "authorization.request": "Sign the order reconciliation message. It does not authorize another transfer. If you cancel, keep the hash and verify it again.",

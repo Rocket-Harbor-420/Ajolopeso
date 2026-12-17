@@ -66,3 +66,29 @@ test("rejects unbound orders and signatures",async()=>{
   const a=await args();a.payerAuthorization="0x00";
   await assert.rejects(verifyBaseRouterPayment(a),/invalid_payer_authorization/);
 });
+
+test("checks finalized invoice registration and pause before exposing payment",async()=>{
+  const { encodeFunctionResult }=await import("viem");
+  const blockHash="0x"+"77".repeat(32);
+  const rpcUrls=["https://first.example","https://second.example"];
+  const { inspectRouterInvoice }=await import("./base-invoice-router.js");
+  const transportFor=(state)=>async(_url,options)=>{
+    const {method,params}=JSON.parse(options.body);
+    let result;
+    if(method==="eth_chainId")result="0x2105";
+    else if(method==="eth_getBlockByNumber")result={number:"0x10",hash:blockHash};
+    else if(method==="eth_getCode")result=code;
+    else if(method==="eth_call"){
+      const selector=params[0].data.slice(0,10);
+      const [functionName,value]=selector==="0x61d027b3"?["treasury",recipient]:
+        selector==="0x5c975abb"?["paused",state==="paused"]:
+        ["invoices",[payer.address,10000n,1700000900n,state==="missing"?0:1]];
+      result=encodeFunctionResult({abi:ROUTER_ABI,functionName,result:value});
+    } else throw Error("unexpected method");
+    return Response.json({jsonrpc:"2.0",id:1,result});
+  };
+  for(const [state,expected] of [["ready","ready"],["paused","paused"],["missing","awaiting_registration"]]){
+    const result=await inspectRouterInvoice({order,router,runtimeSha256,rpcUrls,fetchImpl:transportFor(state)});
+    assert.equal(result.state,expected);
+  }
+});

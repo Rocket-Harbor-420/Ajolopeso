@@ -21,7 +21,7 @@ test("Base production flow over HTTP persists one finalized payment and exports 
     for (const file of ["merchant-postgres.sql", "merchant-multitestnet-migration.sql", "merchant-base-production-migration.sql",
       "merchant-token-metadata-migration.sql", "merchant-webhook-management-migration.sql", "merchant-session-management-migration.sql",
       "merchant-refunds-migration.sql", "merchant-api-key-rotation-migration.sql", "merchant-access-keys-migration.sql",
-      "merchant-global-payment-pause-migration.sql", "merchant-api-rate-limits-migration.sql"]) {
+      "merchant-global-payment-pause-migration.sql", "merchant-api-rate-limits-migration.sql", "merchant-base-router-migration.sql"]) {
       await db.exec(await readFile(new URL(`../schema/${file}`, import.meta.url), "utf8"));
     }
     const pool = { query: (...args) => db.query(...args), connect: async () => ({ query: (...args) => db.query(...args), release() {} }) };

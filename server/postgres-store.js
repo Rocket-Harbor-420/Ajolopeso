@@ -37,6 +37,9 @@ function mapOrder(row) {
     transactionHash: row.transaction_hash,
     submittedTransactionHash: row.submitted_transaction_hash,
     confirmedBlock: row.confirmed_block == null ? null : String(row.confirmed_block),
+    paymentMethod: row.payment_method || "direct",
+    routerAddress: row.router_address || null,
+    routerRuntimeSha256: row.router_runtime_sha256 || null,
     requestDigest: row.request_digest,
     customerTokenHash: row.customer_token_sha256,
     createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
@@ -351,9 +354,9 @@ export function createPostgresStore(pool) {
           `INSERT INTO ajolopeso.orders
             (id, merchant_id, status, chain_id, token_address, recipient, amount_atomic,
             token_symbol, token_decimals, order_nonce, order_hash, expected_payer, customer_token_sha256,
-            idempotency_key, request_digest, expires_at)
+            idempotency_key, request_digest, expires_at, payment_method, router_address, router_runtime_sha256)
          VALUES ($1, $2, 'pending', $3, lower($4), lower($5), $6, $7, $8, $9, lower($10),
-                 lower($11), $12, $13, lower($14), $15::timestamptz)
+                 lower($11), $12, $13, lower($14), $15::timestamptz, $16, lower($17), lower($18))
          ON CONFLICT (merchant_id, idempotency_key) DO NOTHING
          RETURNING *`,
           [
@@ -372,6 +375,9 @@ export function createPostgresStore(pool) {
             order.idempotencyKey,
             order.requestDigest,
             order.expiresAt,
+            order.paymentMethod || "direct",
+            order.routerAddress || null,
+            order.routerRuntimeSha256 || null,
           ],
         );
         if (inserted.rows[0]) {

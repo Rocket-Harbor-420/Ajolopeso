@@ -1,4 +1,4 @@
-import { BASE_USDC_ADDRESS, assertPayableOrder, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
+import { routerCheckoutCalls, BASE_USDC_ADDRESS, assertPayableOrder, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
 import { applyCheckoutLanguage, checkoutMessage, chooseCheckoutLanguage } from "./checkout-i18n.js";
 import qrcode from "../../../sdk/vendor/qrcode-generator.mjs";
 import { requestPaymentAuthorization } from "../../../sdk/payment-authorization.js";
@@ -93,7 +93,7 @@ async function loadOrder() {
   document.querySelector("#copy-recipient").disabled = Boolean(next.paymentsPaused);
   checkButton.disabled = false;
   const terminal = ["confirmed", "expired", "cancelled"].includes(next.status);
-  payButton.disabled = Boolean(next.paymentsPaused || next.submittedTransactionHash) || terminal || next.status !== "pending" || Boolean(txInput.value);
+  payButton.disabled = Boolean(next.paymentsPaused || next.submittedTransactionHash || (next.paymentMethod === "base-invoice-router" && next.routerState !== "ready")) || terminal || next.status !== "pending" || Boolean(txInput.value);
   if (next.status === "confirmed") {
     setStatus(t("status.confirmed"), "success");
     if (production) {
@@ -124,6 +124,30 @@ async function pay() {
     if (code !== "0x") throw new Error(t("wallet.eoa.required"));
   }
   if (order.expectedPayer && payer.toLowerCase() !== order.expectedPayer.toLowerCase()) throw new Error(t("wallet.wrong.payer"));
+  if (order.paymentMethod === "base-invoice-router") {
+    const calls=routerCheckoutCalls(order);
+    const allowance=async()=>BigInt(await window.ethereum.request({method:"eth_call",params:[{to:BASE_USDC_ADDRESS,data:calls.allowance},"latest"]}));
+    let approved=await allowance();
+    if (approved!==0n && approved!==BigInt(order.amountAtomic)) throw new Error(t("router.reset"));
+    if (approved===0n) {
+      setStatus(t("router.approve"));
+      const approval=await window.ethereum.request({method:"eth_sendTransaction",params:[{from:payer,...calls.approve,value:"0x0"}]});
+      let receipt=null;
+      for(let i=0;i<60&&!receipt;i++){
+        receipt=await window.ethereum.request({method:"eth_getTransactionReceipt",params:[approval]});
+        if(!receipt) await new Promise(resolve=>setTimeout(resolve,2000));
+      }
+      if(!receipt||receipt.status!=="0x1") throw new Error(t("router.approval.pending"));
+      approved=await allowance();
+      if(approved!==BigInt(order.amountAtomic)) throw new Error(t("router.reset"));
+    }
+    const fresh=await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
+    assertPayableOrder(order,fresh);
+    const freshCalls=routerCheckoutCalls(fresh);
+    setStatus(t("router.pay"));
+    const hash=await window.ethereum.request({method:"eth_sendTransaction",params:[{from:payer,...freshCalls.pay,value:"0x0"}]});
+    txInput.value=hash; rememberHash(hash); await submitTransaction(hash); return;
+  }
   const data = encodeErc20Transfer(order.recipient, order.amountAtomic);
   const transaction = { from: payer, to: order.tokenAddress, value: "0x0", data };
   setStatus(t("fee.calculating"));
@@ -195,7 +219,7 @@ async function submitTransaction(hash) {
 payButton.addEventListener("click", async () => {
   payButton.disabled = true;
   try { await pay(); } catch (error) { setStatus(error.message || t("wallet.failed"), "error"); }
-  finally { if (order?.status === "pending" && !order.paymentsPaused && !txInput.value) payButton.disabled = false; }
+  finally { if (order?.status === "pending" && !order.paymentsPaused && !txInput.value && (order.paymentMethod !== "base-invoice-router" || order.routerState === "ready")) payButton.disabled = false; }
 });
 
 checkButton.addEventListener("click", async () => {

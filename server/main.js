@@ -36,6 +36,10 @@ const api = createMerchantApi({
   networkRegistry,
   paymentMode,
   paymentsPaused,
+  routerConfig: (process.env.BASE_USDC_ROUTER_ADDRESS || process.env.BASE_USDC_ROUTER_RUNTIME_SHA256) ? {
+    address: process.env.BASE_USDC_ROUTER_ADDRESS,
+    runtimeSha256: process.env.BASE_USDC_ROUTER_RUNTIME_SHA256,
+  } : null,
   operationsBearerToken: process.env.OPERATIONS_BEARER_TOKEN || null,
   customerTokenSecret: process.env.CUSTOMER_TOKEN_HMAC_SECRET,
   minConfirmations,

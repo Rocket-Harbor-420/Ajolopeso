@@ -110,3 +110,36 @@ export async function verifyBaseRouterPayment({order,router,runtimeSha256,transa
   return {state:"confirmed",orderId:order.id,transactionHash:lower(transactionHash),blockNumber:checks[0].block,
     payer:i.payer,recipient:order.recipient,amountAtomic:i.amount.toString(),finalityStatus:"finalized"};
 }
+
+/** Check the registered invoice and pause state at a common finalized block.
+ * Readiness is advisory. The contract enforces the same conditions on payment.
+ */
+export async function inspectRouterInvoice({order,router,runtimeSha256,rpcUrls,fetchImpl=fetch}) {
+  configAddress(router); const i=invoice(order);
+  if(!/^[0-9a-f]{64}$/i.test(runtimeSha256||"")||!Array.isArray(rpcUrls)||rpcUrls.length!==2||
+    rpcUrls.some(u=>new URL(u).protocol!=="https:")||new Set(rpcUrls.map(u=>new URL(u).origin)).size!==2)
+    throw Error("invalid_router_configuration");
+  const heads=await Promise.all(rpcUrls.map(async url=>{
+    const [chain,head]=await Promise.all([rpc(url,"eth_chainId",[],fetchImpl),rpc(url,"eth_getBlockByNumber",["finalized",false],fetchImpl)]);
+    if(quantity(chain)!==8453n)throw Error("router_wrong_chain");
+    return quantity(head?.number);
+  }));
+  const height=heads[0]<heads[1]?heads[0]:heads[1],block=`0x${height.toString(16)}`;
+  const checks=await Promise.all(rpcUrls.map(async url=>{
+    const call=(functionName,args=[])=>rpc(url,"eth_call",[{to:router,data:encodeFunctionData({abi:ROUTER_ABI,functionName,args})},block],fetchImpl);
+    const [canonical,code,treasury,paused,record]=await Promise.all([
+      rpc(url,"eth_getBlockByNumber",[block,false],fetchImpl),rpc(url,"eth_getCode",[router,block],fetchImpl),
+      call("treasury"),call("paused"),call("invoices",[i.id])]);
+    if(typeof code!=="string"||!/^0x(?:[0-9a-f]{2})+$/i.test(code)||
+      createHash("sha256").update(Buffer.from(code.slice(2),"hex")).digest("hex")!==runtimeSha256.toLowerCase()||
+      lower(decodeFunctionResult({abi:ROUTER_ABI,functionName:"treasury",data:treasury}))!==lower(order.recipient)||
+      !hash(canonical?.hash)||quantity(canonical.number)!==height)throw Error("router_code_or_treasury_mismatch");
+    const [payer,amount,expires,status]=decodeFunctionResult({abi:ROUTER_ABI,functionName:"invoices",data:record});
+    const isPaused=decodeFunctionResult({abi:ROUTER_ABI,functionName:"paused",data:paused});
+    const matches=lower(payer)===lower(i.payer)&&amount===i.amount&&expires===i.expires;
+    return {blockHash:lower(canonical.hash),state:status===0?"awaiting_registration":
+      !matches?"invoice_mismatch":status===2?"paid":status===3?"cancelled":status!==1?"invoice_mismatch":isPaused?"paused":"ready"};
+  }));
+  if(checks[0].blockHash!==checks[1].blockHash||checks[0].state!==checks[1].state)throw Error("router_providers_disagree");
+  return {state:checks[0].state,finalizedBlock:height.toString()};
+}

@@ -5,7 +5,7 @@ Responsable José Roberto de la Vega Arvizu
 
 ## Estado
 
-El router existe como código Solidity y el adaptador de servidor genera llamadas sin firma y verifica pagos contra dos RPC. El servicio público v10 sigue usando transferencias directas. La ruta del router todavía no está conectada a la API, la base de datos y el checkout publicados. No se ha desplegado el router ni se han enviado transacciones.
+El router existe como código Solidity y el adaptador de servidor genera llamadas sin firma y verifica pagos contra dos RPC. El servicio público v10 sigue usando transferencias directas. La rama Node incorpora una ruta optativa con migración PostgreSQL, instrucciones del administrador y checkout. El servicio público v10 conserva transferencias directas. La ruta Node todavía no está desplegada ni validada con un pago real. No se ha desplegado el router ni se han enviado transacciones.
 
 ## Simulación de solo lectura
 
@@ -31,10 +31,12 @@ Las llamadas no se firman ni envían desde el módulo. El administrador debe reg
 
 ## Activación pendiente
 
-1. Persistir el método de pago y la dirección y hash del router por orden, con idempotencia y migración. Impedir que una orden del router se liquide por la ruta directa.
-2. Incorporar la creación de factura por el administrador, verificar el estado on-chain y mostrar instrucciones solo cuando la factura coincida y el contrato esté activo.
-3. Integrar el adaptador en la ruta de conciliación con la misma reclamación atómica de transacciones. Incorporar revisión de red, destino, importe, autorización y estado en el checkout.
+1. Aplicar merchant-base-router-migration.sql antes de desplegar la API Node. El método, dirección y hash quedan fijados por orden.
+2. La API entrega createInvoice sin firma al comercio. El administrador registra la factura. El checkout solo habilita pago tras verificar estado y código en dos RPC.
+3. La ruta de conciliación selecciona el verificador por método persistido. El checkout solicita autorización exacta y pago en pasos separados. Falta una prueba de aceptación real.
 4. Desplegar mediante firma del operador cuando se aprueben roles y coste vigentes. Verificar con scripts/verify-base-router-deployment.mjs y el hash de transacción finalizado. El contrato inicia pausado.
 5. Comprobar la recuperación de roles y realizar una operación mainnet autorizada. Conciliarla antes de habilitar el acceso comercial. Los pagos internos quedan separados de ingresos externos.
 
 La ruta de pagos directos conserva sus controles. La emisión AJOP, el staking y las ventas de tokens requieren su propio expediente.
+
+La configuración optativa de la API Node requiere BASE_USDC_ROUTER_ADDRESS y BASE_USDC_ROUTER_RUNTIME_SHA256, modo producción y dos RPC Base. Sin esas variables solo se admiten transferencias directas. Verificar el despliegue y los roles antes de configurar el router. Ningún script de esta entrega transmite transacciones.
