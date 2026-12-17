@@ -20,6 +20,8 @@ La candidata incorpora las integraciones de la rama principal del 17 de diciembr
 
 Para comprobar el servicio Sites publicado, ejecutar `node scripts/monitor-production.mjs --url https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site --profile sites`. El perfil predeterminado `node` comprueba el esquema del servidor Node. El perfil Sites exige la red Base, USDC, dos diagnósticos saludables, controles de base, respaldo y confirmaciones. Con `--expect-active` exige además que la recepción esté abierta. La salud publicada refleja las verificaciones del servicio y no acredita por sí sola un pago ni recuperación del operador.
 
+La [observación del 17 de diciembre a las 07:02 UTC](sites-monitor-evidence-2026-12-17T0702Z.json) pasó con recepción pausada. La comprobación que exigía recepción activa falló como se esperaba. La publicación Sites sigue siendo distinta del paquete Node candidato.
+
 ## Ficha para revisión del operador
 
 Completar una copia de `scripts/base-router-release-policy.example.json` con las tres direcciones públicas distintas, el rol de cada una y el máximo propuesto en wei. `deployer` paga el gas, `treasury` queda fijada en el contrato e `invoiceManager` registra facturas y controla la pausa. Verificar la custodia y recuperación de cada rol. Nunca introducir claves o frases semilla en la ficha.
