@@ -10,14 +10,18 @@ The check requires a successful native USDC transfer on Base, a canonical block 
 
 ## Local checks
 
-Use Node 24 and run `npm ci --legacy-peer-deps`, `npm test` and `npm audit`. Tests use fixtures and do not move funds. The package override addresses a transitive ProseMirror advisory. Review dependency advisories again before release.
+Use a Node version supported by the current Forge CLI (CLI 16.2.0 requires 22.23.4+, 24.22.1+ or 26.12.1+) and run `npm ci --legacy-peer-deps`, `npm test` and `npm audit`. Tests use fixtures and do not move funds. The package override addresses a transitive ProseMirror advisory. Review dependency advisories again before release.
 
 ## Forge deployment
 
 1. Install the Atlassian Forge CLI and sign in using the operator's authorized Atlassian developer account with `forge login`.
 2. For a new app only, run `forge register` from this directory and choose a personal or developer-space owner. Registration writes the unique app ID to `manifest.yml`. Do not register an existing app again.
 3. Run `forge lint`, then `forge deploy --environment development`. Install on an authorized Jira Cloud development site with `forge install --environment development` and select Jira.
-4. Open a test issue, verify a finalized public Base USDC transfer, save its evidence and reopen the issue. Confirm invalid and unfinalized transactions are rejected. The development site, app registration and installation link are required for external judging.
+4. Open a test issue, verify a finalized public Base USDC transfer, save its evidence and reopen the issue. Confirm invalid and unfinalized transactions are rejected. The development site and app registration are required for the initial check.
+
+For Codegeist reviewers outside the app contributor list, deploy the reviewed app with `forge deploy --environment production`. In the Forge developer console, open Distribution and configure Sharing for Jira, then copy the installation link. Sharing makes the app available to anyone with that link. Review the audience and scopes before enabling it. A development-only deployment cannot supply this sharing link.
+
+Run `node scripts/check-demo-evidence.mjs` to check the public example and confirm that an altered amount is rejected. Copy the four fields from `scripts/demo-public-input.json` into the installed panel for the demonstration. This public example does not represent project revenue or an actual customer order.
 
 No deployed Forge app, installation link or public demonstration video is claimed until verified. Review the current Forge terms and Codegeist rules before registration or submission.
 

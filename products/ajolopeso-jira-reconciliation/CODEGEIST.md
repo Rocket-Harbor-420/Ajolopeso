@@ -1,25 +1,46 @@
-# Codegeist 2026 submission material
-
-Proposed title: Ajolopeso Payment Review for Jira
+# Ajolopeso Payment Review for Jira
 
 Category: Apps for Business Teams
 
-## Description
+Creator: José Roberto de la Vega Arvizu
 
-Finance and support teams often receive a transaction hash without enough context to tell whether it matches an expected order. Ajolopeso Payment Review adds a Jira issue panel for checking a Base native USDC transfer against an order reference, recipient and exact amount. Two independent public RPC endpoints must agree on the canonical finalized receipt. An authorized Jira user can save the checked evidence to the issue. The panel does not move funds or authorize fulfillment.
+## Elevator pitch
 
-The app is designed to make payment evidence easier to review within an existing support workflow. A matching transfer does not prove customer identity or prevent reuse on another issue. Production fulfillment needs a separate unique-claim and order-authorization system.
+Review Base USDC payment evidence directly in a Jira issue, with a reproducible check against two independent public RPC providers.
 
-## Demonstration script
+## Project description
 
-1. Show the Jira issue and open the Ajolopeso panel. Explain the expected order and the USDC atomic unit.
-2. Enter a public example transaction, recipient and amount. Verify and show the finalized block and transaction hash.
-3. Save the evidence, reload the issue and show the persisted record.
-4. Change the amount and demonstrate that verification fails. Explain the limits of the check and the lack of fund movement.
-5. Show the installation instructions and identify the project creator. Use original narration and footage from the deployed app.
+Support and finance teams often receive a transaction hash without the context needed to compare it with an expected order. Ajolopeso Payment Review adds a Jira issue panel where an authorized user can enter an order reference, recipient, exact USDC amount in atomic units and transaction hash. The backend checks the native USDC transfer on Base against two public providers, including the successful receipt, canonical block and finalized head. A user can explicitly save the checked evidence to the issue. The backend repeats verification before saving.
 
-## Submission status
+The panel makes the transaction and review context available to the issue's readers. It does not move funds, establish customer identity, prevent reuse across issues or authorize fulfillment. A production merchant system must separately authorize orders and enforce unique payment claims.
 
-Local verifier tests pass and a public finalized receipt was checked against two RPC providers. This does not establish that the Forge app is installed. App registration, Forge lint and deployment, installation on a development Jira site, an actual panel demonstration, public YouTube video and judge installation link remain pending. No Devpost entry was submitted.
+## How we built it
 
-The [official rules](https://codegeist2026.devpost.com/rules) require an original work, English materials or translations, an installable Forge app and a public demonstration video. Submission retains ownership with a non-exclusive judging license and grants promotional use of participant identity and materials for the event and three years afterward. Review the complete terms, eligibility and arbitration provisions before accepting. The submission deadline is 22 December 2026 at noon Pacific.
+The app uses Forge UI Kit for the Jira issue panel, a Forge resolver for server-side verification, and Jira issue properties accessed as the current user. The manifest declares Jira read/write scopes and outbound access to the two public RPC hosts. The verifier has offline tests for malformed input, wrong networks, failed or unfinalized receipts, ambiguous transfers and provider disagreement.
+
+## Demo narration and shots
+
+1. 0:00–0:25. Open a Jira issue and explain why support needs a payment reference and order context.
+2. 0:25–1:10. Open the Ajolopeso panel. Enter the values in `scripts/demo-public-input.json`. The amount is in atomic units. The public transfer is illustrative and is not an Ajolopeso sale.
+3. 1:10–1:45. Verify the transfer and show its block and hash. Save the evidence, reload the issue and show the saved record.
+4. 1:45–2:15. Change the amount by one atomic unit and show the rejection. Explain that the check cannot establish order ownership or prevent reuse across issues.
+5. 2:15–2:35. Show the installation instructions and credit José Roberto de la Vega Arvizu. Close with the next step for reviewers.
+
+Record actual Jira footage after installation. Publish the original video on YouTube with public visibility and provide its URL in Devpost. The command-line check is useful for preparation and does not replace the required footage.
+
+## Reviewer setup
+
+Install the shared Forge app from the installation link supplied in the Devpost entry on a Jira Cloud site where you have installation rights. Open an issue, find the Ajolopeso payment review panel, and use the public example in `scripts/demo-public-input.json`. Select Verify transfer, then Save evidence to this issue. The saved property is visible to users with access to the issue. See `README.md` for permissions and limitations.
+
+## Submission fields
+
+- Title: Ajolopeso Payment Review for Jira
+- Category: Apps for Business Teams
+- Repository: https://github.com/Rocket-Harbor-420/Ajolopeso/tree/review/jira-payment-review/products/ajolopeso-jira-reconciliation
+- Installation link: generated in the Forge developer console after production deployment and sharing configuration
+- Public YouTube video: add after recording the installed Jira app and publishing the video
+- Bonus prizes: none selected for the current implementation
+
+## Official requirements
+
+The [Codegeist rules](https://codegeist2026.devpost.com/rules) require a functioning Forge integration, installation access, English materials and a public YouTube demonstration. The deadline is 22 December 2026 at 12:00 Pacific. The entrant retains IP and grants a non-exclusive judging license. The rules also permit promotional use of contributors' names, likenesses, voices and images for the event and three years afterward, and include liability and arbitration provisions. Review the complete rules and incorporated Devpost terms before submission.
