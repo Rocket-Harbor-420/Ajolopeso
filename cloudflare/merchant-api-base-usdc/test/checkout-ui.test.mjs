@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
 import { CHECKOUT_HTML } from "../src/checkout.js";
 
-test("buyer checkout loads a capability from the URL fragment and submits only a direct Base USDC transfer", async () => {
+for (const scenario of ["unchanged", "changed order", "changed wallet", "changed chain"]) test(`buyer checkout: ${scenario}`, async () => {
   const account = `0x${"22".repeat(20)}`;
   const recipient = `0x${"33".repeat(20)}`;
   const orderId = "123e4567-e89b-42d3-a456-426614174000";
@@ -31,12 +31,14 @@ test("buyer checkout loads a capability from the URL fragment and submits only a
   let loadHandler;
   const walletCalls = [];
   let postedTransaction;
+  let reads = 0;
   const window = {
     ethereum: {
       async request({ method, params }) {
         walletCalls.push({ method, params });
         if (method === "eth_requestAccounts") return [account];
-        if (method === "eth_chainId") return "0x2105";
+        if (method === "eth_chainId") return scenario === "changed chain" && reads > 1 ? "0x1" : "0x2105";
+        if (method === "eth_accounts") return scenario === "changed wallet" ? [`0x${"77".repeat(20)}`] : [account];
         if (method === "eth_call" && params[0].data.startsWith("0x70a08231")) return `0x${BigInt(order.amountAtomic).toString(16).padStart(64, "0")}`;
         if (method === "eth_call" && params[0].to === "0x420000000000000000000000000000000000000F" && params[0].data.startsWith("0xf1c7a58b")) return "0x10";
         if (method === "eth_call" && params[0].to === "0x420000000000000000000000000000000000000F" && params[0].data.startsWith("0x275aedd2")) return "0x2";
@@ -60,7 +62,8 @@ test("buyer checkout loads a capability from the URL fragment and submits only a
       assert.equal(JSON.parse(options.body).payerAuthorization, `0x${"11".repeat(65)}`);
       return { ok: true, json: async () => ({ state: "confirmed", orderId, transactionHash: txHash }) };
     }
-    return { ok: true, json: async () => order };
+    reads++;
+    return { ok: true, json: async () => scenario === "changed order" && reads > 1 ? { ...order, recipient: `0x${"77".repeat(20)}` } : order };
   };
   const script = CHECKOUT_HTML.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script);
@@ -86,6 +89,12 @@ test("buyer checkout loads a capability from the URL fragment and submits only a
   assert.match(CHECKOUT_HTML, /límite superior de tarifa L1/);
   assert.match(CHECKOUT_HTML, /La cartera muestra el total antes de confirmar/);
   await getElement("pay").handlers.click();
+  if (scenario !== "unchanged") {
+    assert.equal(walletCalls.some(call => call.method === "eth_sendTransaction"), false);
+    assert.equal(postedTransaction, undefined);
+    assert.match(getElement("message").textContent, /No se envio la transferencia/);
+    return;
+  }
   assert.match(getElement("fee").textContent, /L2 \+ límite superior L1 \+ operador/);
   const l1FeeCall = walletCalls.find((call) => call.method === "eth_call" && call.params[0].to === "0x420000000000000000000000000000000000000F" && call.params[0].data.startsWith("0xf1c7a58b"));
   assert.ok(l1FeeCall, "the checkout queries Base's L1 fee upper-bound method");

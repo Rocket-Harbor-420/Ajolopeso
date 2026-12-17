@@ -1,4 +1,6 @@
 export const CHECKOUT_EN = {
+  "La orden cambio. No se envio la transferencia.": "The order changed. No transfer was sent.",
+  "La red o la cuenta cambio. No se envio la transferencia.": "The network or account changed. No transfer was sent.",
   "Pago de comercio": "Merchant payment",
   "Revisa la cantidad, la red y el destinatario antes de confirmar en tu cartera.": "Review the amount, network and recipient before confirming in your wallet.",
   "Cargando los detalles de la orden…": "Loading order details…",
