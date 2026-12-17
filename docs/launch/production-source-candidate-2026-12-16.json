@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "10c43a0fcb138968d80fcd0962722de17d80ee943088323fbfbcd3132abb9a6b",
+  "treeSha256": "f16c7d847fa4b98ed27598648ac23033366efc0a9c2559b17fbb93ef87068900",
   "files": [
     {
       "path": ".dockerignore",
@@ -533,11 +533,11 @@
     },
     {
       "path": "sdk/merchant-verifier.js",
-      "sha256": "65eb084a1a80c922d8d1518ce76d348b9f164e77ccbb9c7bb92a9a94a53b82a0"
+      "sha256": "175844d8b61e183b86e909272ace51220147042b87057169dbec9d738807055e"
     },
     {
       "path": "sdk/merchant-verifier.test.js",
-      "sha256": "faebfd24918fc1d6c1c18f1d862c1a8b7fe9986f479a4bf75867e274d1ddc9e4"
+      "sha256": "4c58cc14e81f390ddd931609629dba8b1df3c8225756beec1677b163572ada79"
     },
     {
       "path": "sdk/network-types.d.ts",
@@ -649,15 +649,15 @@
     },
     {
       "path": "server/merchant-api.js",
-      "sha256": "0bf3e3dd7de674997ab131467952bd979f8b8e47fc836f3b4ef0734b01c0b67c"
+      "sha256": "348bfc89845426919ae4b02ad1ceffe77fc098f98ced13ebe4900f74b603ce73"
     },
     {
       "path": "server/merchant-api.test.js",
-      "sha256": "2cf037376dd7c6f39a6984baddbbcccadc075042fc3d02f7579dc3c4b9416c6d"
+      "sha256": "80b05e0e957558fd700b865f34f8529cee746ef9d6c89c97b5395ac44921ae3d"
     },
     {
       "path": "server/merchant-provisioning.js",
-      "sha256": "dfe90f1c33f7e93d0eb143fe9483f591920752e4d63c2d5189e92ace16063404"
+      "sha256": "6bc02e98f27dfdf04479773959a47d0a9227b46465aea0ca0a0681d4d374803f"
     },
     {
       "path": "server/metrics.js",

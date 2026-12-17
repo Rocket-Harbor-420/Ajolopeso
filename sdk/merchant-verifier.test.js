@@ -163,6 +163,15 @@ test("production verifier confirms only the configured Base native USDC transfer
   assert.equal(result.token.toLowerCase(), productionToken.toLowerCase());
   assert.equal(result.amountAtomic, amountAtomic.toString());
   assert.equal(claimed.length, 1);
+  const selfOrder = { ...order, recipient: payer };
+  const originalInput = tx.input;
+  tx.input = encodeTransfer(payer, amountAtomic);
+  await assert.rejects(verify({ loadOrder: async () => selfOrder,
+    payerAuthorization: await authorize(selfOrder, productionHash) }), /production_self_payment_not_allowed/);
+  tx.input = originalInput;
+  assert.equal(claimed.length, 1, "a self-transfer must never settle an order");
+  const zeroOrder = { ...order, recipient: `0x${"0".repeat(40)}` };
+  await assert.rejects(verify({ loadOrder: async () => zeroOrder }), /production_recipient_zero_address/);
   secondProviderCanonicalHash = "0x" + "99".repeat(32);
   const disagreement = await verify();
   assert.equal(disagreement.state, "pending");

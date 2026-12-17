@@ -115,6 +115,7 @@ export async function verifyAjopPayment({
   const token = normalizeAddress(order.tokenAddress, "Order token");
   if (!isTokenAllowedForNetwork(token, network)) throw new Error("Order token is not allowlisted for this payment network.");
   const recipient = normalizeAddress(order.recipient, "Order recipient");
+  if (production && recipient === `0x${"0".repeat(40)}`) throw new Error("production_recipient_zero_address");
   if (typeof order.amountAtomic !== "string" || !/^(0|[1-9][0-9]*)$/.test(order.amountAtomic)) {
     throw new Error("Order amountAtomic must be a decimal integer string.");
   }
@@ -205,6 +206,7 @@ export async function verifyAjopPayment({
   }
 
   const payer = normalizeAddress(tx.from, "Transaction payer");
+  if (production && payer === recipient) throw new Error("production_self_payment_not_allowed");
   if (expectedPayer && payer !== expectedPayer) throw new Error("Transaction sender does not match the order payer.");
 
   const matchingTransfers = (receipt.logs || []).filter((log) => {

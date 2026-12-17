@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { createMerchantApi } from "./merchant-api.js";
+import { provisionMerchant } from "./merchant-provisioning.js";
 import { createPostgresStore } from "./postgres-store.js";
 import { TRANSFER_TOPIC } from "../sdk/merchant-verifier.js";
 import { EVM_PRODUCTION_NETWORKS } from "../sdk/evm-payment-networks.js";
@@ -14,6 +15,17 @@ const customerTokenSecret = "test-only-secret-that-is-at-least-32-bytes";
 const tokenAddress = "0x1111111111111111111111111111111111111111";
 const recipient = "0x2222222222222222222222222222222222222222";
 const shopOrigin = "https://shop.example";
+
+test("merchant provisioning rejects a zero recipient before writing credentials", async () => {
+  let writes = 0;
+  await assert.rejects(provisionMerchant({
+    pool: { query: async () => { writes++; } }, name: "Test shop", chainId: 8453,
+    tokenAddress: EVM_PRODUCTION_NETWORKS[8453].tokens.usdc.address,
+    recipient: `0x${"0".repeat(40)}`, origins: [shopOrigin], environment: "production",
+    productionPaymentsEnabled: true,
+  }), /recipient must not be the zero address/);
+  assert.equal(writes, 0);
+});
 
 function createMemoryStore(chainId = 421614) {
   const orders = new Map();
@@ -725,6 +737,19 @@ test("Base production accepts only native USDC and requires concordant evidence 
     body: { amountAtomic: amount.toString(), expectedPayer: payer },
   }));
   assert.equal(created.status, 201);
+    const selfOrder = await api(apiRequest("/v1/merchant/orders", {
+      method: "POST", headers: { authorization: `Bearer ${merchantKey}`, "content-type": "application/json", "idempotency-key": "base-self-payment" },
+      body: { amountAtomic: amount.toString(), expectedPayer: recipient },
+    }));
+    assert.equal(selfOrder.status, 400);
+    const savedRecipient = store.merchant.recipient;
+    store.merchant.recipient = `0x${"0".repeat(40)}`;
+    const zeroOrder = await api(apiRequest("/v1/merchant/orders", {
+      method: "POST", headers: { authorization: `Bearer ${merchantKey}`, "content-type": "application/json", "idempotency-key": "base-zero-recipient" },
+      body: { amountAtomic: amount.toString(), expectedPayer: payer },
+    }));
+    assert.equal(zeroOrder.status, 503);
+    store.merchant.recipient = savedRecipient;
   const order = await created.json();
   store.orders.get(order.id).createdAt = new Date(Date.now() - 20_000).toISOString();
   assert.equal(order.chainId, 8453);
