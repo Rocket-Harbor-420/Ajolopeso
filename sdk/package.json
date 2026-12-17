@@ -15,6 +15,7 @@
     "./offline-transport": { "types": "./offline-transport.d.ts", "import": "./offline-transport.js" },
     "./pending-intent-queue": { "types": "./pending-intent-queue.d.ts", "import": "./pending-intent-queue.js" },
     "./merchant-checkout": { "types": "./merchant-checkout.d.ts", "import": "./merchant-checkout.js" },
+    "./merchant-production": { "types": "./merchant-production.d.ts", "import": "./merchant-production.js" },
     "./payment-authorization": { "types": "./payment-authorization.d.ts", "import": "./payment-authorization.js" }
   },
   "scripts": {

@@ -1,0 +1,34 @@
+# Cliente de comercio Base USDC
+
+El módulo merchant-production se ejecuta en el servidor del comercio. Mantenga la clave API en un almacén de secretos y nunca la envíe al navegador. Configure el origen HTTPS exacto del servicio autorizado.
+
+~~~js
+import { createProductionMerchantClient } from "@ajolopeso/pay-widget-prototype/merchant-production";
+
+const client = createProductionMerchantClient({
+  apiOrigin: process.env.AJOLPESO_API_ORIGIN,
+  apiKey: process.env.AJOLPESO_MERCHANT_API_KEY,
+});
+
+// Persistir esta clave por pedido para reintentar la misma solicitud.
+const order = await client.createOrder({
+  amountAtomic: "10000", // 0.01 USDC, seis decimales
+  idempotencyKey: "order-unique-123456",
+});
+// Compartir order.id y order.customerToken solo con el comprador previsto.
+// No registrar el token ni incluirlo en analítica.
+~~~
+
+El servicio debe tener recepción habilitada para crear órdenes. El token de comprador es una credencial limitada a la orden. El checkout se abre en /pay/{id} con el token en el fragmento t. La firma de asociación y el envío se hacen en la cartera del comprador.
+
+listOrders permite paginar hasta 100 registros por solicitud. requestFullRefund registra una solicitud de devolución completa. verifyRefund solo verifica una transferencia que el comercio haya autorizado y enviado por separado. El cliente nunca firma ni transfiere fondos.
+
+El CLI de consulta utiliza AJOLPESO_API_ORIGIN y AJOLPESO_MERCHANT_API_KEY en el entorno del proceso.
+
+~~~powershell
+node products/merchant-toolkit/cli/production.mjs list
+node products/merchant-toolkit/cli/production.mjs status ORDER_UUID
+node products/merchant-toolkit/cli/production.mjs refunds
+~~~
+
+La clave y las respuestas privadas deben mantenerse fuera de registros compartidos. Consulte docs/launch/base-usdc-production-v6-2026-12-17.md para los controles de activación y recuperación.
