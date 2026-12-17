@@ -3,6 +3,8 @@ const TRANSFER_SELECTOR = "0xa9059cbb";
 const ARBITRUM_SEPOLIA_CHAIN_ID = 421614n;
 import { EVM_TESTNETS } from "./evm-testnets.js";
 import { EVM_PRODUCTION_NETWORKS, getEvmPaymentNetwork, isTokenAllowedForNetwork } from "./evm-payment-networks.js";
+import { verifyMessage } from "./verify-message-bundle.js";
+import { paymentAuthorizationMessage } from "./payment-authorization.js";
 
 function normalizeAddress(value, label) {
   if (typeof value !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(value)) {
@@ -77,6 +79,7 @@ export async function verifyAjopPayment({
   rpcUrl,
   orderId,
   transactionHash,
+  payerAuthorization,
   loadOrder,
   claimTxHash,
   minConfirmations = 2,
@@ -161,11 +164,24 @@ export async function verifyAjopPayment({
         : null;
       return { tx: providerTx, receipt: providerReceipt, latest, canonical, finalized: finalizedBlock };
     }));
+    const firstTx = productionEvidenceByProvider[0].tx;
+    if (!firstTx || String(firstTx.hash).toLowerCase() !== txHash) {
+      throw new Error(`Transaction is not yet available on ${network.name}.`);
+    }
+    let authorized = false;
+    try {
+      authorized = await verifyMessage({
+        address: normalizeAddress(firstTx.from, "Transaction payer"),
+        message: paymentAuthorizationMessage(order, txHash),
+        signature: payerAuthorization,
+      });
+    } catch { /* Invalid signature or order context. */ }
+    if (!authorized) throw new Error("production_payer_authorization_invalid");
     const project = evidence => ({
       tx: [evidence.tx?.hash, evidence.tx?.blockHash, evidence.tx?.from, evidence.tx?.to, evidence.tx?.value, evidence.tx?.input],
       receipt: [evidence.receipt?.transactionHash, evidence.receipt?.blockNumber, evidence.receipt?.blockHash, evidence.receipt?.status,
         (evidence.receipt?.logs || []).map(log => [log.address, log.topics, log.data])],
-      canonical: [evidence.canonical?.number, evidence.canonical?.hash],
+      canonical: [evidence.canonical?.number, evidence.canonical?.hash, evidence.canonical?.timestamp],
     });
     const reference = JSON.stringify(project(productionEvidenceByProvider[0]));
     if (productionEvidenceByProvider.slice(1).some(evidence => JSON.stringify(project(evidence)) !== reference)) {
@@ -197,6 +213,7 @@ export async function verifyAjopPayment({
   }
 
   const payer = normalizeAddress(tx.from, "Transaction payer");
+  if (payer === recipient) throw new Error("Self-payments cannot be reconciled as external payments.");
   if (expectedPayer && payer !== expectedPayer) throw new Error("Transaction sender does not match the order payer.");
 
   const matchingTransfers = (receipt.logs || []).filter((log) => {
@@ -225,6 +242,12 @@ export async function verifyAjopPayment({
       || canonicalHash !== receiptHash || txBlockHash !== receiptHash
       || parseQuantity(canonicalBlock.number, "Canonical block number") !== blockNumber) {
       return { state: "pending", orderId, transactionHash: txHash, confirmations, requiredConfirmations: minConfirmations, finalityStatus: "canonicality_pending" };
+    }
+    const timestamp = parseQuantity(canonicalBlock.timestamp, "Canonical block timestamp") * 1000n;
+    const created = Date.parse(order.createdAt);
+    const expires = Date.parse(order.expiresAt);
+    if (!Number.isFinite(created) || !Number.isFinite(expires) || timestamp < BigInt(Math.floor(created / 1000) * 1000) || timestamp > BigInt(expires)) {
+      throw new Error("Transaction is outside the order payment window.");
     }
     const finalizedNumber = productionFinalizedNumber ?? parseQuantity(finalizedBlock?.number, "Finalized block number");
     productionFinalityStatus = finalizedNumber >= blockNumber ? "finalized" : "awaiting_finality";

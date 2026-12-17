@@ -1,0 +1,8 @@
+{
+  "name": "ajolopeso-verification-vendor",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "viem": "2.58.8" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

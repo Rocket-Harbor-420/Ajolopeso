@@ -2,6 +2,9 @@ import { verifyAjopBaseUsdcPayment } from "./lib/merchant-verifier.js";
 import { OPENAPI } from "./openapi.js";
 import { DASHBOARD_HTML } from "./dashboard.js";
 import { CHECKOUT_HTML } from "./checkout.js";
+import { OPERATIONS_HTML } from "./operations.js";
+import { initializeWebhooks, registerWebhook, dispatchWebhooks } from "./lib/webhooks.js";
+import { initializeRefunds, createRefund, refundOrder } from "./lib/refunds.js";
 
 const CHAIN_ID = 8453;
 const TOKEN = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
@@ -28,7 +31,7 @@ function fail(status, code) {
 }
 
 function normalizeAddress(value) {
-  if (typeof value !== "string" || !ADDRESS.test(value)) fail(400, "invalid_evm_address");
+  if (typeof value !== "string" || !ADDRESS.test(value) || /^0x0{40}$/i.test(value)) fail(400, "invalid_evm_address");
   return value.toLowerCase();
 }
 
@@ -361,6 +364,7 @@ async function newMerchant(request, env, db) {
   if (Object.keys(body).some((key) => !["name", "recipient", "allowedOrigins"].includes(key))) fail(400, "unexpected_merchant_field");
   if (typeof body.name !== "string" || body.name.trim().length < 2 || body.name.trim().length > 120) fail(400, "invalid_merchant_name");
   const recipient = normalizeAddress(body.recipient);
+  if (/^0x0{40}$/i.test(recipient)) fail(400, "invalid_recipient");
   const allowedOrigins = body.allowedOrigins ?? [];
   if (!Array.isArray(allowedOrigins) || allowedOrigins.length > 20 || allowedOrigins.some((origin) => {
     if (typeof origin !== "string") return true;
@@ -446,6 +450,7 @@ async function createOrder(request, env, db) {
   const amount = BigInt(body.amountAtomic);
   if (amount <= 0n || amount > UINT256_MAX) fail(400, "amount_atomic_out_of_range");
   const expectedPayer = body.expectedPayer == null ? null : normalizeAddress(body.expectedPayer);
+  if (expectedPayer === merchant.recipient.toLowerCase()) fail(400, "payer_must_differ_from_recipient");
   const ttlSeconds = body.ttlSeconds === undefined ? 900 : body.ttlSeconds;
   if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds < 60 || ttlSeconds > 86400) fail(400, "ttl_seconds_out_of_range");
   const createdAt = new Date().toISOString();
@@ -532,7 +537,7 @@ function csvCell(value) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-async function exportOrders(request, merchant, db) {
+async function exportOrders(request, merchant, db, format = "csv") {
   await enforceRateLimit(db, `merchant:${merchant.id}:export-orders`, 10);
   const url = new URL(request.url);
   const rawLimit = url.searchParams.get("limit") || "5000";
@@ -545,6 +550,10 @@ async function exportOrders(request, merchant, db) {
   ).bind(new Date().toISOString(), ...filter.values, limit + 1).all();
   const rows = result.results || [];
   const truncated = rows.length > limit;
+  if (format === "json") return json({ orders: rows.slice(0, limit).map(row => ({
+    ...publicOrder({ ...mappedOrder(row), status: row.display_status }), payer: row.payer_address || null,
+    confirmedAt: row.confirmed_at || null,
+  })), truncated });
   const columns = ["order_id", "status", "chain_id", "token_address", "token_symbol", "amount_atomic", "recipient", "payer", "transaction_hash", "submitted_transaction_hash", "confirmed_block", "created_at", "expires_at", "confirmed_at"];
   const lines = [columns.join(",")];
   for (const row of rows.slice(0, limit)) {
@@ -575,12 +584,15 @@ async function publicOrderAccess(id, request, db) {
   return mappedOrder(row, jsonArray(row.allowed_origins));
 }
 
-async function submitAndVerify(id, request, env, db, fetchImpl) {
+async function submitAndVerify(id, request, env, db, fetchImpl, ctx) {
+  await initializeRefunds(db);
   const order = await publicOrderAccess(id, request, db);
   if (order.status !== "pending") fail(409, `order_${order.status}`);
   if (Date.parse(order.expiresAt) <= Date.now() && !order.submittedTransactionHash) fail(409, "order_expired");
   const body = await readJson(request);
-  if (typeof body.transactionHash !== "string" || !TX_HASH.test(body.transactionHash) || Object.keys(body).length !== 1) fail(400, "invalid_transaction_hash");
+  if (typeof body.transactionHash !== "string" || !TX_HASH.test(body.transactionHash)
+    || typeof body.payerAuthorization !== "string" || !/^0x[0-9a-f]{130}$/i.test(body.payerAuthorization)
+    || Object.keys(body).length !== 2) fail(400, "transaction_and_payer_authorization_required");
   const txHash = body.transactionHash.toLowerCase();
   if (order.submittedTransactionHash && order.submittedTransactionHash !== txHash) fail(409, "different_transaction_already_submitted");
   const endpoints = rpcUrls(env);
@@ -588,6 +600,7 @@ async function submitAndVerify(id, request, env, db, fetchImpl) {
   let result;
   try {
     result = await verifyAjopBaseUsdcPayment({
+        payerAuthorization: body.payerAuthorization,
       rpcUrl: endpoints,
       orderId: order.id,
       transactionHash: txHash,
@@ -599,8 +612,8 @@ async function submitAndVerify(id, request, env, db, fetchImpl) {
       },
       claimTxHash: async ({ transactionHash, orderId, blockNumber, payer }) => {
         const insert = db.prepare(
-          "INSERT OR IGNORE INTO ajopeso_payment_transaction_claims (transaction_hash, order_id, chain_id, block_number, created_at) SELECT ?, id, chain_id, ?, ? FROM ajopeso_orders WHERE id = ? AND status = 'pending' AND (expires_at > ? OR submitted_transaction_hash = ?) AND (submitted_transaction_hash IS NULL OR submitted_transaction_hash = ?)",
-        ).bind(transactionHash, blockNumber, new Date().toISOString(), orderId, new Date().toISOString(), transactionHash, transactionHash);
+          "INSERT OR IGNORE INTO ajopeso_payment_transaction_claims (transaction_hash, order_id, chain_id, block_number, created_at) SELECT ?, id, chain_id, ?, ? FROM ajopeso_orders WHERE id = ? AND status = 'pending' AND (expires_at > ? OR submitted_transaction_hash = ?) AND (submitted_transaction_hash IS NULL OR submitted_transaction_hash = ?) AND NOT EXISTS (SELECT 1 FROM ajopeso_refund_requests WHERE transaction_hash=?)",
+        ).bind(transactionHash, blockNumber, new Date().toISOString(), orderId, new Date().toISOString(), transactionHash, transactionHash, transactionHash);
         const update = db.prepare(
           "UPDATE ajopeso_orders SET status = 'confirmed', transaction_hash = ?, submitted_transaction_hash = ?, confirmed_block = ?, payer_address = ?, confirmed_at = ? WHERE id = ? AND status = 'pending' AND EXISTS (SELECT 1 FROM ajopeso_payment_transaction_claims WHERE transaction_hash = ? AND order_id = ?)",
         ).bind(transactionHash, transactionHash, blockNumber, payer, new Date().toISOString(), orderId, transactionHash, orderId);
@@ -631,6 +644,7 @@ async function submitAndVerify(id, request, env, db, fetchImpl) {
     }
     return json({ state: "pending", orderId: id, transactionHash: txHash, confirmations: result.confirmations, requiredConfirmations: result.requiredConfirmations, finalityStatus: result.finalityStatus || null }, 202, cors(request.headers.get("origin"), order.allowedOrigins));
   }
+  if (typeof ctx?.waitUntil === "function") ctx.waitUntil(dispatchWebhooks(db, env, fetchImpl).catch(() => {}));
   return json({ state: "confirmed", orderId: id, transactionHash: txHash, confirmations: result.confirmations, requiredConfirmations: Math.max(2, Number(env.MIN_CONFIRMATIONS) || 2), finalityStatus: result.finalityStatus || null, blockNumber: result.blockNumber }, 200, cors(request.headers.get("origin"), order.allowedOrigins));
 }
 
@@ -642,6 +656,9 @@ const BACKUP_TABLES = [
   "ajopeso_orders",
   "ajopeso_payment_events",
   "ajopeso_payment_transaction_claims",
+  "ajopeso_webhook_endpoints",
+  "ajopeso_webhook_deliveries",
+  "ajopeso_refund_requests",
 ];
 const BACKUP_PAGE_SIZE = 500;
 const BACKUP_MAX_BYTES = 8 * 1024 * 1024;
@@ -663,6 +680,8 @@ function decodeBackupKey(value) {
 
 async function createBackup(request, env, db) {
   await authenticateOperations(request, env);
+  await initializeWebhooks(db);
+  await initializeRefunds(db);
   await enforceRateLimit(db, "operations:backup-create", 4, 3600);
   const bucket = env.AJOLPESO_PAYMENT_BACKUPS;
   if (!bucket?.put) fail(503, "backup_storage_unavailable");
@@ -721,8 +740,23 @@ export async function handleRequest(request, env = {}, ctx = {}) {
   const db = env.AJOLPESO_PAYMENT_DB;
   const fetchImpl = env.FETCH || fetch;
   try {
-    if (method === "GET" && url.pathname === "/healthz") return json({ ok: true, service: "ajolopeso-merchant-api", paymentIntakeOpen: false });
+    if (method === "GET" && url.pathname === "/healthz") {
+      let open = false;
+      try {
+        const control = db?.prepare ? await readControl(db) : null;
+        open = controlMatchesNetwork(control) && Number(control.payments_paused) === 0 &&
+          env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true";
+      } catch { /* Liveness remains available when the payment store is down. */ }
+      return json({ ok: true, service: "ajolopeso-merchant-api", paymentIntakeOpen: open });
+    }
     if (method === "GET" && url.pathname === "/openapi.json") return json(OPENAPI);
+    if (method === "GET" && (url.pathname === "/operations" || url.pathname === "/operations/")) {
+      return new Response(OPERATIONS_HTML, { headers: {
+        "content-type": "text/html; charset=utf-8", "cache-control": "no-store",
+        "referrer-policy": "no-referrer", "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      } });
+    }
     if (method === "GET" && (url.pathname === "/merchant" || url.pathname === "/merchant/")) {
       return new Response(DASHBOARD_HTML, { status: 200, headers: {
         "content-type": "text/html; charset=utf-8",
@@ -753,6 +787,111 @@ export async function handleRequest(request, env = {}, ctx = {}) {
         : url.pathname.startsWith("/v1/public/orders/") ? "public" : null;
     if (ipRateScope) await enforceClientIpLimit(request, env, db, ipRateScope);
 
+    if (method === "POST" && url.pathname === "/v1/operations/webhooks/register") {
+      await authenticateOperations(request, env);
+      await enforceRateLimit(db, "operations:webhook-register", 20, 3600);
+      const body = await readJson(request);
+      if (Object.keys(body).some(k => !["merchantId","url","secret"].includes(k))) fail(400, "invalid_webhook_configuration");
+      try { return json(await registerWebhook(db, env, body.merchantId, body.url, body.secret), 201); }
+      catch { fail(400, "invalid_webhook_configuration"); }
+    }
+    if (method === "POST" && url.pathname === "/v1/operations/webhooks/dispatch") {
+      await authenticateOperations(request, env);
+      await enforceRateLimit(db, "operations:webhook-dispatch", 120);
+      return json(await dispatchWebhooks(db, env, fetchImpl));
+    }
+    if (method === "POST" && url.pathname === "/v1/operations/webhooks/retry") {
+      await authenticateOperations(request, env);
+      await enforceRateLimit(db, "operations:webhook-retry", 30);
+      const body = await readJson(request);
+      if (Object.keys(body).length !== 2 || !UUID.test(body.eventId || "") || !UUID.test(body.endpointId || "")) fail(400, "invalid_webhook_retry");
+      await initializeWebhooks(db);
+      const result = await db.prepare(`UPDATE ajopeso_webhook_deliveries SET attempts=0,next_attempt_at=?,lease_id=NULL,lease_until=NULL
+        WHERE event_id=? AND endpoint_id=? AND attempts>=5 AND delivered_at IS NULL
+        AND (lease_until IS NULL OR lease_until<=?) AND EXISTS
+        (SELECT 1 FROM ajopeso_webhook_endpoints WHERE id=? AND active=1)`)
+        .bind(new Date().toISOString(), body.eventId, body.endpointId, new Date().toISOString(), body.endpointId).run();
+      if (Number(result.meta?.changes || 0) !== 1) fail(409, "webhook_not_retryable");
+      return json({ queued: true });
+    }
+    const webhookDisable = /^\/v1\/operations\/webhooks\/([0-9a-f-]{36})\/disable$/.exec(url.pathname);
+    if (webhookDisable && method === "POST") {
+      await authenticateOperations(request, env);
+      await initializeWebhooks(db);
+      const result = await db.prepare("UPDATE ajopeso_webhook_endpoints SET active=0 WHERE id=? AND active=1").bind(webhookDisable[1]).run();
+      if (Number(result.meta?.changes || 0) !== 1) fail(404, "active_webhook_not_found");
+      return json({ disabled: true });
+    }
+    if (method === "GET" && url.pathname === "/v1/merchant/webhook-deliveries") {
+      const merchant = await authenticateMerchant(request, db);
+      await enforceRateLimit(db, `merchant:${merchant.id}:webhook-deliveries`, 60);
+      await initializeWebhooks(db);
+      const rows = await db.prepare(`SELECT d.event_id AS eventId,d.attempts,d.next_attempt_at AS nextAttemptAt,
+        d.delivered_at AS deliveredAt,d.last_status AS lastStatus FROM ajopeso_webhook_deliveries d
+        JOIN ajopeso_webhook_endpoints w ON w.id=d.endpoint_id WHERE w.merchant_id=? ORDER BY d.next_attempt_at DESC LIMIT 100`)
+        .bind(merchant.id).all();
+      return json({ deliveries: rows.results || [] });
+    }
+    if (url.pathname === "/v1/merchant/refunds" && method === "POST") {
+      const merchant = await authenticateMerchant(request, db);
+      await enforceRateLimit(db, `merchant:${merchant.id}:refund-create`, 30);
+      const body = await readJson(request);
+      if (Object.keys(body).length !== 1 || !UUID.test(body.orderId || "")) fail(400, "valid_order_id_required");
+      try { return json(await createRefund(db, merchant.id, body.orderId, digest), 201); }
+      catch (error) {
+        if (error.message === "confirmed_order_required") fail(404, "confirmed_order_not_found");
+        fail(503, "refund_storage_unavailable");
+      }
+    }
+    if (url.pathname === "/v1/merchant/refunds" && method === "GET") {
+      const merchant = await authenticateMerchant(request, db);
+      await enforceRateLimit(db, `merchant:${merchant.id}:refund-list`, 60);
+      await initializeRefunds(db);
+      const rows = await db.prepare("SELECT * FROM ajopeso_refund_requests WHERE merchant_id=? ORDER BY created_at DESC LIMIT 100")
+        .bind(merchant.id).all();
+      return json({ refunds: (rows.results || []).map(refundOrder) });
+    }
+    const refundVerify = /^\/v1\/merchant\/refunds\/([0-9a-f-]{36})\/verify$/.exec(url.pathname);
+    if (refundVerify && method === "POST") {
+      const merchant = await authenticateMerchant(request, db);
+      await enforceRateLimit(db, `merchant:${merchant.id}:refund-verify`, 30);
+      await initializeRefunds(db);
+      const row = await db.prepare("SELECT * FROM ajopeso_refund_requests WHERE id=? AND merchant_id=?")
+        .bind(refundVerify[1], merchant.id).first();
+      if (!row) fail(404, "refund_not_found");
+      const body = await readJson(request);
+      if (Object.keys(body).length !== 2 || !TX_HASH.test(body.transactionHash || "") ||
+        typeof body.payerAuthorization !== "string" || !/^0x[0-9a-f]{130}$/i.test(body.payerAuthorization)) fail(400, "invalid_refund_evidence");
+      const hash = body.transactionHash.toLowerCase();
+      if (row.status === "confirmed") {
+        if (row.transaction_hash !== hash) fail(409, "refund_already_confirmed");
+        return json({ state: "confirmed", refund: refundOrder(row) });
+      }
+      const endpoints = rpcUrls(env);
+      if (!endpoints) fail(503, "production_rpc_unavailable");
+      let result;
+      try {
+        result = await verifyAjopBaseUsdcPayment({ rpcUrl: endpoints, fetchImpl, orderId: row.id, transactionHash: hash,
+          payerAuthorization: body.payerAuthorization, minConfirmations: Math.max(2, Number(env.MIN_CONFIRMATIONS) || 2),
+          loadOrder: async () => refundOrder(row),
+          claimTxHash: async ({ transactionHash, blockNumber }) => {
+            const update = await db.prepare(`UPDATE ajopeso_refund_requests SET status='confirmed',transaction_hash=?,confirmed_block=?,confirmed_at=?
+              WHERE id=? AND status='requested' AND NOT EXISTS
+              (SELECT 1 FROM ajopeso_payment_transaction_claims WHERE transaction_hash=?)`)
+              .bind(transactionHash, blockNumber, new Date().toISOString(), row.id, transactionHash).run();
+            return Number(update.meta?.changes || 0) === 1;
+          },
+        });
+      } catch (error) {
+        if (error?.code === "transaction_already_claimed") fail(409, "transaction_already_claimed");
+        if (/rpc_|RPC|fetch failed|network/i.test(String(error?.message || ""))) fail(503, "chain_verification_temporarily_unavailable");
+        fail(422, "refund_evidence_does_not_match");
+      }
+      if (result.state === "pending") return json({ state: "pending", transactionHash: hash, finalityStatus: result.finalityStatus }, 202);
+      const updated = await db.prepare("SELECT * FROM ajopeso_refund_requests WHERE id=?").bind(row.id).first();
+      return json({ state: "confirmed", refund: refundOrder(updated) });
+    }
+
     if (method === "POST" && url.pathname === "/v1/operations/merchants") return await newMerchant(request, env, db);
     if (method === "POST" && url.pathname === "/v1/operations/backups") return await createBackup(request, env, db);
     if (method === "GET" && url.pathname === "/v1/operations/backups") return await listBackups(request, env);
@@ -775,6 +914,10 @@ export async function handleRequest(request, env = {}, ctx = {}) {
     if (url.pathname === "/v1/merchant/orders/export.csv" && method === "GET") {
       const merchant = await authenticateMerchant(request, db);
       return await exportOrders(request, merchant, db);
+    }
+    if (url.pathname === "/v1/merchant/orders/export.json" && method === "GET") {
+      const merchant = await authenticateMerchant(request, db);
+      return await exportOrders(request, merchant, db, "json");
     }
     const cancel = /^\/v1\/merchant\/orders\/([0-9a-f-]{36})\/cancel$/.exec(url.pathname);
     if (cancel && method === "POST") {
@@ -801,7 +944,7 @@ export async function handleRequest(request, env = {}, ctx = {}) {
       const order = await publicOrderAccess(publicMatch[1], request, db);
       return json({ ...publicOrder(order), paymentsPaused: !((await readControl(db))?.payments_paused === 0 && env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true") }, 200, cors(request.headers.get("origin"), order.allowedOrigins));
     }
-    if (publicMatch && method === "POST" && publicMatch[2] === "transactions") return await submitAndVerify(publicMatch[1], request, env, db, fetchImpl);
+    if (publicMatch && method === "POST" && publicMatch[2] === "transactions") return await submitAndVerify(publicMatch[1], request, env, db, fetchImpl, ctx);
     fail(404, "not_found");
   } catch (error) {
     const status = Number.isInteger(error?.status) ? error.status : 503;
@@ -822,4 +965,9 @@ export async function handleRequest(request, env = {}, ctx = {}) {
   }
 }
 
-export default { fetch: handleRequest };
+export default {
+  fetch: handleRequest,
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(dispatchWebhooks(env.AJOLPESO_PAYMENT_DB, env, env.FETCH || fetch));
+  },
+};

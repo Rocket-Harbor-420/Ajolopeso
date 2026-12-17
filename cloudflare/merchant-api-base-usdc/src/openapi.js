@@ -2,10 +2,43 @@ export const OPENAPI = {
   openapi: "3.1.0",
   info: {
     title: "Ajolopeso Merchant API",
-    version: "0.6.0",
-    description: "Private staging contract for Base mainnet native USDC payment orders. Production intake remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
+    version: "0.8.0",
+    description: "Base mainnet native USDC payment orders. Intake is controlled by the operator and remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
   },
   paths: {
+    "/v1/merchant/refunds": {
+      get: { summary: "List full refund requests", security: [{ MerchantBearer: [] }], responses: { "200": { description: "Merchant refund requests." } } },
+      post: { summary: "Request a full refund for a confirmed order", security: [{ MerchantBearer: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["orderId"],
+          properties: { orderId: { type: "string", format: "uuid" } }, additionalProperties: false } } } },
+        responses: { "201": { description: "Request created or existing request returned. No funds sent." }, "404": { description: "Confirmed order not found." } } },
+    },
+    "/v1/merchant/refunds/{refundId}/verify": {
+      post: { summary: "Verify an independently sent refund transfer", security: [{ MerchantBearer: [] }],
+        parameters: [{ in: "path", name: "refundId", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["transactionHash","payerAuthorization"],
+          properties: { transactionHash: { type: "string", pattern: "^0x[0-9a-fA-F]{64}$" },
+            payerAuthorization: { type: "string", pattern: "^0x[0-9a-fA-F]{130}$" } }, additionalProperties: false } } } },
+        responses: { "200": { description: "Refund receipt confirmed." }, "202": { description: "Awaiting finality." }, "422": { description: "Evidence does not match." } } },
+    },
+    "/v1/merchant/orders/export.json": {
+      get: { summary: "Export bounded merchant orders as JSON", security: [{ MerchantBearer: [] }],
+        responses: { "200": { description: "Orders and truncation indicator." } } },
+    },
+    "/v1/merchant/webhook-deliveries": {
+      get: {
+        summary: "List recent delivery states without endpoint secrets",
+        security: [{ MerchantBearer: [] }],
+        responses: { "200": { description: "Recent signed webhook deliveries." }, "401": { description: "Invalid merchant credential." }, "429": { description: "Rate limited." } },
+      },
+    },
+    "/v1/operations/webhooks/dispatch": {
+      post: {
+        summary: "Dispatch up to 20 due signed webhook deliveries",
+        security: [{ OperationsBearer: [] }],
+        responses: { "200": { description: "Delivery attempt counts." }, "401": { description: "Invalid operator credential." }, "429": { description: "Rate limited." } },
+      },
+    },
     "/pay/{orderId}": {
       get: {
         summary: "Hosted buyer payment page",
@@ -130,7 +163,10 @@ export const OPENAPI = {
         summary: "Submit a Base transaction hash for verification",
         security: [{ CustomerBearer: [] }],
         parameters: [{ in: "path", name: "orderId", required: true, schema: { type: "string", format: "uuid" } }],
-        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["transactionHash"], properties: { transactionHash: { type: "string", pattern: "^0x[0-9a-fA-F]{64}$" } }, additionalProperties: false } } } },
+          requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["transactionHash", "payerAuthorization"], properties: {
+            transactionHash: { type: "string", pattern: "^0x[0-9a-fA-F]{64}$" },
+            payerAuthorization: { type: "string", pattern: "^0x[0-9a-fA-F]{130}$", description: "EIP-191 signature of paymentAuthorizationMessage(order, transactionHash) by the transaction sender. No transfer permission." }
+          }, additionalProperties: false } } } },
         responses: { "200": { description: "Receipt verified and order reconciled." }, "202": { description: "Transaction observed; awaiting finality." }, "409": { description: "Transaction is already claimed or order state changed." }, "422": { description: "Receipt does not match the order." }, "429": { description: "Order capability rate limit; retry after the Retry-After interval." } },
       },
     },

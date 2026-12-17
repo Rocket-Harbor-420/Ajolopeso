@@ -1,0 +1,497 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
+import { createHmac } from "node:crypto";
+import { Script } from "node:vm";
+import { dispatchWebhooks, registerWebhook } from "../src/lib/webhooks.js";
+import { handleRequest } from "../src/index.js";
+import { restoreBackup } from "../scripts/restore-backup-drill.mjs";
+
+const OPS = "staging-operations-secret-01234567890123456789";
+const CUSTOMER_SECRET = "staging-customer-token-hmac-0123456789";
+const RECIPIENT = `0x${"33".repeat(20)}`;
+// Public, deterministic test account. Never funded or used outside local fixtures.
+const PAYER = "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf";
+const TEST_ORDER_HASH = `0x${"44".repeat(32)}`;
+const TEST_SIGNATURES = [
+  "0xc0aa674a4f450ec360c1d52b7d67b2f4e924e5a90761dcaf0bc1bec30f41527f40d9f61e16badb96ebe629189681ac7c7c7a1ab19e24a09392ef0da725971d2f1c",
+  "0x5de1d9c428e6738711969d6cdcc152bb79a1ca983a0da9697fcafe36e4b6f96a473b0ecdb02752aa62654b1165ea440fd9ec4d9c4ede6409b63b61cddb665fad1c",
+];
+const TX_HASH = `0x${"55".repeat(32)}`;
+const BLOCK_HASH = `0x${"66".repeat(32)}`;
+const TOKEN = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+
+class LocalD1 {
+  constructor(db) { this.db = db; }
+  prepare(sql) {
+    const db = this.db;
+    let values = [];
+    const statement = {
+      bind(...args) { values = args; return this; },
+      first() { return db.prepare(sql).get(...values) ?? null; },
+      all() { return { results: db.prepare(sql).all(...values) }; },
+      run() { const result = db.prepare(sql).run(...values); return { meta: { changes: Number(result.changes) } }; },
+    };
+    return statement;
+  }
+  batch(statements) {
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      const result = statements.map((statement) => statement.run());
+      this.db.exec("COMMIT");
+      return result;
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+}
+
+class LocalR2 {
+  constructor() { this.objects = new Map(); }
+  async put(key, value, options = {}) { this.objects.set(key, { key, body: String(value), size: String(value).length, uploaded: new Date().toISOString(), customMetadata: options.customMetadata || {} }); }
+  async list({ prefix = "", limit = 50 } = {}) { return { objects: [...this.objects.values()].filter((object) => object.key.startsWith(prefix)).slice(0, limit), truncated: false }; }
+  async get(key) { return this.objects.get(key) || null; }
+}
+
+async function createDb() {
+  const db = new DatabaseSync(":memory:");
+  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql"]) {
+    db.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
+  }
+  return new LocalD1(db);
+}
+
+function testEnv(db, overrides = {}) {
+  return {
+    AJOLPESO_PAYMENT_DB: db,
+    AJOLPESO_PAYMENT_BACKUPS: new LocalR2(),
+    BACKUP_ENCRYPTION_KEY: "A".repeat(43),
+    OPERATIONS_BEARER_TOKEN: OPS,
+    CUSTOMER_TOKEN_HMAC_SECRET: CUSTOMER_SECRET,
+    RATE_LIMIT_HMAC_SECRET: "staging-rate-limit-hmac-secret-01234567890123456789",
+    PAYMENT_MODE: "production",
+    PRODUCTION_PAYMENTS_ENABLED: "true",
+    PAYMENTS_PAUSED: "true",
+    MIN_CONFIRMATIONS: "2",
+    BASE_MAINNET_RPC_URL: "https://base-a.example/rpc",
+    BASE_MAINNET_RPC_FALLBACK_URL: "https://base-b.example/rpc",
+    FETCH: rpcFetch,
+    ...overrides,
+  };
+}
+
+const word = (hex) => `0x${String(hex).replace(/^0x/, "").padStart(64, "0")}`;
+function transactionFetch({ payer = PAYER, recipient = RECIPIENT, amount = 123456n } = {}) {
+  const input = `0xa9059cbb${recipient.slice(2).padStart(64, "0")}${amount.toString(16).padStart(64, "0")}`;
+  const tx = { hash: TX_HASH, blockHash: BLOCK_HASH, from: payer, to: TOKEN, value: "0x0", input };
+  const receipt = {
+    transactionHash: TX_HASH,
+    blockNumber: "0x64",
+    blockHash: BLOCK_HASH,
+    status: "0x1",
+    logs: [{ address: TOKEN, topics: [TRANSFER_TOPIC, word(payer.slice(2)), word(recipient.slice(2))], data: word(amount.toString(16)) }],
+  };
+  const resolve = ({ method, params, id }) => {
+    let result;
+    if (method === "eth_chainId") result = "0x2105";
+    else if (method === "eth_getCode") result = "0x60016000";
+    else if (method === "eth_call") result = word("6");
+    else if (method === "eth_getTransactionByHash") result = tx;
+    else if (method === "eth_getTransactionReceipt") result = receipt;
+    else if (method === "eth_getBlockByNumber" && params[0] === "latest") result = { number: "0x80", hash: `0x${"77".repeat(32)}` };
+    else if (method === "eth_getBlockByNumber" && params[0] === "finalized") result = { number: "0x70", hash: `0x${"88".repeat(32)}` };
+    else if (method === "eth_getBlockByNumber" && params[0] === "0x64") result = { number: "0x64", hash: BLOCK_HASH, timestamp: `0x${Math.floor(Date.now()/1000).toString(16)}` };
+    else throw new Error(`Unexpected RPC method ${method}`);
+    return { jsonrpc: "2.0", id, result };
+  };
+  return async (_url, request) => {
+    const input = JSON.parse(request.body);
+    return { ok: true, json: async () => Array.isArray(input) ? input.map(resolve) : resolve(input) };
+  };
+}
+
+async function rpcFetch(_url, request) {
+  const resolve = ({ method, id }) => {
+    const result = method === "eth_chainId" ? "0x2105"
+    : method === "eth_getCode" ? "0x60016000"
+      : method === "eth_call" ? word("6")
+        : method === "eth_getBlockByNumber" ? { number: "0x64", hash: BLOCK_HASH }
+          : null;
+    return { jsonrpc: "2.0", id, result };
+  };
+  const input = JSON.parse(request.body);
+  return { ok: true, json: async () => Array.isArray(input) ? input.map(resolve) : resolve(input) };
+}
+
+function request(path, { method = "GET", body, token, idempotencyKey, origin, ip = "192.0.2.10" } = {}) {
+  const headers = new Headers();
+  headers.set("cf-connecting-ip", ip);
+  if (body !== undefined) headers.set("content-type", "application/json");
+  if (token) headers.set("authorization", `Bearer ${token}`);
+  if (idempotencyKey) headers.set("idempotency-key", idempotencyKey);
+  if (origin) headers.set("origin", origin);
+  return new Request(`https://api.test${path}`, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+}
+
+async function createMerchant(db, env) {
+  const response = await handleRequest(request("/v1/operations/merchants", {
+    method: "POST", token: OPS,
+    body: { name: "Test shop", recipient: RECIPIENT, allowedOrigins: ["https://shop.example"] },
+  }), env);
+  assert.equal(response.status, 201);
+  return (await response.json());
+}
+
+async function enableIntake(env) {
+  const response = await handleRequest(request("/v1/operations/payment-intake", { method: "POST", token: OPS, body: { paused: false } }), env);
+  assert.equal(response.status, 200, await response.clone().text());
+}
+
+test('operator cannot provision a zero-address recipient', async () => {
+  const db = await createDb();
+  try {
+    const env = testEnv(db);
+    const response = await handleRequest(request('/v1/operations/merchants', {
+      method: 'POST', token: OPS, body: { name: 'Invalid shop', recipient: '0x' + '0'.repeat(40) },
+    }), env);
+    assert.equal(response.status, 400);
+  } finally { db.db.close(); }
+});
+
+test("migrations create a paused Base-USDC control and complete merchant schema idempotently", async () => {
+  const db = await createDb();
+  const control = await db.prepare("SELECT * FROM ajopeso_payment_control WHERE id = 1").first();
+  assert.equal(control.payment_mode, "production");
+  assert.equal(control.payments_paused, 1);
+  assert.equal(control.chain_id, 8453);
+  assert.equal(control.token_decimals, 6);
+  assert.equal(control.token_address.toLowerCase(), TOKEN.toLowerCase());
+  db.db.exec(await readFile(new URL("../drizzle/0003_merchant_orders.sql", import.meta.url), "utf8"));
+  assert.equal(db.db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='ajopeso_orders'").get().name, "ajopeso_orders");
+  db.db.close();
+});
+
+test("operator backups encrypt bounded D1 snapshots into private R2 and list metadata only", async () => {
+  const db = await createDb();
+  const env = testEnv(db);
+  await createMerchant(db, env);
+  const saved = await handleRequest(request("/v1/operations/backups", { method: "POST", token: OPS }), env);
+  assert.equal(saved.status, 201, await saved.clone().text());
+  const backup = await saved.json();
+  assert.equal(backup.encrypted, true);
+  assert.equal(backup.consistency, "best-effort-per-table-not-atomic");
+  assert.deepEqual(backup.excludedTables, ["ajopeso_rate_limits"]);
+  assert.equal(backup.rowCounts.ajopeso_merchants, 1);
+  assert.equal(backup.rowCounts.ajopeso_merchant_audit, 1);
+  const object = env.AJOLPESO_PAYMENT_BACKUPS.objects.get(backup.objectKey);
+  assert.ok(object);
+  const envelope = JSON.parse(object.body);
+  assert.equal(envelope.format, "ajolopeso-encrypted-backup-v1");
+  assert.equal(envelope.algorithm, "AES-256-GCM");
+  assert.equal(envelope.ciphertext.includes(RECIPIENT.slice(2)), false);
+  const listed = await handleRequest(request("/v1/operations/backups", { token: OPS }), env);
+  assert.equal(listed.status, 200);
+  assert.equal((await listed.json()).backups[0].encrypted, true);
+  assert.equal((await handleRequest(request("/v1/operations/backups"), env)).status, 401);
+  assert.equal((await handleRequest(request("/v1/operations/backups", { method: "POST", token: OPS }), { ...env, BACKUP_ENCRYPTION_KEY: undefined })).status, 503);
+  const downloadPath = "/v1/operations/backups/download?key=" + encodeURIComponent(backup.objectKey);
+  assert.equal((await handleRequest(request(downloadPath), env)).status, 401);
+  assert.equal((await handleRequest(request("/v1/operations/backups/download?key=invalid", { token: OPS }), env)).status, 400);
+  const downloaded = await handleRequest(request(downloadPath, { token: OPS }), env);
+  assert.equal(downloaded.status, 200);
+  assert.equal(downloaded.headers.get("cache-control"), "no-store");
+  const downloadedText = await downloaded.text();
+  const restored = await restoreBackup(downloadedText, env.BACKUP_ENCRYPTION_KEY);
+  assert.equal(restored.restored, true);
+  assert.equal(restored.paymentsPaused, true);
+  assert.deepEqual(restored.rowCounts, backup.rowCounts);
+  const tampered = JSON.parse(downloadedText);
+  tampered.ciphertext = (tampered.ciphertext[0] === "A" ? "B" : "A") + tampered.ciphertext.slice(1);
+  await assert.rejects(restoreBackup(JSON.stringify(tampered), env.BACKUP_ENCRYPTION_KEY));
+  db.db.close();
+});
+
+test("health endpoint is available and explicitly reports no payment intake", async () => {
+  const response = await handleRequest(request("/healthz"));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, service: "ajolopeso-merchant-api", paymentIntakeOpen: false });
+  const spec = await handleRequest(request("/openapi.json"));
+  assert.equal(spec.status, 200);
+  const body = await spec.json();
+  assert.equal(body.openapi, "3.1.0");
+  assert.ok(body.paths["/v1/operations/merchants/{merchantId}/rotate-key"]);
+  assert.ok(body.paths["/v1/operations/payment-intake"]);
+  assert.ok(body.paths["/v1/merchant/orders/export.csv"]);
+  assert.ok(body.paths["/v1/public/orders/{orderId}/transactions"]);
+  assert.ok(body.paths["/pay/{orderId}"]);
+  assert.ok(body.paths["/v1/merchant/orders"].get.responses["429"]);
+  assert.ok(body.paths["/v1/public/orders/{orderId}/transactions"].post.responses["429"]);
+  const dashboard = await handleRequest(request("/merchant"));
+  assert.equal(dashboard.status, 200);
+  assert.match(dashboard.headers.get("content-security-policy"), /default-src 'none'/);
+  const dashboardBody = await dashboard.text();
+  assert.match(dashboardBody, /MAINNET/);
+  assert.match(dashboardBody, /refund-verify/);
+  assert.doesNotThrow(() => new Script(dashboardBody.match(/<script>([\s\S]*?)<\/script>/)[1]));
+  assert.match(dashboardBody, /no se guarda en el navegador/);
+  assert.doesNotMatch(dashboardBody, /localStorage|sessionStorage/);
+  assert.match(dashboardBody, /BigInt\(order\.amountAtomic\)/);
+  const buyer = await handleRequest(request("/pay/123e4567-e89b-42d3-a456-426614174000"));
+  assert.equal(buyer.status, 200);
+  assert.match(buyer.headers.get("content-security-policy"), /default-src 'none'/);
+  const buyerBody = await buyer.text();
+  assert.match(buyerBody, /eth_sendTransaction/);
+  assert.match(buyerBody, /eth_switchEthereumChain|wallet_switchEthereumChain/);
+  assert.match(buyerBody, /history\.replaceState/);
+  assert.match(buyerBody, /No se solicita una aprobación de tokens/);
+  assert.match(buyerBody, /eth_estimateGas/);
+});
+
+test("readiness requires D1, two independent healthy Base RPCs and strong configured secrets", async () => {
+  const db = await createDb();
+  const env = testEnv(db);
+  const response = await handleRequest(request("/readyz"), env);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.databaseHealthy, true);
+  assert.equal(body.paymentControlHealthy, true);
+  assert.equal(body.rpcEndpointsHealthy, 2);
+  assert.equal(body.backupStorageConfigured, true);
+  assert.equal(body.paymentIntakeOpen, false, "the durable control row is paused");
+  const failed = await handleRequest(request("/readyz"), { ...env, BASE_MAINNET_RPC_FALLBACK_URL: "https://base-a.example/other" });
+  assert.equal(failed.status, 503);
+  assert.equal((await failed.json()).rpcChecks, 0);
+  const missingConfirmations = await handleRequest(request("/readyz"), { ...env, MIN_CONFIRMATIONS: undefined });
+  assert.equal(missingConfirmations.status, 503);
+  assert.equal((await missingConfirmations.json()).confirmationPolicyConfigured, false);
+  const missingRateLimitSecret = await handleRequest(request("/readyz"), { ...env, RATE_LIMIT_HMAC_SECRET: undefined });
+  assert.equal(missingRateLimitSecret.status, 503);
+  assert.equal((await missingRateLimitSecret.json()).secretsConfigured, false);
+  const missingBackupKey = await handleRequest(request("/readyz"), { ...env, BACKUP_ENCRYPTION_KEY: undefined });
+  assert.equal(missingBackupKey.status, 503);
+  assert.equal((await missingBackupKey.json()).backupStorageConfigured, false);
+  const missingBackupBucket = await handleRequest(request("/readyz"), { ...env, AJOLPESO_PAYMENT_BACKUPS: undefined });
+  assert.equal(missingBackupBucket.status, 503);
+  assert.equal((await missingBackupBucket.json()).backupStorageConfigured, false);
+  db.db.close();
+});
+
+test("operator rotates and revokes merchant keys with atomic audit records", async () => {
+  const db = await createDb();
+  const env = testEnv(db);
+  const merchant = await createMerchant(db, env);
+  assert.equal(db.db.prepare("SELECT action FROM ajopeso_merchant_audit WHERE merchant_id=? ORDER BY created_at LIMIT 1").get(merchant.merchant.id).action, "created");
+  const rotated = await handleRequest(request(`/v1/operations/merchants/${merchant.merchant.id}/rotate-key`, { method: "POST", token: OPS }), env);
+  assert.equal(rotated.status, 200);
+  const nextKey = (await rotated.json()).apiKey;
+  assert.ok(nextKey);
+  const oldKey = await handleRequest(request("/v1/merchant/orders", { token: merchant.apiKey }), env);
+  assert.equal(oldKey.status, 401);
+  const newKey = await handleRequest(request("/v1/merchant/orders", { token: nextKey }), env);
+  assert.equal(newKey.status, 200);
+  const disabled = await handleRequest(request(`/v1/operations/merchants/${merchant.merchant.id}/disable`, { method: "POST", token: OPS }), env);
+  assert.equal(disabled.status, 200);
+  const revoked = await handleRequest(request("/v1/merchant/orders", { token: nextKey }), env);
+  assert.equal(revoked.status, 403);
+  assert.deepEqual(db.db.prepare("SELECT action FROM ajopeso_merchant_audit WHERE merchant_id=? ORDER BY rowid").all(merchant.merchant.id).map((row) => row.action), ["created", "api_key_rotated", "disabled"]);
+  db.db.close();
+});
+
+test("merchant order listing is rate-limited per merchant and returns Retry-After", async () => {
+  const db = await createDb();
+  const env = testEnv(db);
+  const merchant = await createMerchant(db, env);
+  let last;
+  for (let i = 0; i < 121; i++) {
+    last = await handleRequest(request("/v1/merchant/orders", { token: merchant.apiKey, ip: `192.0.2.${(i % 200) + 1}` }), env);
+  }
+  assert.equal(last.status, 429);
+  assert.equal((await last.json()).error, "rate_limited");
+  assert.ok(Number(last.headers.get("retry-after")) >= 1);
+  const count = db.db.prepare("SELECT MAX(hits) AS hits FROM ajopeso_rate_limits").get();
+  assert.equal(Number(count.hits), 121);
+});
+
+test("orders stay paused, merchant keys are hashed, and idempotent orders list and cancel", async () => {
+  const db = await createDb();
+  const env = testEnv(db);
+  const merchant = await createMerchant(db, env);
+  assert.equal(merchant.keyShownOnce, true);
+  assert.equal(db.db.prepare("SELECT api_key_sha256 FROM ajopeso_merchants WHERE id=?").get(merchant.merchant.id).api_key_sha256.length, 64);
+  assert.notEqual(db.db.prepare("SELECT api_key_sha256 FROM ajopeso_merchants WHERE id=?").get(merchant.merchant.id).api_key_sha256, merchant.apiKey);
+  const orderBody = { amountAtomic: "123456", expectedPayer: PAYER, ttlSeconds: 900 };
+  const paused = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey, idempotencyKey: "invoice-000001", body: orderBody }), env);
+  assert.equal(paused.status, 503);
+  assert.equal((await paused.json()).error, "payments_paused");
+  await enableIntake(env);
+  const liveHealth = await handleRequest(request("/healthz"), env);
+  assert.equal((await liveHealth.json()).paymentIntakeOpen, true);
+  const selfPayer = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey,
+    idempotencyKey: "self-payer-0001", body: { amountAtomic: "10000", expectedPayer: RECIPIENT } }), env);
+  assert.equal(selfPayer.status, 400);
+  const first = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey, idempotencyKey: "invoice-000001", body: orderBody }), env);
+  assert.equal(first.status, 201);
+  const firstBody = await first.json();
+  assert.equal(firstBody.chainId, 8453);
+  assert.equal(firstBody.tokenSymbol, "USDC");
+  assert.equal(firstBody.amountAtomic, "123456");
+  const replay = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey, idempotencyKey: "invoice-000001", body: orderBody }), env);
+  const replayBody = await replay.json();
+  assert.equal(replay.status, 200);
+  assert.equal(replayBody.id, firstBody.id);
+  assert.equal(replayBody.customerToken, firstBody.customerToken);
+  assert.equal(replayBody.replayed, true);
+  const conflict = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey, idempotencyKey: "invoice-000001", body: { ...orderBody, amountAtomic: "123457" } }), env);
+  assert.equal(conflict.status, 409);
+  const publicRead = await handleRequest(request(`/v1/public/orders/${firstBody.id}`, { token: firstBody.customerToken, origin: "https://shop.example" }), env);
+  assert.equal(publicRead.status, 200);
+  assert.equal((await publicRead.json()).paymentsPaused, false);
+  const stolen = await handleRequest(request(`/v1/public/orders/${firstBody.id}`, { token: "x".repeat(43) }), env);
+  assert.equal(stolen.status, 404);
+  const listed = await handleRequest(request("/v1/merchant/orders?limit=10", { token: merchant.apiKey }), env);
+  assert.equal((await listed.json()).total, 1);
+  const cancellation = await handleRequest(request(`/v1/merchant/orders/${firstBody.id}/cancel`, { method: "POST", token: merchant.apiKey }), env);
+  assert.equal(cancellation.status, 200);
+  assert.equal((await cancellation.json()).status, "cancelled");
+  assert.equal((await db.prepare("SELECT COUNT(*) AS total FROM ajopeso_payment_events WHERE order_id=? AND event_type='order.cancelled'").bind(firstBody.id).first()).total, 1);
+  const filtered = await handleRequest(request("/v1/merchant/orders?status=cancelled&q=" + firstBody.id, { token: merchant.apiKey }), env);
+  assert.equal(filtered.status, 200);
+  assert.equal((await filtered.json()).total, 1);
+  const invalidFilter = await handleRequest(request("/v1/merchant/orders?status=refunded", { token: merchant.apiKey }), env);
+  assert.equal(invalidFilter.status, 400);
+  const csv = await handleRequest(request("/v1/merchant/orders/export.csv?status=cancelled", { token: merchant.apiKey }), env);
+  assert.equal(csv.status, 200);
+  assert.match(csv.headers.get("content-type"), /text\/csv/);
+  assert.match(await csv.text(), /order_id,status,chain_id,token_address/);
+  const expires = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey, idempotencyKey: "invoice-expired-0001", body: orderBody }), env);
+  const expiredOrder = await expires.json();
+  await db.prepare("UPDATE ajopeso_orders SET expires_at = '2000-01-01T00:00:00.000Z' WHERE id = ?").bind(expiredOrder.id).run();
+  const expiredPublic = await handleRequest(request(`/v1/public/orders/${expiredOrder.id}`, { token: expiredOrder.customerToken, origin: "https://shop.example" }), env);
+  assert.equal((await expiredPublic.json()).status, "expired");
+  const expiredPayment = await handleRequest(request(`/v1/public/orders/${expiredOrder.id}/transactions`, { method: "POST", token: expiredOrder.customerToken, origin: "https://shop.example", body: { transactionHash: TX_HASH } }), env);
+  assert.equal(expiredPayment.status, 409);
+  assert.equal((await expiredPayment.json()).error, "order_expired");
+  assert.equal(expiredPayment.headers.get("access-control-allow-origin"), "https://shop.example");
+  db.db.close();
+});
+
+test("failed operator authentication is rate-limited by a privacy-preserving client IP key", async () => {
+  const db = await createDb();
+  const env = testEnv(db);
+  let last;
+  for (let i = 0; i < 61; i++) {
+    last = await handleRequest(request("/v1/operations/merchants", { method: "POST", token: "wrong-operations-secret-0123456789" }), env);
+  }
+  assert.equal(last.status, 429);
+  assert.equal((await last.json()).error, "rate_limited");
+  assert.equal((await handleRequest(request("/v1/operations/merchants", { method: "POST", token: "wrong-operations-secret-0123456789", ip: "192.0.2.11" }), env)).status, 401);
+  const keys = db.db.prepare("SELECT rate_key FROM ajopeso_rate_limits").all();
+  assert.ok(keys.length >= 1);
+  assert.ok(keys.every(({ rate_key }) => /^[0-9a-f]{64}$/.test(rate_key)));
+  db.db.close();
+});
+
+test("operator cannot open intake until production opt-in, valid RPCs and D1 control are present", async () => {
+  const db = await createDb();
+  const env = testEnv(db, { PRODUCTION_PAYMENTS_ENABLED: "false" });
+  const response = await handleRequest(request("/v1/operations/payment-intake", { method: "POST", token: OPS, body: { paused: false } }), env);
+  assert.equal(response.status, 503);
+  assert.equal((await db.prepare("SELECT payments_paused FROM ajopeso_payment_control WHERE id=1").first()).payments_paused, 1);
+  db.db.close();
+});
+
+test("Base receipt verification confirms once and rejects replay of the same transaction for another order", async () => {
+  const db = await createDb();
+  const env = testEnv(db, { FETCH: transactionFetch() });
+  const merchant = await createMerchant(db, env);
+  const secret = "A".repeat(43);
+  await assert.rejects(registerWebhook(db, env, merchant.merchant.id, "https://127.0.0.1/hook", secret));
+  const endpoint = await registerWebhook(db, env, merchant.merchant.id, "https://merchant.example.com/ajolopeso", secret);
+  await enableIntake(env);
+  const create = async (key) => {
+    const response = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey, idempotencyKey: key, body: { amountAtomic: "123456", expectedPayer: PAYER } }), env);
+    assert.equal(response.status, 201);
+    const order = await response.json();
+    const id = key.endsWith("1") ? "123e4567-e89b-42d3-a456-426614174001" : "123e4567-e89b-42d3-a456-426614174002";
+    db.db.exec("PRAGMA foreign_keys=OFF");
+    db.db.prepare("UPDATE ajopeso_orders SET id=?, order_hash=? WHERE id=?").run(id, TEST_ORDER_HASH, order.id);
+    db.db.prepare("UPDATE ajopeso_payment_events SET order_id=? WHERE order_id=?").run(id, order.id);
+    return { ...order, id, orderHash: TEST_ORDER_HASH };
+  };
+  const first = await create("invoice-verify-0001");
+  const unsigned = await handleRequest(request(`/v1/public/orders/${first.id}/transactions`, { method: "POST", token: first.customerToken, body: { transactionHash: TX_HASH } }), env);
+  assert.equal(unsigned.status, 400);
+  const verify = await handleRequest(request(`/v1/public/orders/${first.id}/transactions`, { method: "POST", token: first.customerToken, origin: "https://shop.example", body: { transactionHash: TX_HASH, payerAuthorization: TEST_SIGNATURES[0] } }), env);
+  assert.equal(verify.status, 200, await verify.clone().text());
+  assert.equal((await verify.json()).state, "confirmed");
+  const stored = await db.prepare("SELECT status, transaction_hash, payer_address FROM ajopeso_orders WHERE id=?").bind(first.id).first();
+  assert.equal(stored.status, "confirmed");
+  assert.equal(stored.transaction_hash, TX_HASH);
+  assert.equal(stored.payer_address, PAYER);
+  const csv = await handleRequest(request(`/v1/merchant/orders/export.csv?status=confirmed&q=${TX_HASH}`, { token: merchant.apiKey }), env);
+  assert.equal(csv.status, 200);
+  const exportBody = await csv.text();
+  assert.match(exportBody, new RegExp(TX_HASH));
+  assert.match(exportBody, /confirmed/);
+  const second = await create("invoice-verify-0002");
+  const wrongProof = await handleRequest(request(`/v1/public/orders/${second.id}/transactions`, { method: "POST", token: second.customerToken, body: { transactionHash: TX_HASH, payerAuthorization: TEST_SIGNATURES[0] } }), env);
+  assert.equal(wrongProof.status, 422);
+  const duplicate = await handleRequest(request(`/v1/public/orders/${second.id}/transactions`, { method: "POST", token: second.customerToken, origin: "https://shop.example", body: { transactionHash: TX_HASH, payerAuthorization: TEST_SIGNATURES[1] } }), env);
+  assert.equal(duplicate.status, 409);
+  assert.equal((await duplicate.json()).error, "transaction_already_claimed");
+  assert.equal(db.db.prepare("SELECT COUNT(*) AS total FROM ajopeso_orders WHERE status='confirmed'").get().total, 1);
+  let deliveries = 0;
+  const receive = async (url, options) => {
+    assert.equal(url, "https://merchant.example.com/ajolopeso");
+    assert.equal(options.redirect, "error");
+    const timestamp = options.headers["x-ajolopeso-timestamp"];
+    const signature = createHmac("sha256", secret).update(timestamp + "." + options.body).digest("hex");
+    assert.equal(options.headers["x-ajolopeso-signature"], "sha256=" + signature);
+    assert.equal(JSON.parse(options.body).data.orderId, first.id);
+    deliveries++;
+    return { ok: deliveries > 1, status: deliveries > 1 ? 204 : 503 };
+  };
+  assert.equal((await dispatchWebhooks(db, env, receive)).failed, 1);
+  assert.equal((await dispatchWebhooks(db, env, receive)).claimed, 0, "backoff prevents immediate retry");
+  db.db.exec("UPDATE ajopeso_webhook_deliveries SET next_attempt_at='2000-01-01T00:00:00.000Z'");
+  assert.equal((await dispatchWebhooks(db, env, receive)).delivered, 1);
+  assert.equal((await dispatchWebhooks(db, env, receive)).claimed, 0, "delivered events are not resent");
+  const disabled = await handleRequest(request(`/v1/operations/webhooks/${endpoint.endpointId}/disable`, { method: "POST", token: OPS }), env);
+  assert.equal(disabled.status, 200);
+  db.db.close();
+});
+
+test("full refund requests are scoped and verify a separate merchant transfer without sending funds", async () => {
+  const db = await createDb();
+  try {
+    const env = testEnv(db, { FETCH: transactionFetch() });
+    const created = await handleRequest(request("/v1/operations/merchants", { method: "POST", token: OPS,
+      body: { name: "Refund merchant", recipient: PAYER } }), env);
+    const merchant = await created.json();
+    await enableIntake(env);
+    const orderResponse = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey,
+      idempotencyKey: "refund-order-0001", body: { amountAtomic: "123456", expectedPayer: RECIPIENT } }), env);
+    const order = await orderResponse.json();
+    db.db.prepare("UPDATE ajopeso_orders SET status='confirmed',transaction_hash=?,payer_address=?,confirmed_block='99' WHERE id=?")
+      .run(`0x${"99".repeat(32)}`, RECIPIENT, order.id);
+    const make = () => handleRequest(request("/v1/merchant/refunds", { method: "POST", token: merchant.apiKey, body: { orderId: order.id } }), env);
+    const refund = await (await make()).json();
+    assert.equal(refund.payer, PAYER);
+    assert.equal(refund.recipient, RECIPIENT);
+    assert.equal((await (await make()).json()).id, refund.id, "one full refund per order");
+    const fixedId = "123e4567-e89b-42d3-a456-426614174001";
+    db.db.prepare("UPDATE ajopeso_refund_requests SET id=?,order_hash=? WHERE id=?").run(fixedId, TEST_ORDER_HASH, refund.id);
+    const verify = signature => handleRequest(request(`/v1/merchant/refunds/${fixedId}/verify`, { method: "POST", token: merchant.apiKey,
+      body: { transactionHash: TX_HASH, payerAuthorization: signature } }), env);
+    assert.equal((await verify(TEST_SIGNATURES[1])).status, 422);
+    const confirmed = await verify(TEST_SIGNATURES[0]);
+    assert.equal(confirmed.status, 200, await confirmed.clone().text());
+    assert.equal((await confirmed.json()).refund.status, "confirmed");
+    assert.equal((await verify(TEST_SIGNATURES[0])).status, 200, "verification is idempotent");
+    const list = await handleRequest(request("/v1/merchant/refunds", { token: merchant.apiKey }), env);
+    assert.equal((await list.json()).refunds.length, 1);
+  } finally { db.db.close(); }
+});
