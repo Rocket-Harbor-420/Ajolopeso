@@ -53,7 +53,9 @@ jobs:
       - run: npm ci
       - name: Verify Windows readiness monitor fixtures
         shell: pwsh
-        run: ./scripts/monitor-sites-production.ps1 -LogFile (Join-Path $env:RUNNER_TEMP 'ajolopeso-health.jsonl') -SelfTest
+        run: |
+          ./scripts/monitor-sites-production.ps1 -LogFile (Join-Path $env:RUNNER_TEMP 'ajolopeso-health.jsonl') -SelfTest
+          ./scripts/prepare-base-router-operator-handoff.ps1 -SelfTest
       - name: Compile contract and verify release evidence
         run: |
           npm run compile:payment-router
