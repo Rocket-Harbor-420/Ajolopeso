@@ -39,9 +39,14 @@ test("opt-in Arc production orders reconcile once and migrations remain repeatab
     const api = createMerchantApi({ store: createPostgresStore(pool), networkRegistry: runtime.networkRegistry, rpcUrls: runtime.rpcUrls,
       paymentMode: "production", paymentsPaused: true, operationsBearerToken: ops, minConfirmations: 2,
       customerTokenSecret: "test-only-customer-token-secret-at-least-32-bytes", fetchImpl: async (url, init) => {
-        assert.match(String(url), /^https:\/\/arc-[ab]\.example/);
+        assert.match(String(url), /^https:\/\/(?:arc|base)-[ab]\.example/);
         const { id, method, params } = JSON.parse(init.body);
-        const result = method === "eth_chainId" ? "0x13b2"
+        if (method === "eth_getTransactionByHash" || method === "eth_getTransactionReceipt") {
+          assert.match(String(url), /^https:\/\/arc-[ab]\.example/);
+        }
+        const result = method === "eth_chainId" ? (String(url).includes("base-") ? "0x2105" : "0x13b2")
+          : method === "eth_getCode" ? "0x6001"
+          : method === "eth_call" ? "0x06"
           : method === "eth_getTransactionByHash" ? { hash, blockHash, from: payer, to: token, value: "0x0", input: encodeTransfer(recipient, BigInt(amount)) }
           : method === "eth_getTransactionReceipt" ? { transactionHash: hash, blockHash, blockNumber: "0x64", status: "0x1", logs: [
             { address: token, topics: [TRANSFER_TOPIC, topic(payer), topic(recipient)], data: `0x${BigInt(amount).toString(16).padStart(64, "0")}`, logIndex: "0x2" },

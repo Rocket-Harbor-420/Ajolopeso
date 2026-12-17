@@ -52,6 +52,8 @@ test("Base production flow over HTTP persists one finalized payment and exports 
         rpcCalls.add(String(url));
         const { id, method, params } = JSON.parse(init.body);
         const result = method === "eth_chainId" ? "0x2105"
+          : method === "eth_getCode" ? "0x6001"
+          : method === "eth_call" ? "0x06"
           : method === "eth_getTransactionByHash" ? { hash, blockHash, from: payer, to: usdc, value: "0x0", input: encodeTransfer(recipient, BigInt(amount)) }
           : method === "eth_getTransactionReceipt" ? { transactionHash: hash, blockHash, blockNumber: "0x64", status: "0x1",
             logs: [{ address: usdc, topics: [TRANSFER_TOPIC, topic(payer), topic(recipient)], data: `0x${BigInt(amount).toString(16).padStart(64, "0")}` }] }

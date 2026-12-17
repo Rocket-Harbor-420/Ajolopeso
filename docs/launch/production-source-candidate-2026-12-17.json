@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "3a9fcc6f3fa5762a23d027e81a411bcdd121330f0b9923e156e19a15d1213914",
+  "treeSha256": "264b2daddec5b83a13da0c7cc2ec87baef4757345845cba8e3142eaa5dfd4ecb",
   "files": [
     {
       "path": ".dockerignore",
@@ -1169,7 +1169,7 @@
     },
     {
       "path": "server/arc-production-payment-flow.test.js",
-      "sha256": "32adbd43febb52d349dfc69025c93a93c62c222c6eff79464393a0aaae04249c"
+      "sha256": "6cc6b0b4ee6007a18c04f4b4543b8c6b3cf80a6647b94574954851e57a32563d"
     },
     {
       "path": "server/backup-postgres.ps1",
@@ -1205,11 +1205,11 @@
     },
     {
       "path": "server/merchant-api.js",
-      "sha256": "cbea98fd76c84626965ce4dcb291f777bcab4eb7ca6a0763fc57b776e968def1"
+      "sha256": "fd9b96ebe98feb8442d22ea0a689255b5c132a74d72a87005a8800858ecca7f3"
     },
     {
       "path": "server/merchant-api.test.js",
-      "sha256": "357b5c85e1dd119778f91c8a86a1272bc3fbf4997f44bb466466458e39acd119"
+      "sha256": "09aa6dcf3bfee34920739ea0663244720594bea16a69070de6529da2f3761785"
     },
     {
       "path": "server/merchant-provisioning.js",
@@ -1273,7 +1273,7 @@
     },
     {
       "path": "server/production-payment-flow.test.js",
-      "sha256": "624c79c4fdca575caf3861704d2a93987c4a6049264cc643b4c96646b0a55598"
+      "sha256": "4c8276a675e0eeba4a576c930357ce25ae014b86d3c5af17e3c3960e6b7c767d"
     },
     {
       "path": "server/provision-merchant.js",

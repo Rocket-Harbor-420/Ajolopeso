@@ -8,15 +8,11 @@ Estado del expediente: borrador para revisión y formulario de Circle. No consti
 
 Ajolopeso desarrolla herramientas para que comercios y desarrolladores relacionen órdenes con pagos USDC y conserven evidencia verificable de la conciliación. La primera ruta comercial candidata es Base. El servicio publicado mantiene la recepción pausada y el router de facturas no está desplegado.
 
-La integración Arc existente es un inspector y revisor de órdenes de solo lectura. Dos RPC consultaron un recibo público de terceros en Arc Testnet y coincidieron en el resultado. El recibo no corresponde a un pago del proyecto y no se acreditó una orden. Evidencia y reproducción en [revisión Arc](../arc-testnet-order-review.md) y [resultado](../arc-testnet-order-review-evidence-2026-12-17.json). El código actual no ofrece cobros comerciales en Arc.
+La integración Arc incluye un inspector y una ruta comercial optativa en el servidor Node. La ruta requiere configuración explícita, dos RPC y pagador esperado. La prueba de integración con datos sintéticos verifica conciliación única. La API pública de Base conserva su configuración actual. No hay un servicio comercial Arc publicado ni pagos de Ajolopeso acreditados. Dos RPC consultaron un recibo público de terceros en Arc Testnet. Evidencia en [revisión Arc](../arc-testnet-order-review.md) y [resultado](../arc-testnet-order-review-evidence-2026-12-17.json).
 
 Demo [Arc Lab](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/arc-usdc-lab.html) · [API candidata](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/) · [Código y revisión](https://github.com/Rocket-Harbor-420/Ajolopeso/pull/11).
 
-El SDK incluye también revisión de candidatos de órdenes en Arc Mainnet con
-dos RPC, pagador y destinatario esperados, importe exacto y finalidad. Se
-verificó una transacción pública de terceros sin acreditarla al proyecto.
-La integración con el libro comercial y la activación de cobros en Arc siguen
-pendientes. Evidencia reproducible en `docs/arc-mainnet-order-review.md`.
+El SDK revisa candidatos de órdenes en Arc Mainnet con dos RPC, pagador y destinatario esperados, importe exacto y finalidad. La API Node y su almacén PostgreSQL incorporan órdenes autenticadas optativas. La prueba server/arc-production-payment-flow.test.js verifica el consumo único de un recibo con datos sintéticos. Se verificó una transacción pública de terceros con dos RPC el 17 de diciembre a las 17:07 UTC sin acreditarla al proyecto. Evidencia reproducible en [revisión de Arc Mainnet](../arc-mainnet-order-review.md). La publicación, activación y conciliación de un pago comercial real en Arc siguen pendientes.
 
 ### Integración demostrable de Circle
 
@@ -57,6 +53,4 @@ El modelo previsto combina servicios de integración, soporte y herramientas par
 
 Confirmar en el formulario oficial los requisitos de entidad, equipo, KYC, uso de materiales y términos de desembolso. Incorporar únicamente datos proporcionados o respaldados por el operador. Registrar por separado solicitud, adjudicación, restricciones y pagos liquidados. No contar fondos hasta su recepción verificable.
 
-El 17 de diciembre el portal de Questbook mostraba abierta la cohorte 2.
-El acceso de solicitante y los términos de esa cohorte siguen pendientes de
-verificación. No se ha enviado una candidatura desde esta revisión.
+La página oficial enlaza al portal de Questbook. La página localizada en portugués mostraba la ventana cerrada en una consulta pública, mientras que el portal dinámico no permite confirmar aquí la disponibilidad de envío. Verificar el estado y los términos en el formulario antes de presentar. No se ha enviado una candidatura desde esta revisión.

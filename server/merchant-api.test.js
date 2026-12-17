@@ -533,6 +533,49 @@ test("merchant refunds reserve the order balance and verify a separate outgoing 
   assert.equal((await cancelled.json()).status, "cancelled");
 });
 
+test("production intake cannot open during an RPC outage but can always be paused", async () => {
+  const store = createMemoryStore(8453);
+  const operationsBearerToken = `ops_${"x".repeat(40)}`;
+  let healthy = false;
+  const api = createMerchantApi({ store, paymentMode: "production", paymentsPaused: true,
+    networkRegistry: EVM_PRODUCTION_NETWORKS,
+    rpcUrls: { 8453: ["https://base-a.example", "https://base-b.example"] },
+    customerTokenSecret, operationsBearerToken,
+    fetchImpl: async (_url, init) => {
+      if (!healthy) throw Error("unavailable");
+      const { id, method } = JSON.parse(init.body);
+      const result = method === "eth_chainId" ? "0x2105" : method === "eth_getCode" ? "0x6001" :
+        method === "eth_call" ? "0x06" : { number: "0x100", hash: `0x${"a".repeat(64)}` };
+      return Response.json({ jsonrpc: "2.0", id, result });
+    } });
+  const control = paused => api(apiRequest("/v1/operations/payment-intake", { method: "POST",
+    headers: { authorization: `Bearer ${operationsBearerToken}`, "content-type": "application/json" }, body: { paused } }));
+  const denied = await control(false);
+  assert.equal(denied.status, 503);
+  assert.equal((await denied.json()).error, "production_readiness_required");
+  assert.equal(await store.getPaymentIntakePaused({ defaultPaused: true }), true);
+  healthy = true;
+  assert.equal((await control(false)).status, 200);
+  healthy = false;
+  assert.equal((await control(true)).status, 200);
+  assert.equal(await store.getPaymentIntakePaused({ defaultPaused: false }), true);
+});
+
+test("production readiness rejects two URLs on the same RPC origin", async () => {
+  const api = createMerchantApi({ store: createMemoryStore(8453), paymentMode: "production",
+    networkRegistry: EVM_PRODUCTION_NETWORKS,
+    rpcUrls: { 8453: ["https://base.example/a", "https://base.example/b"] }, customerTokenSecret,
+    fetchImpl: async (_url, init) => {
+      const { id, method } = JSON.parse(init.body);
+      const result = method === "eth_chainId" ? "0x2105" : method === "eth_getCode" ? "0x6001" :
+        method === "eth_call" ? "0x06" : { number: "0x100", hash: `0x${"a".repeat(64)}` };
+      return Response.json({ jsonrpc: "2.0", id, result });
+    } });
+  const response = await api(apiRequest("/readyz"));
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).networks[0].productionProviderDiversity, false);
+});
+
 test("readiness endpoint checks every configured RPC chain without exposing RPC URLs", async () => {
   const store = createMemoryStore(8453);
   const api = createMerchantApi({
