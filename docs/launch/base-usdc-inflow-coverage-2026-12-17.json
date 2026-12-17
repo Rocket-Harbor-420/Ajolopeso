@@ -12,15 +12,16 @@
   "evidence": [
     {
       "file": "base-usdc-inflow-gap-scan-2026-12-17.json",
-      "sha256": "dc07a99166e28f4248f0d0133bb21828917aac60d7ce4181fcbf1603f9f8ad3a"
+      "sha256": "7fd9e04a1b7ea48c361b1628fa3bb62ca8220435d1750f07b0f26d6b8b3771a7"
     },
     {
       "file": "base-usdc-inflow-gap-retry-2026-12-17.json",
-      "sha256": "a471ce4618a4a2ced71b5672e05fd77aea8d022a536f32983125f421fbd29b1b"
+      "sha256": "8d3359dd8bf2f855e4e4431a0d53a8f47ec1899811ce7eb1e245f7db67b8ead8"
     },
     {
       "file": "base-usdc-inflow-scan-2026-12-17.json",
-      "sha256": "1f4d615146211891d03631c05b708be2ca38d534f88c3deb0a00c6143c4882eb"
+      "sha256": "18ca226aee6db94eb8a56e71425a392cf23ed4b486cd678d8c7bf610244e271c"
     }
-  ]
+  ],
+  "hashScope": "Git blob bytes (LF normalized)"
 }
