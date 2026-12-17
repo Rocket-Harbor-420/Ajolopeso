@@ -49,11 +49,11 @@ function decodeEventAmount(data) {
 
 async function rpc(rpcUrl, method, params, fetchImpl) {
   const endpoints = Array.isArray(rpcUrl) ? rpcUrl : [rpcUrl];
-  let lastError;
   for (const endpoint of endpoints) {
     try {
       const response = await fetchImpl(endpoint, {
         method: "POST",
+        signal: AbortSignal.timeout(6000),
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
       });
@@ -62,11 +62,9 @@ async function rpc(rpcUrl, method, params, fetchImpl) {
       if (payload?.error) throw new Error(`RPC ${method} failed: ${payload.error.message || "unknown error"}.`);
       if (!("result" in (payload || {}))) throw new Error(`RPC ${method} returned no result.`);
       return payload.result;
-    } catch (error) {
-      lastError = error;
-    }
+    } catch { /* Try the next configured endpoint without exposing transport details. */ }
   }
-  throw lastError || new Error(`No RPC endpoint is configured for ${method}.`);
+  throw new Error(`RPC request failed for ${method}.`);
 }
 
 /**

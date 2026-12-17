@@ -300,7 +300,9 @@ test("operator rotates and revokes merchant keys with atomic audit records", asy
   db.db.close();
 });
 
-test("merchant order listing is rate-limited per merchant and returns Retry-After", async () => {
+test("merchant order listing is rate-limited per merchant and returns Retry-After", async (t) => {
+  // Keep the loop in one rate-limit window even when CI runs at a minute boundary.
+  t.mock.method(Date, "now", () => 1770000000000);
   const db = await createDb();
   const env = testEnv(db);
   const merchant = await createMerchant(db, env);
