@@ -30,7 +30,7 @@ assert.equal(errors.length, 0, errors.map(e => e.formattedMessage).join('\n'));
 const proposal = output.contracts['Proposal.sol'].AjopUsdStablecoinDistributionProposal;
 const stable = output.contracts['TestStable.sol'].TestStable;
 
-await test('USD stablecoin distribution on isolated Ganache', async t => {
+await test('USDC and USDT distribution on isolated Ganache', async t => {
   const server = ganache.server({ chain: { chainId: 31337, hardfork: 'shanghai' }, logging: { quiet: true } });
   await server.listen(0, '127.0.0.1');
   try {
@@ -53,39 +53,41 @@ await test('USD stablecoin distribution on isolated Ganache', async t => {
     const read = (address, abi, functionName, args = []) => client.readContract({ address, abi, functionName, args });
     const unit = 10n ** 18n;
     const supply = 42_000_000_000_000n * unit;
-    const payment = await deploy(stable, [6]);
-    const lot = 1_000_000n * unit;
-    const lotPrice = 4_500n; // Illustrative: 0.0045 test USDC per million AJOP.
-    const token = await deploy(proposal, [operator, treasury, owner, payment, lotPrice, lot]);
+    const usdc = await deploy(stable, [6]);
+    const usdt = await deploy(stable, [18]); // Different precision exercises network-specific decimals.
+    const token = await deploy(proposal, [operator, treasury, owner, usdc, usdt]);
     const simulate = (functionName, args = [], account = buyer, value = 0n) => client.simulateContract({ address: token, abi: proposal.abi, account, functionName, args, value });
     await t.test('fixed cap, allocation and initial pause', async () => {
       assert.equal(await read(token, proposal.abi, 'totalSupply'), supply);
       assert.equal(await read(token, proposal.abi, 'balanceOf', [operator]), supply / 20n);
       assert.equal(await read(token, proposal.abi, 'balanceOf', [token]), supply * 19n / 20n);
-      await assert.rejects(simulate('buy', [lot, lotPrice]));
+      await assert.rejects(simulate('buy', [usdc, 100n * unit, 1_000_000n]));
       await assert.rejects(simulate('unpause'));
       await write(owner, token, proposal.abi, 'unpause');
     });
-    await t.test('payment goes to treasury and AJOP to buyer', async () => {
-      await write(owner, payment, stable.abi, 'mint', [buyer, 9_000n]);
-      await write(buyer, payment, stable.abi, 'approve', [token, 9_000n]);
-      assert.equal(await read(token, proposal.abi, 'quote', [unit]), 1n);
-      assert.equal(await read(token, proposal.abi, 'quote', [lot]), lotPrice);
-      assert.equal(await read(token, proposal.abi, 'quote', [lot + 1n]), lotPrice + 1n);
-      assert.equal(await read(token, proposal.abi, 'quote', [supply]), 189_000_000_000n);
-      await write(buyer, token, proposal.abi, 'buy', [lot, lotPrice]);
-      assert.equal(await read(payment, stable.abi, 'balanceOf', [treasury]), lotPrice);
-      assert.equal(await read(token, proposal.abi, 'balanceOf', [buyer]), lot);
-      assert.equal(await read(token, proposal.abi, 'sold'), lot);
+    await t.test('both assets pay treasury at 100 AJOP per nominal unit', async () => {
+      assert.equal(await read(token, proposal.abi, 'quote', [usdc, 100n * unit]), 1_000_000n);
+      assert.equal(await read(token, proposal.abi, 'quote', [usdt, 100n * unit]), unit);
+      assert.equal(await read(token, proposal.abi, 'quote', [usdc, 1n]), 1n);
+      assert.equal(await read(token, proposal.abi, 'quote', [usdt, 1n]), 1n);
+      for (const [asset, payment] of [[usdc, 2_000_000n], [usdt, 2n * unit]]) {
+        await write(owner, asset, stable.abi, 'mint', [buyer, payment]);
+        await write(buyer, asset, stable.abi, 'approve', [token, payment]);
+        await write(buyer, token, proposal.abi, 'buy', [asset, 200n * unit, payment]);
+        assert.equal(await read(asset, stable.abi, 'balanceOf', [treasury]), payment);
+      }
+      assert.equal(await read(token, proposal.abi, 'balanceOf', [buyer]), 400n * unit);
+      assert.equal(await read(token, proposal.abi, 'sold'), 400n * unit);
     });
-    await t.test('rejects invalid amounts, limits, native ETH and unauthorized pause', async () => {
-      await assert.rejects(simulate('buy', [0n, 1n]));
-      await assert.rejects(simulate('buy', [supply, supply]));
-      await assert.rejects(simulate('buy', [unit, 0n]));
-      await assert.rejects(simulate('buy', [lot, lotPrice], buyer, 1n));
+    await t.test('rejects unsupported assets, invalid amounts, native ETH and unauthorized controls', async () => {
+      await assert.rejects(simulate('buy', [usdc, 0n, 1n]));
+      await assert.rejects(simulate('buy', [usdc, supply, supply]));
+      await assert.rejects(simulate('buy', [treasury, unit, unit]));
+      await assert.rejects(simulate('buy', [usdc, unit, 0n]));
+      await assert.rejects(simulate('buy', [usdc, unit, 1_000_000n], buyer, 1n));
       await assert.rejects(simulate('pause'));
       await write(owner, token, proposal.abi, 'pause');
-      await assert.rejects(simulate('buy', [lot, lotPrice]));
+      await assert.rejects(simulate('buy', [usdc, unit, 1_000_000n]));
     });
   } finally { await server.close(); }
 });
