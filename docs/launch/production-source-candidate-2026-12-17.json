@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "7486a2fbf19844acafe0a54cdd6713b6e3781468cd1229a9dce55d2062fcc920",
+  "treeSha256": "d257d17e915667fd92b5d36343fc27689122d2eaaa10cd8eec5dfd7a6c6eb26b",
   "files": [
     {
       "path": ".dockerignore",
@@ -758,6 +758,10 @@
     {
       "path": "scripts/verify-base-router-draft.test.mjs",
       "sha256": "35ae621aa359e9be99a49abac97ce8c298f872c5f230be1fd4ed5f7eed2db926"
+    },
+    {
+      "path": "scripts/verify-base-usdc-coverage-20261217.mjs",
+      "sha256": "4f1e90014a32e1c28603ec2c5e11c51d0943dc6de90d08fbaeb740b3bc369743"
     },
     {
       "path": "scripts/verify-hyperdrive-fresh.mjs",
