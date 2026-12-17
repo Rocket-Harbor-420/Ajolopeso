@@ -14,7 +14,7 @@ RUN npm ci --omit=dev --ignore-scripts \
 
 COPY --chown=node:node server ./server
 COPY --chown=node:node schema ./schema
-COPY --chown=node:node sdk/evm-testnets.js sdk/evm-payment-networks.js sdk/merchant-verifier.js sdk/offline-intent-verifier.js sdk/payment-intent.js ./sdk/
+COPY --chown=node:node sdk/evm-testnets.js sdk/evm-payment-networks.js sdk/merchant-verifier.js sdk/read-only-rpc.js sdk/offline-intent-verifier.js sdk/payment-intent.js sdk/payment-authorization.js ./sdk/
 
 USER node
 EXPOSE 8787
