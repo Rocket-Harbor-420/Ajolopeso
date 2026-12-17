@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "d38c5efd93481df8a9ecfa55b7d403bca9c2a1284c38a1f0d461d219ea6a3d51",
+  "treeSha256": "e9c1659bf2b42b059dc25c885b7f48d2e50047f173903d5ba4510499b34ae025",
   "files": [
     {
       "path": ".dockerignore",
@@ -101,11 +101,11 @@
     },
     {
       "path": "deploy/README.production.md",
-      "sha256": "bafc05bc55cf0838fa3a0baca1534910a54be3f543ead839e9a86ac6f3840e8d"
+      "sha256": "6d42258588dc4ff94c21c969a9f021848b55a74900443198401b3556434c3c3f"
     },
     {
       "path": "deploy/backup-postgres.sh",
-      "sha256": "e0e0911f297958deff73e11024bb854866d9a565cd4805990bad51ba4945649e"
+      "sha256": "d01ce3f2e3a12a6ae1689e8b2c05ac7f5ff26981cb78ee2f4fee282c81829622"
     },
     {
       "path": "deploy/compose.production.yml",

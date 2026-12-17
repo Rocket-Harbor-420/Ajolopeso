@@ -45,6 +45,8 @@ BACKUP_DIR='/secure/encrypted-backup-path' ./deploy/backup-postgres.sh
 
 The protected `.pgpass` line must match `host:port:database:user:password`, have mode 0600 or 0400, and remain outside the repository. Keep the CA outside the repository too. Test restoration into a separate empty recovery database with `AGE_IDENTITY_FILE=/secure/operator/path/age-identity ./deploy/restore-postgres.sh /secure/encrypted-backup-path/file.dump.age`; type the exact target when prompted. The scripts are templates, not a configured backup schedule or a verified recovery service. Record the observed RPO/RTO. A restore to production requires a separate maintenance plan and explicit operator confirmation because it replaces database objects.
 
+The backup process needs only the public `AGE_RECIPIENT`. If `AGE_IDENTITY_FILE` is explicitly available in an isolated recovery environment, the script also decrypts and checks the archive. Keep the private identity out of the normal backup host when possible. Checksums use relative filenames so encrypted backups and their checksum files can be moved together. A checksum is not proof of a successful restore.
+
 ## Operational controls and limits
 
 ### Merchant interface distribution
