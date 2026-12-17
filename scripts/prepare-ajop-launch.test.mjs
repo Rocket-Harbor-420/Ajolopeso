@@ -36,6 +36,8 @@ test("encodes an explicit launch without signing or broadcasting", () => {
 
 test("rejects inconsistent allocations, stale dates and unexpected fields", () => {
   for (const change of [
+    (v) => { v.launch.developerShareBps = 499; },
+    (v) => { v.launch.stakingBudget = units(4_199_999_999_999n); },
     (v) => { v.launch.otherAllocations[0].amount = "1"; },
     (v) => { v.launch.budgetVault = v.launch.liquidityManager; },
     (v) => { v.launch.ajopPerUsdc = ["50"]; },
