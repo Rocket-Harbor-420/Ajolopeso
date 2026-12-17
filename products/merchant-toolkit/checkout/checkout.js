@@ -125,7 +125,9 @@ async function pay() {
   }
   if (order.expectedPayer && payer.toLowerCase() !== order.expectedPayer.toLowerCase()) throw new Error(t("wallet.wrong.payer"));
   if (order.paymentMethod === "base-invoice-router") {
-    const calls=routerCheckoutCalls(order);
+    const preflight=await api("/v1/public/orders/"+encodeURIComponent(orderId));
+    assertPayableOrder(order,preflight);
+    const calls=routerCheckoutCalls(preflight);
     const allowance=async()=>BigInt(await window.ethereum.request({method:"eth_call",params:[{to:BASE_USDC_ADDRESS,data:calls.allowance},"latest"]}));
     let approved=await allowance();
     if (approved!==0n && approved!==BigInt(order.amountAtomic)) throw new Error(t("router.reset"));
@@ -144,6 +146,9 @@ async function pay() {
     const fresh=await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
     assertPayableOrder(order,fresh);
     const freshCalls=routerCheckoutCalls(fresh);
+    await ensureBaseMainnet(window.ethereum);
+    const current=await window.ethereum.request({method:"eth_accounts"});
+    if(current?.[0]?.toLowerCase()!==payer.toLowerCase()) throw new Error(t("wallet.wrong.payer"));
     setStatus(t("router.pay"));
     const hash=await window.ethereum.request({method:"eth_sendTransaction",params:[{from:payer,...freshCalls.pay,value:"0x0"}]});
     txInput.value=hash; rememberHash(hash); await submitTransaction(hash); return;
