@@ -1,0 +1,46 @@
+# AJOP — propuesta de staking con presupuesto finito
+
+17 de diciembre de 2026. Responsable del proyecto José Roberto de la Vega Arvizu.
+Estado candidato de código, sin despliegue, financiación ni recompensas activadas.
+
+## Funcionamiento propuesto
+
+`src/staking/AjopStakingPool.sol` recibe AJOP existentes mediante una única
+financiación autorizada. El máximo es el 10% del suministro al financiarse.
+La financiación inicia un plazo fijo elegido al crear el contrato. El presupuesto
+se distribuye linealmente en el tiempo entre las participaciones activas,
+en proporción al saldo depositado durante cada intervalo. Los depósitos y retiros
+actualizan la contabilidad antes de cambiar el saldo. El participante puede
+retirar su principal durante o después del plazo y reclamar recompensas acumuladas.
+No se acuñan tokens nuevos ni se garantiza una rentabilidad.
+
+Cuando no hay participantes, la emisión programada de ese intervalo queda sin
+asignar. Al terminar el plazo, el financiador puede devolver solo esa parte al
+destinatario fijado al crear el contrato. El redondeo puede dejar residuos en
+el contrato. No existe una función administrativa para retirar principal o
+recompensas devengadas. Los depósitos no otorgan votos en el fondo de presupuesto
+durante la custodia en el pool. Hay que evaluar esa consecuencia antes de integrar
+la gobernanza.
+
+## Dependencias de lanzamiento
+
+El contrato es independiente de la fábrica y aún no está financiado. Antes de
+integrarlo hay que aprobar el plazo, financiador, destinatario de devoluciones,
+procedimiento de custodia y asignación exacta. No se modifica la fábrica ni se
+reserva suministro automáticamente con esta propuesta.
+
+Las asignaciones históricas de 50% venta, 30% hitos, 10% staking, 5% operador y
+5% segunda asignación suman 100%. La liquidez automática exige además inventario
+AJOP. Si se conserva el precio de 100 AJOP por USDC y se aporta el 25% del pago
+al pool, el inventario de liquidez equivale al 25% del inventario de venta.
+Con 50% de venta serían 12.5% adicionales del suministro. Se requiere resolver
+esa diferencia y confirmar la asignación del equipo antes de cambiar la fábrica.
+
+## Verificación
+
+Las pruebas están en `test/AjopStakingPool.t.sol`. Cubren distribución por tiempo,
+retiro de principal, devolución de fondos no asignados, límite presupuestario
+y restricciones de administración. Ejecutar `forge test --match-path
+test/AjopStakingPool.t.sol -vv`. El flujo de GitHub ejecuta estas pruebas en CI.
+La revisión local y las pruebas no sustituyen una auditoría independiente ni
+acreditan una operación mainnet.
