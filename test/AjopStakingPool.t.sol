@@ -52,6 +52,7 @@ contract AjopStakingPoolTest {
         pool.claim();
         vm.prank(BOB);
         pool.withdraw(100 ether);
+        vm.prank(BOB);
         pool.returnUnallocated();
         require(token.balanceOf(ALICE) == 750 ether, "alice");
         require(token.balanceOf(BOB) == 350 ether, "bob");
