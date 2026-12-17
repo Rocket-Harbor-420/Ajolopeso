@@ -180,6 +180,7 @@ contract BaseUsdcAjopSale is Ownable, Pausable, ReentrancyGuard {
         uint256 treasuryAfter = usdc.balanceOf(treasury);
         uint256 received = treasuryAfter >= treasuryBefore ? treasuryAfter - treasuryBefore : 0;
         if (received != usdcCost) revert IncorrectUsdcReceipt(usdcCost, received);
+        _afterPayment(usdcCost, ajopAmount);
 
         uint256 buyerBefore = ajop.balanceOf(msg.sender);
         ajop.safeTransfer(msg.sender, ajopAmount);
@@ -189,6 +190,9 @@ contract BaseUsdcAjopSale is Ownable, Pausable, ReentrancyGuard {
 
         emit Purchased(msg.sender, treasury, ajopAmount, usdcCost, totalSold);
     }
+
+    /// @dev Extension point for an atomic proceeds allocation after receipt.
+    function _afterPayment(uint256, uint256) internal virtual {}
 
     function pause() external onlyOwner {
         _pause();

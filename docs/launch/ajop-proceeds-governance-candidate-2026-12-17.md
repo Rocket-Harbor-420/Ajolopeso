@@ -1,0 +1,38 @@
+# AJOP — candidata de tesoro permanente, liquidez y presupuesto
+
+Fecha 17 de diciembre de 2026
+
+Estado código candidato local. No desplegado, no auditado externamente y sin venta habilitada. Las decisiones comunicadas por José Roberto de la Vega Arvizu se reflejan en la candidata. Quedan parámetros operativos por aprobar.
+
+## Flujos
+
+Con 100 USDC recibidos y el supuesto de 1 USDC = USD 1, el comprador recibe 10,000 AJOP. El contrato conserva 50 USDC en el tesoro sin función de retiro. Envía 25 USDC al adaptador de liquidez y otros 25 USDC al fondo de presupuestos. No cobra una comisión propia. Gas y eventuales cargos del proveedor se informan por separado y los porcentajes de venta se calculan sobre el USDC bruto recibido.
+
+La candidata usa Uniswap V2 en Base. Su adaptador dispone de inventario AJOP preasignado y aporta 100 AJOP por USDC del tramo de liquidez. La aportación se realiza en la misma transacción que la compra. Si el pool no acepta exactamente la proporción, falta inventario o falla el router, se revierte toda la compra. Esta decisión evita aportar a un precio distinto del configurado, pero un cambio del precio del pool puede impedir compras. Evaluar una política de tolerancia y recuperación antes de producción. Los tokens de posición LP se envían al destinatario explícito indicado al desplegar el adaptador. Su control y política de retiro requieren aprobación.
+
+Referencia de despliegue del router [Uniswap V2](https://developers.uniswap.org/docs/protocols/v2/deployments). Dos RPC Base devolvieron el mismo hash de código y la misma fábrica para el router en una consulta de solo lectura. Esto no constituye una auditoría del protocolo.
+
+## Presupuestos
+
+El fondo admite propuestas de destinatario, importe y hash de descripción. Los votos proceden de puntos históricos de AJOP mediante ERC20Votes. Cada titular debe delegar antes de la instantánea. El contrato exige mayoría afirmativa, quórum y demora de ejecución. Solo puede transferir el importe aprobado si existe saldo. El voto se consume una sola vez por propuesta y dirección. Las propuestas concurrentes no reservan saldo y pueden fallar al ejecutarse si otra ya lo gastó.
+
+El operador debe decidir demora de votación, duración, demora de ejecución y quórum en puntos básicos. Se expresan en bloques de Base. El quórum se calcula sobre suministro total, incluidos tokens bloqueados y no delegados. Una configuración demasiado alta impediría gastar el presupuesto. Definir cómo se publicarán las descripciones y se resolverán conflictos de interés. La gobernanza no puede acceder al tesoro permanente.
+
+## Inventario y condiciones de lanzamiento
+
+La fábrica exige 42,000,000,000,000 AJOP y 100 AJOP por USDC. El inventario de liquidez equivale a una cuarta parte del inventario de venta. Se descuenta del suministro fijo. Por ejemplo, si la venta utiliza 21 billones de AJOP, el adaptador necesita 5.25 billones adicionales, el 12.5% del suministro. Con 30% para hitos y 5% de equipo, queda 2.5% para otras asignaciones. Hay que decidir cómo financiar esa reserva de AJOP y reconciliar las asignaciones anteriores antes de aprobar el lanzamiento. No se crean tokens adicionales para cubrirla.
+
+Para mantener proporciones exactas, la compra requiere un importe USDC divisible entre cuatro unidades mínimas y una cantidad AJOP exactamente equivalente al precio. La interfaz debe validar esta restricción antes de solicitar aprobación.
+
+## Preparación sin firma
+
+1. Compilar con npm run compile:ajop-launch. Los artefactos se guardan en out-solcjs/ajop-launch.
+2. Preparar y revisar el despliegue de la fábrica. La fábrica crea un desplegador de token de un solo uso durante su construcción.
+3. Definir el destinatario de los tokens LP y los parámetros de gobierno. Una vez exista la fábrica, crear un JSON con factory, lpRecipient, votingDelayBlocks, votingPeriodBlocks, executionDelayBlocks y quorumBps. Ejecutar node scripts/prepare-ajop-components.mjs RUTA_JSON para producir datos sin firma del adaptador y del fondo.
+4. Verificar código, parámetros, roles y costes de ambos componentes. La configuración de lanzamiento debe referenciar sus direcciones confirmadas como liquidityManager y budgetVault.
+5. Revisar suministro, inventario, hitos, dirección de equipo, permisos, precio, costes y política de devolución antes de preparar la llamada de lanzamiento. Los contratos candidatos no ofrecen redención.
+6. Repetir revisión independiente y simulación completa con una configuración aprobada. La venta y los fondos reales requieren controles operativos y autorización específica de las transacciones.
+
+## Riesgos y decisiones abiertas
+
+El tesoro permanente no tiene ruta de recuperación. Una vez depositado USDC no puede destinarse a gastos ni redenciones. Una pausa de venta no recupera ese saldo. La provisión automática puede bloquear ventas si el mercado se separa del precio inicial. El control de LP, las asignaciones finales de AJOP, el quórum y los plazos todavía requieren decisión. El fondo de presupuesto depende de delegación de voto y disponibilidad de titulares; los votos delegados y los préstamos de tokens introducen riesgos de concentración. La revisión local y las pruebas no constituyen auditoría independiente.

@@ -4,6 +4,11 @@ pragma solidity ^0.8.20;
 import {AjopLaunchFactory} from "../src/launch/AjopLaunchFactory.sol";
 import {AjolopesoFixedSupply, AjopDeveloperVesting} from "../src/tokens/AjolopesoFixedSupply.sol";
 import {BaseUsdcAjopSale} from "../src/sales/BaseUsdcAjopSale.sol";
+import {AjopLiquidityManager} from "../src/launch/AjopLiquidityManager.sol";
+import {AjopBudgetVault} from "../src/launch/AjopBudgetVault.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {AjopUsdcProceedsVault} from "../src/launch/AjopUsdcProceedsVault.sol";
+import {BaseUsdcAjopSplitSale} from "../src/sales/BaseUsdcAjopSplitSale.sol";
 import {AjopSaleMilestoneVault} from "../src/vesting/AjopSaleMilestoneVault.sol";
 import {BaseSaleTokenMock} from "./BaseUsdcAjopSale.t.sol";
 
@@ -15,16 +20,35 @@ interface VmLaunchTest {
     function getCode(string calldata) external returns (bytes memory);
 }
 
+contract MockV2Router {
+    function addLiquidity(address a, address b, uint256 x, uint256 y, uint256 minA, uint256 minB, address, uint256)
+        external returns (uint256, uint256, uint256)
+    {
+        require(x >= minA && y >= minB, "minimum");
+        require(IERC20(a).transferFrom(msg.sender, address(this), x), "AJOP");
+        require(IERC20(b).transferFrom(msg.sender, address(this), y), "USDC");
+        return (x, y, 1);
+    }
+}
+
+contract RevertingV2Router {
+    fallback() external { revert("pool unavailable"); }
+}
+
 contract AjopLaunchFactoryTest {
     VmLaunchTest private constant vm = VmLaunchTest(address(uint160(uint256(keccak256("hevm cheat code")))));
     address private constant USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
     address private constant DEVELOPER = address(0xA11CE);
     address private constant TREASURY = address(0xB0B);
+    address private constant LIQUIDITY = address(0x1111);
+    address private constant TEAM = address(0x2222);
     address private constant OTHER = address(0xBEEF);
     address private constant BUYER = address(0xCAFE);
     uint64 private constant UNLOCK_AT = 1798783200;
     uint64 private constant TEST_START = UNLOCK_AT - 90 days;
     AjopLaunchFactory private factory;
+    AjopLiquidityManager private liquidity;
+    AjopBudgetVault private budget;
 
     function setUp() public {
         vm.chainId(8453);
@@ -36,26 +60,31 @@ contract AjopLaunchFactoryTest {
         assembly { deployed := create(0, add(code, 32), mload(code)) }
         require(deployed != address(0), "factory deployment failed");
         factory = AjopLaunchFactory(deployed);
+        MockV2Router router = new MockV2Router();
+        vm.etch(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24, address(router).code);
+        liquidity = new AjopLiquidityManager(address(factory), LIQUIDITY);
+        budget = new AjopBudgetVault(address(factory), 1, 10, 2, 100);
     }
 
     function config() private view returns (AjopLaunchFactory.LaunchConfig memory c) {
-        c.supply = 1000 ether;
+        c.supply = 42_000_000_000_000 ether;
         c.developer = DEVELOPER;
         c.developerShareBps = 500;
         c.developerUnlockAt = UNLOCK_AT;
-        c.treasury = TREASURY;
+        c.liquidityManager = address(liquidity);
+        c.budgetVault = address(budget);
         c.saleOwner = address(this);
         c.unsoldRecipient = OTHER;
         c.saleStartsAt = TEST_START + 10;
         c.saleEndsAt = TEST_START + 900;
         c.tierCaps = new uint256[](1);
         c.ajopPerUsdc = new uint256[](1);
-        c.tierCaps[0] = 500 ether;
-        c.ajopPerUsdc[0] = 50;
+        c.tierCaps[0] = 21_000_000_000_000 ether;
+        c.ajopPerUsdc[0] = 100;
         c.milestoneThresholds = [uint256(100 ether), 250 ether, 400 ether];
         c.milestoneBeneficiaries = [OTHER, OTHER, OTHER];
         c.otherAllocations = new AjopLaunchFactory.Allocation[](1);
-        c.otherAllocations[0] = AjopLaunchFactory.Allocation(OTHER, 150 ether);
+        c.otherAllocations[0] = AjopLaunchFactory.Allocation(OTHER, 1_050_000_000_000 ether);
     }
 
     function testAtomicLaunchFundsSaleVaultAndVesting() public {
@@ -63,23 +92,60 @@ contract AjopLaunchFactoryTest {
         AjolopesoFixedSupply token = AjolopesoFixedSupply(tokenAddress);
         BaseUsdcAjopSale sale = BaseUsdcAjopSale(saleAddress);
         AjopSaleMilestoneVault vault = AjopSaleMilestoneVault(vaultAddress);
-        require(token.totalSupply() == 1000 ether, "supply");
-        require(token.balanceOf(token.developerVesting()) == 50 ether, "developer vesting");
+        require(token.totalSupply() == 42_000_000_000_000 ether, "supply");
+        require(token.balanceOf(token.developerVesting()) == 2_100_000_000_000 ether, "developer vesting");
         require(AjopDeveloperVesting(token.developerVesting()).UNLOCK_AT() == UNLOCK_AT, "developer unlock date");
-        require(token.balanceOf(saleAddress) == 500 ether, "sale inventory");
-        require(token.balanceOf(vaultAddress) == 300 ether, "vault inventory");
-        require(token.balanceOf(OTHER) == 150 ether, "other allocation");
+        require(token.balanceOf(saleAddress) == 21_000_000_000_000 ether, "sale inventory");
+        require(token.balanceOf(vaultAddress) == 12_600_000_000_000 ether, "vault inventory");
+        require(token.balanceOf(OTHER) == 1_050_000_000_000 ether, "other allocation");
         require(token.balanceOf(address(factory)) == 0, "factory balance");
         require(factory.launched(), "launch flag");
         vm.warp(TEST_START + 10);
+        BaseUsdcAjopSale(saleAddress).unpause();
         BaseSaleTokenMock(USDC).mint(BUYER, 2_000_000);
         vm.prank(BUYER);
         BaseSaleTokenMock(USDC).approve(saleAddress, 2_000_000);
         vm.prank(BUYER);
-        sale.buyTokens(100 ether, 2_000_000);
+        sale.buyTokens(200 ether, 2_000_000);
         vault.release(0);
-        require(token.balanceOf(OTHER) == 250 ether, "released tranche");
-        require(BaseSaleTokenMock(USDC).balanceOf(TREASURY) == 2_000_000, "treasury receipt");
+        require(token.balanceOf(OTHER) == 5_250_000_000_000 ether, "released tranche");
+        AjopUsdcProceedsVault proceeds = BaseUsdcAjopSplitSale(saleAddress).proceedsVault();
+        require(proceeds.locked() == 1_000_000, "locked receipt");
+        require(BaseSaleTokenMock(USDC).balanceOf(address(proceeds)) == 1_000_000, "vault balance");
+        require(BaseSaleTokenMock(USDC).balanceOf(address(budget)) == 500_000, "budget receipt");
+        require(BaseSaleTokenMock(USDC).balanceOf(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24) == 500_000, "liquidity USDC");
+        require(token.balanceOf(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24) == 50 ether, "liquidity AJOP");
+        (bool release,) = address(proceeds).call(abi.encodeWithSignature("releaseTreasury()"));
+        require(!release && proceeds.locked() == 1_000_000, "permanent treasury");
+    }
+
+    function testLiquidityFailureRevertsEntirePurchase() public {
+        (address tokenAddress, address saleAddress,) = factory.launch(config());
+        RevertingV2Router broken = new RevertingV2Router();
+        vm.etch(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24, address(broken).code);
+        vm.warp(TEST_START + 10);
+        BaseUsdcAjopSale(saleAddress).unpause();
+        BaseSaleTokenMock(USDC).mint(BUYER, 2_000_000);
+        vm.prank(BUYER);
+        BaseSaleTokenMock(USDC).approve(saleAddress, 2_000_000);
+        vm.prank(BUYER);
+        (bool ok,) = saleAddress.call(abi.encodeCall(BaseUsdcAjopSale.buyTokens, (200 ether, 2_000_000)));
+        require(!ok, "failed pool accepted");
+        require(BaseSaleTokenMock(USDC).balanceOf(BUYER) == 2_000_000, "USDC not rolled back");
+        require(AjolopesoFixedSupply(tokenAddress).balanceOf(BUYER) == 0, "AJOP not rolled back");
+        require(BaseUsdcAjopSale(saleAddress).totalSold() == 0, "sale counter not rolled back");
+        require(BaseSaleTokenMock(USDC).balanceOf(address(budget)) == 0, "budget not rolled back");
+    }
+
+    function testRejectsChangedSupplyAndPrice() public {
+        AjopLaunchFactory.LaunchConfig memory c = config();
+        c.supply += 1 ether;
+        (bool ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "supply changed");
+        c = config();
+        c.ajopPerUsdc[0] = 50;
+        (ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "price changed");
     }
 
     function testRejectsUnauthorizedAndRepeatedLaunch() public {
@@ -94,7 +160,7 @@ contract AjopLaunchFactoryTest {
 
     function testRejectsIncompleteAllocationWithoutChangingState() public {
         AjopLaunchFactory.LaunchConfig memory c = config();
-        c.otherAllocations[0].amount = 149 ether;
+        c.otherAllocations[0].amount = 1_049_999_999_999 ether;
         (bool ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
         require(!ok && !factory.launched(), "invalid allocation accepted");
     }
