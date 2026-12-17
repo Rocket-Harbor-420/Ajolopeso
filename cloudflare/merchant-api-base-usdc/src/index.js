@@ -807,8 +807,13 @@ async function listBackups(request, env) {
   await authenticateOperations(request, env);
   const bucket = env.AJOLPESO_PAYMENT_BACKUPS;
   if (!bucket?.list) fail(503, "backup_storage_unavailable");
-  const result = await bucket.list({ prefix: "ajolopeso/backups/", limit: 50 });
-  return json({ backups: (result.objects || []).map((object) => ({ objectKey: object.key, uploaded: object.uploaded, bytes: object.size, encrypted: object.customMetadata?.format === "ajolopeso-encrypted-backup-v1" })), truncated: Boolean(result.truncated), cursor: result.cursor || null });
+  const cursor = new URL(request.url).searchParams.get("cursor");
+  if (cursor !== null && (!cursor || cursor.length > 2048 || /[\x00-\x1f\x7f]/.test(cursor))) fail(400, "invalid_backup_cursor");
+  const result = await bucket.list({ prefix: "ajolopeso/backups/", limit: 50,
+    include: ["customMetadata"], ...(cursor ? { cursor } : {}) });
+  return json({ backups: (result.objects || []).map((object) => ({ objectKey: object.key, uploaded: object.uploaded,
+    bytes: object.size, encrypted: object.customMetadata?.format === "ajolopeso-encrypted-backup-v1" ? true : null })),
+    truncated: Boolean(result.truncated), cursor: result.truncated ? result.cursor || null : null });
 }
 
 async function downloadBackup(request, env, db) {

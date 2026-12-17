@@ -26,7 +26,7 @@ export const OPERATIONS_HTML = String.raw`<!doctype html>
 <label><input id="ownership" type="checkbox"> Confirmo que el comercio controla esta dirección y autorizó el alta.</label>
 <button id="create-merchant" disabled>Crear comercio y emitir clave</button><p>La clave se muestra una sola vez. Guárdala directamente en el almacén seguro del comercio.</p>
 <pre id="issued" hidden></pre></section>
-<section><h2>Respaldo cifrado</h2><button id="backup">Crear respaldo</button><button id="list">Consultar respaldos</button>
+<section><h2>Respaldo cifrado</h2><button id="backup">Crear respaldo</button><button id="list">Consultar respaldos</button><button id="more-backups" hidden>Ver más respaldos</button>
 <div id="backups"></div><p>Los respaldos de varias tablas son de mejor esfuerzo. Verifica la restauración aislada antes de depender de ellos.</p></section></div>
 <p><a href="/merchant">Consola de comercio</a></p></main>
 <script>
@@ -42,7 +42,7 @@ async function api(path, method = 'GET', body) {
 }
 function disconnect() { token=''; intakePaused=false; el('token').value=''; el('issued').textContent=''; el('issued').hidden=true;
   clearIssue(); el('router-issues').replaceChildren(); el('router-health').textContent='';
-  el('backups').replaceChildren(); el('controls').hidden=true; el('disconnect').disabled=true;
+  el('backups').replaceChildren(); backupCursor=null; el('more-backups').hidden=true; el('controls').hidden=true; el('disconnect').disabled=true;
   el('activate').value=''; el('migration-confirm').value=''; el('migrate-router').disabled=true; el('ownership').checked=false; status('Sin conexión.'); }
 async function refresh() { const data=await (await api('/v1/operations/payment-intake')).json(); intakePaused=data.paused;
   el('intake').textContent=data.paused ? 'Recepción en pausa.' : 'Recepción activa.';
@@ -106,13 +106,18 @@ el('create-merchant').onclick=guarded(async () => {
   } finally { el('create-merchant').disabled=!el('ownership').checked; }
 });
 el('backup').onclick=guarded(async () => { const result=await (await api('/v1/operations/backups','POST')).json(); status('Respaldo cifrado creado: '+result.objectKey); });
-el('list').onclick=guarded(async () => {
-  const result=await (await api('/v1/operations/backups')).json(); const list=el('backups'); list.replaceChildren();
+let backupCursor=null;
+async function listBackupPage(append=false) {
+  const result=await (await api('/v1/operations/backups'+(append && backupCursor ? '?cursor='+encodeURIComponent(backupCursor) : ''))).json();
+  const list=el('backups'); if (!append) list.replaceChildren();
   for (const item of result.backups || []) { const row=document.createElement('p'), button=document.createElement('button');
     row.textContent=item.objectKey+' '; button.textContent='Descargar cifrado';
     button.onclick=guarded(async () => { const response=await api('/v1/operations/backups/download?key='+encodeURIComponent(item.objectKey));
       const url=URL.createObjectURL(await response.blob()), link=document.createElement('a'); link.href=url; link.download='ajolopeso-backup.json.enc'; link.click(); URL.revokeObjectURL(url); });
     row.append(button); list.append(row); }
+  backupCursor=result.truncated ? result.cursor : null; el('more-backups').hidden=!backupCursor;
   status('Consulta de respaldos completada.');
-});
+}
+el('list').onclick=guarded(async () => listBackupPage());
+el('more-backups').onclick=guarded(async () => { if (backupCursor) await listBackupPage(true); });
 </script></body></html>`;

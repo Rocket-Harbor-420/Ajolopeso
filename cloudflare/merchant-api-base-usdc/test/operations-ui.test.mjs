@@ -75,3 +75,26 @@ test('router incident requires selected issue, evidence and explicit review befo
   assert.equal(calls[3].path,'/v1/operations/router-reconciliation');
   assert.equal(element('resolve-issue').disabled,true);
 });
+
+test('backup console follows the cursor and clears it on disconnect', async () => {
+  const elements=new Map(), calls=[];
+  function element(id) {
+    if (!elements.has(id)) elements.set(id,{value:'',hidden:false,children:[],
+      replaceChildren(){this.children=[];},append(child){this.children.push(child);} });
+    return elements.get(id);
+  }
+  const document={getElementById:element,createElement:tag=>({tag,textContent:'',children:[],append(child){this.children.push(child);}})};
+  const fetch=async path=>{
+    calls.push(path);
+    const body=path.endsWith('payment-intake') ? {paused:true} : path.includes('?cursor=') ?
+      {backups:[{objectKey:'second'}],truncated:false,cursor:null} : {backups:[{objectKey:'first'}],truncated:true,cursor:'next+/='};
+    return {ok:true,json:async()=>body};
+  };
+  runInNewContext(OPERATIONS_HTML.match(/<script>([\s\S]*?)<\/script>/)[1],{document,fetch,Error,encodeURIComponent});
+  element('token').value='A'.repeat(43); await element('connect').onclick();
+  await element('list').onclick(); assert.equal(element('more-backups').hidden,false);
+  await element('more-backups').onclick();
+  assert.equal(calls[2],'/v1/operations/backups?cursor=next%2B%2F%3D');
+  assert.equal(element('backups').children.length,2); assert.equal(element('more-backups').hidden,true);
+  element('disconnect').onclick(); assert.equal(element('backups').children.length,0);
+});

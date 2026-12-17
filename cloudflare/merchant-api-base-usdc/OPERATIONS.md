@@ -97,6 +97,12 @@ quiesce dispatch before a recovery snapshot when possible. Restore only into
 an isolated database first with `scripts/restore-backup-drill.mjs`. Keep the
 encryption key separately recoverable. Never commit credentials.
 
+The authenticated backup list requests custom object metadata. A null
+`encrypted` field means the metadata did not establish the format. Download
+and restore in isolation to verify authenticated decryption. When `truncated`
+is true, pass the returned opaque `cursor` to the same endpoint as a query
+parameter to continue. The operations console provides a button for this.
+
 Before commercial activation, confirm merchant control, the operator's backup
 access, a real explicitly authorized minimal Base USDC payment, finality and
 the merchant export. Record internal validation separately from external revenue.

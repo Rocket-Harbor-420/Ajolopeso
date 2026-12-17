@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "3ceed9ef23e37ed9142f0b05cd5ba19eef1e61755db7505b0ca821787cb080f4",
+  "treeSha256": "fbe5bea3f9543f113f423a612da2c1d5871137717cce7b14ff958f3ff1222105",
   "files": [
     {
       "path": ".dockerignore",
@@ -41,7 +41,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/OPERATIONS.md",
-      "sha256": "d6e71a2f0a58c70dc93693cd5c613df2b178c7a5b20c2726162334bf0954f436"
+      "sha256": "780aada65d4bc2e87eb686bd6df8eea7c2be2845ba88d8082dc493b7182ea198"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/README.md",
@@ -121,7 +121,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/index.js",
-      "sha256": "79cfe0f43e6cec606a901e70a18c9b2ca266de7db19dbd18b3f29b87794275d7"
+      "sha256": "53d6c1ca8eb47d2d8f61e021ea2cb64ca36bac24bf456ffd1b8d2c0f215afdca"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/accounting.js",
@@ -177,7 +177,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/operations.js",
-      "sha256": "d763020afafce498a079b44b31f752e40312732dd5d9c3dabe342576bfb05bd5"
+      "sha256": "4dd3d9bb40911f1cbe50e2e14b4be9acf41db8ca17dc7bf8ed7b0c8491419039"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/staff-ui.js",
@@ -193,11 +193,11 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/index.test.mjs",
-      "sha256": "be45f7e57323e126bfdcbce75b6640fa618380f232ba2dd296bec0d83c543a7c"
+      "sha256": "969910572bf3b4776ba2ebcdf7b391d5e022f6f489d6806a0e3da732bf4e34c7"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/operations-ui.test.mjs",
-      "sha256": "8af81ece00165514f270ecd859b4aa4b6855d9349056d69699f242ee0768999b"
+      "sha256": "c03ebd041e7fb07da86f02ad71ee06006d6493d414b97f4ef26e886b16c934f6"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/router-reconciliation.test.mjs",

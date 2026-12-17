@@ -56,7 +56,13 @@ class LocalD1 {
 class LocalR2 {
   constructor() { this.objects = new Map(); }
   async put(key, value, options = {}) { this.objects.set(key, { key, body: String(value), size: String(value).length, uploaded: new Date().toISOString(), customMetadata: options.customMetadata || {} }); }
-  async list({ prefix = "", limit = 50 } = {}) { return { objects: [...this.objects.values()].filter((object) => object.key.startsWith(prefix)).slice(0, limit), truncated: false }; }
+  async list({ prefix = "", limit = 50, include = [], cursor } = {}) {
+    const all = [...this.objects.values()].filter(object => object.key.startsWith(prefix));
+    const start = cursor ? Number(cursor) : 0;
+    const objects = all.slice(start, start + limit).map(({ customMetadata, ...object }) =>
+      include.includes("customMetadata") && !this.omitListMetadata ? { ...object, customMetadata } : object);
+    return { objects, truncated: start + limit < all.length, cursor: start + limit < all.length ? String(start + limit) : undefined };
+  }
   async get(key) { return this.objects.get(key) || null; }
 }
 
@@ -323,6 +329,12 @@ test("operator backups encrypt bounded D1 snapshots into private R2 and list met
   const listed = await handleRequest(request("/v1/operations/backups", { token: OPS }), env);
   assert.equal(listed.status, 200);
   assert.equal((await listed.json()).backups[0].encrypted, true);
+  // Missing metadata cannot prove that an object is unencrypted.
+  env.AJOLPESO_PAYMENT_BACKUPS.omitListMetadata = true;
+  const unknown = await handleRequest(request("/v1/operations/backups", { token: OPS }), env);
+  assert.equal((await unknown.json()).backups[0].encrypted, null);
+  env.AJOLPESO_PAYMENT_BACKUPS.omitListMetadata = false;
+  assert.equal((await handleRequest(request("/v1/operations/backups?cursor=", { token: OPS }), env)).status, 400);
   assert.equal((await handleRequest(request("/v1/operations/backups"), env)).status, 401);
   assert.equal((await handleRequest(request("/v1/operations/backups", { method: "POST", token: OPS }), { ...env, BACKUP_ENCRYPTION_KEY: undefined })).status, 503);
   const downloadPath = "/v1/operations/backups/download?key=" + encodeURIComponent(backup.objectKey);
@@ -340,6 +352,22 @@ test("operator backups encrypt bounded D1 snapshots into private R2 and list met
   tampered.ciphertext = (tampered.ciphertext[0] === "A" ? "B" : "A") + tampered.ciphertext.slice(1);
   await assert.rejects(restoreBackup(JSON.stringify(tampered), env.BACKUP_ENCRYPTION_KEY));
   db.db.close();
+});
+
+test("backup listing requests metadata and resumes with the opaque cursor", async () => {
+  const db = await createDb();
+  try {
+    const env = testEnv(db), bucket = env.AJOLPESO_PAYMENT_BACKUPS;
+    for (let i = 0; i < 51; i++) await bucket.put(`ajolopeso/backups/fixture-${i}`, "fixture", {
+      customMetadata: { format: "ajolopeso-encrypted-backup-v1" },
+    });
+    const first = await (await handleRequest(request("/v1/operations/backups", { token: OPS }), env)).json();
+    assert.equal(first.backups.length, 50); assert.equal(first.truncated, true);
+    assert.equal(first.backups[0].encrypted, true);
+    const next = await (await handleRequest(request("/v1/operations/backups?cursor=" + encodeURIComponent(first.cursor), { token: OPS }), env)).json();
+    assert.equal(next.backups.length, 1); assert.equal(next.truncated, false); assert.equal(next.cursor, null);
+    assert.notEqual(next.backups[0].objectKey, first.backups[0].objectKey);
+  } finally { db.db.close(); }
 });
 
 test("router incident disposition requires operator authentication and never credits a payment", async () => {
