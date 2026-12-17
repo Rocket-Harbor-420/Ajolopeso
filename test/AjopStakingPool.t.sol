@@ -27,7 +27,7 @@ contract AjopStakingPoolTest {
         token = new StakingTokenMock();
         pool = new AjopStakingPool(IERC20(address(token)), address(this), REFUND, 100);
         token.approve(address(pool), 1_000 ether);
-        pool.fund(1_000 ether);
+        pool.fund(1_000 ether, 100);
         token.transfer(ALICE, 100 ether);
         token.transfer(BOB, 100 ether);
         vm.prank(ALICE);
@@ -52,6 +52,7 @@ contract AjopStakingPoolTest {
         pool.claim();
         vm.prank(BOB);
         pool.withdraw(100 ether);
+        vm.prank(BOB);
         pool.returnUnallocated();
         require(token.balanceOf(ALICE) == 750 ether, "alice");
         require(token.balanceOf(BOB) == 350 ether, "bob");
@@ -64,7 +65,7 @@ contract AjopStakingPoolTest {
         pool.stake(100 ether);
         (bool early,) = address(pool).call(abi.encodeCall(pool.returnUnallocated, ()));
         (bool principal,) = address(pool).call(abi.encodeCall(pool.withdraw, (100 ether)));
-        (bool refill,) = address(pool).call(abi.encodeCall(pool.fund, (1 ether)));
+        (bool refill,) = address(pool).call(abi.encodeCall(pool.fund, (1 ether, 100)));
         require(!early && !principal && !refill, "restricted");
         vm.warp(201);
         vm.prank(ALICE);
@@ -80,7 +81,21 @@ contract AjopStakingPoolTest {
     function testBudgetCannotExceedTenPercent() public {
         AjopStakingPool fresh = new AjopStakingPool(IERC20(address(token)), address(this), REFUND, 100);
         token.approve(address(fresh), type(uint256).max);
-        (bool over,) = address(fresh).call(abi.encodeCall(fresh.fund, (1_001 ether)));
+        (bool over,) = address(fresh).call(abi.encodeCall(fresh.fund, (1_001 ether, 100)));
         require(!over, "budget cap");
+    }
+
+    function testFutureStartDoesNotEmitBeforeSale() public {
+        AjopStakingPool future = new AjopStakingPool(IERC20(address(token)), address(this), REFUND, 100);
+        token.approve(address(future), 1_000 ether);
+        future.fund(1_000 ether, 150);
+        token.approve(address(future), 100 ether);
+        future.stake(100 ether);
+        vm.warp(149);
+        (bool early,) = address(future).call(abi.encodeCall(future.claim, ()));
+        require(!early && future.emitted() == 0, "early emission");
+        vm.warp(160);
+        future.claim();
+        require(future.emitted() == 100 ether, "scheduled emission");
     }
 }

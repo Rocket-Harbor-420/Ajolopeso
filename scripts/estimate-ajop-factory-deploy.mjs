@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   encodeAbiParameters, encodeDeployData, formatEther, getAddress, serializeTransaction,
-  toFunctionSelector, toHex, zeroAddress,
+  toFunctionSelector, zeroAddress,
 } from "viem";
 
 const FEE_ORACLE = "0x420000000000000000000000000000000000000f";
@@ -66,7 +66,8 @@ export async function estimateAjopFactory({ artifact, operator, deployer, rpcUrl
   const sizeProbe = serializeTransaction({
     type: "eip1559", chainId: 8453, nonce: Number(nonce), gas: gasLimit, maxFeePerGas,
     maxPriorityFeePerGas: priority, value: 0n, data,
-  }, { r: toHex(1n, { size: 32 }), s: toHex(1n, { size: 32 }), yParity: 0 });
+  // Full-width placeholders preserve signature length in RLP. Small integers are trimmed.
+  }, { r: "0x" + "11".repeat(32), s: "0x" + "22".repeat(32), yParity: 1 });
   const uint = (v) => encodeAbiParameters([{ type: "uint256" }], [v]).slice(2);
   const [l1Raw, operatorRaw] = await Promise.all([
     rpc("eth_call", [{ to: FEE_ORACLE, data: toFunctionSelector("getL1FeeUpperBound(uint256)") + uint(BigInt((sizeProbe.length - 2) / 2)) }, block]),
@@ -80,6 +81,8 @@ export async function estimateAjopFactory({ artifact, operator, deployer, rpcUrl
     scope: "factory deployment only", chainId: 8453, block: quantity(block, "block").toString(),
     operator: owner, deployer: sender, observedAt: new Date(timestamp).toISOString(),
     expiresAt: new Date(timestamp + 300000).toISOString(), estimatedGas: gas.toString(),
+    deployerNonce: nonce.toString(), priorityFeePerGasWei: priority.toString(),
+    transactionSizeBytesForL1UpperBound: (sizeProbe.length - 2) / 2,
     gasLimitWithBuffer: gasLimit.toString(), maxFeePerGasWei: maxFeePerGas.toString(),
     l1FeeUpperBoundWei: l1Fee.toString(), operatorFeeWei: operatorFee.toString(),
     maxTotalFeeEth: formatEther(total), balanceEth: formatEther(balance),

@@ -8,7 +8,6 @@ import {
   keccak256,
   serializeTransaction,
   toFunctionSelector,
-  toHex,
 } from "viem";
 
 const BASE_CHAIN_ID = 8453;
@@ -98,16 +97,19 @@ async function estimateBaseUsdcRouterDeployment({
   const blockNumberHex = await rpc("eth_blockNumber", []);
   const blockNumber = parseQuantity(blockNumberHex, "block number");
   const quoteBlock = `0x${blockNumber.toString(16)}`;
-  const [block, priorityFeeHex, estimateHex, balanceHex] = await Promise.all([
+  const [block, priorityFeeHex, estimateHex, balanceHex, nonceHex] = await Promise.all([
     rpc("eth_getBlockByNumber", [quoteBlock, false]),
     rpc("eth_maxPriorityFeePerGas", []),
     rpc("eth_estimateGas", [{ from: deployerAddress, data: deploymentData, value: "0x0" }, quoteBlock]),
     rpc("eth_getBalance", [deployerAddress, quoteBlock]),
+    rpc("eth_getTransactionCount", [deployerAddress, quoteBlock]),
   ]);
   const baseFeePerGas = parseQuantity(block?.baseFeePerGas, "base fee per gas");
   const priorityFeePerGas = parseQuantity(priorityFeeHex, "priority fee per gas");
   const estimatedGas = parseQuantity(estimateHex, "gas estimate");
   const deployerBalance = parseQuantity(balanceHex, "deployer balance");
+  const nonce = parseQuantity(nonceHex, "deployer nonce");
+  if (nonce > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Invalid deployer nonce.");
   if (estimatedGas === 0n) throw new Error("RPC returned a zero gas estimate.");
 
   const gasLimitWithBuffer = ceilBps(estimatedGas, L2_GAS_BUFFER_BPS);
@@ -115,16 +117,17 @@ async function estimateBaseUsdcRouterDeployment({
   const transactionSizeProbe = serializeTransaction({
     type: "eip1559",
     chainId: BASE_CHAIN_ID,
-    nonce: 0,
+    nonce: Number(nonce),
     gas: gasLimitWithBuffer,
     maxFeePerGas,
     maxPriorityFeePerGas: priorityFeePerGas,
     value: 0n,
     data: deploymentData,
   }, {
-    r: toHex(1n, { size: 32 }),
-    s: toHex(1n, { size: 32 }),
-    yParity: 0,
+    // Full-width placeholders preserve the actual signature length in RLP.
+    r: "0x" + "11".repeat(32),
+    s: "0x" + "22".repeat(32),
+    yParity: 1,
   });
 
   const encodeUint = (value) => encodeAbiParameters([{ type: "uint256" }], [value]).slice(2);
@@ -151,6 +154,7 @@ async function estimateBaseUsdcRouterDeployment({
     deployer: deployerAddress,
     treasury: treasuryAddress,
     invoiceManager: managerAddress,
+    deployerNonce: nonce.toString(),
     constructorDataKeccak: keccak256(deploymentData),
     transactionSizeBytesForL1UpperBound: (transactionSizeProbe.length - 2) / 2,
     feeModel: "L2 execution + L1 data upper bound + operator fee; 20% buffer on estimated gas and max gas price",

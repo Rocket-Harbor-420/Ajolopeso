@@ -10,6 +10,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {AjopUsdcProceedsVault} from "../src/launch/AjopUsdcProceedsVault.sol";
 import {BaseUsdcAjopSplitSale} from "../src/sales/BaseUsdcAjopSplitSale.sol";
 import {AjopSaleMilestoneVault} from "../src/vesting/AjopSaleMilestoneVault.sol";
+import {AjopStakingPool} from "../src/staking/AjopStakingPool.sol";
 import {BaseSaleTokenMock} from "./BaseUsdcAjopSale.t.sol";
 
 interface VmLaunchTest {
@@ -73,18 +74,21 @@ contract AjopLaunchFactoryTest {
         c.developerUnlockAt = UNLOCK_AT;
         c.liquidityManager = address(liquidity);
         c.budgetVault = address(budget);
+        c.stakingBudget = 4_200_000_000_000 ether;
+        c.stakingDuration = 365 days;
+        c.stakingRefundRecipient = OTHER;
         c.saleOwner = address(this);
         c.unsoldRecipient = OTHER;
         c.saleStartsAt = TEST_START + 10;
         c.saleEndsAt = TEST_START + 900;
         c.tierCaps = new uint256[](1);
         c.ajopPerUsdc = new uint256[](1);
-        c.tierCaps[0] = 21_000_000_000_000 ether;
+        c.tierCaps[0] = 16_800_000_000_000 ether;
         c.ajopPerUsdc[0] = 100;
         c.milestoneThresholds = [uint256(100 ether), 250 ether, 400 ether];
         c.milestoneBeneficiaries = [OTHER, OTHER, OTHER];
         c.otherAllocations = new AjopLaunchFactory.Allocation[](1);
-        c.otherAllocations[0] = AjopLaunchFactory.Allocation(OTHER, 1_050_000_000_000 ether);
+        c.otherAllocations[0] = AjopLaunchFactory.Allocation(OTHER, 2_100_000_000_000 ether);
     }
 
     function testAtomicLaunchFundsSaleVaultAndVesting() public {
@@ -95,9 +99,13 @@ contract AjopLaunchFactoryTest {
         require(token.totalSupply() == 42_000_000_000_000 ether, "supply");
         require(token.balanceOf(token.developerVesting()) == 2_100_000_000_000 ether, "developer vesting");
         require(AjopDeveloperVesting(token.developerVesting()).UNLOCK_AT() == UNLOCK_AT, "developer unlock date");
-        require(token.balanceOf(saleAddress) == 21_000_000_000_000 ether, "sale inventory");
+        require(token.balanceOf(saleAddress) == 16_800_000_000_000 ether, "sale inventory");
+        AjopStakingPool staking = AjopStakingPool(factory.stakingPool());
+        require(staking.budget() == 4_200_000_000_000 ether &&
+            token.balanceOf(address(staking)) == staking.budget(), "staking budget");
+        require(staking.start() == config().saleStartsAt, "staking start");
         require(token.balanceOf(vaultAddress) == 12_600_000_000_000 ether, "vault inventory");
-        require(token.balanceOf(OTHER) == 1_050_000_000_000 ether, "other allocation");
+        require(token.balanceOf(OTHER) == 2_100_000_000_000 ether, "other allocation");
         require(token.balanceOf(address(factory)) == 0, "factory balance");
         require(factory.launched(), "launch flag");
         vm.warp(TEST_START + 10);
@@ -108,7 +116,7 @@ contract AjopLaunchFactoryTest {
         vm.prank(BUYER);
         sale.buyTokens(200 ether, 2_000_000);
         vault.release(0);
-        require(token.balanceOf(OTHER) == 5_250_000_000_000 ether, "released tranche");
+        require(token.balanceOf(OTHER) == 6_300_000_000_000 ether, "released tranche");
         AjopUsdcProceedsVault proceeds = BaseUsdcAjopSplitSale(saleAddress).proceedsVault();
         require(proceeds.locked() == 1_000_000, "locked receipt");
         require(BaseSaleTokenMock(USDC).balanceOf(address(proceeds)) == 1_000_000, "vault balance");
@@ -160,9 +168,24 @@ contract AjopLaunchFactoryTest {
 
     function testRejectsIncompleteAllocationWithoutChangingState() public {
         AjopLaunchFactory.LaunchConfig memory c = config();
-        c.otherAllocations[0].amount = 1_049_999_999_999 ether;
+        c.otherAllocations[0].amount = 2_099_999_999_999 ether;
         (bool ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
         require(!ok && !factory.launched(), "invalid allocation accepted");
+    }
+
+    function testRejectsInvalidStakingConfiguration() public {
+        AjopLaunchFactory.LaunchConfig memory c = config();
+        c.stakingBudget += 1;
+        (bool ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "staking cap");
+        c = config();
+        c.stakingDuration = 0;
+        (ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "staking duration");
+        c = config();
+        c.stakingRefundRecipient = address(0);
+        (ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "staking recipient");
     }
 
     function testRejectsOtherUnlockDates() public {

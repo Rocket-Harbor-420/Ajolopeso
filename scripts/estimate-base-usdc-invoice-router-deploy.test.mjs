@@ -31,6 +31,10 @@ function mockedRpc({ chainId = "0x2105" } = {}) {
         assert.equal(body.params[1], "0x1234");
         result = "0x0";
         break;
+      case "eth_getTransactionCount":
+        assert.equal(body.params[1], "0x1234");
+        result = "0x100";
+        break;
       case "eth_call": {
         assert.equal(body.params[1], "0x1234");
         const data = body.params[0].data;
@@ -74,6 +78,9 @@ test("estimates Base deploy fee components using constructor data and the offici
   assert.equal(oracleCalls.length, 2);
   assert.ok(oracleCalls.every((request) => request.params[0].to === "0x420000000000000000000000000000000000000f"));
   assert.ok(oracleCalls.every((request) => request.params[0].data.length === 74));
+  const size = BigInt("0x" + oracleCalls[0].params[0].data.slice(10));
+  assert.ok(size >= BigInt((estimateRequest.params[0].data.length - 2) / 2 + 64),
+    "the fee bound includes both full-width signature fields");
 });
 
 test("rejects wrong-chain, malformed address, and non-HTTPS RPC configurations", async () => {

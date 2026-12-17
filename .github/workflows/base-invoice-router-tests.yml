@@ -22,6 +22,7 @@ on:
       - 'scripts/compile-ajop-launch.mjs'
       - 'scripts/prepare-ajop-*'
       - 'scripts/estimate-ajop-factory-deploy*'
+      - 'scripts/compare-ajop-allocation*'
       - 'scripts/*base-usdc-invoice-router*'
       - 'foundry.toml'
       - 'package.json'
@@ -29,6 +30,8 @@ on:
       - '.github/workflows/base-invoice-router-tests.yml'
   pull_request:
     paths:
+      - 'scripts/estimate-ajop-factory-deploy*'
+      - 'scripts/*base-usdc-invoice-router*'
       - 'src/payments/**'
       - 'src/sales/**'
       - 'src/vesting/**'
@@ -40,6 +43,7 @@ on:
       - 'test/BaseUsdcInvoiceRouter.t.sol'
       - 'scripts/*base-usdc-invoice-router*'
       - 'scripts/*base-router*'
+      - 'scripts/compare-ajop-allocation*'
       - 'package*.json'
       - 'foundry.toml'
       - '.github/workflows/base-invoice-router-tests.yml'
@@ -79,3 +83,4 @@ jobs:
           npm run test:payment-router-runtime
           npm run test:payment-router-estimator
           npm run test:ajop-launch
+          node --test scripts/compare-ajop-allocation.test.mjs

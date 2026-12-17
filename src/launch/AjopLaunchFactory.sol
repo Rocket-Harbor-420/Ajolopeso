@@ -10,6 +10,7 @@ import {AjopUsdcProceedsVault, IAjopLiquidityManager, IAjopBudgetVault} from "./
 import {AjopTokenDeployer} from "./AjopTokenDeployer.sol";
 import {AjopLiquidityManager} from "./AjopLiquidityManager.sol";
 import {AjopBudgetVault} from "./AjopBudgetVault.sol";
+import {AjopStakingPool} from "../staking/AjopStakingPool.sol";
 import {BaseUsdcAjopSplitSale} from "../sales/BaseUsdcAjopSplitSale.sol";
 import {AjopSaleMilestoneVault} from "../vesting/AjopSaleMilestoneVault.sol";
 
@@ -32,6 +33,9 @@ contract AjopLaunchFactory is ReentrancyGuard {
         uint64 developerUnlockAt;
         address liquidityManager;
         address budgetVault;
+        uint256 stakingBudget;
+        uint64 stakingDuration;
+        address stakingRefundRecipient;
         address saleOwner;
         address unsoldRecipient;
         uint64 saleStartsAt;
@@ -46,6 +50,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
     address public immutable operator;
     AjopTokenDeployer public tokenDeployer;
     bool public launched;
+    address public stakingPool;
 
     error Unauthorized();
     error InvalidConfiguration();
@@ -53,6 +58,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
     error AllocationMismatch(uint256 expected, uint256 actual);
 
     event ProceedsVaultCreated(address indexed sale, address indexed proceedsVault);
+    event StakingPoolCreated(address indexed pool, uint256 budget, uint64 duration, address refundRecipient);
     event LaunchCreated(address indexed token, address indexed sale, address indexed vault, address developerVesting);
 
     constructor(address operator_) {
@@ -95,6 +101,12 @@ contract AjopLaunchFactory is ReentrancyGuard {
         }
 
         IERC20 asset = IERC20(address(token));
+        AjopStakingPool staking = new AjopStakingPool(asset, address(this), config.stakingRefundRecipient, config.stakingDuration);
+        stakingPool = address(staking);
+        asset.forceApprove(address(staking), config.stakingBudget);
+        staking.fund(config.stakingBudget, config.saleStartsAt);
+        asset.forceApprove(address(staking), 0);
+        emit StakingPoolCreated(address(staking), config.stakingBudget, config.stakingDuration, config.stakingRefundRecipient);
         asset.safeTransfer(address(sale), saleInventory);
         asset.safeTransfer(address(vault), config.supply / 10 * 3);
         asset.safeTransfer(config.liquidityManager, saleInventory / 4);
@@ -103,6 +115,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
             if (allocation.recipient == address(token) || allocation.recipient == address(sale)
                 || allocation.recipient == address(vault) || allocation.recipient == address(proceeds)
                 || allocation.recipient == config.liquidityManager || allocation.recipient == config.budgetVault) revert InvalidConfiguration();
+            if (allocation.recipient == address(staking)) revert InvalidConfiguration();
             asset.safeTransfer(allocation.recipient, allocation.amount);
         }
         if (asset.balanceOf(address(this)) != 0) revert InvalidConfiguration();
@@ -130,6 +143,9 @@ contract AjopLaunchFactory is ReentrancyGuard {
             config.developer == address(0) || config.developer == address(this) ||
             config.developerShareBps == 0 || config.developerShareBps >= 10_000 ||
             config.developerUnlockAt != AjopDeveloperSchedule.UNLOCK_AT ||
+            config.stakingBudget == 0 || config.stakingBudget > config.supply / 10 ||
+            config.stakingDuration == 0 || config.stakingRefundRecipient == address(0) ||
+            config.stakingRefundRecipient == address(this) ||
             config.liquidityManager == address(this) || config.budgetVault == address(this) ||
             config.liquidityManager == config.budgetVault ||
             config.saleOwner == address(this) ||
@@ -147,7 +163,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
             if (config.milestoneBeneficiaries[i] == address(this)) revert InvalidConfiguration();
         }
         uint256 allocated = (config.supply / 10_000) * config.developerShareBps
-            + config.supply / 10 * 3 + saleInventory + saleInventory / 4;
+            + config.supply / 10 * 3 + config.stakingBudget + saleInventory + saleInventory / 4;
         for (uint256 i; i < config.otherAllocations.length; ++i) {
             Allocation calldata allocation = config.otherAllocations[i];
             if (allocation.recipient == address(0) || allocation.recipient == address(this) ||
