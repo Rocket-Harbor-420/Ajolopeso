@@ -1,3 +1,5 @@
+import { staffMayAccess, listStaff, createStaff, changeStaff } from "./lib/staff.js";
+import { appendAccountingEntry, accountingReport } from "./lib/accounting.js";
 import { verifyAjopBaseUsdcPayment } from "./lib/merchant-verifier.js";
 import { OPENAPI } from "./openapi.js";
 import { DASHBOARD_HTML } from "./dashboard.js";
@@ -352,9 +354,16 @@ async function authenticateMerchant(request, db) {
   const row = await db.prepare(
     "SELECT id, name, recipient, allowed_origins, disabled_at FROM ajopeso_merchants WHERE api_key_sha256 = ?",
   ).bind(apiKeyHash).first();
-  if (!row) fail(401, "invalid_merchant_credentials");
-  if (row.disabled_at) fail(403, "merchant_disabled");
-  return { ...row, allowedOrigins: jsonArray(row.allowed_origins) };
+  let merchant = row ? {...row,role:"owner"} : null;
+  if (!merchant) {
+    const staff = await db.prepare("SELECT m.id,m.name,m.recipient,m.allowed_origins,m.disabled_at,s.id AS staff_id,s.role FROM ajopeso_merchant_staff s JOIN ajopeso_merchants m ON m.id=s.merchant_id WHERE s.api_key_sha256=? AND s.revoked_at IS NULL")
+      .bind(apiKeyHash).first();
+    if (!staff) fail(401, "invalid_merchant_credentials");
+    merchant=staff;
+  }
+  if (merchant.disabled_at) fail(403, "merchant_disabled");
+  if (!staffMayAccess(merchant.role,request.method,new URL(request.url).pathname)) fail(403,"staff_permission_denied");
+  return { ...merchant, allowedOrigins: jsonArray(merchant.allowed_origins) };
 }
 
 async function newMerchant(request, env, db) {
@@ -649,6 +658,8 @@ async function submitAndVerify(id, request, env, db, fetchImpl, ctx) {
 }
 
 const BACKUP_TABLES = [
+  "ajopeso_merchant_staff", "ajopeso_merchant_staff_audit",
+  "ajopeso_accounting_entries",
   "ajopeso_payment_control",
   "ajopeso_payment_control_audit",
   "ajopeso_merchants",
@@ -906,6 +917,29 @@ export async function handleRequest(request, env = {}, ctx = {}) {
     }
     if (method === "POST" && url.pathname === "/v1/operations/payment-intake") return await setPause(request, env, db, fetchImpl);
 
+    if (url.pathname === "/v1/merchant/staff" && (method === "GET" || method === "POST")) {
+      const merchant=await authenticateMerchant(request,db);
+      await enforceRateLimit(db,"merchant:"+merchant.id+":staff",30);
+      if(method==="GET") return json(await listStaff(db,merchant.id));
+      return json(await createStaff(db,merchant.id,await readJson(request),randomToken,digest),201);
+    }
+    const staffAction=/^\/v1\/merchant\/staff\/([0-9a-f-]{36})\/(rotate|revoke)$/.exec(url.pathname);
+    if (staffAction && method==="POST") {
+      const merchant=await authenticateMerchant(request,db);
+      await enforceRateLimit(db,"merchant:"+merchant.id+":staff-change",30);
+      return json(await changeStaff(db,merchant.id,staffAction[1],staffAction[2],randomToken,digest));
+    }
+    if (url.pathname === "/v1/merchant/accounting" && method === "GET") {
+      const merchant = await authenticateMerchant(request, db);
+      await enforceRateLimit(db, "merchant:"+merchant.id+":accounting-read", 30);
+      return json(await accountingReport(db, merchant.id));
+    }
+    if (url.pathname === "/v1/merchant/accounting/entries" && method === "POST") {
+      const merchant = await authenticateMerchant(request, db);
+      await enforceRateLimit(db, "merchant:"+merchant.id+":accounting-write", 60);
+      const body = await readJson(request);
+      return json(await appendAccountingEntry(db, merchant.id, request.headers.get("idempotency-key"), body), 201);
+    }
     if (url.pathname === "/v1/merchant/orders" && method === "POST") return await createOrder(request, env, db);
     if (url.pathname === "/v1/merchant/orders" && method === "GET") {
       const merchant = await authenticateMerchant(request, db);

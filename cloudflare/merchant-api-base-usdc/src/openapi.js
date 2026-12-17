@@ -2,10 +2,48 @@ export const OPENAPI = {
   openapi: "3.1.0",
   info: {
     title: "Ajolopeso Merchant API",
-    version: "0.8.0",
+    version: "0.10.0",
     description: "Base mainnet native USDC payment orders. Intake is controlled by the operator and remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
   },
   paths: {
+    "/v1/merchant/staff": {
+      get:{summary:"List staff access metadata",security:[{MerchantBearer:[]}],responses:{"200":{description:"Owner-only staff list."},"403":{description:"Owner access required."}}},
+      post:{summary:"Create a scoped staff key",security:[{MerchantBearer:[]}],
+        requestBody:{required:true,content:{"application/json":{schema:{type:"object",required:["label","role"],additionalProperties:false,
+          properties:{label:{type:"string",minLength:2,maxLength:80},role:{enum:["viewer","analyst","operator"]}}}}}},
+        responses:{"201":{description:"Key returned once."},"403":{description:"Owner access required."}}}
+    },
+    "/v1/merchant/staff/{staffId}/rotate": {
+      post:{summary:"Rotate a staff key",security:[{MerchantBearer:[]}],parameters:[{in:"path",name:"staffId",required:true,schema:{type:"string",format:"uuid"}}],
+        responses:{"200":{description:"New key returned once. Previous key revoked."},"404":{description:"Active access not found."}}}
+    },
+    "/v1/merchant/staff/{staffId}/revoke": {
+      post:{summary:"Revoke a staff key",security:[{MerchantBearer:[]}],parameters:[{in:"path",name:"staffId",required:true,schema:{type:"string",format:"uuid"}}],
+        responses:{"200":{description:"Access revoked."},"404":{description:"Active access not found."}}}
+    },
+
+    "/v1/merchant/accounting": {
+      get: { summary: "Export merchant accounting classifications, costs and reconciled receipts", security: [{ MerchantBearer: [] }],
+        responses: { "200": { description: "Amounts are atomic. Totals are null when truncated. Classification is merchant-attested." } } }
+    },
+    "/v1/merchant/accounting/entries": {
+      post: { summary: "Append a receipt classification or expense record", security: [{ MerchantBearer: [] }],
+        parameters: [{ in:"header",name:"Idempotency-Key",required:true,schema:{type:"string",minLength:8,maxLength:128} }],
+        requestBody: { required:true, content: { "application/json": { schema: { oneOf: [
+          { type:"object",required:["entryType","orderId","kind","bucket","evidenceRef"],additionalProperties:false,
+            properties:{entryType:{const:"receipt"},orderId:{type:"string",format:"uuid"},
+              kind:{enum:["internal_validation","commercial","donation","grant","investment","other"]},
+              bucket:{enum:["general","restricted"]},restrictionRef:{type:"string"},evidenceRef:{type:"string"}} },
+          { type:"object",required:["entryType","expenseId","state","currency","amountAtomic","occurredAt","bucket","evidenceRef"],additionalProperties:false,
+            properties:{entryType:{const:"expense"},expenseId:{type:"string",format:"uuid"},state:{enum:["committed","paid","cancelled"]},
+              currency:{enum:["USDC","ETH","MXN","USD"]},amountAtomic:{type:"string",pattern:"^[1-9][0-9]{0,29}$"},
+              occurredAt:{type:"string",format:"date-time"},bucket:{enum:["general","restricted"]},
+              restrictionRef:{type:"string"},evidenceRef:{type:"string"}} }
+        ] } } } },
+        responses:{ "201":{description:"Entry recorded or idempotent replay."},"400":{description:"Invalid entry."},
+          "404":{description:"Confirmed merchant order not found."},"409":{description:"Conflicting idempotency key or expense transition."} } }
+    },
+
     "/v1/merchant/refunds": {
       get: { summary: "List full refund requests", security: [{ MerchantBearer: [] }], responses: { "200": { description: "Merchant refund requests." } } },
       post: { summary: "Request a full refund for a confirmed order", security: [{ MerchantBearer: [] }],

@@ -2,8 +2,8 @@
 
 Maintained for Ajolopeso under operator José Roberto de la Vega Arvizu.
 
-This is a sanitized source export of Site version 6, source commit
-`a624048d3da8ce139e7d4dbe17f4eb5a55057090`. The private Site project
+This is a sanitized source export of Site version 8, source commit
+`a4ae21160a6f0c4ed956ebb896856315486a252c`. The private Site project
 identifier has been removed from the hosting manifest. The live service is
 https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site
 and its intake was paused at the 2026-12-17 verification.
@@ -14,7 +14,7 @@ and its intake was paused at the 2026-12-17 verification.
 - Authenticated merchant orders, idempotency, checkout in Spanish and English,
   signed payer association, two-provider finalized receipt verification.
 - Merchant dashboard, operator console, CSV export, credential rotation,
-  durable pause, encrypted backups, signed webhook delivery with retries, and full refund reconciliation.
+  durable pause, encrypted backups, signed webhook delivery with retries, full refund reconciliation and an append-only accounting ledger and scoped staff credentials.
 - D1 binding `AJOLPESO_PAYMENT_DB` and private R2 binding
   `AJOLPESO_PAYMENT_BACKUPS`.
 

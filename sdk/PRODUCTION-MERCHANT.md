@@ -32,3 +32,10 @@ node products/merchant-toolkit/cli/production.mjs refunds
 ~~~
 
 La clave y las respuestas privadas deben mantenerse fuera de registros compartidos. Consulte docs/launch/base-usdc-production-v6-2026-12-17.md para los controles de activación y recuperación.
+
+The client also exposes accountingReport, appendAccountingEntry, listStaff,
+createStaff, rotateStaff and revokeStaff. Staff administration requires the
+owner key. Each newly issued staff key is returned once and must be stored
+securely. The SDK never sends funds. Accounting classifications are merchant
+attestations and require independent evidence. Use stable idempotency keys for
+accounting entries. The read-only CLI accepts the accounting command.

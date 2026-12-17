@@ -73,3 +73,39 @@ access, a real explicitly authorized minimal Base USDC payment, finality and
 the merchant export. Record internal validation separately from external revenue.
 Production monitoring, scheduled delivery and staffed support require explicit
 operational ownership. No public token sale is enabled by this service.
+
+## Accounting ledger
+
+The merchant can append classifications for confirmed receipts and record costs
+in USDC, ETH, MXN or USD. Amounts use atomic units with 6, 18, 2 and 2 decimals
+respectively. Evidence and restriction references should be opaque non-secret
+identifiers. A restricted entry requires a restriction reference. Classifications
+are merchant attestations and must be reconciled against independent evidence.
+
+The append-only history uses idempotency keys. A new receipt classification
+supersedes the previous one. An expense can move from committed to paid or
+cancelled without changing its amount, currency or funding bucket. Do not reuse
+a paid expense ID. The report separates internal validation, unclassified
+receipts, external funding, confirmed refunds, paid costs and commitments.
+USDC net availability subtracts USDC-denominated costs and commitments in the
+corresponding bucket only. Other currencies remain separate and require an
+explicit exchange-rate policy before conversion. This is a tracking report,
+not a wallet balance or a statutory accounting statement.
+
+The report returns no totals when its 5,000-record bound is exceeded.
+Backups include the accounting history. The 0007 migration is schema-only.
+
+## Staff access
+
+The merchant owner key can create, rotate and revoke staff API keys.
+The key is returned once and only its hash is stored. Give each person a
+separate key and store it securely. Viewer keys read orders, refunds, accounting
+and webhook delivery metadata. Analyst keys also append accounting entries.
+Operator keys also create/cancel orders and request/verify refunds. Staff keys
+cannot manage staff or change the receiving address. The owner key remains
+fully privileged. Disabling the merchant disables all staff access.
+
+Staff changes have a separate audit trail included in backups. A lost key must
+be revoked or rotated. Owner key rotation does not revoke existing staff keys.
+The dashboard holds issued keys in memory only. There is no password-based
+individual session or identity verification in this release.

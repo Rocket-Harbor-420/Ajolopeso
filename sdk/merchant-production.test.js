@@ -35,3 +35,20 @@ test("rejects unsafe origins and does not leak credentials in errors", async () 
   const client = createProductionMerchantClient({ apiOrigin: origin, apiKey: key, fetchImpl: async () => { throw new Error(key); } });
   await assert.rejects(client.listOrders(), error => !error.message.includes(key));
 });
+
+test("accounting and staff methods use scoped API routes", async () => {
+  const calls=[];
+  const client=createProductionMerchantClient({apiOrigin:origin,apiKey:key,fetchImpl:async(url,options)=>{
+    calls.push({url:String(url),options});return Response.json({ok:true});
+  }});
+  await client.accountingReport();
+  await client.appendAccountingEntry({entryType:"receipt",orderId:id},"accounting-001");
+  await client.createStaff("Support","viewer");
+  await client.rotateStaff(id);
+  await client.revokeStaff(id);
+  assert.equal(calls[0].url,origin+"/v1/merchant/accounting");
+  assert.equal(calls[1].options.headers["idempotency-key"],"accounting-001");
+  assert.equal(calls[2].url,origin+"/v1/merchant/staff");
+  assert.equal(calls[3].url,origin+"/v1/merchant/staff/"+id+"/rotate");
+  assert.equal(calls[4].url,origin+"/v1/merchant/staff/"+id+"/revoke");
+});

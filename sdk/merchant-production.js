@@ -55,6 +55,20 @@ export function createProductionMerchantClient({ apiOrigin, apiKey, fetchImpl = 
       if (query) params.set("q", query);
       return request("/v1/merchant/orders?" + params);
     },
+    accountingReport() { return request("/v1/merchant/accounting"); },
+    appendAccountingEntry(entry, idempotencyKey) {
+      if (!entry || typeof entry !== "object" || !["receipt","expense"].includes(entry.entryType) ||
+          !/^[A-Za-z0-9._:-]{8,128}$/.test(idempotencyKey || "")) throw new TypeError("A valid entry and stable idempotency key are required.");
+      return request("/v1/merchant/accounting/entries", { idempotencyKey, body: entry });
+    },
+    listStaff() { return request("/v1/merchant/staff"); },
+    createStaff(label, role) {
+      if (typeof label !== "string" || label.trim().length < 2 || label.trim().length > 80 ||
+          !["viewer","analyst","operator"].includes(role)) throw new TypeError("Invalid staff label or role.");
+      return request("/v1/merchant/staff", { body: { label, role } });
+    },
+    rotateStaff(staffId) { return request("/v1/merchant/staff/" + id(staffId) + "/rotate", { body: {} }); },
+    revokeStaff(staffId) { return request("/v1/merchant/staff/" + id(staffId) + "/revoke", { body: {} }); },
     requestFullRefund(orderId) { return request("/v1/merchant/refunds", { body: { orderId: id(orderId) } }); },
     listRefunds() { return request("/v1/merchant/refunds"); },
     verifyRefund(refundId, transactionHash, merchantAuthorization) {

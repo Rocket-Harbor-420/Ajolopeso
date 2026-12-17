@@ -58,7 +58,7 @@ class LocalR2 {
 
 async function createDb() {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql"]) {
+  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql"]) {
     db.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
   }
   return new LocalD1(db);
@@ -494,4 +494,94 @@ test("full refund requests are scoped and verify a separate merchant transfer wi
     const list = await handleRequest(request("/v1/merchant/refunds", { token: merchant.apiKey }), env);
     assert.equal((await list.json()).refunds.length, 1);
   } finally { db.db.close(); }
+});
+
+test("accounting separates internal, external, restricted, costs and refunds with scoped idempotent history", async () => {
+  const db=await createDb(), env=testEnv(db), merchant=await createMerchant(db,env);
+  const other=await createMerchant(db,env);
+  await enableIntake(env);
+  async function order(key,amount) {
+    const response=await handleRequest(request("/v1/merchant/orders",{method:"POST",token:merchant.apiKey,
+      idempotencyKey:key,body:{amountAtomic:amount}}),env);
+    assert.equal(response.status,201);
+    const value=await response.json();
+    db.db.prepare("UPDATE ajopeso_orders SET status='confirmed',transaction_hash=?,payer_address=?,confirmed_at=?,confirmed_block='100' WHERE id=?")
+      .run("0x"+key.slice(-1).repeat(64),PAYER,new Date().toISOString(),value.id);
+    return value.id;
+  }
+  const a=await order("order-test-1","1000000"), b=await order("order-test-2","2000000"), c=await order("order-test-3","3000000");
+  async function append(body,key,token=merchant.apiKey) {
+    return handleRequest(request("/v1/merchant/accounting/entries",{method:"POST",token,idempotencyKey:key,body}),env);
+  }
+  const receipt=(orderId,kind,bucket="general",restrictionRef)=>({entryType:"receipt",orderId,kind,bucket,restrictionRef,evidenceRef:"receipt-123"});
+  assert.equal((await append(receipt(a,"internal_validation"),"entry-key-001")).status,201);
+  assert.equal((await append(receipt(b,"commercial"),"entry-key-002")).status,201);
+  assert.equal((await append(receipt(c,"grant","restricted","grant-123"),"entry-key-003")).status,201);
+  const replay=await append(receipt(b,"commercial"),"entry-key-002");
+  assert.equal((await replay.json()).replayed,true);
+  assert.equal((await append(receipt(b,"donation"),"entry-key-002")).status,409);
+  assert.equal((await append(receipt(a,"commercial"),"entry-key-004",other.apiKey)).status,404);
+  const expense={entryType:"expense",expenseId:crypto.randomUUID(),state:"committed",currency:"USDC",amountAtomic:"500000",
+    occurredAt:"2026-12-17T00:00:00.000Z",bucket:"general",evidenceRef:"invoice-123"};
+  assert.equal((await append(expense,"expense-key-001")).status,201);
+  let report=await (await handleRequest(request("/v1/merchant/accounting",{token:merchant.apiKey}),env)).json();
+  assert.equal(report.totals.internalUSDC,"1000000");
+  assert.equal(report.totals.externalGeneralUSDC,"2000000");
+  assert.equal(report.totals.externalRestrictedUSDC,"3000000");
+  assert.equal(report.totals.netAvailableUSDC.general,"1500000");
+  assert.equal((await append({...expense,state:"paid"},"expense-key-002")).status,201);
+  assert.equal((await append({...expense,state:"cancelled"},"expense-key-003")).status,409);
+  report=await (await handleRequest(request("/v1/merchant/accounting",{token:merchant.apiKey}),env)).json();
+  assert.equal(report.totals.netAvailableUSDC.general,"1500000");
+  assert.equal(report.totals.paidCosts["USDC:general"],"500000");
+  assert.deepEqual(report.totals.committedCosts,{});
+  const refundResponse=await handleRequest(request("/v1/merchant/refunds",{method:"POST",token:merchant.apiKey,body:{orderId:c}}),env);
+  assert.equal(refundResponse.status,201);
+  db.db.prepare("UPDATE ajopeso_refund_requests SET status='confirmed',transaction_hash=?,confirmed_at=? WHERE order_id=?")
+    .run("0x"+"f".repeat(64),new Date().toISOString(),c);
+  report=await (await handleRequest(request("/v1/merchant/accounting",{token:merchant.apiKey}),env)).json();
+  assert.equal(report.totals.refundedExternalRestrictedUSDC,"3000000");
+  assert.equal(report.totals.netAvailableUSDC.restricted,"0");
+  const otherReport=await (await handleRequest(request("/v1/merchant/accounting",{token:other.apiKey}),env)).json();
+  assert.equal(otherReport.receipts.length,0);
+  assert.equal((await handleRequest(request("/v1/merchant/accounting"),env)).status,401);
+});
+
+test("accounting controls render and generated dashboard scripts parse", async () => {
+  const response=await handleRequest(request("/merchant"),testEnv(await createDb()));
+  const html=await response.text();
+  assert.match(html,/Contabilidad y conciliación/);
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script);new Script(script);
+});
+
+test("staff credentials enforce least privilege, rotation, revocation and merchant isolation",async()=>{
+  const db=await createDb(),env=testEnv(db),owner=await createMerchant(db,env),other=await createMerchant(db,env);
+  async function call(path,token,method="GET",body){
+    return handleRequest(request(path,{token,method,body}),env);
+  }
+  async function staff(role){
+    const r=await call("/v1/merchant/staff",owner.apiKey,"POST",{label:"Test "+role,role});
+    assert.equal(r.status,201);return r.json();
+  }
+  const viewer=await staff("viewer"), analyst=await staff("analyst"), operator=await staff("operator");
+  await enableIntake(env);
+  assert.equal((await call("/v1/merchant/orders",viewer.apiKey)).status,200);
+  assert.equal((await call("/v1/merchant/orders",viewer.apiKey,"POST",{amountAtomic:"1"})).status,403);
+  assert.equal((await call("/v1/merchant/staff",viewer.apiKey)).status,403);
+  assert.equal((await call("/v1/merchant/accounting/entries",operator.apiKey,"POST",{})).status,403);
+  assert.equal((await call("/v1/merchant/accounting/entries",analyst.apiKey,"POST",{})).status,400);
+  const order=await handleRequest(request("/v1/merchant/orders",{method:"POST",token:operator.apiKey,idempotencyKey:"staff-order-001",body:{amountAtomic:"100"}}),env);
+  assert.equal(order.status,201);
+  const wrong=await call("/v1/merchant/staff/"+viewer.staff.id+"/revoke",other.apiKey,"POST");
+  assert.equal(wrong.status,404);
+  const rotate=await call("/v1/merchant/staff/"+viewer.staff.id+"/rotate",owner.apiKey,"POST");
+  assert.equal(rotate.status,200);const fresh=(await rotate.json()).apiKey;
+  assert.equal((await call("/v1/merchant/orders",viewer.apiKey)).status,401);
+  assert.equal((await call("/v1/merchant/orders",fresh)).status,200);
+  assert.equal((await call("/v1/merchant/staff/"+viewer.staff.id+"/revoke",owner.apiKey,"POST")).status,200);
+  assert.equal((await call("/v1/merchant/orders",fresh)).status,401);
+  const list=await (await call("/v1/merchant/staff",owner.apiKey)).json();
+  assert.equal(list.staff.length,3);assert.equal(JSON.stringify(list).includes("apiKey"),false);
+  assert.equal(db.db.prepare("SELECT COUNT(*) AS n FROM ajopeso_merchant_staff_audit").get().n,5);
 });
