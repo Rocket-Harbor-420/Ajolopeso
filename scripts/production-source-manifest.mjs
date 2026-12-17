@@ -47,7 +47,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     await writeFile(output, JSON.stringify(manifest, null, 2) + "\n");
   } else if (mode === "--check") {
     const saved = JSON.parse(await readFile(output, "utf8"));
-    if (JSON.stringify(saved) !== JSON.stringify(manifest)) throw new Error("Source candidate differs from recorded manifest.");
+    if (JSON.stringify(saved) !== JSON.stringify(manifest)) {
+      const expected = new Map((saved.files ?? []).map(entry => [entry.path, entry.sha256]));
+      const actual = new Map(manifest.files.map(entry => [entry.path, entry.sha256]));
+      const differences = [...new Set([...expected.keys(), ...actual.keys()])]
+        .filter(file => expected.get(file) !== actual.get(file))
+        .map(file => ({ path: file, state: !expected.has(file) ? "extra" : !actual.has(file) ? "missing" : "changed" }));
+      throw new Error(`Source candidate differs from recorded manifest: ${JSON.stringify(differences.slice(0, 20))}`);
+    }
   } else throw new Error("Use --write or --check.");
   console.log(JSON.stringify({ files: manifest.files.length, treeSha256: manifest.treeSha256, deploymentApproval: false }));
 }
