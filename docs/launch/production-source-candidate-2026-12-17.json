@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "20f606ab1670ed814458ba434ba3b36ba4043f4b10928c5fb94645ed7ef43b9b",
+  "treeSha256": "79bda2d00a3ac18d9e32e2dc18a313b1c01c8f5f0db1d01ae2ded60a2a9fdb4b",
   "files": [
     {
       "path": ".dockerignore",
@@ -13,7 +13,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "3f7e311ec81c179c7a89968d03ec74db425294a446ebd4bb3c38f5fd072e0ab3"
+      "sha256": "469197abe797263d62c5765cd78b3945bd693cf2592bdfa3b782bd1c39f27a2e"
     },
     {
       "path": ".github/workflows/postgres-recovery-drill.yml",
