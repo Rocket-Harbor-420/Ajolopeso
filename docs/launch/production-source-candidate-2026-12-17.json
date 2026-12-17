@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "a98edd0818945ecbc163f7ed6aa0a8a32f8cff328dd3b54003cf88cde36735c2",
+  "treeSha256": "fca47e22496578ff36e251dda8443cef8293926b6309f18a861ba167ad74ab37",
   "files": [
     {
       "path": ".dockerignore",
@@ -121,7 +121,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/checkout.js",
-      "sha256": "1d6131f8c16028da5fcf28f20273961c24fc39a93bd83dea1bb9e0ac9af30528"
+      "sha256": "ec5d98557f5e8ad7b2aaa68e6da06b0204da4eee70d022f418eb2e80935847e2"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/dashboard.js",
@@ -197,7 +197,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/checkout-ui.test.mjs",
-      "sha256": "13ee223534452afa0002ea336f3fc71b9950d469f48dc3b992f80b513feab3e1"
+      "sha256": "972129dd13fb2f585691343c41d2bf8b55988b09ba4200de41a7d42bce967e13"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/index.test.mjs",
