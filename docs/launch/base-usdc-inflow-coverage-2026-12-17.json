@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-17T07:29:02.4270619+00:00",
+  "chainId": 8453,
+  "asset": "native USDC",
+  "recipient": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "fromBlock": "71490281",
+  "toBlock": "71503710",
+  "twoProviderCoverage": true,
+  "incomingTransfersObserved": 0,
+  "externalRevenueRecognized": 0,
+  "limitations": "The first pass had missing dRPC ranges; the retry covers all of them. This is a bounded USDC scan, not a complete wallet history or proof of external revenue.",
+  "evidence": [
+    {
+      "file": "base-usdc-inflow-gap-scan-2026-12-17.json",
+      "sha256": "dc07a99166e28f4248f0d0133bb21828917aac60d7ce4181fcbf1603f9f8ad3a"
+    },
+    {
+      "file": "base-usdc-inflow-gap-retry-2026-12-17.json",
+      "sha256": "a471ce4618a4a2ced71b5672e05fd77aea8d022a536f32983125f421fbd29b1b"
+    },
+    {
+      "file": "base-usdc-inflow-scan-2026-12-17.json",
+      "sha256": "1f4d615146211891d03631c05b708be2ca38d534f88c3deb0a00c6143c4882eb"
+    }
+  ]
+}
