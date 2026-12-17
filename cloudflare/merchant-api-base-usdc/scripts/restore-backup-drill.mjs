@@ -12,7 +12,7 @@ const tables = [
 ];
 const migrations = [
   "0001_payment_control.sql", "0002_correct_seed_timestamp.sql",
-  "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql",
+  "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql",
 ];
 
 // All restored data stays in an isolated, in-memory database.
@@ -48,9 +48,12 @@ export async function restoreBackup(envelopeText, keyText) {
       const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
       const insert = db.prepare(`INSERT INTO ${table} (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`);
       for (const row of rows) {
-        if (!row || typeof row !== "object" || Object.keys(row).some((column) => !columns.includes(column)) ||
-            columns.some((column) => !Object.hasOwn(row, column))) throw new Error("invalid_row");
-        insert.run(...columns.map((column) => row[column]));
+        if (!row || typeof row !== "object") throw new Error("invalid_row");
+        // Older snapshots predate the optional router. They remain direct payments.
+        const restored = table === "ajopeso_orders" ? { payment_method: "direct", router_address: null, router_runtime_sha256: null, ...row } : row;
+        if (Object.keys(restored).some((column) => !columns.includes(column)) ||
+            columns.some((column) => !Object.hasOwn(restored, column))) throw new Error("invalid_row");
+        insert.run(...columns.map((column) => restored[column]));
       }
       rowCounts[table] = rows.length;
     }

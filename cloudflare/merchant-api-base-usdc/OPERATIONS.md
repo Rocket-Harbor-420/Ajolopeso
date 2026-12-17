@@ -4,6 +4,35 @@ The commercial route uses native USDC on Base Mainnet (chain ID 8453). A direct
 ERC-20 transfer goes to the merchant recipient. There is no AJOP issuance,
 custody contract, token approval or automatic refund transfer in this flow.
 
+## Optional invoice router
+
+The previous schema remains compatible with direct transfers. While intake is
+paused, the authenticated operations console can apply migration
+`0009_invoice_router.sql` through its **Esquema de facturas** control. The
+endpoint is idempotent and requires the explicit `MIGRAR FACTURAS` confirmation.
+Verify `/readyz` reports `orderSchemaReady: true` before enabling the router.
+Direct transfers remain the default. Router orders require `paymentMethod` set
+to `base-invoice-router`, an `expectedPayer`, and a merchant recipient equal to
+the router's immutable treasury. The operator must first verify the deployed
+runtime and roles, then configure `BASE_INVOICE_ROUTER_ENABLED=true`,
+`BASE_INVOICE_ROUTER_ADDRESS`, `BASE_INVOICE_ROUTER_TREASURY` and
+`BASE_INVOICE_ROUTER_RUNTIME_SHA256` (lowercase hex without `0x`). These values
+are public deployment metadata. Keep intake paused until the separate production
+acceptance procedure is complete.
+
+The create-order response includes an unsigned `managerRegistration` call.
+The manager reviews and submits it separately. The buyer reloads the checkout
+after registration is finalized and the contract is unpaused. The checkout
+requests only the exact USDC allowance, then a separate invoice payment.
+Verification requires both the router's `InvoicePaid` and the matching USDC
+`Transfer` event, the pinned runtime and treasury, payer authorization and
+agreement between two RPCs. The API never signs or broadcasts transactions.
+Changing the pinned router configuration makes outstanding orders unavailable
+until the original configuration is restored. Setting only
+`BASE_INVOICE_ROUTER_ENABLED=false` stops new router payments while preserving
+verification of existing payments. Preserve the pinned metadata in the deployment
+record and include the new order columns in backups.
+
 ## Operator controls
 
 - `/readyz` reports infrastructure readiness and the durable intake pause.

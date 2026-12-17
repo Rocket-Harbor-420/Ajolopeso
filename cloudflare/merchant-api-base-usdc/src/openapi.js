@@ -2,7 +2,7 @@ export const OPENAPI = {
   openapi: "3.1.0",
   info: {
     title: "Ajolopeso Merchant API",
-    version: "0.11.0",
+    version: "0.12.0",
     description: "Base mainnet native USDC payment orders. Intake is controlled by the operator and remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
   },
   paths: {
@@ -150,7 +150,7 @@ export const OPENAPI = {
         summary: "Create an idempotent Base USDC order",
         security: [{ MerchantBearer: [] }],
         parameters: [{ in: "header", name: "Idempotency-Key", required: true, schema: { type: "string", minLength: 8, maxLength: 128 } }],
-        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["amountAtomic"], properties: { amountAtomic: { type: "string", pattern: "^[1-9][0-9]*$", description: "USDC atomic units (6 decimals)." }, expectedPayer: { type: "string", pattern: "^0x[0-9a-fA-F]{40}$" }, ttlSeconds: { type: "integer", minimum: 60, maximum: 86400, default: 900 } }, additionalProperties: false } } } },
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["amountAtomic"], properties: { amountAtomic: { type: "string", pattern: "^[1-9][0-9]*$", description: "USDC atomic units (6 decimals)." }, expectedPayer: { type: "string", pattern: "^0x[0-9a-fA-F]{40}$" }, paymentMethod: { type: "string", enum: ["direct", "base-invoice-router"], default: "direct", description: "Router requires an expected payer and an operator-configured, verified treasury and runtime. Its response includes unsigned managerRegistration calldata." }, ttlSeconds: { type: "integer", minimum: 60, maximum: 86400, default: 900 } }, additionalProperties: false } } } },
         responses: { "201": { description: "Created; customerToken is returned once and is required for public order access." }, "200": { description: "Idempotent replay of the same request." }, "409": { description: "Idempotency key reused with different input." }, "429": { description: "Merchant rate limit; retry after the Retry-After interval." }, "503": { description: "Payment intake or rate-limit store is unavailable." } },
       },
       get: {

@@ -7,6 +7,7 @@ import { CHECKOUT_HTML } from "./checkout.js";
 import { OPERATIONS_HTML } from "./operations.js";
 import { initializeWebhooks, registerWebhook, dispatchWebhooks } from "./lib/webhooks.js";
 import { initializeRefunds, createRefund, refundOrder } from "./lib/refunds.js";
+import { inspectRouterInvoice, routerCalls, verifyRouterPayment } from "./lib/base-invoice-router.js";
 
 const CHAIN_ID = 8453;
 const TOKEN = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
@@ -171,6 +172,9 @@ function mappedOrder(row, allowedOrigins = []) {
     orderNonce: String(row.order_nonce),
     orderHash: row.order_hash,
     expectedPayer: row.expected_payer || null,
+    paymentMethod: row.payment_method || "direct",
+    routerAddress: row.router_address || null,
+    routerRuntimeSha256: row.router_runtime_sha256 || null,
     payer: row.payer_address || row.expected_payer || null,
     expiresAt: row.expires_at,
     createdAt: row.created_at,
@@ -203,7 +207,24 @@ function publicOrder(order) {
     transactionHash: order.transactionHash,
     submittedTransactionHash: order.submittedTransactionHash,
     confirmedBlock: order.confirmedBlock,
+    ...(order.paymentMethod === "base-invoice-router" ? { paymentMethod: order.paymentMethod, routerAddress: order.routerAddress } : {}),
   };
+}
+
+function configuredRouter(env, recipient, requireEnabled = true) {
+  const address = env.BASE_INVOICE_ROUTER_ADDRESS, treasury = env.BASE_INVOICE_ROUTER_TREASURY;
+  const runtimeSha256 = env.BASE_INVOICE_ROUTER_RUNTIME_SHA256;
+  if ((requireEnabled && env.BASE_INVOICE_ROUTER_ENABLED !== "true") || !ADDRESS.test(address || "") || /^0x0{40}$/i.test(address) ||
+      !ADDRESS.test(treasury || "") || treasury.toLowerCase() !== recipient?.toLowerCase() ||
+      !/^[0-9a-f]{64}$/i.test(runtimeSha256 || "")) return null;
+  return { address: address.toLowerCase(), treasury: treasury.toLowerCase(), runtimeSha256: runtimeSha256.toLowerCase() };
+}
+
+function orderRouter(env, order) {
+  // Disabling new router orders must still allow reconciliation of existing payments.
+  const config = configuredRouter(env, order.recipient, false);
+  if (!config || config.address !== order.routerAddress || config.runtimeSha256 !== order.routerRuntimeSha256) fail(503, "router_configuration_unavailable");
+  return config;
 }
 
 function rpcUrls(env) {
@@ -308,6 +329,32 @@ async function readControl(db) {
   } catch { return null; }
 }
 
+async function routerSchemaReady(db) {
+  try { await db.prepare("SELECT payment_method, router_address, router_runtime_sha256 FROM ajopeso_orders LIMIT 0").all(); return true; }
+  catch { return false; }
+}
+
+async function migrateRouterSchema(request, env, db) {
+  await authenticateOperations(request, env);
+  const body = await readJson(request);
+  if (Object.keys(body).length !== 1 || body.confirm !== "MIGRAR FACTURAS") fail(400, "migration_confirmation_required");
+  const control = await readControl(db);
+  if (!controlMatchesNetwork(control) || Number(control.payments_paused) !== 1) fail(409, "pause_intake_before_migration");
+  const columns = new Set((await db.prepare("PRAGMA table_info(ajopeso_orders)").all()).results.map(row => row.name));
+  if (!columns.has("id")) fail(503, "order_schema_unavailable");
+  const definitions = [
+    ["payment_method", "TEXT NOT NULL DEFAULT 'direct' CHECK (payment_method IN ('direct', 'base-invoice-router'))"],
+    ["router_address", "TEXT"], ["router_runtime_sha256", "TEXT"],
+  ];
+  const missing = definitions.filter(([name]) => !columns.has(name));
+  if (missing.length) {
+    try { await db.batch(missing.map(([name, definition]) => db.prepare(`ALTER TABLE ajopeso_orders ADD COLUMN ${name} ${definition}`))); }
+    catch { if (!await routerSchemaReady(db)) fail(503, "order_schema_migration_failed"); }
+  }
+  if (!await routerSchemaReady(db)) fail(503, "order_schema_migration_failed");
+  return json({ ok: true, orderSchemaReady: true, changed: missing.length > 0 });
+}
+
 function controlMatchesNetwork(row) {
   return (row?.payment_mode === "production")
     && [0, 1].includes(Number(row?.payments_paused))
@@ -319,6 +366,7 @@ function controlMatchesNetwork(row) {
 async function productionReady(env, fetchImpl = fetch) {
   const db = env.AJOLPESO_PAYMENT_DB;
   const control = await readControl(db);
+  const orderSchemaReady = await routerSchemaReady(db);
   const urls = rpcUrls(env);
   const secretsReady = typeof env.OPERATIONS_BEARER_TOKEN === "string" && env.OPERATIONS_BEARER_TOKEN.length >= 32
     && typeof env.CUSTOMER_TOKEN_HMAC_SECRET === "string" && env.CUSTOMER_TOKEN_HMAC_SECRET.length >= 32
@@ -328,11 +376,12 @@ async function productionReady(env, fetchImpl = fetch) {
   const backupReady = backupKeyReady && Boolean(env.AJOLPESO_PAYMENT_BACKUPS?.put && env.AJOLPESO_PAYMENT_BACKUPS?.list);
   const confirmationsReady = typeof env.MIN_CONFIRMATIONS === "string" && /^\d+$/.test(env.MIN_CONFIRMATIONS) && Number(env.MIN_CONFIRMATIONS) >= 2;
   const rpcChecks = urls ? await Promise.all(urls.map((url) => rpcHealth(url, fetchImpl))) : [];
-  const ready = Boolean(db && controlMatchesNetwork(control) && urls && secretsReady && backupReady && confirmationsReady && rpcChecks.length === 2 && rpcChecks.every((x) => x.healthy));
+  const ready = Boolean(db && (orderSchemaReady || env.BASE_INVOICE_ROUTER_ENABLED !== "true") && controlMatchesNetwork(control) && urls && secretsReady && backupReady && confirmationsReady && rpcChecks.length === 2 && rpcChecks.every((x) => x.healthy));
   const configuredToAccept = env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true";
   return {
     ready,
     control,
+    orderSchemaReady,
     urls,
     secretsReady,
     backupReady,
@@ -454,12 +503,18 @@ async function createOrder(request, env, db) {
   const idempotencyKey = request.headers.get("idempotency-key") || "";
   if (!IDEMPOTENCY.test(idempotencyKey)) fail(400, "valid_idempotency_key_required");
   const body = await readJson(request);
-  if (Object.keys(body).some((key) => !["amountAtomic", "expectedPayer", "ttlSeconds"].includes(key))) fail(400, "unexpected_order_field");
+  if (Object.keys(body).some((key) => !["amountAtomic", "expectedPayer", "ttlSeconds", "paymentMethod"].includes(key))) fail(400, "unexpected_order_field");
   if (typeof body.amountAtomic !== "string" || !/^[1-9][0-9]*$/.test(body.amountAtomic)) fail(400, "amount_atomic_must_be_positive_decimal");
   const amount = BigInt(body.amountAtomic);
   if (amount <= 0n || amount > UINT256_MAX) fail(400, "amount_atomic_out_of_range");
   const expectedPayer = body.expectedPayer == null ? null : normalizeAddress(body.expectedPayer);
   if (expectedPayer === merchant.recipient.toLowerCase()) fail(400, "payer_must_differ_from_recipient");
+  const paymentMethod = body.paymentMethod ?? "direct";
+  if (!["direct", "base-invoice-router"].includes(paymentMethod)) fail(400, "invalid_payment_method");
+  const router = paymentMethod === "base-invoice-router" ? configuredRouter(env, merchant.recipient) : null;
+  if (paymentMethod === "base-invoice-router" && (!router || !expectedPayer || amount > 1000000000000n)) fail(400, "router_order_not_available");
+  const schemaReady = await routerSchemaReady(db);
+  if (router && !schemaReady) fail(503, "router_schema_migration_required");
   const ttlSeconds = body.ttlSeconds === undefined ? 900 : body.ttlSeconds;
   if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds < 60 || ttlSeconds > 86400) fail(400, "ttl_seconds_out_of_range");
   const createdAt = new Date().toISOString();
@@ -470,12 +525,21 @@ async function createOrder(request, env, db) {
   const orderHash = `0x${await digest(JSON.stringify({ merchantId: merchant.id, id, chainId: CHAIN_ID, tokenAddress: TOKEN, recipient: merchant.recipient, amountAtomic: amount.toString(), orderNonce, expectedPayer, expiresAt }))}`;
   const customerToken = await hmac(env.CUSTOMER_TOKEN_HMAC_SECRET, `ajolopeso-public-order-v1\n${merchant.id}\n${idempotencyKey}`);
   const customerTokenHash = await digest(customerToken);
-  const requestDigest = await digest(JSON.stringify({ amountAtomic: amount.toString(), expectedPayer, ttlSeconds, chainId: CHAIN_ID, tokenAddress: TOKEN, tokenSymbol: "USDC", tokenDecimals: TOKEN_DECIMALS, recipient: merchant.recipient }));
+  const requestDigest = await digest(JSON.stringify({ amountAtomic: amount.toString(), expectedPayer, ttlSeconds, chainId: CHAIN_ID, tokenAddress: TOKEN, tokenSymbol: "USDC", tokenDecimals: TOKEN_DECIMALS, recipient: merchant.recipient, ...(router ? { paymentMethod, router } : {}) }));
+  if (router) {
+    const urls = rpcUrls(env);
+    if (!urls) fail(503, "production_rpc_unavailable");
+    try { await inspectRouterInvoice({ order: { chainId: CHAIN_ID, tokenAddress: TOKEN, recipient: merchant.recipient,
+      amountAtomic: amount.toString(), expectedPayer, expiresAt, orderHash }, config: router, urls, fetchImpl: env.FETCH || fetch }); }
+    catch { fail(503, "router_state_unavailable"); }
+  }
   let inserted;
   try {
-    const insertOrder = db.prepare(
-      "INSERT INTO ajopeso_orders (id, merchant_id, status, chain_id, token_address, recipient, amount_atomic, order_nonce, order_hash, expected_payer, customer_token_sha256, idempotency_key, request_digest, expires_at, created_at) VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (merchant_id, idempotency_key) DO NOTHING",
-    ).bind(id, merchant.id, CHAIN_ID, TOKEN, merchant.recipient, amount.toString(), orderNonce, orderHash, expectedPayer, customerTokenHash, idempotencyKey, requestDigest, expiresAt, createdAt);
+    const insertOrder = schemaReady ? db.prepare(
+      "INSERT INTO ajopeso_orders (id, merchant_id, status, chain_id, token_address, recipient, amount_atomic, order_nonce, order_hash, expected_payer, customer_token_sha256, idempotency_key, request_digest, expires_at, created_at, payment_method, router_address, router_runtime_sha256) VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (merchant_id, idempotency_key) DO NOTHING",
+    ).bind(id, merchant.id, CHAIN_ID, TOKEN, merchant.recipient, amount.toString(), orderNonce, orderHash, expectedPayer, customerTokenHash, idempotencyKey, requestDigest, expiresAt, createdAt, paymentMethod, router?.address || null, router?.runtimeSha256 || null)
+      : db.prepare("INSERT INTO ajopeso_orders (id, merchant_id, status, chain_id, token_address, recipient, amount_atomic, order_nonce, order_hash, expected_payer, customer_token_sha256, idempotency_key, request_digest, expires_at, created_at) VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (merchant_id, idempotency_key) DO NOTHING")
+        .bind(id, merchant.id, CHAIN_ID, TOKEN, merchant.recipient, amount.toString(), orderNonce, orderHash, expectedPayer, customerTokenHash, idempotencyKey, requestDigest, expiresAt, createdAt);
     const insertEvent = db.prepare(
       "INSERT OR IGNORE INTO ajopeso_payment_events (id, order_id, event_type, created_at) SELECT ?, ?, 'order.created', ? WHERE EXISTS (SELECT 1 FROM ajopeso_orders WHERE id = ?)",
     ).bind(crypto.randomUUID(), id, createdAt, id);
@@ -490,7 +554,15 @@ async function createOrder(request, env, db) {
   if (!order) fail(503, "order_storage_unavailable");
   if (order.requestDigest !== requestDigest) fail(409, "idempotency_key_reused_with_different_order");
   if (order.customerTokenHash !== customerTokenHash) fail(409, "idempotency_replay_after_key_rotation");
-  return json({ ...publicOrder(order), customerToken, replayed }, replayed ? 200 : 201);
+  let managerRegistration = null;
+  if (router && order.status === "pending" && Date.parse(order.expiresAt) > Date.now()) {
+    const pinned = orderRouter(env, order);
+    try {
+      const state = await inspectRouterInvoice({ order, config: pinned, urls: rpcUrls(env), fetchImpl: env.FETCH || fetch });
+      if (state.state === "awaiting_registration") managerRegistration = routerCalls(order, pinned).create;
+    } catch { fail(503, "router_state_unavailable"); }
+  }
+  return json({ ...publicOrder(order), customerToken, replayed, ...(managerRegistration ? { managerRegistration } : {}) }, replayed ? 200 : 201);
 }
 
 async function listOrders(request, merchant, db) {
@@ -608,8 +680,10 @@ async function submitAndVerify(id, request, env, db, fetchImpl, ctx) {
   if (!endpoints) fail(503, "production_rpc_unavailable");
   let result;
   try {
-    result = await verifyAjopBaseUsdcPayment({
+    const verify = order.paymentMethod === "base-invoice-router" ? verifyRouterPayment : verifyAjopBaseUsdcPayment;
+    result = await verify({
         payerAuthorization: body.payerAuthorization,
+      ...(order.paymentMethod === "base-invoice-router" ? { order, config: orderRouter(env, order), urls: endpoints } : {}),
       rpcUrl: endpoints,
       orderId: order.id,
       transactionHash: txHash,
@@ -637,6 +711,7 @@ async function submitAndVerify(id, request, env, db, fetchImpl, ctx) {
       },
     });
   } catch (error) {
+    if (error?.status) throw error;
     if (/rpc_|RPC|fetch failed|network/i.test(String(error?.message || ""))) fail(503, "chain_verification_temporarily_unavailable");
     if (error?.code === "transaction_already_claimed") fail(409, "transaction_already_claimed");
     fail(422, "transaction_does_not_match_order");
@@ -789,9 +864,15 @@ export async function handleRequest(request, env = {}, ctx = {}) {
     }
     if (method === "GET" && url.pathname === "/readyz") {
       const state = await productionReady(env, fetchImpl);
-      return json({ ok: state.ready, service: "ajolopeso-merchant-api", paymentMode: "production", chainId: CHAIN_ID, token: "USDC", databaseHealthy: Boolean(state.control), paymentControlHealthy: controlMatchesNetwork(state.control), rpcChecks: state.rpcChecks.length, rpcEndpointsHealthy: state.rpcChecks.filter((x) => x.healthy).length, rpcDiagnostics: state.rpcChecks.map(x => ({ healthy: x.healthy, failures: x.failures || {} })), secretsConfigured: state.secretsReady, backupStorageConfigured: state.backupReady, confirmationPolicyConfigured: state.confirmationsReady, paymentsPaused: Number(state.control?.payments_paused) !== 0, paymentIntakeOpen: state.paymentIntakeOpen, transactionsSent: false }, state.ready ? 200 : 503);
+      return json({ ok: state.ready, service: "ajolopeso-merchant-api", paymentMode: "production", chainId: CHAIN_ID, token: "USDC", databaseHealthy: Boolean(state.control), orderSchemaReady: state.orderSchemaReady, paymentControlHealthy: controlMatchesNetwork(state.control), rpcChecks: state.rpcChecks.length, rpcEndpointsHealthy: state.rpcChecks.filter((x) => x.healthy).length, rpcDiagnostics: state.rpcChecks.map(x => ({ healthy: x.healthy, failures: x.failures || {} })), secretsConfigured: state.secretsReady, backupStorageConfigured: state.backupReady, confirmationPolicyConfigured: state.confirmationsReady, paymentsPaused: Number(state.control?.payments_paused) !== 0, paymentIntakeOpen: state.paymentIntakeOpen, transactionsSent: false }, state.ready ? 200 : 503);
     }
     if (!db?.prepare) fail(503, "payment_database_unavailable");
+
+    if (method === "POST" && url.pathname === "/v1/operations/migrations/invoice-router") {
+      await authenticateOperations(request, env);
+      await enforceRateLimit(db, "operations:invoice-router-migration", 10, 3600);
+      return await migrateRouterSchema(request, env, db);
+    }
 
     const ipRateScope = url.pathname.startsWith("/v1/operations/") ? "operations"
       : url.pathname.startsWith("/v1/merchant/") ? "merchant"
@@ -984,7 +1065,17 @@ export async function handleRequest(request, env = {}, ctx = {}) {
     }
     if (publicMatch && method === "GET" && !publicMatch[2]) {
       const order = await publicOrderAccess(publicMatch[1], request, db);
-      return json({ ...publicOrder(order), paymentsPaused: !((await readControl(db))?.payments_paused === 0 && env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true") }, 200, cors(request.headers.get("origin"), order.allowedOrigins));
+      let routerDetails = {};
+      if (order.paymentMethod === "base-invoice-router") {
+        const config = orderRouter(env, order), urls = rpcUrls(env);
+        if (!urls) fail(503, "production_rpc_unavailable");
+        try {
+          const state = await inspectRouterInvoice({ order, config, urls, fetchImpl });
+          routerDetails = { routerState: state.state, routerPayment: { approveExact: routerCalls(order, config).approveExact, pay: routerCalls(order, config).pay } };
+        } catch { fail(503, "router_state_unavailable"); }
+      }
+      const routerDisabled = order.paymentMethod === "base-invoice-router" && env.BASE_INVOICE_ROUTER_ENABLED !== "true";
+      return json({ ...publicOrder(order), ...routerDetails, paymentsPaused: routerDisabled || !((await readControl(db))?.payments_paused === 0 && env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true") }, 200, cors(request.headers.get("origin"), order.allowedOrigins));
     }
     if (publicMatch && method === "POST" && publicMatch[2] === "transactions") return await submitAndVerify(publicMatch[1], request, env, db, fetchImpl, ctx);
     fail(404, "not_found");

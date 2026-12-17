@@ -39,6 +39,7 @@ for (const scenario of ["unchanged", "changed order", "changed wallet", "changed
         if (method === "eth_requestAccounts") return [account];
         if (method === "eth_chainId") return scenario === "changed chain" && reads > 1 ? "0x1" : "0x2105";
         if (method === "eth_accounts") return scenario === "changed wallet" ? [`0x${"77".repeat(20)}`] : [account];
+        if (method === "eth_getCode") return "0x";
         if (method === "eth_call" && params[0].data.startsWith("0x70a08231")) return `0x${BigInt(order.amountAtomic).toString(16).padStart(64, "0")}`;
         if (method === "eth_call" && params[0].to === "0x420000000000000000000000000000000000000F" && params[0].data.startsWith("0xf1c7a58b")) return "0x10";
         if (method === "eth_call" && params[0].to === "0x420000000000000000000000000000000000000F" && params[0].data.startsWith("0x275aedd2")) return "0x2";
@@ -112,4 +113,45 @@ for (const scenario of ["unchanged", "changed order", "changed wallet", "changed
   assert.equal(postedTransaction, txHash);
   assert.equal(getElement("message").textContent, "Pago confirmado en Base. Guarda el hash como comprobante.");
   assert.match(getElement("explorer").href, new RegExp(txHash));
+});
+
+for (const scenario of ["ready", "unregistered", "changed after approval"]) test(`router checkout: ${scenario}`, async () => {
+  const payer = "0x" + "22".repeat(20), router = "0x" + "44".repeat(20), recipient = "0x" + "33".repeat(20);
+  const token = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", hash = "0x" + "55".repeat(32), orderHash = "0x" + "66".repeat(32);
+  const word = v => BigInt(v).toString(16).padStart(64, "0");
+  const order = { id: "123e4567-e89b-42d3-a456-426614174000", status: "pending", chainId: 8453, tokenAddress: token,
+    recipient, expectedPayer: payer, amountAtomic: "123456", orderHash, expiresAt: new Date(Date.now() + 60000).toISOString(),
+    paymentMethod: "base-invoice-router", routerAddress: router, routerState: scenario === "unregistered" ? "awaiting_registration" : "ready",
+    routerPayment: { approveExact: { to: token, data: "0x095ea7b3" + router.slice(2).padStart(64, "0") + word(123456) },
+      pay: { to: router, data: "0x222ab347" + orderHash.slice(2) } } };
+  const elements = new Map(), sent = []; let loadHandler, allowance = 0n;
+  const element = id => {
+    if (!elements.has(id)) elements.set(id, { textContent: "", value: "", handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } });
+    return elements.get(id);
+  };
+  const window = { addEventListener(type, fn) { if (type === "load") loadHandler = fn; }, ethereum: { async request({ method, params }) {
+    if (["eth_requestAccounts", "eth_accounts"].includes(method)) return [payer];
+    if (method === "eth_chainId") return "0x2105";
+    if (method === "eth_getCode") return "0x";
+    if (method === "eth_call") return "0x" + word(allowance);
+    if (method === "eth_getTransactionReceipt") return { status: "0x1" };
+    if (method === "personal_sign") return "0x" + "11".repeat(65);
+    if (method === "eth_sendTransaction") { sent.push(params[0]); if (sent.length === 1) allowance = 123456n; return hash; }
+    throw Error("unexpected " + method);
+  } } };
+  const fetch = async (_url, opts) => ({ ok: true, json: async () => opts.method === "POST" ? { state: "confirmed" } :
+    scenario === "changed after approval" && sent.length ? { ...order, recipient: "0x" + "77".repeat(20) } : order });
+  const script = CHECKOUT_HTML.match(/<script>([\s\S]*?)<\/script>/)[1];
+  runInNewContext(script, { window, document: { getElementById: element }, location: { pathname: `/pay/${order.id}`, search: "", hash: "#t=token" },
+    history: { replaceState() {} }, URLSearchParams, Date, BigInt, TextEncoder, encodeURIComponent, fetch });
+  loadHandler(); await new Promise(resolve => setImmediate(resolve));
+  await element("pay").handlers.click();
+  if (scenario === "unregistered") assert.equal(sent.length, 0);
+  else if (scenario === "changed after approval") assert.equal(sent.length, 1);
+  else {
+    assert.equal(sent.length, 2);
+    assert.equal(sent[0].to, token); assert.equal(sent[0].data, order.routerPayment.approveExact.data);
+    assert.equal(sent[1].to, router); assert.equal(sent[1].data, order.routerPayment.pay.data);
+    assert.match(element("message").textContent, /Pago confirmado/);
+  }
 });

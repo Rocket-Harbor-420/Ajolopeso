@@ -11,6 +11,9 @@ export const OPERATIONS_HTML = String.raw`<!doctype html>
 <div id="controls" hidden><section><h2>Control de recepción</h2><p id="intake" aria-live="polite"></p>
 <button id="pause">Pausar recepción</button><label for="activate">Para reanudar escribe ACTIVAR COBROS</label>
 <input id="activate" autocomplete="off"><button id="resume" disabled>Reanudar recepción</button></section>
+<section><h2>Esquema de facturas</h2><p>La migración opcional del router requiere recepción pausada. Las transferencias directas siguen disponibles con el esquema anterior.</p>
+<label for="migration-confirm">Escribe MIGRAR FACTURAS para aplicar la migración</label><input id="migration-confirm" autocomplete="off">
+<button id="migrate-router" disabled>Aplicar migración del router</button></section>
 <section><h2>Alta de comercio</h2><label for="merchant-name">Nombre del comercio</label><input id="merchant-name" maxlength="120">
 <label for="recipient">Dirección receptora Base</label><input id="recipient" spellcheck="false" autocomplete="off">
 <label><input id="ownership" type="checkbox"> Confirmo que el comercio controla esta dirección y autorizó el alta.</label>
@@ -20,7 +23,7 @@ export const OPERATIONS_HTML = String.raw`<!doctype html>
 <div id="backups"></div><p>Los respaldos de varias tablas son de mejor esfuerzo. Verifica la restauración aislada antes de depender de ellos.</p></section></div>
 <p><a href="/merchant">Consola de comercio</a></p></main>
 <script>
-let token = '';
+let token = '', intakePaused = false;
 const el = id => document.getElementById(id);
 const status = message => { el('status').textContent = message; };
 async function api(path, method = 'GET', body) {
@@ -30,11 +33,12 @@ async function api(path, method = 'GET', body) {
   if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || 'Error HTTP ' + response.status); }
   return response;
 }
-function disconnect() { token=''; el('token').value=''; el('issued').textContent=''; el('issued').hidden=true;
+function disconnect() { token=''; intakePaused=false; el('token').value=''; el('issued').textContent=''; el('issued').hidden=true;
   el('backups').replaceChildren(); el('controls').hidden=true; el('disconnect').disabled=true;
-  el('activate').value=''; el('ownership').checked=false; status('Sin conexión.'); }
-async function refresh() { const data=await (await api('/v1/operations/payment-intake')).json();
-  el('intake').textContent=data.paused ? 'Recepción en pausa.' : 'Recepción activa.'; }
+  el('activate').value=''; el('migration-confirm').value=''; el('migrate-router').disabled=true; el('ownership').checked=false; status('Sin conexión.'); }
+async function refresh() { const data=await (await api('/v1/operations/payment-intake')).json(); intakePaused=data.paused;
+  el('intake').textContent=data.paused ? 'Recepción en pausa.' : 'Recepción activa.';
+  el('migrate-router').disabled=!intakePaused || el('migration-confirm').value!=='MIGRAR FACTURAS'; }
 function guarded(fn) { return async () => { try { await fn(); } catch(error) { status(error.message || 'Error de operación.'); } }; }
 el('connect').onclick=guarded(async () => {
   const value=el('token').value.trim(); if (!/^[A-Za-z0-9_-]{32,128}$/.test(value)) throw new Error('Credencial inválida.');
@@ -44,6 +48,14 @@ el('connect').onclick=guarded(async () => {
 });
 el('disconnect').onclick=disconnect;
 el('activate').oninput=() => { el('resume').disabled=el('activate').value !== 'ACTIVAR COBROS'; };
+el('migration-confirm').oninput=() => { el('migrate-router').disabled=!intakePaused || el('migration-confirm').value!=='MIGRAR FACTURAS'; };
+el('migrate-router').onclick=guarded(async () => {
+  if (!intakePaused || el('migration-confirm').value!=='MIGRAR FACTURAS') return;
+  el('migrate-router').disabled=true;
+  try { const result=await (await api('/v1/operations/migrations/invoice-router','POST',{confirm:'MIGRAR FACTURAS'})).json();
+    status(result.changed ? 'Migración aplicada. La recepción sigue pausada.' : 'El esquema ya estaba actualizado.'); }
+  finally { el('migration-confirm').value=''; }
+});
 el('ownership').onchange=() => { el('create-merchant').disabled=!el('ownership').checked; };
 el('pause').onclick=guarded(async () => { await api('/v1/operations/payment-intake','POST',{paused:true}); await refresh(); status('Recepción en pausa.'); });
 el('resume').onclick=guarded(async () => { if (el('activate').value !== 'ACTIVAR COBROS') return;

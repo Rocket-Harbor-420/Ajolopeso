@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
+import { privateKeyToAccount } from "viem/accounts";
+import { paymentAuthorizationMessage } from "../src/lib/payment-authorization.js";
+import { verifyRouterPayment } from "../src/lib/base-invoice-router.js";
 import { Script } from "node:vm";
 import { dispatchWebhooks, registerWebhook } from "../src/lib/webhooks.js";
 import { handleRequest } from "../src/index.js";
@@ -56,9 +59,10 @@ class LocalR2 {
   async get(key) { return this.objects.get(key) || null; }
 }
 
-async function createDb() {
+async function createDb({ legacy = false } = {}) {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql"]) {
+  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql"]) {
+    if (legacy && file === "0009_invoice_router.sql") continue;
     db.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
   }
   return new LocalD1(db);
@@ -149,6 +153,101 @@ async function enableIntake(env) {
   const response = await handleRequest(request("/v1/operations/payment-intake", { method: "POST", token: OPS, body: { paused: false } }), env);
   assert.equal(response.status, 200, await response.clone().text());
 }
+
+test("legacy direct orders survive the authenticated paused router migration", async () => {
+  const db = await createDb({ legacy: true }), env = testEnv(db);
+  const migrate = (token, confirm = "MIGRAR FACTURAS") => handleRequest(request("/v1/operations/migrations/invoice-router",
+    { method: "POST", token, body: { confirm } }), env);
+  try {
+    assert.equal((await migrate()).status, 401);
+    assert.equal((await migrate(OPS, "wrong")).status, 400);
+    const merchant = await createMerchant(db, env); await enableIntake(env);
+    assert.equal((await migrate(OPS)).status, 409);
+    const response = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey,
+      idempotencyKey: "legacy-order-0001", body: { amountAtomic: "123456", expectedPayer: PAYER } }), env);
+    assert.equal(response.status, 201); const order = await response.json();
+    const pause = await handleRequest(request("/v1/operations/payment-intake", { method: "POST", token: OPS, body: { paused: true } }), env);
+    assert.equal(pause.status, 200);
+    const first = await migrate(OPS); assert.equal(first.status, 200, await first.clone().text());
+    assert.equal((await first.json()).changed, true);
+    const second = await migrate(OPS); assert.equal((await second.json()).changed, false);
+    const row = await db.prepare("SELECT payment_method, router_address FROM ajopeso_orders WHERE id=?").bind(order.id).first();
+    assert.equal(row.payment_method, "direct"); assert.equal(row.router_address, null);
+    assert.equal((await (await handleRequest(request("/readyz"), env)).json()).orderSchemaReady, true);
+  } finally { db.db.close(); }
+});
+
+test("optional router orders require pinned configuration and reconcile only matching finalized events", async () => {
+  const db = await createDb(), router = "0x" + "44".repeat(20), code = "0x60016000";
+  const runtimeHash = createHash("sha256").update(Buffer.from(code.slice(2), "hex")).digest("hex");
+  const word = n => BigInt(n).toString(16).padStart(64, "0");
+  const addrWord = a => "0x" + a.slice(2).toLowerCase().padStart(64, "0");
+  let order, registered = false;
+  const transport = async (url, req) => {
+    const input = JSON.parse(req.body);
+    if (Array.isArray(input)) return rpcFetch(url, req);
+    const { method, params } = input;
+    let result;
+    if (method === "eth_getCode" && params[0].toLowerCase() === router) result = code;
+    else if (method === "eth_call" && params[0].to.toLowerCase() === router) {
+      const data = params[0].data;
+      if (data === "0x61d027b3") result = addrWord(RECIPIENT);
+      else if (data === "0x5c975abb") result = "0x" + word(0);
+      else if (data.startsWith("0xf8a8a076")) result = registered && order && data.slice(10) === order.orderHash.slice(2)
+        ? "0x" + addrWord(PAYER).slice(2) + word(order.amountAtomic) + word(Math.floor(Date.parse(order.expiresAt) / 1000)) + word(1)
+        : "0x" + "0".repeat(256);
+      else throw Error("unexpected router call");
+    } else if (method === "eth_getBlockByNumber" && /^0x[0-9a-f]+$/.test(params[0])) result = {
+      number: params[0], hash: BLOCK_HASH, timestamp: "0x" + Math.floor(Date.now() / 1000).toString(16) };
+    else if (method === "eth_getBlockByNumber" && ["latest", "finalized"].includes(params[0])) result = {
+      number: params[0] === "latest" ? "0x80" : "0x70", hash: BLOCK_HASH };
+    else if (method === "eth_getTransactionByHash") result = { hash: TX_HASH, blockHash: BLOCK_HASH, from: PAYER, to: router,
+      value: "0x0", input: "0x222ab347" + order.orderHash.slice(2) };
+    else if (method === "eth_getTransactionReceipt") result = { transactionHash: TX_HASH, blockNumber: "0x64", blockHash: BLOCK_HASH, status: "0x1", logs: [
+      { address: router, topics: ["0x787fcac3b50ab9534e1ef2e289dfa2a75eb9481de9f9061d4773232074751582", order.orderHash, addrWord(PAYER), addrWord(TOKEN)], data: "0x" + word(order.amountAtomic) },
+      { address: TOKEN, topics: [TRANSFER_TOPIC, addrWord(PAYER), addrWord(RECIPIENT)], data: "0x" + word(order.amountAtomic) },
+    ] };
+    else return rpcFetch(url, req);
+    return Response.json({ jsonrpc: "2.0", id: 1, result });
+  };
+  try {
+    const env = testEnv(db, { FETCH: transport, BASE_INVOICE_ROUTER_ENABLED: "true", BASE_INVOICE_ROUTER_ADDRESS: router,
+      BASE_INVOICE_ROUTER_TREASURY: RECIPIENT, BASE_INVOICE_ROUTER_RUNTIME_SHA256: runtimeHash });
+    const merchant = await createMerchant(db, env); await enableIntake(env);
+    const body = { amountAtomic: "123456", expectedPayer: PAYER, paymentMethod: "base-invoice-router" };
+    const create = (e, b = body) => handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey,
+      idempotencyKey: "router-invoice-001", body: b }), e);
+    assert.equal((await create({ ...env, BASE_INVOICE_ROUTER_ENABLED: "false" })).status, 400);
+    assert.equal((await create(env, { ...body, expectedPayer: null })).status, 400);
+    const response = await create(env); assert.equal(response.status, 201, await response.clone().text());
+    order = await response.json();
+    assert.equal(order.paymentMethod, "base-invoice-router");
+    assert.equal(order.managerRegistration.to, router);
+    const read = () => handleRequest(request(`/v1/public/orders/${order.id}`, { token: order.customerToken }), env);
+    assert.equal((await (await read()).json()).routerState, "awaiting_registration");
+    registered = true;
+    const replay = await create(env); assert.equal(replay.status, 200, await replay.clone().text());
+    assert.equal((await replay.json()).managerRegistration, undefined, "registered invoices must not be submitted again");
+    const ready = await (await read()).json(); assert.equal(ready.routerState, "ready");
+    assert.equal(ready.routerPayment.pay.data, "0x222ab347" + order.orderHash.slice(2));
+    const disabled = { ...env, BASE_INVOICE_ROUTER_ENABLED: "false" };
+    const pausedRead = await handleRequest(request(`/v1/public/orders/${order.id}`, { token: order.customerToken }), disabled);
+    assert.equal((await pausedRead.json()).paymentsPaused, true, "disabled router cannot initiate new payments");
+    const signer = privateKeyToAccount("0x" + "0".repeat(63) + "1");
+    const payerAuthorization = await signer.signMessage({ message: paymentAuthorizationMessage(order, TX_HASH) });
+    await verifyRouterPayment({ order, config: { address: router, treasury: RECIPIENT, runtimeSha256: runtimeHash },
+      urls: [env.BASE_MAINNET_RPC_URL, env.BASE_MAINNET_RPC_FALLBACK_URL], transactionHash: TX_HASH,
+      payerAuthorization, fetchImpl: transport, claimTxHash: async () => true });
+    const submit = () => handleRequest(request(`/v1/public/orders/${order.id}/transactions`, { method: "POST", token: order.customerToken,
+      body: { transactionHash: TX_HASH, payerAuthorization } }), env);
+    const paid = await handleRequest(request(`/v1/public/orders/${order.id}/transactions`, { method: "POST", token: order.customerToken,
+      body: { transactionHash: TX_HASH, payerAuthorization } }), disabled);
+    assert.equal(paid.status, 200, await paid.clone().text());
+    assert.equal((await paid.json()).state, "confirmed");
+    assert.equal((await db.prepare("SELECT status FROM ajopeso_orders WHERE id=?").bind(order.id).first()).status, "confirmed");
+    assert.equal((await submit()).status, 409);
+  } finally { db.db.close(); }
+});
 
 test('operator cannot provision a zero-address recipient', async () => {
   const db = await createDb();

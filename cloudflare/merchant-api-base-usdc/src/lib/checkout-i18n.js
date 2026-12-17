@@ -1,6 +1,13 @@
 export const CHECKOUT_EN = {
+  "Este pago requiere una autorización de USDC por el importe exacto y después el pago de la factura. Revisa ambas solicitudes en tu cartera.": "This payment requires an exact USDC approval followed by the invoice payment. Review both requests in your wallet.",
+  "La factura del contrato aún no está disponible para pago. Recarga cuando el comercio confirme su registro.": "The contract invoice is not ready for payment. Reload after the merchant confirms registration.",
   "La orden cambio. No se envio la transferencia.": "The order changed. No transfer was sent.",
   "La red o la cuenta cambio. No se envio la transferencia.": "The network or account changed. No transfer was sent.",
+  "Revisa la autorizacion existente de USDC antes de continuar.": "Review the existing USDC allowance before continuing.",
+  "Confirma la autorizacion exacta de USDC en tu cartera.": "Confirm the exact USDC approval in your wallet.",
+  "Revisa el estado de la autorizacion antes de reintentar.": "Review the approval status before retrying.",
+  "Revisa el pago de la factura en tu cartera.": "Review the invoice payment in your wallet.",
+  "Conecta una cuenta EVM externa compatible antes de pagar.": "Connect a supported externally owned EVM account before paying.",
   "Pago de comercio": "Merchant payment",
   "Revisa la cantidad, la red y el destinatario antes de confirmar en tu cartera.": "Review the amount, network and recipient before confirming in your wallet.",
   "Cargando los detalles de la orden…": "Loading order details…",
