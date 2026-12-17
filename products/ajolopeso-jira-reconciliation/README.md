@@ -4,9 +4,9 @@ Created under the direction of José Roberto de la Vega Arvizu. This Forge issue
 
 ## Workflow
 
-Open an issue and enter an order reference, receiving address, amount in atomic USDC units and transaction hash. Verify the transfer, then explicitly save the evidence to the issue if appropriate. The backend rechecks before saving. The saved property is visible to users who can access the issue. Two public RPC providers receive the transaction hash.
+Open an issue and enter an order reference, receiving address, a positive USDC amount (up to six decimal places, using a decimal point), and transaction hash. Verify the transfer, then explicitly save the evidence to the issue if appropriate. The backend rechecks before saving. The saved property is visible to users who can access the issue. Two public RPC providers receive the transaction hash.
 
-The check requires a successful native USDC transfer on Base, a canonical block at or below the finalized head, one matching transfer log and agreement between both providers. It does not establish that the payer owns an order, prevent the same transaction being used in another issue, or authorize delivery or refunds. Keep financial fulfillment in the merchant system with its own unique transaction claims.
+The check requires a successful native USDC transfer on Base, a canonical block at or below the finalized head, one matching transfer log from a nonzero sender distinct from the recipient and agreement between both providers. It does not establish that the payer owns an order, prevent the same transaction being used in another issue, or authorize delivery or refunds. Keep financial fulfillment in the merchant system with its own unique transaction claims.
 
 ## Local checks
 
