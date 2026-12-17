@@ -26,7 +26,7 @@ export function selectTrackedSourceFiles(files, tracked, rejectUntracked = false
   return { files: files.filter(file => tracked.has(file)), untracked };
 }
 
-export async function buildManifest(base = root, { rejectUntracked = false } = {}) {
+export async function buildManifest(base = root, { rejectUntracked = false, sourceRevision = "HEAD" } = {}) {
   const files = [];
   async function visit(relative) {
     const entries = await readdir(path.join(base, relative), { withFileTypes: true });
@@ -40,10 +40,12 @@ export async function buildManifest(base = root, { rejectUntracked = false } = {
   }
   for (const dir of roots) await visit(dir);
   files.push(...topFiles);
-  // Release contents are defined by the Git index. Temporary files created by
-  // tools on a runner must not silently become part of the release candidate.
-  if (existsSync(path.join(base, ".git"))) {
-    const tracked = new Set(execFileSync("git", ["ls-files", "--cached", "-z"], { cwd: base, maxBuffer: 20 * 1024 * 1024 })
+  // Verification uses the committed tree. Recording may include newly staged
+  // files. Neither mode admits files merely present on a runner's filesystem.
+  if (!existsSync(path.join(base, ".git"))) throw new Error("A Git checkout is required to verify source provenance.");
+  {
+    const args = sourceRevision === "index" ? ["ls-files", "--cached", "-z"] : ["ls-tree", "-r", "--name-only", "-z", sourceRevision];
+    const tracked = new Set(execFileSync("git", args, { cwd: base, maxBuffer: 20 * 1024 * 1024 })
       .toString("utf8").split("\0").filter(Boolean));
     const selected = selectTrackedSourceFiles(files, tracked, rejectUntracked);
     const { untracked } = selected;
@@ -60,7 +62,7 @@ export async function buildManifest(base = root, { rejectUntracked = false } = {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const mode = process.argv[2];
   const output = path.join(root, "docs/launch/production-source-candidate-2026-12-17.json");
-  const manifest = await buildManifest(root, { rejectUntracked: mode === "--write" });
+  const manifest = await buildManifest(root, { rejectUntracked: mode === "--write", sourceRevision: mode === "--write" ? "index" : "HEAD" });
   if (mode === "--write") {
     await writeFile(output, JSON.stringify(manifest, null, 2) + "\n");
   } else if (mode === "--check") {
