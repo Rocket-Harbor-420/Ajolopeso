@@ -9,6 +9,8 @@ El router existe como código Solidity y el adaptador de servidor genera llamada
 
 La versión pública v15 incorpora además el bloqueo de nuevas órdenes del router mientras existan incidencias sin resolver. La resolución requiere autenticación de operaciones y una referencia de evidencia, y no acredita ni transfiere fondos. La migración 0011 conserva las resoluciones en los respaldos. La comprobación pública de OpenAPI 0.14.0 y de salud confirmó dos RPC disponibles y recepción pausada. [CI f996d3c](https://github.com/Rocket-Harbor-420/Ajolopeso/actions/runs/49991824443) finalizó correctamente.
 
+La versión pública v16 añade a `/operations` la consulta de incidencias y un formulario de resolución con selección, referencia de evidencia y confirmación de revisión. La página pública respondió HTTP 200 y contiene los controles. La verificación de salud confirmó dos RPC y recepción pausada. [CI 3b33747](https://github.com/Rocket-Harbor-420/Ajolopeso/actions/runs/49992197736) pasó 37 pruebas. La resolución con credencial de operador se verificó localmente; no se ejecutó sobre incidencias reales.
+
 ## Simulación de solo lectura
 
 La evidencia base-router-readonly-verification-2026-12-17.json registra dos RPC, bloque, nonce, saldo observado, hash SHA-256 del runtime simulado y límite estimado. El código se recompiló con solc 0.8.37 mediante prepare-base-router-handoff.mjs. El borrador sin firma se guarda fuera del repositorio en .local-ops/ajolopeso.
