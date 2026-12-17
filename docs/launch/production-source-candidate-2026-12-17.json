@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "1a1de7996a64aab03b66ba2ababded9f126c38dcfbe4641dc3fc2c442ce8e991",
+  "treeSha256": "46ea20f136aa75819099255af8d0d18c38b028ea6fa5429308a1bb80b58a10d6",
   "files": [
     {
       "path": ".dockerignore",
@@ -13,7 +13,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "054935b272370e75e5147b08f55eade8fd8a928002c9a84e4d6fc1b5fba57444"
+      "sha256": "565b25beabb95ba73386e4f164b226a9f801ead82dad07189562c29bf6df9317"
     },
     {
       "path": ".github/workflows/postgres-recovery-drill.yml",
@@ -518,14 +518,6 @@
     {
       "path": "script/DeployBaseUsdcInvoiceRouterProduction.s.sol",
       "sha256": "d67d8989a7e20ed3d82c5fbda75a695183b630abf089391a665409724b3d0231"
-    },
-    {
-      "path": "scripts/ajop-distribution-policy.mjs",
-      "sha256": "5f6013bae5a2a92de47a0533a161d4f551920bc16651e47d75ea9bf5f227a560"
-    },
-    {
-      "path": "scripts/ajop-distribution-policy.test.mjs",
-      "sha256": "15db9c9daadbafa067ac1312588a4d1e51033e339f4535bdf4d49c521997c748"
     },
     {
       "path": "scripts/base-router-release-policy.example.json",
