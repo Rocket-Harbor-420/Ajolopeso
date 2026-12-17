@@ -258,6 +258,23 @@ async function rpc(endpoint, method, params, fetchImpl) {
 
 const healthCache = new Map();
 
+// Retry a rate-limited read once, within a small bounded delay. Never retry
+// transaction submission or treat a failed check as healthy.
+async function healthFetch(url, options, fetchImpl) {
+  const response = await fetchImpl(url, options);
+  if (response.status !== 429) return response;
+  const header = response.headers?.get("retry-after");
+  let delay = 150;
+  if (header != null) {
+    const seconds = Number(header);
+    delay = header.trim() !== "" && Number.isFinite(seconds)
+      ? Math.max(0, seconds * 1000) : Math.max(0, Date.parse(header) - Date.now());
+  }
+  if (!Number.isFinite(delay) || delay > 1000) return response;
+  await new Promise(resolve => setTimeout(resolve, delay));
+  return fetchImpl(url, { ...options, signal: AbortSignal.timeout(6000) });
+}
+
 async function rpcHealth(url, fetchImpl) {
   // Cache only live transport checks. Test transports must remain isolated.
   const live = fetchImpl === fetch;
@@ -288,10 +305,10 @@ async function checkRpcHealth(url, fetchImpl) {
     for (let offset = 0; offset < checks.length; offset += 2) {
       const group = checks.slice(offset, offset + 2);
       try {
-        const response = await fetchImpl(url, {
+        const response = await healthFetch(url, {
           method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(6000),
           body: JSON.stringify(group.map(([, method, params], i) => ({ jsonrpc: "2.0", id: offset + i + 1, method, params }))),
-        });
+        }, fetchImpl);
         if (!response.ok) {
           const error = new Error("rpc_http_error");
           error.diagnostic = `http_${Number(response.status) || "error"}`;

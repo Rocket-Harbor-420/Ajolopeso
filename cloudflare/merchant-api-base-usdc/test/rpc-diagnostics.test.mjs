@@ -21,3 +21,39 @@ test("readiness reports safe RPC failure categories without leaking URLs or erro
   assert.equal(body.rpcDiagnostics[1].failures.chain, "request_failed");
   assert.doesNotMatch(JSON.stringify(body), /private-key|secret network|private response|example/);
 });
+
+test("readiness retries a rate-limited read once and validates both providers", async () => {
+  const calls = new Map();
+  const env = {
+    BASE_MAINNET_RPC_URL: "https://first.example/rpc",
+    BASE_MAINNET_RPC_FALLBACK_URL: "https://second.example/rpc",
+    FETCH: async (url, request) => {
+      const count = (calls.get(url) || 0) + 1;
+      calls.set(url, count);
+      if (count === 1) return new Response(null, { status: 429, headers: { "retry-after": "0" } });
+      const results = JSON.parse(request.body).map(({ id, method }) => ({ id, result:
+        method === "eth_chainId" ? "0x2105" : method === "eth_getCode" ? "0x6001" :
+          method === "eth_call" ? "0x06" : { number: "0x64", hash: `0x${"11".repeat(32)}` } }));
+      return Response.json(results);
+    },
+  };
+  const response = await handleRequest(new Request("https://example.invalid/readyz"), env);
+  const body = await response.json();
+  assert.ok(body.rpcDiagnostics.every(item => item.healthy));
+  assert.deepEqual([...calls.values()], [3, 3]);
+});
+
+test("readiness does not retry a long rate limit or mark it healthy", async () => {
+  let calls = 0;
+  const env = {
+    BASE_MAINNET_RPC_URL: "https://first.example/rpc",
+    BASE_MAINNET_RPC_FALLBACK_URL: "https://second.example/rpc",
+    FETCH: async () => { calls++; return new Response(null, { status: 429, headers: { "retry-after": "60" } }); },
+  };
+  const response = await handleRequest(new Request("https://example.invalid/readyz"), env);
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.paymentIntakeOpen, false);
+  assert.equal(calls, 4);
+  assert.ok(body.rpcDiagnostics.every(item => !item.healthy && item.failures.chain === "http_429"));
+});
