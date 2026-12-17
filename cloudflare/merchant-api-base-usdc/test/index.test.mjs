@@ -69,7 +69,7 @@ class LocalR2 {
 
 async function createDb({ legacy = false } = {}) {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0011_router_issue_resolutions.sql"]) {
+  for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql"]) {
     if (legacy && file === "0009_invoice_router.sql") continue;
     db.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
   }
@@ -322,7 +322,10 @@ test("backup refuses to upload when the atomic read batch fails", async () => {
 test("operator backups encrypt bounded D1 snapshots into private R2 and list metadata only", async () => {
   const db = await createDb();
   const env = testEnv(db);
-  await createMerchant(db, env);
+  const merchant = await createMerchant(db, env);
+  const pilot = await handleRequest(request("/v1/operations/pilot-orders", { method: "POST", token: OPS,
+    body: { merchantId: merchant.merchant.id, expectedPayer: PAYER, requestId: crypto.randomUUID() } }), env);
+  assert.equal(pilot.status, 201);
   await initializeRouterScan(db);
   await db.prepare("INSERT INTO ajopeso_router_scan (router_key,next_block,next_log_index) VALUES ('fixture','100','2')").run();
   await db.prepare("INSERT INTO ajopeso_router_scan_issues (router_key,transaction_hash,log_index,reason,created_at) VALUES ('fixture',?,'2','unknown_invoice',?)")
@@ -336,6 +339,7 @@ test("operator backups encrypt bounded D1 snapshots into private R2 and list met
   assert.equal(backup.consistency, "atomic-d1-batch");
   assert.deepEqual(backup.excludedTables, ["ajopeso_rate_limits"]);
   assert.equal(backup.rowCounts.ajopeso_merchants, 1);
+  assert.equal(backup.rowCounts.ajopeso_pilot_orders, 1);
   assert.equal(backup.rowCounts.ajopeso_merchant_audit, 1);
   assert.equal(backup.rowCounts.ajopeso_router_scan, 1);
   assert.equal(backup.rowCounts.ajopeso_router_scan_issues, 1);
@@ -512,6 +516,55 @@ test("merchant order listing is rate-limited per merchant and returns Retry-Afte
   assert.ok(Number(last.headers.get("retry-after")) >= 1);
   const count = db.db.prepare("SELECT MAX(hits) AS hits FROM ajopeso_rate_limits").get();
   assert.equal(Number(count.hits), 121);
+});
+
+test("scoped pilot migration is authenticated, paused and required for readiness", async () => {
+  const db = await createDb(), env = testEnv(db);
+  db.db.exec("DROP TABLE ajopeso_pilot_orders");
+  const migrate = (token, confirmation) => handleRequest(request("/v1/operations/migrations/scoped-pilot", {
+    method: "POST", token, body: { confirmation },
+  }), env);
+  assert.equal((await handleRequest(request("/readyz"), env)).status, 503);
+  assert.equal((await migrate("x".repeat(40), "MIGRAR PILOTO")).status, 401);
+  assert.equal((await migrate(OPS, "wrong")).status, 400);
+  assert.equal((await migrate(OPS, "MIGRAR PILOTO")).status, 200);
+  assert.equal((await handleRequest(request("/readyz"), env)).status, 200);
+  await enableIntake(env);
+  assert.equal((await migrate(OPS, "MIGRAR PILOTO")).status, 409);
+  assert.equal((await handleRequest(request("/v1/operations/pilot-orders", {
+    method: "POST", token: OPS, body: { merchantId: crypto.randomUUID(), expectedPayer: PAYER, requestId: crypto.randomUUID() },
+  }), env)).status, 503);
+});
+
+test("scoped pilot keeps global intake paused, limits amount and revokes checkout", async () => {
+  const db = await createDb(), env = testEnv(db);
+  const merchant = await createMerchant(db, env);
+  const body = { merchantId: merchant.merchant.id, expectedPayer: PAYER, requestId: crypto.randomUUID() };
+  const pilot = (token, data = body) => handleRequest(request("/v1/operations/pilot-orders", { method: "POST", token, body: data }), env);
+  assert.equal((await pilot("x".repeat(40))).status, 401);
+  assert.equal((await pilot(OPS, { ...body, amountAtomic: "999999" })).status, 400);
+  assert.equal((await pilot(OPS, { ...body, expectedPayer: `0x${"0".repeat(40)}` })).status, 400);
+  const created = await pilot(OPS); assert.equal(created.status, 201);
+  const order = await created.json();
+  assert.equal(order.amountAtomic, "10000");
+  assert.equal(order.expectedPayer, PAYER);
+  const replay = await pilot(OPS); assert.equal(replay.status, 200);
+  assert.equal((await replay.json()).id, order.id);
+  const control = await handleRequest(request("/v1/operations/payment-intake", { token: OPS }), env);
+  assert.equal((await control.json()).paused, true);
+  const ordinary = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey,
+    idempotencyKey: "ordinary-order-1", body: { amountAtomic: "10000", expectedPayer: PAYER } }), env);
+  assert.equal((await ordinary.json()).error, "payments_paused");
+  const checkout = () => handleRequest(request(`/v1/public/orders/${order.id}`, { token: order.customerToken }), env);
+  assert.equal((await (await checkout()).json()).paymentsPaused, false);
+  assert.equal((await handleRequest(request(`/v1/operations/pilot-orders/${order.id}/close`, { method: "POST", token: OPS }), env)).status, 200);
+  assert.equal((await (await checkout()).json()).paymentsPaused, true);
+  assert.equal((await pilot(OPS)).status, 409, "closed pilot cannot be reopened by replay");
+  const second = await pilot(OPS, { ...body, requestId: crypto.randomUUID() });
+  const secondOrder = await second.json();
+  await handleRequest(request("/v1/operations/payment-intake", { method: "POST", token: OPS, body: { paused: true } }), env);
+  const afterPause = await handleRequest(request(`/v1/public/orders/${secondOrder.id}`, { token: secondOrder.customerToken }), env);
+  assert.equal((await afterPause.json()).paymentsPaused, true, "emergency pause closes pilots too");
 });
 
 test("orders stay paused, merchant keys are hashed, and idempotent orders list and cancel", async () => {

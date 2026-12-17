@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "2bfeaf04db0a29d7b7ee0c1ae4dcd70e74fc0e217d7cc4aa2fb20aa00bf93b9c",
+  "treeSha256": "7486a2fbf19844acafe0a54cdd6713b6e3781468cd1229a9dce55d2062fcc920",
   "files": [
     {
       "path": ".dockerignore",
@@ -45,7 +45,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/OPERATIONS.md",
-      "sha256": "b13850c2d0d1e90daad0c433b078e73ad646c1fd404516e4f2c7cb1798a532ec"
+      "sha256": "f9013ada65fdb21e09455f512a911f2ce828608b555d82361a93abef39cffa35"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/README.md",
@@ -96,6 +96,10 @@
       "sha256": "8a540cbb397d6f0f13154b99cf9a7cc85755ccca77f841c7d1bc6ece373d55c9"
     },
     {
+      "path": "cloudflare/merchant-api-base-usdc/drizzle/0012_scoped_pilot.sql",
+      "sha256": "550e5cc48a1c12914a277f78816a3e4a9d3b0fc5c84ed9047dc56333014c8e3d"
+    },
+    {
       "path": "cloudflare/merchant-api-base-usdc/package.json",
       "sha256": "29937d7528256219350866c581378ee9a4a5e2cd5741009aebbc23a5274c3c18"
     },
@@ -105,7 +109,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/scripts/restore-backup-drill.mjs",
-      "sha256": "2726cd8139a853419f2af31c92e013935e6694eb3f7c80ffa580780dcd4804b1"
+      "sha256": "0e4aae3a38d5b5c5ce1230c506f357379140940ded29dff209693e2d08dabcf9"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/scripts/run-router-reconciliation.mjs",
@@ -125,7 +129,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/index.js",
-      "sha256": "73dc0d0f8165fb77ba3dee56cdc917831b7d95a8731a3d14956796b15a9797d0"
+      "sha256": "374296d5654491e9faf5fa2d07fc9894c49c6e441aa39fd48ecaf9bb8f2f4331"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/accounting.js",
@@ -197,7 +201,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/index.test.mjs",
-      "sha256": "c114910687aa71e4a0dabaa983561d4202c3cd8ed5df292a5d63d9f9a6dff65c"
+      "sha256": "35f3d56b0f4b85f027821c86e43ae4c9d45b4be4f28a6482f78d883c11831131"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/operations-ui.test.mjs",
@@ -721,7 +725,7 @@
     },
     {
       "path": "scripts/sites-mainnet-pilot.ps1",
-      "sha256": "b9a54b0ca02cd17440098d8864462b31979fd331b15f1e98e71d88bdb08da984"
+      "sha256": "1ee1f0bade86ea905b40acbbc091f9967cb4c581b23f52be47acfc961f436849"
     },
     {
       "path": "scripts/smoke-production-release-local.mjs",

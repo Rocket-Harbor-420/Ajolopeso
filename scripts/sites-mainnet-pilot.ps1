@@ -1,6 +1,7 @@
 <# Operator-controlled Base USDC pilot. This script never signs or sends a
    blockchain transaction. Run under the Windows account owning the DPAPI files.
-   Prepare opens intake for one project merchant and creates a 0.01 USDC order.
+   Prepare creates one scoped 0.01 USDC order while global intake stays paused.
+   Requires the scoped-pilot API and migration on the target service.
    Use Pause immediately if the pilot is abandoned. #>
 [CmdletBinding()]
 param(
@@ -43,22 +44,21 @@ try {
     if (-not (Test-Path -LiteralPath ([IO.Path]::GetDirectoryName($file)) -PathType Container)) { throw 'Output directory must exist.' }
     $ready = Invoke-RestMethod "$base/readyz" -MaximumRedirection 0
     $control = Invoke-RestMethod "$base/v1/operations/payment-intake" -Headers $opsHeaders -MaximumRedirection 0
-    if (-not $ready.ok -or -not $control.paused) { throw 'Service must be ready and paused.' }
+    if (-not $ready.ok -or -not $ready.pilotSchemaReady -or -not $control.paused -or $merchant.merchantId -notmatch '^[0-9a-f-]{36}$') { throw 'Scoped pilot service must be ready and globally paused.' }
     $completed = $false
+    $order = $null
     try {
-      $null = Invoke-RestMethod "$base/v1/operations/payment-intake" -Method Post -Headers $opsHeaders -ContentType 'application/json' -Body '{"paused":false}' -MaximumRedirection 0
-      $merchantHeaders['Idempotency-Key'] = 'operator-pilot-' + [Guid]::NewGuid().ToString()
-      $body = @{ amountAtomic = '10000'; expectedPayer = $ExpectedPayer; ttlSeconds = 3600 } | ConvertTo-Json -Compress
-      $order = Invoke-RestMethod "$base/v1/merchant/orders" -Method Post -Headers $merchantHeaders -ContentType 'application/json' -Body $body -MaximumRedirection 0
+      $body = @{ merchantId = $merchant.merchantId; expectedPayer = $ExpectedPayer; requestId = [Guid]::NewGuid().ToString() } | ConvertTo-Json -Compress
+      $order = Invoke-RestMethod "$base/v1/operations/pilot-orders" -Method Post -Headers $opsHeaders -ContentType 'application/json' -Body $body -MaximumRedirection 0
       if (-not $order.id -or -not $order.customerToken -or $order.recipient -ne $recipient -or $order.chainId -ne 8453) { throw 'Unexpected order response.' }
       $record = @{ orderId = $order.id; customerToken = $order.customerToken; payer = $ExpectedPayer; expiresAt = $order.expiresAt; origin = $base } | ConvertTo-Json -Compress
       $pilotSecure = ConvertTo-SecureString $record -AsPlainText -Force
       [IO.File]::WriteAllText($file, (ConvertFrom-SecureString $pilotSecure), [Text.UTF8Encoding]::new($false))
       $completed = $true
-      [pscustomobject]@{ orderId = $order.id; amount = '0.01 USDC'; chainId = 8453; recipient = $recipient; payer = $ExpectedPayer; expiresAt = $order.expiresAt; encryptedRecord = $file; intakeOpenForPilot = $true } | ConvertTo-Json
+      [pscustomobject]@{ orderId = $order.id; amount = '0.01 USDC'; chainId = 8453; recipient = $recipient; payer = $ExpectedPayer; expiresAt = $order.expiresAt; encryptedRecord = $file; globalIntakePaused = $true } | ConvertTo-Json
     } finally {
-      if (-not $completed) {
-        $null = Invoke-RestMethod "$base/v1/operations/payment-intake" -Method Post -Headers $opsHeaders -ContentType 'application/json' -Body '{"paused":true}' -MaximumRedirection 0
+      if (-not $completed -and $order.id) {
+        $null = Invoke-RestMethod "$base/v1/operations/pilot-orders/$($order.id)/close" -Method Post -Headers $opsHeaders -MaximumRedirection 0
       }
     }
     return
@@ -68,7 +68,8 @@ try {
   if ($pilot.origin -ne $base -or $pilot.orderId -notmatch '^[0-9a-f-]{36}$' -or $pilot.customerToken -notmatch '^[A-Za-z0-9_-]{32,128}$') { throw 'Invalid pilot record.' }
   if ($Mode -eq 'OpenCheckout') {
     $control = Invoke-RestMethod "$base/v1/operations/payment-intake" -Headers $opsHeaders -MaximumRedirection 0
-    if ($control.paused -or [DateTimeOffset]::Parse($pilot.expiresAt) -le [DateTimeOffset]::UtcNow) { throw 'Pilot is paused or expired.' }
+    $checkout = Invoke-RestMethod "$base/v1/public/orders/$($pilot.orderId)" -Headers @{ Authorization = 'Bearer ' + $pilot.customerToken } -MaximumRedirection 0
+    if (-not $control.paused -or $checkout.paymentsPaused -or [DateTimeOffset]::Parse($pilot.expiresAt) -le [DateTimeOffset]::UtcNow) { throw 'Scoped pilot is paused or expired.' }
     $url = "$base/pay/$($pilot.orderId)#t=$($pilot.customerToken)"
     Start-Process $url
     [pscustomobject]@{ checkoutOpened = $true; orderId = $pilot.orderId } | ConvertTo-Json
@@ -78,9 +79,9 @@ try {
   $order = @($list.orders) | Select-Object -First 1
   if (-not $order) { throw 'Pilot order not found.' }
   if ($order.status -eq 'confirmed') {
-    $null = Invoke-RestMethod "$base/v1/operations/payment-intake" -Method Post -Headers $opsHeaders -ContentType 'application/json' -Body '{"paused":true}' -MaximumRedirection 0
+    $null = Invoke-RestMethod "$base/v1/operations/pilot-orders/$($pilot.orderId)/close" -Method Post -Headers $opsHeaders -MaximumRedirection 0
   }
-  [pscustomobject]@{ orderId = $order.id; status = $order.status; transactionHash = $order.transactionHash; confirmedBlock = $order.confirmedBlock; amountAtomic = $order.amountAtomic; recipient = $order.recipient; pausedAfterConfirmation = ($order.status -eq 'confirmed') } | ConvertTo-Json
+  [pscustomobject]@{ orderId = $order.id; status = $order.status; transactionHash = $order.transactionHash; confirmedBlock = $order.confirmedBlock; amountAtomic = $order.amountAtomic; recipient = $order.recipient; pilotClosedAfterConfirmation = ($order.status -eq 'confirmed') } | ConvertTo-Json
 } catch {
   throw 'Pilot operation failed. Check intake state and encrypted records before retrying. Do not resend a payment if its status is uncertain.'
 } finally {

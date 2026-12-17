@@ -368,6 +368,7 @@ async function productionReady(env, fetchImpl = fetch) {
   const db = env.AJOLPESO_PAYMENT_DB;
   const control = await readControl(db);
   const orderSchemaReady = await routerSchemaReady(db);
+  const pilotReady = await pilotSchemaReady(db);
   const urls = rpcUrls(env);
   const secretsReady = typeof env.OPERATIONS_BEARER_TOKEN === "string" && env.OPERATIONS_BEARER_TOKEN.length >= 32
     && typeof env.CUSTOMER_TOKEN_HMAC_SECRET === "string" && env.CUSTOMER_TOKEN_HMAC_SECRET.length >= 32
@@ -377,12 +378,13 @@ async function productionReady(env, fetchImpl = fetch) {
   const backupReady = backupKeyReady && Boolean(env.AJOLPESO_PAYMENT_BACKUPS?.put && env.AJOLPESO_PAYMENT_BACKUPS?.list);
   const confirmationsReady = typeof env.MIN_CONFIRMATIONS === "string" && /^\d+$/.test(env.MIN_CONFIRMATIONS) && Number(env.MIN_CONFIRMATIONS) >= 2;
   const rpcChecks = urls ? await Promise.all(urls.map((url) => rpcHealth(url, fetchImpl))) : [];
-  const ready = Boolean(db && (orderSchemaReady || env.BASE_INVOICE_ROUTER_ENABLED !== "true") && controlMatchesNetwork(control) && urls && secretsReady && backupReady && confirmationsReady && rpcChecks.length === 2 && rpcChecks.every((x) => x.healthy));
+  const ready = Boolean(db && pilotReady && (orderSchemaReady || env.BASE_INVOICE_ROUTER_ENABLED !== "true") && controlMatchesNetwork(control) && urls && secretsReady && backupReady && confirmationsReady && rpcChecks.length === 2 && rpcChecks.every((x) => x.healthy));
   const configuredToAccept = env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true";
   return {
     ready,
     control,
     orderSchemaReady,
+    pilotReady,
     urls,
     secretsReady,
     backupReady,
@@ -481,28 +483,36 @@ async function setPause(request, env, db, fetchImpl) {
     if (!readiness.ready) fail(503, "production_readiness_failed");
   }
   const timestamp = new Date().toISOString();
-  const results = await db.batch([
+  const statements = [
     db.prepare(
     "UPDATE ajopeso_payment_control SET payments_paused = ?, updated_at = ? WHERE id = 1 AND payment_mode = 'production' AND chain_id = 8453 AND lower(token_address) = ? AND token_decimals = 6",
     ).bind(body.paused ? 1 : 0, timestamp, TOKEN),
     db.prepare(
       "INSERT INTO ajopeso_payment_control_audit (id, paused, actor, created_at) SELECT ?, ?, 'operations-bearer', ? WHERE EXISTS (SELECT 1 FROM ajopeso_payment_control WHERE id = 1 AND payments_paused = ? AND updated_at = ?)",
     ).bind(crypto.randomUUID(), body.paused ? 1 : 0, timestamp, body.paused ? 1 : 0, timestamp),
-  ]);
+  ];
+  // A global control change also closes every scoped pilot. Older schemas have
+  // no pilot grants to revoke, so emergency pause remains available there.
+  const pilotTable = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'ajopeso_pilot_orders'").first();
+  if (pilotTable) statements.push(db.prepare(
+    "UPDATE ajopeso_pilot_orders SET revoked_at = ? WHERE revoked_at IS NULL",
+  ).bind(timestamp));
+  const results = await db.batch(statements);
   if (Number(results?.[0]?.meta?.changes || 0) !== 1 || Number(results?.[1]?.meta?.changes || 0) !== 1) fail(503, "payment_control_unavailable");
   return json({ ok: true, paused: body.paused });
 }
 
-async function createOrder(request, env, db) {
+async function createOrder(request, env, db, pilotMerchant = null) {
   const control = await readControl(db);
   if (!controlMatchesNetwork(control)) fail(503, "payment_control_unavailable");
-  if (Number(control.payments_paused) !== 0 || env.PAYMENT_MODE !== "production" || env.PRODUCTION_PAYMENTS_ENABLED !== "true") {
+  if (Number(control.payments_paused) !== (pilotMerchant ? 1 : 0) || env.PAYMENT_MODE !== "production" || env.PRODUCTION_PAYMENTS_ENABLED !== "true") {
     fail(503, "payments_paused");
   }
-  const merchant = await authenticateMerchant(request, db);
+  const merchant = pilotMerchant || await authenticateMerchant(request, db);
   await enforceRateLimit(db, `merchant:${merchant.id}:create-order`, 30);
   const idempotencyKey = request.headers.get("idempotency-key") || "";
   if (!IDEMPOTENCY.test(idempotencyKey)) fail(400, "valid_idempotency_key_required");
+  if (!pilotMerchant && idempotencyKey.startsWith("pilot:")) fail(400, "reserved_idempotency_key");
   const body = await readJson(request);
   if (Object.keys(body).some((key) => !["amountAtomic", "expectedPayer", "ttlSeconds", "paymentMethod"].includes(key))) fail(400, "unexpected_order_field");
   if (typeof body.amountAtomic !== "string" || !/^[1-9][0-9]*$/.test(body.amountAtomic)) fail(400, "amount_atomic_must_be_positive_decimal");
@@ -539,14 +549,18 @@ async function createOrder(request, env, db) {
   let inserted;
   try {
     const insertOrder = schemaReady ? db.prepare(
-      "INSERT INTO ajopeso_orders (id, merchant_id, status, chain_id, token_address, recipient, amount_atomic, order_nonce, order_hash, expected_payer, customer_token_sha256, idempotency_key, request_digest, expires_at, created_at, payment_method, router_address, router_runtime_sha256) VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (merchant_id, idempotency_key) DO NOTHING",
-    ).bind(id, merchant.id, CHAIN_ID, TOKEN, merchant.recipient, amount.toString(), orderNonce, orderHash, expectedPayer, customerTokenHash, idempotencyKey, requestDigest, expiresAt, createdAt, paymentMethod, router?.address || null, router?.runtimeSha256 || null)
-      : db.prepare("INSERT INTO ajopeso_orders (id, merchant_id, status, chain_id, token_address, recipient, amount_atomic, order_nonce, order_hash, expected_payer, customer_token_sha256, idempotency_key, request_digest, expires_at, created_at) VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (merchant_id, idempotency_key) DO NOTHING")
-        .bind(id, merchant.id, CHAIN_ID, TOKEN, merchant.recipient, amount.toString(), orderNonce, orderHash, expectedPayer, customerTokenHash, idempotencyKey, requestDigest, expiresAt, createdAt);
+      "INSERT INTO ajopeso_orders (id, merchant_id, status, chain_id, token_address, recipient, amount_atomic, order_nonce, order_hash, expected_payer, customer_token_sha256, idempotency_key, request_digest, expires_at, created_at, payment_method, router_address, router_runtime_sha256) SELECT ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM ajopeso_payment_control WHERE id = 1 AND payments_paused = ? AND (? = 0 OR updated_at = ?)) ON CONFLICT (merchant_id, idempotency_key) DO NOTHING",
+    ).bind(id, merchant.id, CHAIN_ID, TOKEN, merchant.recipient, amount.toString(), orderNonce, orderHash, expectedPayer, customerTokenHash, idempotencyKey, requestDigest, expiresAt, createdAt, paymentMethod, router?.address || null, router?.runtimeSha256 || null, pilotMerchant ? 1 : 0, pilotMerchant ? 1 : 0, control.updated_at)
+      : db.prepare("INSERT INTO ajopeso_orders (id, merchant_id, status, chain_id, token_address, recipient, amount_atomic, order_nonce, order_hash, expected_payer, customer_token_sha256, idempotency_key, request_digest, expires_at, created_at) SELECT ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM ajopeso_payment_control WHERE id = 1 AND payments_paused = ? AND (? = 0 OR updated_at = ?)) ON CONFLICT (merchant_id, idempotency_key) DO NOTHING")
+        .bind(id, merchant.id, CHAIN_ID, TOKEN, merchant.recipient, amount.toString(), orderNonce, orderHash, expectedPayer, customerTokenHash, idempotencyKey, requestDigest, expiresAt, createdAt, pilotMerchant ? 1 : 0, pilotMerchant ? 1 : 0, control.updated_at);
     const insertEvent = db.prepare(
       "INSERT OR IGNORE INTO ajopeso_payment_events (id, order_id, event_type, created_at) SELECT ?, ?, 'order.created', ? WHERE EXISTS (SELECT 1 FROM ajopeso_orders WHERE id = ?)",
     ).bind(crypto.randomUUID(), id, createdAt, id);
-    const results = await db.batch([insertOrder, insertEvent]);
+    const statements = [insertOrder, insertEvent];
+    if (pilotMerchant) statements.push(db.prepare(
+      "INSERT INTO ajopeso_pilot_orders (order_id, expires_at, created_at) SELECT id, expires_at, created_at FROM ajopeso_orders WHERE id = ?",
+    ).bind(id));
+    const results = await db.batch(statements);
     inserted = results[0];
   } catch { fail(503, "order_storage_unavailable"); }
   const replayed = Number(inserted?.meta?.changes || 0) !== 1;
@@ -555,6 +569,7 @@ async function createOrder(request, env, db) {
     : await db.prepare("SELECT * FROM ajopeso_orders WHERE id = ?").bind(id).first();
   const order = mappedOrder(row, merchant.allowedOrigins);
   if (!order) fail(503, "order_storage_unavailable");
+  if (pilotMerchant && !await pilotOrderAllowed(db, order.id)) fail(409, "pilot_order_closed");
   if (order.requestDigest !== requestDigest) fail(409, "idempotency_key_reused_with_different_order");
   if (order.customerTokenHash !== customerTokenHash) fail(409, "idempotency_replay_after_key_rotation");
   let managerRegistration = null;
@@ -566,6 +581,49 @@ async function createOrder(request, env, db) {
     } catch { fail(503, "router_state_unavailable"); }
   }
   return json({ ...publicOrder(order), customerToken, replayed, ...(managerRegistration ? { managerRegistration } : {}) }, replayed ? 200 : 201);
+}
+
+async function pilotOrderAllowed(db, id) {
+  try {
+    const row = await db.prepare("SELECT order_id FROM ajopeso_pilot_orders WHERE order_id = ? AND revoked_at IS NULL AND expires_at > ?")
+      .bind(id, new Date().toISOString()).first();
+    return Boolean(row);
+  } catch { return false; }
+}
+
+async function pilotSchemaReady(db) {
+  try { await db.prepare("SELECT order_id, expires_at, revoked_at FROM ajopeso_pilot_orders LIMIT 0").all(); return true; }
+  catch { return false; }
+}
+
+async function pilotCheckoutPaused(db, id, globallyOpen) {
+  try {
+    const row = await db.prepare("SELECT expires_at, revoked_at FROM ajopeso_pilot_orders WHERE order_id = ?").bind(id).first();
+    if (!row) return !globallyOpen;
+    return Boolean(row.revoked_at) || Date.parse(row.expires_at) <= Date.now() || !Number.isFinite(Date.parse(row.expires_at)) ? true : false;
+  } catch { return true; }
+}
+
+async function createPilotOrder(request, env, db, fetchImpl) {
+  await authenticateOperations(request, env);
+  await enforceRateLimit(db, "operations:pilot-create", 10, 3600);
+  if (!await pilotSchemaReady(db)) fail(503, "pilot_schema_migration_required");
+  const body = await readJson(request);
+  if (!body || typeof body !== "object" || Array.isArray(body) ||
+      Object.keys(body).some(k => !["merchantId", "expectedPayer", "requestId"].includes(k)) ||
+      !UUID.test(body.merchantId || "") || !UUID.test(body.requestId || "")) fail(400, "invalid_pilot_request");
+  const payer = normalizeAddress(body.expectedPayer);
+  if (/^0x0{40}$/i.test(payer)) fail(400, "invalid_pilot_payer");
+  const ready = await productionReady(env, fetchImpl);
+  if (!ready.ready || Number(ready.control?.payments_paused) !== 1 || env.PAYMENT_MODE !== "production" ||
+      env.PRODUCTION_PAYMENTS_ENABLED !== "true") fail(503, "pilot_requires_ready_paused_service");
+  const merchant = await db.prepare("SELECT id, name, recipient, allowed_origins, disabled_at, chain_id, token_address, token_decimals FROM ajopeso_merchants WHERE id = ?")
+    .bind(body.merchantId).first();
+  if (!merchant || merchant.disabled_at || Number(merchant.chain_id) !== CHAIN_ID ||
+      String(merchant.token_address).toLowerCase() !== TOKEN || Number(merchant.token_decimals) !== TOKEN_DECIMALS) fail(404, "pilot_merchant_unavailable");
+  const internal = new Request(request.url, { method: "POST", headers: { "content-type": "application/json", "idempotency-key": `pilot:${body.requestId}` },
+    body: JSON.stringify({ amountAtomic: "10000", expectedPayer: payer, ttlSeconds: 3600 }) });
+  return createOrder(internal, env, db, { ...merchant, allowedOrigins: jsonArray(merchant.allowed_origins) });
 }
 
 async function listOrders(request, merchant, db) {
@@ -774,7 +832,8 @@ async function createBackup(request, env, db) {
   await initializeRefunds(db);
   const includeRouter = await routerSchemaReady(db);
   if (includeRouter) await initializeRouterScan(db);
-  const backupTables = includeRouter ? [...BACKUP_TABLES, ...ROUTER_BACKUP_TABLES] : BACKUP_TABLES;
+  const backupTables = [...BACKUP_TABLES, ...(includeRouter ? ROUTER_BACKUP_TABLES : []),
+    ...(await pilotSchemaReady(db) ? ["ajopeso_pilot_orders"] : [])];
   await enforceRateLimit(db, "operations:backup-create", 4, 3600);
   const bucket = env.AJOLPESO_PAYMENT_BACKUPS;
   if (!bucket?.put) fail(503, "backup_storage_unavailable");
@@ -876,7 +935,7 @@ export async function handleRequest(request, env = {}, ctx = {}) {
     }
     if (method === "GET" && url.pathname === "/readyz") {
       const state = await productionReady(env, fetchImpl);
-      return json({ ok: state.ready, service: "ajolopeso-merchant-api", paymentMode: "production", chainId: CHAIN_ID, token: "USDC", databaseHealthy: Boolean(state.control), orderSchemaReady: state.orderSchemaReady, paymentControlHealthy: controlMatchesNetwork(state.control), rpcChecks: state.rpcChecks.length, rpcEndpointsHealthy: state.rpcChecks.filter((x) => x.healthy).length, rpcDiagnostics: state.rpcChecks.map(x => ({ healthy: x.healthy, failures: x.failures || {} })), secretsConfigured: state.secretsReady, backupStorageConfigured: state.backupReady, confirmationPolicyConfigured: state.confirmationsReady, paymentsPaused: Number(state.control?.payments_paused) !== 0, paymentIntakeOpen: state.paymentIntakeOpen, transactionsSent: false }, state.ready ? 200 : 503);
+      return json({ ok: state.ready, service: "ajolopeso-merchant-api", paymentMode: "production", chainId: CHAIN_ID, token: "USDC", databaseHealthy: Boolean(state.control), orderSchemaReady: state.orderSchemaReady, pilotSchemaReady: state.pilotReady, paymentControlHealthy: controlMatchesNetwork(state.control), rpcChecks: state.rpcChecks.length, rpcEndpointsHealthy: state.rpcChecks.filter((x) => x.healthy).length, rpcDiagnostics: state.rpcChecks.map(x => ({ healthy: x.healthy, failures: x.failures || {} })), secretsConfigured: state.secretsReady, backupStorageConfigured: state.backupReady, confirmationPolicyConfigured: state.confirmationsReady, paymentsPaused: Number(state.control?.payments_paused) !== 0, paymentIntakeOpen: state.paymentIntakeOpen, transactionsSent: false }, state.ready ? 200 : 503);
     }
     if (!db?.prepare) fail(503, "payment_database_unavailable");
 
@@ -884,6 +943,16 @@ export async function handleRequest(request, env = {}, ctx = {}) {
       await authenticateOperations(request, env);
       await enforceRateLimit(db, "operations:invoice-router-migration", 10, 3600);
       return await migrateRouterSchema(request, env, db);
+    }
+    if (method === "POST" && url.pathname === "/v1/operations/migrations/scoped-pilot") {
+      await authenticateOperations(request, env);
+      await enforceRateLimit(db, "operations:pilot-migration", 10, 3600);
+      const body = await readJson(request);
+      if (body.confirmation !== "MIGRAR PILOTO" || Object.keys(body).length !== 1) fail(400, "migration_confirmation_required");
+      const control = await readControl(db);
+      if (!controlMatchesNetwork(control) || Number(control.payments_paused) !== 1) fail(409, "pause_intake_before_migration");
+      await db.prepare("CREATE TABLE IF NOT EXISTS ajopeso_pilot_orders (order_id TEXT PRIMARY KEY, expires_at TEXT NOT NULL, revoked_at TEXT, created_at TEXT NOT NULL)").run();
+      return json({ ok: true, pilotSchemaReady: await pilotSchemaReady(db) });
     }
 
     const ipRateScope = url.pathname.startsWith("/v1/operations/") ? "operations"
@@ -1049,6 +1118,16 @@ export async function handleRequest(request, env = {}, ctx = {}) {
       return json({ state: "resolved" });
     }
     if (method === "POST" && url.pathname === "/v1/operations/payment-intake") return await setPause(request, env, db, fetchImpl);
+    if (method === "POST" && url.pathname === "/v1/operations/pilot-orders") return await createPilotOrder(request, env, db, fetchImpl);
+    const closePilot = /^\/v1\/operations\/pilot-orders\/([0-9a-f-]{36})\/close$/.exec(url.pathname);
+    if (method === "POST" && closePilot) {
+      await authenticateOperations(request, env);
+      if (!UUID.test(closePilot[1]) || !await pilotSchemaReady(db)) fail(503, "pilot_schema_unavailable");
+      const result = await db.prepare("UPDATE ajopeso_pilot_orders SET revoked_at = COALESCE(revoked_at, ?) WHERE order_id = ?")
+        .bind(new Date().toISOString(), closePilot[1]).run();
+      if (Number(result?.meta?.changes || 0) !== 1) fail(404, "pilot_order_not_found");
+      return json({ orderId: closePilot[1], closed: true });
+    }
 
     if (url.pathname === "/v1/merchant/staff" && (method === "GET" || method === "POST")) {
       const merchant=await authenticateMerchant(request,db);
@@ -1119,7 +1198,10 @@ export async function handleRequest(request, env = {}, ctx = {}) {
         } catch { fail(503, "router_state_unavailable"); }
       }
       const routerDisabled = order.paymentMethod === "base-invoice-router" && env.BASE_INVOICE_ROUTER_ENABLED !== "true";
-      return json({ ...publicOrder(order), ...routerDetails, paymentsPaused: routerDisabled || !((await readControl(db))?.payments_paused === 0 && env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true") }, 200, cors(request.headers.get("origin"), order.allowedOrigins));
+      const control = await readControl(db);
+      const configured = controlMatchesNetwork(control) && env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true";
+      const paused = routerDisabled || !configured || await pilotCheckoutPaused(db, order.id, Number(control?.payments_paused) === 0);
+      return json({ ...publicOrder(order), ...routerDetails, paymentsPaused: paused }, 200, cors(request.headers.get("origin"), order.allowedOrigins));
     }
     if (publicMatch && method === "POST" && publicMatch[2] === "transactions") return await submitAndVerify(publicMatch[1], request, env, db, fetchImpl, ctx);
     fail(404, "not_found");

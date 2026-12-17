@@ -200,3 +200,39 @@ not prove the scheduler will continue running. Preserve the scanner settings
 when disabling new router orders so outstanding payments can still reconcile.
 The encrypted backup includes scanner state and issues when the router schema
 is present. Restore drills remain isolated. Do not expose credentials in logs.
+
+## Scoped production pilot
+
+The scoped-pilot API in this Cloudflare implementation permits one explicitly
+created order while global intake remains paused. It does not send funds. This
+feature must be deployed and migrated on the target service before using the
+pilot script. A Sites deployment is a separate implementation and does not gain
+this feature merely by updating this repository.
+
+1. Deploy the reviewed release with global intake paused. Back up the database
+   and apply `0012_scoped_pilot.sql`, or use the authenticated
+   `POST /v1/operations/migrations/scoped-pilot` endpoint with JSON
+   `{"confirmation":"MIGRAR PILOTO"}`. The endpoint requires paused intake.
+2. Verify `/readyz` reports `pilotSchemaReady: true`, both RPCs are healthy and
+   `paymentIntakeOpen: false`. Verify the configured merchant recipient and the
+   independent payer with the operator. Do not expose operations credentials.
+3. An authenticated operator may POST `merchantId`, `expectedPayer` and a UUID
+   `requestId` to `/v1/operations/pilot-orders`. The amount is fixed at 0.01
+   native USDC on Base and the order expires in one hour. Reusing the same
+   request ID returns the same order. The response contains a customer token;
+   protect it as a credential. Other merchants cannot create ordinary orders
+   while intake is paused.
+4. The payer reviews the recipient, amount, network and fees in their wallet
+   and independently approves any transaction. Submit the transaction hash for
+   reconciliation and verify the receipt against the chain. An internal pilot
+   is not external revenue. Never infer payment from an order creation.
+5. Close the grant with authenticated
+   `POST /v1/operations/pilot-orders/{id}/close`. Global pause or resume also
+   revokes outstanding grants. Closing the checkout cannot prevent transfers
+   made directly on chain. Preserve records and reconcile any late payments.
+
+The Windows `scripts/sites-mainnet-pilot.ps1` helper is designed for a target
+that implements these endpoints and serves the matching checkout. It requires
+operator-owned DPAPI bundles and never signs or broadcasts. It refuses to open
+the checkout when the scoped feature is unavailable. Confirm target compatibility
+before use. Its `Pause` mode revokes all grants on a compatible service.
