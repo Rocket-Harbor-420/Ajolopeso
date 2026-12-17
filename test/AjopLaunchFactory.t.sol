@@ -17,6 +17,7 @@ interface VmLaunchTest {
     function chainId(uint256) external;
     function etch(address, bytes calldata) external;
     function prank(address) external;
+    function roll(uint256) external;
     function warp(uint256) external;
     function getCode(string calldata) external returns (bytes memory);
 }
@@ -143,6 +144,44 @@ contract AjopLaunchFactoryTest {
         require(AjolopesoFixedSupply(tokenAddress).balanceOf(BUYER) == 0, "AJOP not rolled back");
         require(BaseUsdcAjopSale(saleAddress).totalSold() == 0, "sale counter not rolled back");
         require(BaseSaleTokenMock(USDC).balanceOf(address(budget)) == 0, "budget not rolled back");
+    }
+
+    function testHolderBudgetVoteCannotSpendPermanentTreasury() public {
+        (address tokenAddress, address saleAddress,) = factory.launch(config());
+        vm.warp(TEST_START + 10);
+        BaseUsdcAjopSale(saleAddress).unpause();
+        BaseSaleTokenMock(USDC).mint(BUYER, 2_000_000);
+        vm.prank(BUYER);
+        BaseSaleTokenMock(USDC).approve(saleAddress, 2_000_000);
+        vm.prank(BUYER);
+        BaseUsdcAjopSale(saleAddress).buyTokens(200 ether, 2_000_000);
+
+        AjopUsdcProceedsVault proceeds = BaseUsdcAjopSplitSale(saleAddress).proceedsVault();
+        require(BaseSaleTokenMock(USDC).balanceOf(address(proceeds)) == 1_000_000, "treasury receipt");
+        require(BaseSaleTokenMock(USDC).balanceOf(address(budget)) == 500_000, "budget receipt");
+
+        // OTHER holds enough allocated AJOP to meet the test configuration's quorum.
+        vm.prank(OTHER);
+        AjolopesoFixedSupply(tokenAddress).delegate(OTHER);
+        vm.roll(block.number + 1);
+        vm.prank(OTHER);
+        (bool oversized,) = address(budget).call(
+            abi.encodeCall(budget.propose, (TEAM, 500_001, keccak256("oversized")))
+        );
+        require(!oversized, "budget cannot use treasury balance");
+        vm.prank(OTHER);
+        uint256 id = budget.propose(TEAM, 500_000, keccak256("approved budget"));
+        (,,,uint256 snapshot,uint256 deadline,,,) = budget.proposals(id);
+        vm.roll(snapshot + 1);
+        vm.prank(OTHER);
+        budget.castVote(id, true);
+        vm.roll(deadline + 3);
+        budget.execute(id);
+
+        require(BaseSaleTokenMock(USDC).balanceOf(TEAM) == 500_000, "approved payment");
+        require(BaseSaleTokenMock(USDC).balanceOf(address(budget)) == 0, "budget spent");
+        require(proceeds.locked() == 1_000_000, "treasury accounting unchanged");
+        require(BaseSaleTokenMock(USDC).balanceOf(address(proceeds)) == 1_000_000, "treasury remains locked");
     }
 
     function testRejectsChangedSupplyAndPrice() public {
