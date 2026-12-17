@@ -10,11 +10,13 @@ const tables = [
   "ajopeso_webhook_endpoints", "ajopeso_webhook_deliveries",
   "ajopeso_refund_requests", "ajopeso_accounting_entries",
   "ajopeso_router_scan", "ajopeso_router_scan_issues", "ajopeso_router_scan_resolutions", "ajopeso_pilot_orders",
+  "production_payment_control", "production_payment_control_audit", "production_payment_orders", "base_transaction_registry",
 ];
 const migrations = [
   "0001_payment_control.sql", "0002_correct_seed_timestamp.sql",
   "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0010_router_reconciliation.sql",
-  "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql", "0015_recipient_proof.sql",
+  "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql",
+  "0013_production_payment_orders.sql", "0014_shared_transaction_claims.sql", "0015_recipient_proof.sql",
 ];
 
 // All restored data stays in an isolated, in-memory database.
@@ -42,10 +44,18 @@ export async function restoreBackup(envelopeText, keyText) {
   try {
     db.exec("PRAGMA foreign_keys = ON");
     for (const migration of migrations) db.exec(await readFile(new URL(`../drizzle/${migration}`, import.meta.url), "utf8"));
-    db.exec("BEGIN; DELETE FROM ajopeso_payment_control;");
+    const productionTables = ["production_payment_control", "production_payment_control_audit", "production_payment_orders", "base_transaction_registry"];
+    const productionCoverage = productionTables.every(table => Array.isArray(snapshot.tables[table]));
+    if (!productionCoverage && productionTables.some(table => Object.hasOwn(snapshot.tables, table))) throw new Error("partial_production_backup");
+    // Restore the captured registry once, then verify it against every payment
+    // route. Insert triggers would otherwise claim the same hashes twice.
+    const triggers = db.prepare("SELECT name, sql FROM sqlite_master WHERE type='trigger' AND name IN ('base_claim_merchant','base_release_unused_merchant','base_claim_refund','base_claim_production')").all();
+    if (triggers.length !== 4) throw new Error("missing_claim_triggers");
+    for (const trigger of triggers) db.exec(`DROP TRIGGER ${trigger.name}`);
+    db.exec("BEGIN; PRAGMA defer_foreign_keys = ON; DELETE FROM ajopeso_payment_control;");
     const rowCounts = {};
     for (const table of tables) {
-      const rows = snapshot.tables[table] ?? (table.startsWith("ajopeso_webhook_") || table.startsWith("ajopeso_router_scan") || table === "ajopeso_pilot_orders" || table === "ajopeso_refund_requests" || table === "ajopeso_accounting_entries" || table.startsWith("ajopeso_merchant_staff") ? [] : undefined);
+      const rows = snapshot.tables[table] ?? (productionTables.includes(table) || table.startsWith("ajopeso_webhook_") || table.startsWith("ajopeso_router_scan") || table === "ajopeso_pilot_orders" || table === "ajopeso_refund_requests" || table === "ajopeso_accounting_entries" || table.startsWith("ajopeso_merchant_staff") ? [] : undefined);
       if (!Array.isArray(rows) || rows.length > 100000) throw new Error("invalid_table");
       const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
       const insert = db.prepare(`INSERT INTO ${table} (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`);
@@ -60,6 +70,23 @@ export async function restoreBackup(envelopeText, keyText) {
       }
       rowCounts[table] = rows.length;
     }
+    const expectedClaims = `SELECT lower(transaction_hash) AS transaction_hash, 'merchant' AS owner_type, order_id AS owner_id FROM ajopeso_payment_transaction_claims
+      UNION ALL SELECT lower(transaction_hash), 'refund', id FROM ajopeso_refund_requests WHERE transaction_hash IS NOT NULL
+      UNION ALL SELECT lower(transaction_hash), 'production', id FROM production_payment_orders WHERE transaction_hash IS NOT NULL`;
+    if (!productionCoverage) {
+      // Older snapshots did not capture a registry. Reconstruct it from the
+      // captured routes, rejecting duplicate hashes through the primary key.
+      db.exec(`INSERT INTO base_transaction_registry ${expectedClaims}`);
+    }
+    const missing = db.prepare(`SELECT * FROM (${expectedClaims}) EXCEPT SELECT * FROM base_transaction_registry`).all();
+    const extra = db.prepare(`SELECT * FROM base_transaction_registry EXCEPT SELECT * FROM (${expectedClaims})`).all();
+    const duplicate = db.prepare(`SELECT transaction_hash FROM (${expectedClaims}) GROUP BY transaction_hash HAVING count(*) > 1`).all();
+    if (missing.length || extra.length || duplicate.length) throw new Error("inconsistent_shared_claims");
+    const invalidProduction = db.prepare(`SELECT count(*) AS total FROM production_payment_orders
+      WHERE (status='confirmed' AND (transaction_hash IS NULL OR payer IS NULL OR block_number IS NULL OR confirmed_at IS NULL))
+         OR (status='pending' AND transaction_hash IS NOT NULL)`).get().total;
+    if (invalidProduction) throw new Error("inconsistent_payment_records");
+    for (const trigger of triggers) db.exec(trigger.sql);
     db.exec("COMMIT");
     if (db.prepare("PRAGMA foreign_key_check").all().length) throw new Error("foreign_key_check_failed");
     // Older snapshots were collected per table. Check all snapshots even when
@@ -77,7 +104,7 @@ export async function restoreBackup(envelopeText, keyText) {
     const control = db.prepare("SELECT payments_paused, chain_id FROM ajopeso_payment_control WHERE id = 1").get();
     if (!control || control.chain_id !== 8453) throw new Error("missing_control");
     return { restored: true, isolated: true, chainId: control.chain_id, paymentsPaused: control.payments_paused === 1,
-      consistency: snapshot.consistency, integrity: { foreignKeys: true, paymentClaims: true, confirmedEvents: true }, rowCounts };
+      consistency: snapshot.consistency, productionCoverage, integrity: { foreignKeys: true, paymentClaims: true, confirmedEvents: true, sharedRegistry: true }, rowCounts };
   } finally {
     db.close();
     key.fill(0);

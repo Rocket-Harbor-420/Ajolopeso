@@ -877,6 +877,8 @@ const BACKUP_TABLES = [
   "ajopeso_webhook_deliveries",
   "ajopeso_refund_requests",
 ];
+const PRODUCTION_BACKUP_TABLES = ["production_payment_control", "production_payment_control_audit",
+  "production_payment_orders", "base_transaction_registry"];
 const ROUTER_BACKUP_TABLES = ["ajopeso_router_scan", "ajopeso_router_scan_issues", "ajopeso_router_scan_resolutions"];
 const BACKUP_MAX_ROWS = 100_000;
 const BACKUP_MAX_BYTES = 8 * 1024 * 1024;
@@ -902,7 +904,12 @@ async function createBackup(request, env, db) {
   await initializeRefunds(db);
   const includeRouter = await routerSchemaReady(db);
   if (includeRouter) await initializeRouterScan(db);
-  const backupTables = [...BACKUP_TABLES, ...(includeRouter ? ROUTER_BACKUP_TABLES : []),
+  // Fail closed if the commercial schema is incomplete. A partial backup
+  // would lose paid orders or the cross-route duplicate-payment guard.
+  try {
+    for (const table of PRODUCTION_BACKUP_TABLES) await db.prepare(`SELECT * FROM ${table} LIMIT 0`).all();
+  } catch { fail(503, "production_backup_schema_unavailable"); }
+  const backupTables = [...BACKUP_TABLES, ...PRODUCTION_BACKUP_TABLES, ...(includeRouter ? ROUTER_BACKUP_TABLES : []),
     ...(await pilotSchemaReady(db) ? ["ajopeso_pilot_orders"] : [])];
   await enforceRateLimit(db, "operations:backup-create", 4, 3600);
   const bucket = env.AJOLPESO_PAYMENT_BACKUPS;
