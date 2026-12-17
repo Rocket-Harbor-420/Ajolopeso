@@ -7,12 +7,13 @@ const hex = n => "0x" + n.toString(16);
 const word = /^0x[0-9a-f]{64}$/i;
 const quantity = /^0x[0-9a-f]+$/i;
 
-export async function scanIncoming({ urls, from, to, fetchImpl = fetch }) {
+export async function scanIncoming({ urls, from, to, windowSize = 100, fetchImpl = fetch }) {
   if (!Array.isArray(urls) || urls.length !== 2 ||
       urls.some(u => new URL(u).protocol !== "https:") ||
       new Set(urls.map(u => new URL(u).origin)).size !== 2 ||
       typeof from !== "bigint" || typeof to !== "bigint" ||
-      from < 0n || to < from || to - from >= 20000n) {
+      from < 0n || to < from || to - from >= 20000n ||
+      !Number.isInteger(windowSize) || windowSize < 1 || windowSize > 1000) {
     throw Error("Two distinct HTTPS providers and a bounded block range are required.");
   }
   async function rpc(url, method, params) {
@@ -33,8 +34,9 @@ export async function scanIncoming({ urls, from, to, fetchImpl = fetch }) {
     if (BigInt(chain) !== 8453n || !quantity.test(finalized?.number ?? "") ||
         BigInt(finalized.number) < to) throw Error("Range is not finalized on Base.");
     const logs = [], failedRanges = [];
-    for (let n = from; n <= to; n += 100n) {
-      const end = n + 99n < to ? n + 99n : to;
+    const window = BigInt(windowSize);
+    for (let n = from; n <= to; n += window) {
+      const end = n + window - 1n < to ? n + window - 1n : to;
       try {
         const rows = await rpc(url, "eth_getLogs", [{
           address: USDC, fromBlock: hex(n), toBlock: hex(end),

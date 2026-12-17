@@ -19,6 +19,23 @@ function mock(mode) {
 test("requires two independent origins", async () => {
   await assert.rejects(scanIncoming({ urls: [urls[0], urls[0]], from: 1n, to: 2n }));
 });
+
+test("bounds configurable RPC log windows and covers the inclusive range", async () => {
+  await assert.rejects(scanIncoming({ urls, from: 1n, to: 2n, windowSize: 1001, fetchImpl: mock() }));
+  const ranges = [];
+  const fetchImpl = async (_url, options) => {
+    const { method, params } = JSON.parse(options.body);
+    let result = method === "eth_chainId" ? "0x2105" : { number: "0x1000" };
+    if (method === "eth_getLogs") {
+      ranges.push([BigInt(params[0].fromBlock), BigInt(params[0].toBlock)]);
+      result = [];
+    }
+    return { ok: true, json: async () => ({ id: 1, result }) };
+  };
+  const result = await scanIncoming({ urls, from: 1n, to: 1001n, windowSize: 1000, fetchImpl });
+  assert.equal(result.agreed, true);
+  assert.deepEqual(ranges.sort((a, b) => Number(a[0] - b[0])), [[1n, 1000n], [1n, 1000n], [1001n, 1001n], [1001n, 1001n]]);
+});
 test("requires finalized range", async () => {
   await assert.rejects(scanIncoming({ urls, from: 1n, to: 513n, fetchImpl: mock() }));
 });
