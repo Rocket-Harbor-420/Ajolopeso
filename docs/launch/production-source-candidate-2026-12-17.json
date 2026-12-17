@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "68c7880c9bd095b3153d0337c67acea474e670611d20c3f6bc615443e0e4fbab",
+  "treeSha256": "fd37c590e3e5cf94d87d3d50fd0d4c710d5f5cdc8a940d93f63e708a1461b171",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "65ff941b6b1033faeb25164a5c9b946364ae8e27e1dca9a080c9b3fa907d53b0"
+      "sha256": "9cce3349ac9fbe943cc3120a2fdd7319a1e358e4a288eea12827d552eba81950"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -686,6 +686,14 @@
     {
       "path": "scripts/provision-sites-merchant.ps1",
       "sha256": "7d3bc95faff35dcdb6fc2a9b1e2d68b4b980ef67b69d46a9fd45878b6f9af00b"
+    },
+    {
+      "path": "scripts/quote-ajop-economic-terms.mjs",
+      "sha256": "15287954eefdb771f9f318f0d32f1a9d3806792f0eedca1fbf0d13ebd86e2e8a"
+    },
+    {
+      "path": "scripts/quote-ajop-economic-terms.test.mjs",
+      "sha256": "9aea3aebd92096e751611dd295371f12e52bb24241c42ba04286ebda18cddeac"
     },
     {
       "path": "scripts/quote-cctp-usdc-fees.mjs",
