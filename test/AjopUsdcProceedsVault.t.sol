@@ -15,19 +15,22 @@ contract MockLiquidityManager {
     function provide(uint256 amount) external { provided += amount; }
 }
 
+contract MockBudget {}
+
 contract AjopUsdcProceedsVaultTest {
     VmProceeds private constant vm = VmProceeds(address(uint160(uint256(keccak256("hevm cheat code")))));
     address private constant USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
     MockLiquidityManager private liquidity;
     AjopUsdcProceedsVault private vault;
-    address private constant BUDGET = address(0x3333);
+    address private budget;
 
     function setUp() public {
         vm.chainId(8453);
         BaseSaleTokenMock implementation = new BaseSaleTokenMock(6);
         vm.etch(USDC, address(implementation).code);
         liquidity = new MockLiquidityManager();
-        vault = new AjopUsdcProceedsVault(address(liquidity), BUDGET);
+        budget = address(new MockBudget());
+        vault = new AjopUsdcProceedsVault(address(liquidity), budget);
         vault.bindSale(address(this));
     }
 
@@ -37,7 +40,7 @@ contract AjopUsdcProceedsVaultTest {
         require(vault.locked() == 200, "locked");
         require(BaseSaleTokenMock(USDC).balanceOf(address(vault)) == 200, "vault balance");
         require(BaseSaleTokenMock(USDC).balanceOf(address(liquidity)) == 100, "liquidity");
-        require(BaseSaleTokenMock(USDC).balanceOf(BUDGET) == 100, "budget");
+        require(BaseSaleTokenMock(USDC).balanceOf(budget) == 100, "budget");
         require(liquidity.provided() == 100, "automatic provision");
         (bool release,) = address(vault).call(abi.encodeWithSignature("releaseTreasury()"));
         require(!release, "treasury release");
