@@ -8,6 +8,7 @@ const sdkFiles = [
   "sdk/evm-testnets.js",
   "sdk/evm-payment-networks.js",
   "sdk/merchant-verifier.js",
+  "sdk/read-only-rpc.js",
   "sdk/offline-intent-verifier.js",
   "sdk/payment-intent.js",
 ];
@@ -28,7 +29,7 @@ const schemaFiles = (await filesUnder("schema")).filter((file) => file.endsWith(
 const included = new Set([...serverFiles, ...schemaFiles, ...sdkFiles]);
 const missing = [];
 
-for (const file of serverFiles.filter((entry) => entry.endsWith(".js"))) {
+for (const file of [...serverFiles.filter((entry) => entry.endsWith(".js")), ...sdkFiles]) {
   const source = await readFile(path.join(root, file), "utf8");
   const imports = source.matchAll(/(?:import|export)\s+(?:[^'";]*?\s+from\s+)?["'](\.{1,2}\/[^"']+)["']/g);
   for (const match of imports) {
@@ -50,8 +51,8 @@ for (const file of sdkFiles) {
 }
 
 if (missing.length) {
-  process.stderr.write(`${JSON.stringify({ ok: false, missing }, null, 2)}\n`);
+  process.stderr.write(JSON.stringify({ ok: false, missing }, null, 2) + "\n");
   process.exitCode = 1;
 } else {
-  process.stdout.write(`${JSON.stringify({ ok: true, serverFiles: serverFiles.length, schemaFiles: schemaFiles.length, runtimeSdkFiles: sdkFiles.length })}\n`);
+  process.stdout.write(JSON.stringify({ ok: true, serverFiles: serverFiles.length, schemaFiles: schemaFiles.length, runtimeSdkFiles: sdkFiles.length }) + "\n");
 }
