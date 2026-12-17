@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-17",
+  "siteVersion": 26,
+  "deploymentId": "appgdep_6b24221abe6c8191a2baf0524a8d52c9",
+  "deploymentStatus": "succeeded",
+  "sourceCommit": "5547371bc180a5576ba4eee3438126629731149e",
+  "service": "https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site",
+  "scope": "Local isolated restoration of the operator-held encrypted v26 backup; no production database writes",
+  "ciphertextSha256": "444e87bc0ea8635247081a2bb0ed8072ab3b1d9d40b78acabeaeeB097b66d950",
+  "restored": true,
+  "isolated": true,
+  "chainId": 8453,
+  "paymentsPaused": true,
+  "consistency": "atomic-d1-batch",
+  "productionCoverage": true,
+  "integrity": {
+    "foreignKeys": true,
+    "paymentClaims": true,
+    "confirmedEvents": true,
+    "sharedRegistry": true
+  },
+  "rowCounts": {
+    "merchants": 1,
+    "merchantOrders": 0,
+    "productionOrders": 0,
+    "sharedTransactionRegistry": 0,
+    "productionControl": 0
+  },
+  "limitations": [
+    "The snapshot contains no production orders or claims, so populated recovery is covered only by synthetic tests.",
+    "The isolated drill does not restore the live database, enable payments, prove operator disaster recovery, or establish revenue.",
+    "The encrypted file and decryption key remain in operator-controlled storage."
+  ]
+}
