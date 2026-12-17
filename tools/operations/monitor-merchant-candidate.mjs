@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { serviceOrigin } from "./monitor-production.mjs";
+import { serviceOrigin } from "../../scripts/monitor-production.mjs";
 
 // The merchant candidate exposes a different readiness schema from the Node API.
 // Each invocation performs one readiness request. It never retries or opens payments.
