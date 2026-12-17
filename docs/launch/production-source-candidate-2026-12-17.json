@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "41819802a31bb183248e66c8edf06c09b2a5a195c69eff0431e966db934e6d29",
+  "treeSha256": "68c7880c9bd095b3153d0337c67acea474e670611d20c3f6bc615443e0e4fbab",
   "files": [
     {
       "path": ".dockerignore",
@@ -536,6 +536,10 @@
       "sha256": "d67d8989a7e20ed3d82c5fbda75a695183b630abf089391a665409724b3d0231"
     },
     {
+      "path": "scripts/base-pilot-fees.mjs",
+      "sha256": "512de764a6e91840e0f3bd5dbf650d94cc9f0f7a17082de0986b463f6f39ab06"
+    },
+    {
       "path": "scripts/base-router-release-policy.example.json",
       "sha256": "aa0f340988569384024189d6560833715153b1bc15c3b978142ca157e412138b"
     },
@@ -633,11 +637,11 @@
     },
     {
       "path": "scripts/preflight-base-usdc-pilot.mjs",
-      "sha256": "90ac2dd589683a5e8a6b81d21a454c97d716e6de31132161423af2bb98bb82f0"
+      "sha256": "82a19d5eaada4db04755b5e6e2a112fe19699608e049acdbf797e9566e50eb30"
     },
     {
       "path": "scripts/preflight-base-usdc-pilot.test.mjs",
-      "sha256": "039348fc706981fe5a7ed8f1937188a06deb42cb05e3e105ca5cd46ead3e3f13"
+      "sha256": "d98788b243c217ecd8c8eea97a2ffcbbc4457a4433ab37d455ef82f1fb177dc5"
     },
     {
       "path": "scripts/preflight-testnet.mjs",

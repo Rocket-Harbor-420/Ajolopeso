@@ -1,11 +1,12 @@
 import { pathToFileURL } from "node:url";
+import { estimateBasePilotFees } from "./base-pilot-fees.mjs";
 
 export const RECIPIENT = "0x556cA364EA9512fca9E501349630EfF15f16B9a9";
 export const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const AMOUNT = 10000n;
 const ADDRESS = /^0x[0-9a-f]{40}$/i;
 const QUANTITY = /^0x[0-9a-f]+$/i;
-const ALLOWED = new Set(["eth_chainId", "eth_getBlockByNumber", "eth_getBalance", "eth_call", "eth_estimateGas", "eth_gasPrice"]);
+const ALLOWED = new Set(["eth_chainId", "eth_getBlockByNumber", "eth_getBalance", "eth_call", "eth_estimateGas", "eth_gasPrice", "eth_getTransactionCount"]);
 const word = value => value.slice(2).toLowerCase().padStart(64, "0");
 const hex = value => "0x" + value.toString(16);
 
@@ -41,7 +42,7 @@ export async function preflightPilot(payer, urls, fetchImpl = fetch) {
       rpc(url, "eth_getBalance", [payer, block]),
       rpc(url, "eth_call", [{ to: USDC, data: "0x70a08231" + word(payer) }, block]),
     ]);
-    let simulation = false, gas = null, gasPrice = null;
+    let simulation = false, gas = null, gasPrice = null, feeEstimate = null;
     try {
       const tx = { from: payer, to: USDC, data, value: "0x0" };
       const returned = await rpc(url, "eth_call", [tx, block]);
@@ -49,18 +50,22 @@ export async function preflightPilot(payer, urls, fetchImpl = fetch) {
       gas = quantity(await rpc(url, "eth_estimateGas", [tx, block]));
       gasPrice = quantity(await rpc(url, "eth_gasPrice", []));
       simulation = true;
+      feeEstimate = await estimateBasePilotFees({ rpc: (method, params) => rpc(url, method, params),
+        block, header, payer, token: USDC, data, gas, gasPrice });
     } catch { /* A failed simulation cannot authorize a payment. */ }
-    return { hash: header.hash.toLowerCase(), eth: quantity(eth), usdc: quantity(usdc), simulation, gas, gasPrice };
+    return { hash: header.hash.toLowerCase(), eth: quantity(eth), usdc: quantity(usdc), simulation, gas, gasPrice, feeEstimate };
   }));
   const [a, b] = results;
   const agreement = a.hash === b.hash && a.eth === b.eth && a.usdc === b.usdc;
   const fees = results.map(r => r.gas !== null && r.gasPrice !== null ? r.gas * r.gasPrice : null);
   const readyForWalletReview = agreement && a.usdc >= AMOUNT && a.eth > 0n &&
-    results.every(r => r.simulation) && fees.every(f => f !== null && a.eth >= f);
+    results.every(r => r.simulation && r.feeEstimate !== null && a.eth >= r.feeEstimate.estimatedTotal) &&
+    a.feeEstimate.nonce === b.feeEstimate.nonce;
   return { chainId: 8453, payer, recipient: RECIPIENT, token: USDC, amountAtomic: AMOUNT.toString(),
     finalizedBlock: BigInt(block).toString(), agreement, ethWei: a.eth.toString(), usdcAtomic: a.usdc.toString(),
     simulations: results.map(r => r.simulation), executionFeeWei: fees.map(f => f?.toString() ?? null),
-    readyForWalletReview, totalFeeVerified: false, note: "Base L1 data fees and wallet fee limits require final review in the wallet. No transaction was sent." };
+    feeEstimates: results.map(r => r.feeEstimate ? Object.fromEntries(Object.entries(r.feeEstimate).map(([k,v]) => [k, v.toString()])) : null),
+    readyForWalletReview, totalFeeVerified: false, note: "Estimated execution ceiling plus current L1 and operator fees. Recheck pending nonce, fees and limits in the wallet; these estimates can change. No transaction was sent." };
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
