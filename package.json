@@ -45,7 +45,7 @@
     "test:merchant-dashboard": "node --test products/merchant-toolkit/dashboard/*.test.mjs",
     "test:cloudflare-adapter": "node --test cloudflare/merchant-api-worker.test.mjs",
     "db:local-pglite-socket": "pglite-server --db=memory:// --host=127.0.0.1 --port=5544 --max-connections=16",
-    "test:merchant-backup-verifier": "node --test scripts/verify-merchant-backup.test.mjs"
+    "test:merchant-backup-verifier": "node --test --test-name-pattern=backup cloudflare/merchant-api-base-usdc/test/index.test.mjs"
   },
   "dependencies": {
     "pg": "8.23.1",

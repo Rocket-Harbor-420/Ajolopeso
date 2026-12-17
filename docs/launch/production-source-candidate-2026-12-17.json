@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "7e9467753a17db6dc7d0c159b8360e1c33983f220e71b1f14ec9bb57954bd464",
+  "treeSha256": "cb433a720bbb4bf2736ead21cda1816e2de988ca7f41f5d9b3a63409cab88af2",
   "files": [
     {
       "path": ".dockerignore",
@@ -389,7 +389,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "05e180f7e0caf125887ff760cd55e5a06a90aa624bd4e4435c326cb12de19442"
+      "sha256": "f675a7d38e8118cabe9cef5f9ed79df59d2c564524043f5c4790b8aee9de431a"
     },
     {
       "path": "products/merchant-toolkit/README.md",
