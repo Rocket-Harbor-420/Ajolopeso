@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "ba2131b1c27233ba5c5d71fa3e491de840562cd662c6b90a724dbeaf9b1a8dbd",
+  "treeSha256": "96c093b33ba9a35b48161c3fed699f48fc9e0b6843807507dc549870d53f8f37",
   "files": [
     {
       "path": ".dockerignore",
@@ -706,6 +706,10 @@
     {
       "path": "server/postgres-store.test.js",
       "sha256": "15895aa04f90f5ab58e4d0a09ede72ef64820c2105d4288287b9919450a6a73b"
+    },
+    {
+      "path": "server/production-payment-flow.test.js",
+      "sha256": "d08eb03ddcd5e9a5ff113148d94308175cb918087fae697ccfa7105e92dbcaee"
     },
     {
       "path": "server/provision-merchant.js",
