@@ -41,7 +41,9 @@ export async function verifyPayment(input, fetchImpl = fetch) {
     const recipientTopic = '0x' + expected.recipient.slice(2).padStart(64, '0');
     const matches = (receipt.logs ?? []).filter(log => !log.removed && log.address?.toLowerCase() === TOKEN &&
       log.topics?.length === 3 && log.topics[0]?.toLowerCase() === TRANSFER &&
-      /^0x0{24}[0-9a-f]{40}$/i.test(log.topics[1] ?? '') && log.topics[2]?.toLowerCase() === recipientTopic &&
+      /^0x0{24}[0-9a-f]{40}$/i.test(log.topics[1] ?? '') &&
+      !/^0x0{64}$/i.test(log.topics[1]) && log.topics[1].toLowerCase() !== recipientTopic &&
+      log.topics[2]?.toLowerCase() === recipientTopic &&
       HASH.test(log.data ?? '') && BigInt(log.data) === BigInt(expected.amount));
     if (matches.length !== 1 || !QUANTITY.test(matches[0].logIndex ?? '')) throw new Error('No unique matching USDC transfer was found.');
     return { block: BigInt(receipt.blockNumber).toString(), blockHash: receipt.blockHash.toLowerCase(),
