@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "f600436f44d331f35e7f9b7dddfe32a93ef4eb5e97589a07b08f7d78add6270c",
+  "treeSha256": "7e9467753a17db6dc7d0c159b8360e1c33983f220e71b1f14ec9bb57954bd464",
   "files": [
     {
       "path": ".dockerignore",
@@ -153,7 +153,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/index.js",
-      "sha256": "d643ed2f4c7d82e2ebd6a5dce0a0db82659365c2fb052f059ee27a312e464392"
+      "sha256": "7b0f0bafe09bc819902f9240be5671bcfa9247c1300dcf58617bc1ae74fa3cb5"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/accounting.js",
@@ -257,7 +257,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/rpc-diagnostics.test.mjs",
-      "sha256": "9f7ed26e1f7bed898964ab32ff04407f861ecb50ec8cd654b77034587a7f3c32"
+      "sha256": "7ccc68248e52e9c90b260ea9f38fc5fb6b372387ff6d0c700c02d45d1ad47daf"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/rpc-timeout.test.mjs",

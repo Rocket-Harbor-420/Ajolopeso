@@ -293,6 +293,7 @@ async function rpcHealth(url, fetchImpl) {
 
 async function checkRpcHealth(url, fetchImpl) {
   let retryAfterMs = 0;
+  let rateLimit = null;
   try {
     const checks = [
       ["chain", "eth_chainId", []],
@@ -318,6 +319,10 @@ async function checkRpcHealth(url, fetchImpl) {
           const seconds = header && /^\d+$/.test(header.trim()) ? Number(header) : NaN;
           const delay = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header || "") - Date.now();
           if (Number.isSafeInteger(delay) && delay > 0) retryAfterMs = Math.max(retryAfterMs, delay);
+          rateLimit = {
+            retryAfterSeconds: retryAfterMs ? Math.ceil(retryAfterMs / 1000) : null,
+            cloudflareResponse: Boolean(response.headers?.get("cf-ray")),
+          };
           results.push(...checks.slice(offset).map(([name]) => ({ name, failure: "http_429" })));
           break;
         }
@@ -339,7 +344,7 @@ async function checkRpcHealth(url, fetchImpl) {
       }
     }
     const failures = Object.fromEntries(results.filter(x => x.failure).map(x => [x.name, x.failure]));
-    if (Object.keys(failures).length) return { healthy: false, failures, ...(retryAfterMs ? { retryAfterMs } : {}) };
+    if (Object.keys(failures).length) return { healthy: false, failures, ...(retryAfterMs ? { retryAfterMs } : {}), ...(rateLimit ? { rateLimit } : {}) };
     const [chain, code, decimals, finalized] = results.map(x => x.value);
     const validCode = typeof code === "string" && /^0x(?:[0-9a-f]{2})+$/i.test(code);
     const validDecimals = typeof decimals === "string" && /^0x[0-9a-f]+$/i.test(decimals) && BigInt(decimals) === 6n;
@@ -435,9 +440,18 @@ async function productionReady(env, fetchImpl = fetch) {
   const backupReady = backupKeyReady && Boolean(env.AJOLPESO_PAYMENT_BACKUPS?.put && env.AJOLPESO_PAYMENT_BACKUPS?.list);
   const confirmationsReady = typeof env.MIN_CONFIRMATIONS === "string" && /^\d+$/.test(env.MIN_CONFIRMATIONS) && Number(env.MIN_CONFIRMATIONS) >= 2;
   // Share live probes across isolates. Test transports remain isolated.
-  const rpcChecks = urls ? await Promise.all(urls.map(async (url) => fetchImpl === fetch
-    ? sharedRpcHealth(db, await digest("ajolopeso-rpc-health-v2\n" + url), () => checkRpcHealth(url, fetchImpl))
-    : rpcHealth(url, fetchImpl))) : [];
+  const rpcChecks = [];
+  if (urls && fetchImpl === fetch) {
+    for (const [index, url] of urls.entries()) {
+      rpcChecks.push(await sharedRpcHealth(db, await digest("ajolopeso-rpc-health-v3\n" + url), async () => {
+        // Space uncached probes to avoid a shared egress burst.
+        if (index > 0) await new Promise(resolve => setTimeout(resolve, 1200));
+        return checkRpcHealth(url, fetchImpl);
+      }));
+    }
+  } else if (urls) {
+    rpcChecks.push(...await Promise.all(urls.map(url => rpcHealth(url, fetchImpl))));
+  }
   const ready = Boolean(db && pilotReady && recipientSchemaReady && (orderSchemaReady || env.BASE_INVOICE_ROUTER_ENABLED !== "true") && controlMatchesNetwork(control) && urls && secretsReady && backupReady && confirmationsReady && rpcChecks.length === 2 && rpcChecks.every((x) => x.healthy));
   const configuredToAccept = env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true";
   return {
@@ -1026,7 +1040,7 @@ export async function handleRequest(request, env = {}, ctx = {}) {
     }
     if (method === "GET" && url.pathname === "/readyz") {
       const state = await productionReady(env, fetchImpl);
-      return json({ ok: state.ready, service: "ajolopeso-merchant-api", paymentMode: "production", chainId: CHAIN_ID, token: "USDC", databaseHealthy: Boolean(state.control), orderSchemaReady: state.orderSchemaReady, pilotSchemaReady: state.pilotReady, recipientProofSchemaReady: state.recipientProofSchemaReady, paymentControlHealthy: controlMatchesNetwork(state.control), rpcChecks: state.rpcChecks.length, rpcEndpointsHealthy: state.rpcChecks.filter((x) => x.healthy).length, rpcDiagnostics: state.rpcChecks.map(x => ({ healthy: x.healthy, failures: x.failures || {} })), secretsConfigured: state.secretsReady, backupStorageConfigured: state.backupReady, confirmationPolicyConfigured: state.confirmationsReady, paymentsPaused: Number(state.control?.payments_paused) !== 0, paymentIntakeOpen: state.paymentIntakeOpen, transactionsSent: false }, state.ready ? 200 : 503);
+      return json({ ok: state.ready, service: "ajolopeso-merchant-api", paymentMode: "production", chainId: CHAIN_ID, token: "USDC", databaseHealthy: Boolean(state.control), orderSchemaReady: state.orderSchemaReady, pilotSchemaReady: state.pilotReady, recipientProofSchemaReady: state.recipientProofSchemaReady, paymentControlHealthy: controlMatchesNetwork(state.control), rpcChecks: state.rpcChecks.length, rpcEndpointsHealthy: state.rpcChecks.filter((x) => x.healthy).length, rpcDiagnostics: state.rpcChecks.map(x => ({ healthy: x.healthy, failures: x.failures || {}, ...(x.rateLimit ? { rateLimit: x.rateLimit } : {}) })), secretsConfigured: state.secretsReady, backupStorageConfigured: state.backupReady, confirmationPolicyConfigured: state.confirmationsReady, paymentsPaused: Number(state.control?.payments_paused) !== 0, paymentIntakeOpen: state.paymentIntakeOpen, transactionsSent: false }, state.ready ? 200 : 503);
     }
     if (!db?.prepare) fail(503, "payment_database_unavailable");
 

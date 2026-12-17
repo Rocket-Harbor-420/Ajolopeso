@@ -48,7 +48,7 @@ test("readiness does not retry a long rate limit or mark it healthy", async () =
   const env = {
     BASE_MAINNET_RPC_URL: "https://first.example/rpc",
     BASE_MAINNET_RPC_FALLBACK_URL: "https://second.example/rpc",
-    FETCH: async () => { calls++; return new Response(null, { status: 429, headers: { "retry-after": "60" } }); },
+    FETCH: async () => { calls++; return new Response(null, { status: 429, headers: { "retry-after": "60", "cf-ray": "private-ray" } }); },
   };
   const response = await handleRequest(new Request("https://example.invalid/readyz"), env);
   const body = await response.json();
@@ -56,4 +56,6 @@ test("readiness does not retry a long rate limit or mark it healthy", async () =
   assert.equal(body.paymentIntakeOpen, false);
   assert.equal(calls, 2);
   assert.ok(body.rpcDiagnostics.every(item => !item.healthy && item.failures.chain === "http_429"));
+  assert.ok(body.rpcDiagnostics.every(item => item.rateLimit.retryAfterSeconds === 60 && item.rateLimit.cloudflareResponse));
+  assert.doesNotMatch(JSON.stringify(body), /private-ray/);
 });
