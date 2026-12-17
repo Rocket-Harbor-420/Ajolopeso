@@ -1,4 +1,5 @@
 import { productionPayments } from "./production-payments.js";
+import { sharedRpcHealth } from "./lib/shared-rpc-health.js";
 import { verifyRecipientSignature } from "./lib/recipient-proof.js";
 import { staffMayAccess, listStaff, createStaff, changeStaff } from "./lib/staff.js";
 import { appendAccountingEntry, accountingReport } from "./lib/accounting.js";
@@ -291,6 +292,7 @@ async function rpcHealth(url, fetchImpl) {
 }
 
 async function checkRpcHealth(url, fetchImpl) {
+  let retryAfterMs = 0;
   try {
     const checks = [
       ["chain", "eth_chainId", []],
@@ -310,6 +312,14 @@ async function checkRpcHealth(url, fetchImpl) {
           method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(6000),
           body: JSON.stringify(group.map(([, method, params], i) => ({ jsonrpc: "2.0", id: offset + i + 1, method, params }))),
         }, fetchImpl);
+        if (response.status === 429) {
+          const header = response.headers?.get("retry-after");
+          const seconds = header && /^\d+$/.test(header.trim()) ? Number(header) : NaN;
+          const delay = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header || "") - Date.now();
+          if (Number.isSafeInteger(delay) && delay > 0) retryAfterMs = Math.max(retryAfterMs, delay);
+          results.push(...checks.slice(offset).map(([name]) => ({ name, failure: "http_429" })));
+          break;
+        }
         if (!response.ok) {
           const error = new Error("rpc_http_error");
           error.diagnostic = `http_${Number(response.status) || "error"}`;
@@ -328,7 +338,7 @@ async function checkRpcHealth(url, fetchImpl) {
       }
     }
     const failures = Object.fromEntries(results.filter(x => x.failure).map(x => [x.name, x.failure]));
-    if (Object.keys(failures).length) return { healthy: false, failures };
+    if (Object.keys(failures).length) return { healthy: false, failures, ...(retryAfterMs ? { retryAfterMs } : {}) };
     const [chain, code, decimals, finalized] = results.map(x => x.value);
     const validCode = typeof code === "string" && /^0x(?:[0-9a-f]{2})+$/i.test(code);
     const validDecimals = typeof decimals === "string" && /^0x[0-9a-f]+$/i.test(decimals) && BigInt(decimals) === 6n;
@@ -423,7 +433,10 @@ async function productionReady(env, fetchImpl = fetch) {
   try { decodeBackupKey(env.BACKUP_ENCRYPTION_KEY); backupKeyReady = true; } catch {}
   const backupReady = backupKeyReady && Boolean(env.AJOLPESO_PAYMENT_BACKUPS?.put && env.AJOLPESO_PAYMENT_BACKUPS?.list);
   const confirmationsReady = typeof env.MIN_CONFIRMATIONS === "string" && /^\d+$/.test(env.MIN_CONFIRMATIONS) && Number(env.MIN_CONFIRMATIONS) >= 2;
-  const rpcChecks = urls ? await Promise.all(urls.map((url) => rpcHealth(url, fetchImpl))) : [];
+  // Share live probes across isolates. Test transports remain isolated.
+  const rpcChecks = urls ? await Promise.all(urls.map(async (url) => fetchImpl === fetch
+    ? sharedRpcHealth(db, await digest("ajolopeso-rpc-health-v1\n" + url), () => checkRpcHealth(url, fetchImpl))
+    : rpcHealth(url, fetchImpl))) : [];
   const ready = Boolean(db && pilotReady && recipientSchemaReady && (orderSchemaReady || env.BASE_INVOICE_ROUTER_ENABLED !== "true") && controlMatchesNetwork(control) && urls && secretsReady && backupReady && confirmationsReady && rpcChecks.length === 2 && rpcChecks.every((x) => x.healthy));
   const configuredToAccept = env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true";
   return {
@@ -916,7 +929,7 @@ async function createBackup(request, env, db) {
   if (!bucket?.put) fail(503, "backup_storage_unavailable");
   const key = await crypto.subtle.importKey("raw", decodeBackupKey(env.BACKUP_ENCRYPTION_KEY), { name: "AES-GCM" }, false, ["encrypt"]);
   const createdAt = new Date().toISOString();
-  const snapshot = { format: "ajolopeso-merchant-api-backup-v1", createdAt, chainId: CHAIN_ID, consistency: "atomic-d1-batch", excludedTables: ["ajopeso_rate_limits"], tables: {} };
+  const snapshot = { format: "ajolopeso-merchant-api-backup-v1", createdAt, chainId: CHAIN_ID, consistency: "atomic-d1-batch", excludedTables: ["ajopeso_rate_limits", "ajopeso_rpc_health_cache"], tables: {} };
   // D1 executes the batch in one SQLite transaction. Separate paginated reads
   // could otherwise capture an order and its claim at different moments.
   const pages = await db.batch(backupTables.map(table =>

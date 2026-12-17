@@ -395,7 +395,7 @@ test("operator backups encrypt bounded D1 snapshots into private R2 and list met
   const backup = await saved.json();
   assert.equal(backup.encrypted, true);
   assert.equal(backup.consistency, "atomic-d1-batch");
-  assert.deepEqual(backup.excludedTables, ["ajopeso_rate_limits"]);
+  assert.deepEqual(backup.excludedTables, ["ajopeso_rate_limits", "ajopeso_rpc_health_cache"]);
   assert.equal(backup.rowCounts.ajopeso_merchants, 1);
   assert.equal(backup.rowCounts.ajopeso_pilot_orders, 1);
   assert.equal(backup.rowCounts.ajopeso_merchant_audit, 1);
