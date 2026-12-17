@@ -1036,6 +1036,14 @@ export function createMerchantApi({
             });
           } catch (error) {
             const message = String(error?.message || "");
+            if (message === "router_transaction_awaiting_indexing") {
+              recordPaymentOutcome(order.chainId, "rpc_unavailable");
+              throw apiError(503, "transaction_awaiting_chain_indexing");
+            }
+            if (["router_rpc_unavailable", "router_providers_disagree"].includes(message)) {
+              recordPaymentOutcome(order.chainId, "rpc_unavailable");
+              throw apiError(503, "chain_verification_temporarily_unavailable");
+            }
             if (networkFor(order.chainId).environment === "production" && /^Transaction is not yet available on /.test(message)) {
               recordPaymentOutcome(order.chainId, "rpc_unavailable");
               throw apiError(503, "transaction_awaiting_chain_indexing");

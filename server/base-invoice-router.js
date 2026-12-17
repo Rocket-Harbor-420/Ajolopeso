@@ -61,7 +61,7 @@ function event(log,abi,name) {
 export async function verifyBaseRouterPayment({order,router,runtimeSha256,transactionHash,payerAuthorization,
   rpcUrls,claimTxHash,fetchImpl=fetch}) {
   configAddress(router); const i=invoice(order);
-  if(order.status!=="pending"||!hash(transactionHash)||!/^[0-9a-f]{64}$/i.test(runtimeSha256||"")||
+  if(!["pending","expired"].includes(order.status)||!hash(transactionHash)||!/^[0-9a-f]{64}$/i.test(runtimeSha256||"")||
     !Array.isArray(rpcUrls)||rpcUrls.length!==2||rpcUrls.some(u=>new URL(u).protocol!=="https:")||
     new Set(rpcUrls.map(u=>new URL(u).origin)).size!==2||typeof claimTxHash!=="function")throw Error("invalid_router_verification");
   if(!await verifyMessage({address:i.payer,message:paymentAuthorizationMessage(order,transactionHash),signature:payerAuthorization}).catch(()=>false))
@@ -72,6 +72,7 @@ export async function verifyBaseRouterPayment({order,router,runtimeSha256,transa
     const [chain,tx,receipt,finalized]=await Promise.all([call("eth_chainId",[]),
       call("eth_getTransactionByHash",[transactionHash]),call("eth_getTransactionReceipt",[transactionHash]),
       call("eth_getBlockByNumber",["finalized",false])]);
+    if (!tx || !receipt) throw Error("router_transaction_awaiting_indexing");
     if(quantity(chain)!==8453n||!tx||!receipt||lower(tx.hash)!==lower(transactionHash)||
       lower(receipt.transactionHash)!==lower(transactionHash)||lower(tx.from)!==lower(i.payer)||
       lower(tx.to)!==lower(router)||lower(tx.input)!==lower(expectedData)||quantity(tx.value)!==0n||
@@ -105,8 +106,9 @@ export async function verifyBaseRouterPayment({order,router,runtimeSha256,transa
   }));
   if(checks[0].block!==checks[1].block||checks[0].blockHash!==checks[1].blockHash)throw Error("router_providers_disagree");
   if(checks.some(c=>!c.finalized))return {state:"pending",transactionHash:lower(transactionHash)};
-  if(await claimTxHash({transactionHash:lower(transactionHash),orderId:order.id,blockNumber:checks[0].block,payer:i.payer})!==true)
-    throw Error("transaction_already_claimed");
+  if(await claimTxHash({transactionHash:lower(transactionHash),orderId:order.id,blockNumber:checks[0].block,payer:i.payer,allowExpired:true})!==true) {
+    const error=Error("transaction_already_claimed"); error.code="transaction_already_claimed"; throw error;
+  }
   return {state:"confirmed",orderId:order.id,transactionHash:lower(transactionHash),blockNumber:checks[0].block,
     payer:i.payer,recipient:order.recipient,amountAtomic:i.amount.toString(),finalityStatus:"finalized"};
 }

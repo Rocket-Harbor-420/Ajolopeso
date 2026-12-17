@@ -53,6 +53,27 @@ test("verifies both events and atomically claims a finalized payment",async()=>{
   let count=0;const a=await args();a.claimTxHash=async x=>{count++;assert.equal(x.orderId,order.id);return true};
   assert.equal((await verifyBaseRouterPayment(a)).state,"confirmed");assert.equal(count,1);
 });
+
+test("recovers a payment included before expiry after the order expires",async()=>{
+  const a=await args(); a.order={...order,status:"expired"};
+  a.claimTxHash=async claim=>{assert.equal(claim.allowExpired,true);return true;};
+  assert.equal((await verifyBaseRouterPayment(a)).state,"confirmed");
+  const late=await args(); late.order={...order,status:"expired",expiresAt:order.createdAt};
+  let claimed=false;late.claimTxHash=async()=>{claimed=true;return true;};
+  await assert.rejects(verifyBaseRouterPayment(late),/invalid_router_order|outside_window/);
+  assert.equal(claimed,false);
+});
+
+test("an unindexed transaction remains retryable without claiming it",async()=>{
+  const a=await args(); const original=a.fetchImpl; let claimed=false;
+  a.fetchImpl=async(url,options)=>{
+    if(JSON.parse(options.body).method==="eth_getTransactionReceipt")return Response.json({jsonrpc:"2.0",id:1,result:null});
+    return original(url,options);
+  };
+  a.claimTxHash=async()=>{claimed=true;return true;};
+  await assert.rejects(verifyBaseRouterPayment(a),/router_transaction_awaiting_indexing/);
+  assert.equal(claimed,false);
+});
 test("never claims pending, mismatched code, missing events or duplicate payments",async()=>{
   let count=0;const a=await args({finalized:false});a.claimTxHash=async()=>{count++;return true};
   assert.equal((await verifyBaseRouterPayment(a)).state,"pending");assert.equal(count,0);
