@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "9909812bfdb8045a3415db6427b004252b5f4065e967c3edfa85455df6989826",
+  "treeSha256": "6fe59741cb71a150b8ab2429367ad1822553957c551769b2f582a65a7a62a9c3",
   "files": [
     {
       "path": ".dockerignore",
@@ -669,11 +669,11 @@
     },
     {
       "path": "scripts/prepare-ajop-launch.mjs",
-      "sha256": "128544b020c5bda9a120dbe9114398281b619a53f549e7411907ed380f3cd1c0"
+      "sha256": "baac21cb93235cd337b0368be927d6dcf60b5dd32d886c5b2ddc5a789ef960a7"
     },
     {
       "path": "scripts/prepare-ajop-launch.test.mjs",
-      "sha256": "852aa2789076daab6844dd8760c877dc64be0eaf86ca11d43f81d34a6b2b6a0d"
+      "sha256": "889517588cfb6d361fbe28412ea8c8a1394c872be95e819afba08fa67de9699b"
     },
     {
       "path": "scripts/prepare-base-router-handoff.mjs",
@@ -1229,7 +1229,7 @@
     },
     {
       "path": "src/launch/AjopLaunchFactory.sol",
-      "sha256": "7c9786885b85e3a2131e0bf23d230078c1da58e0342eed5ce4375ee16cdcc08c"
+      "sha256": "aa1ed6eee625feae0b8ad63f216161b2d5ad415dd2026ef05effff3133ccc426"
     },
     {
       "path": "src/launch/AjopLiquidityManager.sol",
@@ -1257,7 +1257,7 @@
     },
     {
       "path": "src/staking/AjopStakingPool.sol",
-      "sha256": "a5df4ea800743438cee1db753a862ae2ba67b45e7c3b5acafa419e04bcf65c10"
+      "sha256": "3b25c62829eb5dcb7928fc06723a03479d90e45169e91fb9f0fbb4765ab2fd85"
     },
     {
       "path": "src/testnet/ArbitrumSepoliaMocks.sol",
@@ -1285,7 +1285,7 @@
     },
     {
       "path": "test/AjopLaunchFactory.t.sol",
-      "sha256": "f4db8ee7090a620a3f43717547d72c132cd46231569675365871b35c0c38aecc"
+      "sha256": "1d0161b6fd67a06f4a38c40da1156b4c036b04e2258227ff233b930dd2b28499"
     },
     {
       "path": "test/AjopSaleMilestoneVault.t.sol",
@@ -1293,7 +1293,7 @@
     },
     {
       "path": "test/AjopStakingPool.t.sol",
-      "sha256": "cffa7d81259e52455b20b5afef84bb2c927a6b9d7ff90170e9181527819c224b"
+      "sha256": "4ba1dffa5c4cc5f6572d7c748a9c54fa10b1d32df12167df1d190ce4f837ff6d"
     },
     {
       "path": "test/AjopUsdcProceedsVault.t.sol",

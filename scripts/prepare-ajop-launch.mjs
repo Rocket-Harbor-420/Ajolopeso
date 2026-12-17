@@ -31,7 +31,7 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
   const operator = address(input.operator, "operator");
   const factoryAddress = input.factoryAddress == null ? null : address(input.factoryAddress, "factoryAddress");
   const c = input.launch;
-  keys(c, ["supply", "developer", "developerShareBps", "developerUnlockAt", "liquidityManager", "budgetVault", "saleOwner", "unsoldRecipient",
+  keys(c, ["supply", "developer", "developerShareBps", "developerUnlockAt", "liquidityManager", "budgetVault", "stakingBudget", "stakingDuration", "stakingRefundRecipient", "saleOwner", "unsoldRecipient",
     "saleStartsAt", "saleEndsAt", "tierCaps", "ajopPerUsdc", "milestoneThresholds",
     "milestoneBeneficiaries", "otherAllocations"], "launch");
   const supply = uint(c.supply, 256, "supply");
@@ -42,6 +42,10 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
   const developer = address(c.developer, "developer");
   const liquidityManager = address(c.liquidityManager, "liquidityManager");
   const budgetVault = address(c.budgetVault, "budgetVault");
+  const stakingBudget = uint(c.stakingBudget, 256, "staking budget");
+  const stakingDuration = uint(c.stakingDuration, 64, "staking duration");
+  const stakingRefundRecipient = address(c.stakingRefundRecipient, "staking refund recipient");
+  if (stakingBudget > supply / 10n) throw new Error("Staking budget exceeds 10% of supply.");
   if (liquidityManager === budgetVault) throw new Error("Proceeds managers must be distinct.");
   const saleOwner = address(c.saleOwner, "saleOwner");
   const unsoldRecipient = address(c.unsoldRecipient, "unsoldRecipient");
@@ -72,9 +76,9 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
     return { recipient, amount: uint(item.amount, 256, "allocation amount") };
   });
   const allocated = supply / 10000n * BigInt(c.developerShareBps) + supply / 10n * 3n +
-    inventory + inventory / 4n + otherAllocations.reduce((sum, item) => sum + item.amount, 0n);
+    stakingBudget + inventory + inventory / 4n + otherAllocations.reduce((sum, item) => sum + item.amount, 0n);
   if (allocated !== supply) throw new Error("Allocations must equal the full supply.");
-  const launch = { supply, developer, developerShareBps: c.developerShareBps, developerUnlockAt, liquidityManager, budgetVault, saleOwner,
+  const launch = { supply, developer, developerShareBps: c.developerShareBps, developerUnlockAt, liquidityManager, budgetVault, stakingBudget, stakingDuration, stakingRefundRecipient, saleOwner,
     unsoldRecipient, saleStartsAt, saleEndsAt, tierCaps, ajopPerUsdc, milestoneThresholds,
     milestoneBeneficiaries, otherAllocations };
   const bytecode = "0x" + artifact.contract.evm.bytecode.object;

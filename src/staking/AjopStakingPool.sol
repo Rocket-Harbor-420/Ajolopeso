@@ -105,9 +105,8 @@ contract AjopStakingPool is ReentrancyGuard {
         emit Claimed(msg.sender, amount);
     }
 
-    /// @notice Returns only emissions from periods with no stake, never principal or earned rewards.
+    /// @notice Anyone may return only emissions from periods with no stake to the fixed recipient.
     function returnUnallocated() external nonReentrant {
-        if (msg.sender != funder) revert Unauthorized();
         if (start == 0 || block.timestamp < end) revert PoolInactive();
         _update(msg.sender);
         uint256 amount = unallocated;

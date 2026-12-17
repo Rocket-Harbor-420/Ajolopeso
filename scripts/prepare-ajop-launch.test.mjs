@@ -12,11 +12,12 @@ const input = () => ({
   launch: {
     supply: units(42_000_000_000_000n), developer: addr("3"), developerShareBps: 500, developerUnlockAt: "1798783200",
     liquidityManager: addr("7"), budgetVault: addr("8"), saleOwner: addr("1"), unsoldRecipient: addr("5"),
+    stakingBudget: units(4_200_000_000_000n), stakingDuration: "31536000", stakingRefundRecipient: addr("5"),
     saleStartsAt: "200", saleEndsAt: "1000",
-    tierCaps: [units(21_000_000_000_000n)], ajopPerUsdc: ["100"],
+    tierCaps: [units(16_800_000_000_000n)], ajopPerUsdc: ["100"],
     milestoneThresholds: ["100000000000000000000", "250000000000000000000", "400000000000000000000"],
     milestoneBeneficiaries: [addr("5"), addr("5"), addr("5")],
-    otherAllocations: [{ recipient: addr("6"), amount: units(1_050_000_000_000n) }],
+    otherAllocations: [{ recipient: addr("6"), amount: units(2_100_000_000_000n) }],
   },
 });
 
@@ -47,6 +48,10 @@ test("rejects inconsistent allocations, stale dates and unexpected fields", () =
     (v) => { delete v.launch.developerUnlockAt; },
     (v) => { v.launch.developerUnlockAt = "1798783199"; },
     (v) => { v.launch.developerUnlockAt = "1798783201"; },
+    (v) => { delete v.launch.stakingBudget; },
+    (v) => { v.launch.stakingBudget = units(4_200_000_000_001n); },
+    (v) => { v.launch.stakingDuration = "0"; },
+    (v) => { v.launch.stakingRefundRecipient = "0x" + "0".repeat(40); },
   ]) {
     const value = input();
     change(value);

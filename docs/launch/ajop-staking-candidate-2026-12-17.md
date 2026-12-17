@@ -15,7 +15,7 @@ retirar su principal durante o después del plazo y reclamar recompensas acumula
 No se acuñan tokens nuevos ni se garantiza una rentabilidad.
 
 Cuando no hay participantes, la emisión programada de ese intervalo queda sin
-asignar. Al terminar el plazo, el financiador puede devolver solo esa parte al
+asignar. Al terminar el plazo, cualquiera puede devolver solo esa parte al
 destinatario fijado al crear el contrato. El redondeo puede dejar residuos en
 el contrato. No existe una función administrativa para retirar principal o
 recompensas devengadas. Los depósitos no otorgan votos en el fondo de presupuesto
@@ -24,10 +24,12 @@ la gobernanza.
 
 ## Dependencias de lanzamiento
 
-El contrato es independiente de la fábrica y aún no está financiado. Antes de
-integrarlo hay que aprobar el plazo, financiador, destinatario de devoluciones,
-procedimiento de custodia y asignación exacta. No se modifica la fábrica ni se
-reserva suministro automáticamente con esta propuesta.
+La fábrica candidata crea el pool y lo financia atómicamente con AJOP del
+suministro fijo. Exige un presupuesto no nulo de hasta el 10%, una duración
+explícita y un destinatario de devoluciones. La suma de todas las partidas debe
+coincidir con el suministro. La fábrica y el pool siguen sin desplegarse.
+Antes del lanzamiento hay que aprobar el plazo, destinatario de devoluciones,
+procedimiento de custodia y asignación exacta.
 
 Las asignaciones históricas de 50% venta, 30% hitos, 10% staking, 5% operador y
 5% segunda asignación suman 100%. La liquidez automática exige además inventario
