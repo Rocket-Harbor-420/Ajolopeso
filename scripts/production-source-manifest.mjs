@@ -41,7 +41,7 @@ export async function buildManifest(base = root) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const mode = process.argv[2];
-  const output = path.join(root, "docs/launch/production-source-candidate-2026-12-16.json");
+  const output = path.join(root, "docs/launch/production-source-candidate-2026-12-17.json");
   const manifest = await buildManifest();
   if (mode === "--write") {
     await writeFile(output, JSON.stringify(manifest, null, 2) + "\n");

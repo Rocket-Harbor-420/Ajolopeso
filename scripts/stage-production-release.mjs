@@ -33,7 +33,7 @@ export async function verifyRelease(directory) {
   if (manifest.format !== "ajolopeso-runtime-release-v1" || !Array.isArray(manifest.files) ||
       !/^[a-f0-9]{64}$/.test(manifest.sourceTreeSha256 ?? "")) throw new Error("Invalid release manifest");
   // Anchor the release to the separately recorded source candidate, not just its own hashes.
-  const source = JSON.parse(await readFile(path.join(root, "docs/launch/production-source-candidate-2026-12-16.json"), "utf8"));
+  const source = JSON.parse(await readFile(path.join(root, "docs/launch/production-source-candidate-2026-12-17.json"), "utf8"));
   if (!Array.isArray(source.files) || hash(JSON.stringify(source.files)) !== source.treeSha256 ||
       manifest.sourceTreeSha256 !== source.treeSha256 ||
       JSON.stringify(manifest.files) !== JSON.stringify(source.files.filter(entry => runtimeFile(entry.path)))) {
@@ -80,7 +80,7 @@ export async function verifyRelease(directory) {
 }
 
 export async function stageRelease() {
-  const recorded = JSON.parse(await readFile(path.join(root, "docs/launch/production-source-candidate-2026-12-16.json"), "utf8"));
+  const recorded = JSON.parse(await readFile(path.join(root, "docs/launch/production-source-candidate-2026-12-17.json"), "utf8"));
   const current = await buildManifest();
   if (JSON.stringify(current) !== JSON.stringify(recorded)) throw new Error("Source candidate changed; review and record it first");
   const output = path.join(root, ".tmp", `production-release-${current.treeSha256.slice(0, 12)}`);

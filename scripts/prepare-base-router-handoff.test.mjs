@@ -36,3 +36,12 @@ test("fresh compilation rejects a corrupted artifact", () => {
     verifyRouterArtifact(source, artifact);
   }, /does not match/);
 });
+
+test("fresh compilation rejects altered immutable reference offsets", async () => {
+  const source = await readFile("src/payments/BaseUsdcInvoiceRouter.sol");
+  const compiled = JSON.parse(await readFile("out-solcjs/BaseUsdcInvoiceRouter.json", "utf8"));
+  const references = Object.values(compiled.evm.deployedBytecode.immutableReferences).flat();
+  assert.ok(references.length > 0);
+  references[0].start++;
+  assert.throws(() => verifyRouterArtifact(source, compiled), /does not match/);
+});

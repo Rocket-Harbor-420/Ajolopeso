@@ -26,7 +26,8 @@ export function verifyRouterArtifact(source, artifact) {
   const compiled = result.contracts?.[sourcePath]?.BaseUsdcInvoiceRouter;
   if (!compiled || JSON.stringify(compiled.abi) !== JSON.stringify(artifact.abi) ||
       compiled.evm.bytecode.object !== artifact.evm?.bytecode?.object ||
-      compiled.evm.deployedBytecode.object !== artifact.evm?.deployedBytecode?.object) {
+      compiled.evm.deployedBytecode.object !== artifact.evm?.deployedBytecode?.object ||
+      JSON.stringify(compiled.evm.deployedBytecode.immutableReferences) !== JSON.stringify(artifact.evm?.deployedBytecode?.immutableReferences)) {
     throw new Error("Router artifact does not match a fresh compilation of the current source.");
   }
   return solc.version();
