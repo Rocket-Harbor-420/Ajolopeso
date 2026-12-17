@@ -30,7 +30,7 @@ contract AjolopesoFixedSupply is ERC20 {
     error DuplicateRecipient(address recipient);
     error AllocationTotalMismatch(uint256 expected, uint256 actual);
 
-    constructor(uint256 supply_, address developer_, uint16 developerShareBps_, Allocation[] memory allocations)
+    constructor(uint256 supply_, address developer_, uint16 developerShareBps_, uint64 developerCliffSeconds_, Allocation[] memory allocations)
         ERC20("Ajolopeso", "AJOP")
     {
         if (developer_ == address(0)) revert ZeroAddress();
@@ -64,7 +64,7 @@ contract AjolopesoFixedSupply is ERC20 {
         developerShareBps = developerShareBps_;
         developer = developer_;
 
-        AjopDeveloperVesting vesting = new AjopDeveloperVesting(IERC20(address(this)), developer_, developerAmount);
+        AjopDeveloperVesting vesting = new AjopDeveloperVesting(IERC20(address(this)), developer_, developerAmount, developerCliffSeconds_);
         developerVesting = address(vesting);
         _mint(address(vesting), developerAmount);
 
@@ -74,12 +74,12 @@ contract AjolopesoFixedSupply is ERC20 {
     }
 }
 
-/// @notice Non-revocable developer allocation with a one-year cliff and three-year total vesting period.
-/// @dev The cliff is included in the three-year period; one third vests at the cliff.
+/// @notice Non-revocable developer allocation with a configured cliff and three-year total vesting period.
+/// @dev The cliff is included in the three-year period. Zero permits linear vesting from launch.
 contract AjopDeveloperVesting {
     using SafeERC20 for IERC20;
 
-    uint64 public constant CLIFF = 365 days;
+    uint64 public immutable CLIFF;
     uint64 public constant DURATION = 3 * 365 days;
 
     IERC20 public immutable token;
@@ -93,17 +93,20 @@ contract AjopDeveloperVesting {
     error TimestampOverflow();
     error NotBeneficiary();
     error NothingToRelease();
+    error InvalidCliff();
 
     event TokensReleased(address indexed beneficiary, uint256 amount);
 
-    constructor(IERC20 token_, address beneficiary_, uint256 allocation_) {
+    constructor(IERC20 token_, address beneficiary_, uint256 allocation_, uint64 cliffSeconds_) {
         if (address(token_) == address(0) || beneficiary_ == address(0)) revert ZeroAddress();
         if (allocation_ == 0) revert ZeroAllocation();
+        if (cliffSeconds_ >= DURATION) revert InvalidCliff();
         if (block.timestamp > type(uint64).max) revert TimestampOverflow();
         token = token_;
         beneficiary = beneficiary_;
         start = uint64(block.timestamp);
         allocation = allocation_;
+        CLIFF = cliffSeconds_;
     }
 
     function vestedAmount(uint256 timestamp) public view returns (uint256) {

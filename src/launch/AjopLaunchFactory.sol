@@ -24,6 +24,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
         uint256 supply;
         address developer;
         uint16 developerShareBps;
+        uint64 developerCliffSeconds;
         address treasury;
         address saleOwner;
         address unsoldRecipient;
@@ -63,7 +64,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
         uint256 developerAmount = (config.supply / 10_000) * config.developerShareBps;
         initial[0] = AjolopesoFixedSupply.Allocation(address(this), config.supply - developerAmount);
         AjolopesoFixedSupply token = new AjolopesoFixedSupply(
-            config.supply, config.developer, config.developerShareBps, initial
+            config.supply, config.developer, config.developerShareBps, config.developerCliffSeconds, initial
         );
         BaseUsdcAjopSale sale = _createSale(address(token), config);
         AjopSaleMilestoneVault vault = new AjopSaleMilestoneVault(
@@ -114,6 +115,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
         if (block.chainid != 8453 || config.supply == 0 || config.supply % 10_000 != 0 ||
             config.developer == address(0) || config.developer == address(this) ||
             config.developerShareBps == 0 || config.developerShareBps >= 10_000 ||
+            config.developerCliffSeconds == 365 days || config.developerCliffSeconds >= 3 * 365 days ||
             config.treasury == address(this) || config.saleOwner == address(this) ||
             config.unsoldRecipient == address(this) ||
             config.otherAllocations.length > 16 || config.tierCaps.length == 0 ||

@@ -29,12 +29,19 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
   const operator = address(input.operator, "operator");
   const factoryAddress = input.factoryAddress == null ? null : address(input.factoryAddress, "factoryAddress");
   const c = input.launch;
-  keys(c, ["supply", "developer", "developerShareBps", "treasury", "saleOwner", "unsoldRecipient",
+  keys(c, ["supply", "developer", "developerShareBps", "developerCliffSeconds", "treasury", "saleOwner", "unsoldRecipient",
     "saleStartsAt", "saleEndsAt", "tierCaps", "ajopPerUsdc", "milestoneThresholds",
     "milestoneBeneficiaries", "otherAllocations"], "launch");
   const supply = uint(c.supply, 256, "supply");
   if (supply % 10000n !== 0n || !Number.isInteger(c.developerShareBps) ||
       c.developerShareBps < 1 || c.developerShareBps > 9999) throw new Error("Invalid supply or developer share.");
+  if (typeof c.developerCliffSeconds !== "string" || !/^(0|[1-9][0-9]*)$/.test(c.developerCliffSeconds)) {
+    throw new Error("An explicit developer cliff in seconds is required.");
+  }
+  const developerCliffSeconds = BigInt(c.developerCliffSeconds);
+  if (developerCliffSeconds === 365n * 86400n || developerCliffSeconds >= 3n * 365n * 86400n) {
+    throw new Error("Developer cliff must differ from one year and be shorter than the vesting duration.");
+  }
   const developer = address(c.developer, "developer");
   const treasury = address(c.treasury, "treasury");
   const saleOwner = address(c.saleOwner, "saleOwner");
@@ -67,7 +74,7 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
   const allocated = supply / 10000n * BigInt(c.developerShareBps) + supply / 10n * 3n +
     inventory + otherAllocations.reduce((sum, item) => sum + item.amount, 0n);
   if (allocated !== supply) throw new Error("Allocations must equal the full supply.");
-  const launch = { supply, developer, developerShareBps: c.developerShareBps, treasury, saleOwner,
+  const launch = { supply, developer, developerShareBps: c.developerShareBps, developerCliffSeconds, treasury, saleOwner,
     unsoldRecipient, saleStartsAt, saleEndsAt, tierCaps, ajopPerUsdc, milestoneThresholds,
     milestoneBeneficiaries, otherAllocations };
   const bytecode = "0x" + artifact.contract.evm.bytecode.object;

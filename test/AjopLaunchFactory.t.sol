@@ -40,6 +40,7 @@ contract AjopLaunchFactoryTest {
         c.supply = 1000 ether;
         c.developer = DEVELOPER;
         c.developerShareBps = 500;
+        c.developerCliffSeconds = 90 days; // Test parameter, not a launch decision.
         c.treasury = TREASURY;
         c.saleOwner = address(this);
         c.unsoldRecipient = OTHER;
@@ -62,6 +63,7 @@ contract AjopLaunchFactoryTest {
         AjopSaleMilestoneVault vault = AjopSaleMilestoneVault(vaultAddress);
         require(token.totalSupply() == 1000 ether, "supply");
         require(token.balanceOf(token.developerVesting()) == 50 ether, "developer vesting");
+        require(AjopDeveloperVesting(token.developerVesting()).CLIFF() == 90 days, "developer cliff");
         require(token.balanceOf(saleAddress) == 500 ether, "sale inventory");
         require(token.balanceOf(vaultAddress) == 300 ether, "vault inventory");
         require(token.balanceOf(OTHER) == 150 ether, "other allocation");
@@ -93,5 +95,15 @@ contract AjopLaunchFactoryTest {
         c.otherAllocations[0].amount = 149 ether;
         (bool ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
         require(!ok && !factory.launched(), "invalid allocation accepted");
+    }
+
+    function testRejectsOneYearOrCliffAtEndOfVesting() public {
+        AjopLaunchFactory.LaunchConfig memory c = config();
+        c.developerCliffSeconds = 365 days;
+        (bool ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "one-year cliff accepted");
+        c.developerCliffSeconds = 3 * 365 days;
+        (ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "invalid cliff accepted");
     }
 }

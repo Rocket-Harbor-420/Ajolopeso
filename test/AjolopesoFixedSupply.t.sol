@@ -17,7 +17,7 @@ contract AjopProposalFactory {
         AjolopesoFixedSupply.Allocation[] memory allocations =
             new AjolopesoFixedSupply.Allocation[](1);
         allocations[0] = AjolopesoFixedSupply.Allocation({recipient: TREASURY, amount: 1 ether});
-        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, allocations);
+        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, 365 days, allocations);
     }
 
     function deployDeveloperAsPublicRecipient() external {
@@ -27,7 +27,7 @@ contract AjopProposalFactory {
             recipient: DEVELOPER,
             amount: SUPPLY * 8_000 / 10_000
         });
-        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, allocations);
+        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, 365 days, allocations);
     }
 
     function deployDuplicateRecipients() external {
@@ -41,7 +41,7 @@ contract AjopProposalFactory {
             recipient: TREASURY,
             amount: SUPPLY * 4_000 / 10_000
         });
-        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, allocations);
+        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, 365 days, allocations);
     }
 }
 
@@ -52,13 +52,30 @@ contract AjolopesoFixedSupplyTest {
     VmMarketProposal private constant vm = VmMarketProposal(address(uint160(uint256(keccak256("hevm cheat code")))));
 
     function _deploy(uint16 developerBps) private returns (AjolopesoFixedSupply token) {
+        return _deployWithCliff(developerBps, 365 days);
+    }
+
+    function _deployWithCliff(uint16 developerBps, uint64 cliff) private returns (AjolopesoFixedSupply token) {
         AjolopesoFixedSupply.Allocation[] memory allocations =
             new AjolopesoFixedSupply.Allocation[](1);
         allocations[0] = AjolopesoFixedSupply.Allocation({
             recipient: TREASURY,
             amount: SUPPLY - SUPPLY * developerBps / 10_000
         });
-        token = new AjolopesoFixedSupply(SUPPLY, DEVELOPER, developerBps, allocations);
+        token = new AjolopesoFixedSupply(SUPPLY, DEVELOPER, developerBps, cliff, allocations);
+    }
+
+    function testConfiguredCliffAndZeroCliffKeepThreeYearVesting() public {
+        AjolopesoFixedSupply token = _deployWithCliff(500, 90 days);
+        AjopDeveloperVesting vesting = AjopDeveloperVesting(token.developerVesting());
+        vm.warp(uint256(vesting.start()) + 90 days - 1);
+        require(vesting.releasable() == 0, "early release");
+        vm.warp(uint256(vesting.start()) + 90 days);
+        require(vesting.releasable() == vesting.allocation() * 90 / 1095, "cliff amount");
+        AjolopesoFixedSupply immediate = _deployWithCliff(500, 0);
+        AjopDeveloperVesting linear = AjopDeveloperVesting(immediate.developerVesting());
+        vm.warp(uint256(linear.start()) + 30 days);
+        require(linear.releasable() == linear.allocation() * 30 / 1095, "linear vesting");
     }
 
     function testFixedSupplyAndDeveloperAllocationIsVested() public {
