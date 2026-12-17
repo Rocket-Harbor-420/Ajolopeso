@@ -141,6 +141,7 @@ export async function runAjolopesoCli(argv, {
 } = {}) {
   const [resource, action, ...rest] = argv;
   if (resource === "help" || !resource) {
+    write("Production order options: --payment-method direct|base-invoice-router [--expected-payer <address>] [--router-address <address> --router-treasury <address>]. Router orders return an unsigned manager registration call.");
     write("Ajolopeso Merchant CLI (local reference; no production service is implied)\n  merchant provision --environment testnet|production --name <name> --chain-id <id> --token-address <address> --recipient <address> --origins <https-origin[,https-origin]> [--token-symbol <symbol> --token-decimals <0-36>]\n  order create --environment testnet|production --amount-atomic <integer> --idempotency-key <stable-key>\n  order list [--status pending|confirmed|expired|cancelled] [--limit 100] [--offset 0]\n  webhook list\n  webhook deliveries --endpoint-id <uuid> [--status pending|delivered|dead] [--limit 100]\nTestnet merchants must provide configured token display symbol/decimals; this metadata does not prove token authenticity or value. Production metadata is fixed by the allowlist. Provisioning writes to DATABASE_URL and prints a new API key once. Production provisioning requires explicit runtime flags. API commands use AJOLPESO_API_ORIGIN and AJOLPESO_MERCHANT_API_KEY; creating any checkout also needs AJOLPESO_CHECKOUT_ORIGIN. Test orders use valueless test tokens; production order creation is Base native USDC only. Never pass API keys in arguments or log scoped buyer URLs.");
     return 0;
   }
@@ -184,16 +185,27 @@ export async function runAjolopesoCli(argv, {
     if (!IDEMPOTENCY_KEY.test(idempotencyKey)) throw new TypeError("--idempotency-key must be 16–128 safe characters; reuse it to retry the same store order.");
     const checkoutOrigin = origin(env.AJOLPESO_CHECKOUT_ORIGIN || "", "AJOLPESO_CHECKOUT_ORIGIN");
     if (environment === "testnet") {
+      if (["payment-method", "expected-payer", "router-address", "router-treasury"].some(key => option(rest, key) !== null)) {
+        throw new TypeError("Production payment method options are unavailable for testnet orders.");
+      }
       const result = await createTestnetCheckout({ config, checkoutOrigin, amountAtomic, idempotencyKey, fetchImpl });
       write(JSON.stringify(result, null, 2));
       return 0;
     }
+    const paymentMethod = option(rest, "payment-method", { fallback: "direct" });
+    const expectedPayer = option(rest, "expected-payer");
+    const routerAddress = option(rest, "router-address");
+    const routerTreasury = option(rest, "router-treasury");
     const result = await createAjolopesoCheckout({
       apiOrigin: config.apiOrigin,
       merchantApiKey: config.apiKey,
       checkoutOrigin,
       amountAtomic,
       idempotencyKey,
+      expectedPayer,
+      paymentMethod,
+      routerAddress,
+      routerTreasury,
       fetchImpl,
     });
     const output = { ...result, warning: "The checkout URL contains an order-scoped bearer token. Send it only to the intended buyer and do not write it to logs or tickets." };

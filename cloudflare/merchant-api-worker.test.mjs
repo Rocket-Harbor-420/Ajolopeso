@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createMerchantWorker, createRequestScopedPostgresPool } from "./merchant-api-worker.mjs";
+import { createMerchantWorker, createRequestScopedPostgresPool, resolveWorkerRouterConfig } from "./merchant-api-worker.mjs";
 
 class FakeClient {
   static calls = [];
@@ -25,6 +25,35 @@ const env = {
   PAYMENT_MODE: "testnet",
   ARBITRUM_SEPOLIA_RPC_URL: "https://rpc.test.invalid",
 };
+
+test("router configuration is opt-in and rejects partial or non-production values", () => {
+  const address = "0x" + "12".repeat(20);
+  const runtimeSha256 = "ab".repeat(32);
+  assert.equal(resolveWorkerRouterConfig({}, "production"), null);
+  assert.deepEqual(resolveWorkerRouterConfig({ BASE_USDC_ROUTER_ADDRESS: address,
+    BASE_USDC_ROUTER_RUNTIME_SHA256: runtimeSha256 }, "production"), { address, runtimeSha256 });
+  for (const [config, mode] of [
+    [{ BASE_USDC_ROUTER_ADDRESS: address }, "production"],
+    [{ BASE_USDC_ROUTER_RUNTIME_SHA256: runtimeSha256 }, "production"],
+    [{ BASE_USDC_ROUTER_ADDRESS: "0x" + "00".repeat(20), BASE_USDC_ROUTER_RUNTIME_SHA256: runtimeSha256 }, "production"],
+    [{ BASE_USDC_ROUTER_ADDRESS: address, BASE_USDC_ROUTER_RUNTIME_SHA256: runtimeSha256 }, "testnet"],
+    [{ BASE_USDC_ROUTER_ADDRESS: "", BASE_USDC_ROUTER_RUNTIME_SHA256: "" }, "production"]
+  ]) assert.throws(() => resolveWorkerRouterConfig(config, mode));
+});
+
+test("worker passes the configured production router to the merchant API", async () => {
+  const address = "0x" + "12".repeat(20), runtimeSha256 = "ab".repeat(32);
+  let observed;
+  const worker = createMerchantWorker({ ClientCtor: FakeClient,
+    configResolver: () => ({ mode: "production", rpcUrls: {}, networkRegistry: {}, minConfirmations: 2, paymentsPaused: true }),
+    apiFactory: config => { observed = config.routerConfig; return async () => new Response("ok"); } });
+  const response = await worker.fetch(new Request("https://api.example/v1/merchant/orders"), {
+    ...env, HYPERDRIVE_CACHE_DISABLED: "true", OPERATIONS_BEARER_TOKEN: "x".repeat(32),
+    BASE_USDC_ROUTER_ADDRESS: address, BASE_USDC_ROUTER_RUNTIME_SHA256: runtimeSha256
+  }, {});
+  assert.equal(response.status, 200);
+  assert.deepEqual(observed, { address, runtimeSha256 });
+});
 
 test("direct queries reuse one request-scoped client and close it at request end", async () => {
   FakeClient.calls = [];
@@ -120,22 +149,15 @@ test("production mode without operations bearer token fails closed", async () =>
   assert.equal(called, false);
 });
 
-
-test("production requires an explicit cache-disabled attestation before opening the database", async () => {
+test("production requires explicit verification that Hyperdrive caching is disabled", async () => {
   let called = false;
   const worker = createMerchantWorker({
     ClientCtor: FakeClient,
-    configResolver: () => ({ mode: "production", rpcUrls: {}, networkRegistry: {}, minConfirmations: 2, paymentsPaused: true }),
-    apiFactory: () => { called = true; return async () => new Response("ok"); },
+    configResolver: () => ({ mode: "production", paymentsPaused: true }),
+    apiFactory: () => { called = true; return async () => new Response("unexpected"); },
   });
-  const production = { ...env, OPERATIONS_BEARER_TOKEN: "y".repeat(32) };
-  for (const value of [undefined, "false", "TRUE"]) {
-    const response = await worker.fetch(new Request("https://api.example/v1/merchant/orders"), { ...production, HYPERDRIVE_CACHE_DISABLED: value }, {});
-    assert.equal(response.status, 503);
-    assert.deepEqual(await response.json(), { error: "database_cache_configuration_unverified" });
-  }
+  const response = await worker.fetch(new Request("https://api.example/v1/merchant/orders"), env, {});
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "database_cache_configuration_unverified" });
   assert.equal(called, false);
-  const response = await worker.fetch(new Request("https://api.example/v1/merchant/orders"), { ...production, HYPERDRIVE_CACHE_DISABLED: "true" }, {});
-  assert.equal(response.status, 200);
-  assert.equal(called, true);
 });

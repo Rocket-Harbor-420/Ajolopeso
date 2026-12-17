@@ -1,0 +1,55 @@
+{
+  "kind": "ajop-factory-readonly-review",
+  "chainId": 8453,
+  "compiler": "0.8.37+commit.f401782d.Emscripten.clang",
+  "creationDataKeccak": "0x8867c8b74255df2c5d7464c9f81247bfcb363eea78a8977d94b31f003c85b991",
+  "operator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "deployer": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "quote": {
+    "scope": "factory deployment only",
+    "chainId": 8453,
+    "block": "71522211",
+    "operator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+    "deployer": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+    "observedAt": "2026-12-17T08:06:57.459Z",
+    "expiresAt": "2026-12-17T08:11:57.459Z",
+    "estimatedGas": "5207364",
+    "gasLimitWithBuffer": "6248837",
+    "maxFeePerGasWei": "13200000",
+    "l1FeeUpperBoundWei": "142385103558",
+    "operatorFeeWei": "0",
+    "maxTotalFeeEth": "0.000082627033503558",
+    "balanceEth": "0.001289783737279621",
+    "fundingShortfallWei": "0",
+    "signed": false,
+    "broadcast": false
+  },
+  "providers": [
+    {
+      "origin": "https://base.drpc.org",
+      "blockHash": "0x06d82c1e8d381767caf9bf83a0c2827ebe82c5882266cc067e1a5e9442f90ed4",
+      "nonce": "9",
+      "balanceWei": "1289783737279621",
+      "predictedAddress": "0x163665C04D4355dB1424d480e19417a0Ac97f2AB",
+      "estimatedGas": "5207364",
+      "runtimeSha256": "dcbe49e02cddf98726692e5c3c0834d315b311e2c677d5f9d11b436304471632"
+    },
+    {
+      "origin": "https://mainnet.base.org",
+      "blockHash": "0x06d82c1e8d381767caf9bf83a0c2827ebe82c5882266cc067e1a5e9442f90ed4",
+      "nonce": "9",
+      "balanceWei": "1289783737279621",
+      "predictedAddress": "0x163665C04D4355dB1424d480e19417a0Ac97f2AB",
+      "estimatedGas": "5207364",
+      "runtimeSha256": "dcbe49e02cddf98726692e5c3c0834d315b311e2c677d5f9d11b436304471632"
+    }
+  ],
+  "authorization": false,
+  "signed": false,
+  "broadcast": false,
+  "remaining": [
+    "confirm operator and deployer control",
+    "approve current fee ceiling",
+    "separately review launch configuration and launch transaction"
+  ]
+}

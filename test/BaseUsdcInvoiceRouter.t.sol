@@ -81,6 +81,45 @@ contract BaseUsdcInvoiceRouterTest {
         require(BaseUsdcMock(USDC).balanceOf(TREASURY) == INVOICE_AMOUNT, "payment failed after activation");
     }
 
+    function testManagerRotationRequiresPauseAndAcceptanceByNominee() public {
+        address next = address(0xBEEF);
+        vm.prank(MANAGER);
+        (bool activeProposal,) = address(router).call(abi.encodeCall(router.proposeInvoiceManager, (next)));
+        require(!activeProposal, "rotation allowed while active");
+        vm.prank(MANAGER);
+        router.setPaused(true);
+        (bool unauthorized,) = address(router).call(abi.encodeCall(router.proposeInvoiceManager, (next)));
+        require(!unauthorized, "non-manager nominated a replacement");
+        vm.prank(MANAGER);
+        router.proposeInvoiceManager(next);
+        (bool wrongAcceptor,) = address(router).call(abi.encodeCall(router.acceptInvoiceManager, ()));
+        require(!wrongAcceptor, "non-nominee accepted");
+        vm.prank(next);
+        router.acceptInvoiceManager();
+        require(router.invoiceManager() == next && router.pendingInvoiceManager() == address(0), "rotation failed");
+        vm.prank(MANAGER);
+        (bool oldManager,) = address(router).call(abi.encodeCall(router.setPaused, (false)));
+        require(!oldManager, "old manager retained control");
+        vm.prank(next);
+        router.setPaused(false);
+        require(!router.paused(), "new manager cannot resume");
+    }
+
+    function testResumingCancelsPendingManagerNomination() public {
+        address next = address(0xBEEF);
+        vm.prank(MANAGER);
+        router.setPaused(true);
+        vm.prank(MANAGER);
+        router.proposeInvoiceManager(next);
+        vm.prank(MANAGER);
+        router.setPaused(false);
+        vm.prank(MANAGER);
+        router.setPaused(true);
+        vm.prank(next);
+        (bool accepted,) = address(router).call(abi.encodeCall(router.acceptInvoiceManager, ()));
+        require(!accepted && router.pendingInvoiceManager() == address(0), "stale nomination accepted");
+    }
+
     function testRegistersExactPayerAmountAndExpiry() public {
         bytes32 invoiceId = keccak256("order-1");
         uint64 expiry = uint64(block.timestamp + 1 hours);

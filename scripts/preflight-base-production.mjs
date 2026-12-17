@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadRuntimeSecretFiles } from "../server/runtime-secret-files.js";
 import { resolvePaymentRuntimeConfig } from "../server/payment-runtime-config.js";
+import { postgresConnectionOptions } from "../server/postgres-connection.js";
 import { EVM_PRODUCTION_NETWORKS } from "../sdk/evm-payment-networks.js";
 
 const BASE_CHAIN_ID = 8453;
@@ -61,10 +62,7 @@ export async function preflightBaseProduction({ env = process.env, readSecretFil
   if (resolvedEnv.PAYMENTS_PAUSED !== "true") throw new Error("PAYMENTS_PAUSED must be true during preflight.");
   if (resolvedEnv.PG_SSL !== "verify") throw new Error("PG_SSL must be verify for production preflight.");
 
-  const dbUrl = new URL(resolvedEnv.DATABASE_URL || "");
-  if (!["postgres:", "postgresql:"].includes(dbUrl.protocol) || dbUrl.searchParams.get("sslmode") === "disable") {
-    throw new Error("DATABASE_URL must be a PostgreSQL URL without sslmode=disable.");
-  }
+  const dbUrl = new URL(postgresConnectionOptions(resolvedEnv).connectionString);
   for (const name of ["CUSTOMER_TOKEN_HMAC_SECRET", "OPERATIONS_BEARER_TOKEN"]) {
     if (Buffer.byteLength(resolvedEnv[name] || "", "utf8") < 32) throw new Error(`${name} must contain at least 32 bytes.`);
   }

@@ -6,15 +6,19 @@
   "type": "module",
   "types": "./index.d.ts",
   "exports": {
-    "./arc-usdc-inspector": { "types": "./arc-usdc-inspector.d.ts", "import": "./arc-usdc-inspector.js" },
+    "./cctp-fee-quote": { "types": "./cctp-fee-quote.d.ts", "import": "./cctp-fee-quote.js" },
     "./arc-testnet-order-review": { "types": "./arc-testnet-order-review.d.ts", "import": "./arc-testnet-order-review.js" },
     ".": { "types": "./index.d.ts", "import": "./ajolopeso-pay.js" },
     "./merchant-verifier": { "types": "./merchant-verifier.d.ts", "import": "./merchant-verifier.js" },
+    "./arc-usdc-inspector": { "types": "./arc-usdc-inspector.d.ts", "import": "./arc-usdc-inspector.js" },
     "./evm-payment-networks": { "types": "./evm-payment-networks.d.ts", "import": "./evm-payment-networks.js" },
     "./payment-intent": { "types": "./payment-intent.d.ts", "import": "./payment-intent.js" },
     "./offline-intent-verifier": { "types": "./offline-intent-verifier.d.ts", "import": "./offline-intent-verifier.js" },
     "./offline-transport": { "types": "./offline-transport.d.ts", "import": "./offline-transport.js" },
-    "./pending-intent-queue": { "types": "./pending-intent-queue.d.ts", "import": "./pending-intent-queue.js" }
+    "./pending-intent-queue": { "types": "./pending-intent-queue.d.ts", "import": "./pending-intent-queue.js" },
+    "./merchant-checkout": { "types": "./merchant-checkout.d.ts", "import": "./merchant-checkout.js" },
+    "./merchant-production": { "types": "./merchant-production.d.ts", "import": "./merchant-production.js" },
+    "./payment-authorization": { "types": "./payment-authorization.d.ts", "import": "./payment-authorization.js" }
   },
   "scripts": {
     "test": "node --test"

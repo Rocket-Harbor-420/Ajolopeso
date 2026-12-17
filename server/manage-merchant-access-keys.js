@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Pool } from "pg";
+import { postgresConnectionOptions } from "./postgres-connection.js";
 import { createMerchantAccessKey, listMerchantAccessKeys, revokeMerchantAccessKey } from "./merchant-access-keys-store.js";
 
 function arg(name) {
@@ -13,10 +14,9 @@ if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 const action = arg("action");
 const merchantId = arg("merchant-id");
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  ...postgresConnectionOptions(),
   max: 1,
   connectionTimeoutMillis: 5000,
-  ssl: process.env.PG_SSL === "disable" ? false : { rejectUnauthorized: true },
 });
 
 try {

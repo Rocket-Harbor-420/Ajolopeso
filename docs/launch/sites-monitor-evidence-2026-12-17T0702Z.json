@@ -1,0 +1,1 @@
+{"timestamp":"2026-12-17T07:02:27.314Z","ok":true,"profile":"sites","expected":"paused","http":{"live":200,"ready":200},"checks":{"liveness":true,"readiness":true,"database":true,"paymentControl":true,"mode":true,"productionNetworks":true,"configuration":true}}

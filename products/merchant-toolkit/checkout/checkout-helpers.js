@@ -2,6 +2,25 @@ export const BASE_USDC_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 export const BASE_GAS_PRICE_ORACLE = "0x420000000000000000000000000000000000000F";
 const BASE_CHECKOUT_TX_SIZE_UPPER_BOUND = 512;
 
+// Revalidate immediately before requesting a wallet transfer. The wallet may
+// still remain open past expiry, so reconciliation must check block time too.
+export function assertPayableOrder(displayed, fresh, now = Date.now()) {
+  if (!displayed || !fresh || fresh.status !== "pending" || fresh.paymentsPaused || fresh.submittedTransactionHash) {
+    throw new Error("order_not_payable");
+  }
+  const expiry = Date.parse(fresh.expiresAt);
+  if (!Number.isFinite(expiry) || expiry <= now) throw new Error("order_not_payable");
+  for (const key of ["id", "chainId", "environment", "tokenAddress", "tokenSymbol", "tokenDecimals", "recipient", "amountAtomic", "expectedPayer", "expiresAt", "paymentMethod", "routerAddress", "routerState", "orderHash"]) {
+    if ((displayed[key] ?? null) !== (fresh[key] ?? null)) throw new Error("order_not_payable");
+  }
+}
+
+export async function assertCurrentWallet(provider, chainId, payer) {
+  await ensureExactEvmChain(provider, Number(chainId));
+  const accounts = await provider.request({ method: "eth_accounts" });
+  if (!payer || accounts?.[0]?.toLowerCase() !== payer.toLowerCase()) throw new Error("wallet_wrong_payer");
+}
+
 export function encodeErc20Transfer(recipient, amountAtomic) {
   if (typeof recipient !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(recipient)) throw new Error("Invalid EVM recipient address.");
   if (typeof amountAtomic !== "string" || !/^[1-9][0-9]*$/.test(amountAtomic)) throw new Error("Payment amount must be a positive integer in token base units.");
@@ -133,4 +152,21 @@ export async function ensureExactEvmChain(provider, expectedChainId) {
   if (typeof chainId !== "string" || !/^0x[0-9a-fA-F]+$/.test(chainId)) throw new Error("Wallet returned an invalid chain ID.");
   if (BigInt(chainId) !== BigInt(expectedChainId)) throw new Error(`Wrong network. Switch your wallet manually to chain ID ${expectedChainId}; no transaction was sent.`);
   return expectedChainId;
+}
+
+
+export function routerCheckoutCalls(order) {
+  const address=v=>typeof v==="string"&&/^0x[0-9a-f]{40}$/i.test(v)&&!/^0x0{40}$/i.test(v);
+  if(order?.paymentMethod!=="base-invoice-router"||order.routerState!=="ready"||
+    Number(order.chainId)!==8453||order.tokenAddress?.toLowerCase()!==BASE_USDC_ADDRESS.toLowerCase()||
+    !address(order.routerAddress)||!address(order.expectedPayer)||!/^0x[0-9a-f]{64}$/i.test(order.orderHash||"")||
+    !/^[1-9][0-9]*$/.test(order.amountAtomic||"")||BigInt(order.amountAtomic)>1000000000000n) throw Error("router_not_ready");
+  const spender=order.routerAddress.toLowerCase(), amount=BigInt(order.amountAtomic).toString(16).padStart(64,"0");
+  const approve={to:BASE_USDC_ADDRESS,data:"0x095ea7b3"+spender.slice(2).padStart(64,"0")+amount};
+  const pay={to:spender,data:"0x222ab347"+order.orderHash.slice(2).toLowerCase()};
+  for(const [key,expected] of [["approveExact",approve],["pay",pay]]) {
+    const supplied=order.routerPayment?.[key];
+    if(supplied?.to?.toLowerCase()!==expected.to.toLowerCase()||supplied?.data?.toLowerCase()!==expected.data.toLowerCase()) throw Error("router_instruction_mismatch");
+  }
+  return {approve,pay,allowance:"0xdd62ed3e"+order.expectedPayer.slice(2).toLowerCase().padStart(64,"0")+spender.slice(2).padStart(64,"0")};
 }

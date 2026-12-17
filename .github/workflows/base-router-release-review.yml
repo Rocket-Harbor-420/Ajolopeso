@@ -1,0 +1,70 @@
+name: Base router release review
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'test/**'
+      - 'scripts/**'
+      - 'server/**'
+      - 'sdk/**'
+      - 'cloudflare/**'
+      - 'products/merchant-toolkit/**'
+      - 'deploy/**'
+      - 'schema/**'
+      - 'package*.json'
+      - 'foundry.toml'
+      - 'Dockerfile.api'
+      - '.dockerignore'
+      - 'docs/launch/production-source-candidate-2026-12-17.json'
+      - '.github/workflows/base-router-release-review.yml'
+  push:
+    branches: [main, agent/production-payment-readiness-20261216]
+    paths:
+      - 'src/**'
+      - 'test/**'
+      - 'scripts/**'
+      - 'server/**'
+      - 'sdk/**'
+      - 'cloudflare/**'
+      - 'products/merchant-toolkit/**'
+      - 'deploy/**'
+      - 'schema/**'
+      - 'package*.json'
+      - 'foundry.toml'
+      - 'Dockerfile.api'
+      - '.dockerignore'
+      - 'docs/launch/production-source-candidate-2026-12-17.json'
+      - '.github/workflows/base-router-release-review.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Verify Windows readiness monitor fixtures
+        shell: pwsh
+        run: ./scripts/monitor-sites-production.ps1 -LogFile (Join-Path $env:RUNNER_TEMP 'ajolopeso-health.jsonl') -SelfTest
+      - name: Compile contract and verify release evidence
+        run: |
+          npm run compile:payment-router
+          node --test scripts/prepare-base-router-handoff.test.mjs scripts/review-base-router-release.test.mjs scripts/verify-base-router-draft.test.mjs scripts/verify-base-router-deployment.test.mjs scripts/hash-base-usdc-invoice-router-runtime.test.mjs scripts/production-source-manifest.test.mjs
+          node --test sdk/cctp-fee-quote.test.js
+          node scripts/production-source-manifest.mjs --check
+          node scripts/stage-base-router-contract.mjs --stage
+          node scripts/stage-production-release.mjs --stage
+      - name: Rehearse isolated recovery and staged server startup
+        run: |
+          node --test products/merchant-toolkit/integrations/medusa/order-checkout.test.mjs sdk/arc-testnet-order-review.test.js scripts/monitor-production.test.mjs scripts/run-webhook-dispatch.test.mjs
+          node scripts/rehearse-order-recovery.mjs node_modules/@electric-sql/pglite/dist/index.js
+          release=$(node scripts/stage-production-release.mjs --stage | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>console.log(JSON.parse(s).directory))')
+          node scripts/smoke-production-release-local.mjs "$release"

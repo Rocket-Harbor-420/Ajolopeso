@@ -1,17 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
+import { postgresConnectionOptions } from "./postgres-connection.js";
 import { createPostgresStore } from "./postgres-store.js";
 import { decodeWebhookEncryptionKey, decryptWebhookSecret, deliverSignedWebhook } from "./webhooks.js";
+import { loadRuntimeSecretFiles } from "./runtime-secret-files.js";
+
+await loadRuntimeSecretFiles();
 
 for (const key of ["DATABASE_URL", "WEBHOOK_ENCRYPTION_KEY"]) {
   if (!process.env[key]) throw new Error(`${key} is required.`);
 }
 const encryptionKey = decodeWebhookEncryptionKey(process.env.WEBHOOK_ENCRYPTION_KEY);
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  ...postgresConnectionOptions(),
   max: Number(process.env.WEBHOOK_DB_POOL_SIZE || 2),
   connectionTimeoutMillis: 5000,
-  ssl: process.env.PG_SSL === "disable" ? false : { rejectUnauthorized: true },
 });
 const store = createPostgresStore(pool);
 const workerId = randomUUID();

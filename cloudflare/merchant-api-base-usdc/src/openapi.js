@@ -2,10 +2,102 @@ export const OPENAPI = {
   openapi: "3.1.0",
   info: {
     title: "Ajolopeso Merchant API",
-    version: "0.6.0",
-    description: "Private staging contract for Base mainnet native USDC payment orders. Production intake remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
+    version: "0.14.0",
+    description: "Base mainnet native USDC payment orders. Intake is controlled by the operator and remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
   },
   paths: {
+    "/v1/operations/router-reconciliation/resolve": { post: {
+      summary: "Record an operator-reviewed incident disposition without crediting or transferring funds",
+      security: [{ OperationsBearer: [] }],
+      requestBody: { required: true, content: { "application/json": { schema: {
+        type: "object", additionalProperties: false, required: ["transactionHash", "logIndex", "evidenceRef"],
+        properties: { transactionHash: { type: "string", pattern: "^0x[0-9a-fA-F]{64}$" },
+          logIndex: { type: "string", pattern: "^(0|[1-9][0-9]{0,9})$" },
+          evidenceRef: { type: "string", pattern: "^[A-Za-z0-9][A-Za-z0-9._/-]{7,127}$" } }
+      } } } },
+      responses: { "200": { description: "Disposition recorded." }, "400": { description: "Invalid input." },
+        "401": { description: "Operator credential required." }, "409": { description: "Issue missing or already resolved." } }
+    } },
+    "/v1/automation/router-reconciliation": { post: {
+      summary: "Advance bounded finalized router reconciliation", security: [{ RouterAutomationBearer: [] }],
+      responses: { "200": { description: "Cursor processing state. No transaction is signed or sent." },
+        "401": { description: "Invalid scoped automation credential." }, "503": { description: "Reconciliation unavailable." } } } },
+    "/v1/operations/router-reconciliation": { get: {
+      summary: "Inspect router reconciliation readiness and recent review issues", security: [{ OperationsBearer: [] }],
+      responses: { "200": { description: "Configuration, cursor, readiness and up to 100 recent issues." },
+        "401": { description: "Operator credential required." } } } },
+    "/v1/automation/webhooks/dispatch": { post: { summary:"Dispatch due webhooks with a scoped automation bearer", security:[{DispatchBearer:[]}], responses:{"200":{description:"Delivery counts."},"401":{description:"Invalid dispatcher credential."}} } },
+    "/v1/merchant/staff": {
+      get:{summary:"List staff access metadata",security:[{MerchantBearer:[]}],responses:{"200":{description:"Owner-only staff list."},"403":{description:"Owner access required."}}},
+      post:{summary:"Create a scoped staff key",security:[{MerchantBearer:[]}],
+        requestBody:{required:true,content:{"application/json":{schema:{type:"object",required:["label","role"],additionalProperties:false,
+          properties:{label:{type:"string",minLength:2,maxLength:80},role:{enum:["viewer","analyst","operator"]}}}}}},
+        responses:{"201":{description:"Key returned once."},"403":{description:"Owner access required."}}}
+    },
+    "/v1/merchant/staff/{staffId}/rotate": {
+      post:{summary:"Rotate a staff key",security:[{MerchantBearer:[]}],parameters:[{in:"path",name:"staffId",required:true,schema:{type:"string",format:"uuid"}}],
+        responses:{"200":{description:"New key returned once. Previous key revoked."},"404":{description:"Active access not found."}}}
+    },
+    "/v1/merchant/staff/{staffId}/revoke": {
+      post:{summary:"Revoke a staff key",security:[{MerchantBearer:[]}],parameters:[{in:"path",name:"staffId",required:true,schema:{type:"string",format:"uuid"}}],
+        responses:{"200":{description:"Access revoked."},"404":{description:"Active access not found."}}}
+    },
+
+    "/v1/merchant/accounting": {
+      get: { summary: "Export merchant accounting classifications, costs and reconciled receipts", security: [{ MerchantBearer: [] }],
+        responses: { "200": { description: "Amounts are atomic. Totals are null when truncated. Classification is merchant-attested." } } }
+    },
+    "/v1/merchant/accounting/entries": {
+      post: { summary: "Append a receipt classification or expense record", security: [{ MerchantBearer: [] }],
+        parameters: [{ in:"header",name:"Idempotency-Key",required:true,schema:{type:"string",minLength:8,maxLength:128} }],
+        requestBody: { required:true, content: { "application/json": { schema: { oneOf: [
+          { type:"object",required:["entryType","orderId","kind","bucket","evidenceRef"],additionalProperties:false,
+            properties:{entryType:{const:"receipt"},orderId:{type:"string",format:"uuid"},
+              kind:{enum:["internal_validation","commercial","donation","grant","investment","other"]},
+              bucket:{enum:["general","restricted"]},restrictionRef:{type:"string"},evidenceRef:{type:"string"}} },
+          { type:"object",required:["entryType","expenseId","state","currency","amountAtomic","occurredAt","bucket","evidenceRef"],additionalProperties:false,
+            properties:{entryType:{const:"expense"},expenseId:{type:"string",format:"uuid"},state:{enum:["committed","paid","cancelled"]},
+              currency:{enum:["USDC","ETH","MXN","USD"]},amountAtomic:{type:"string",pattern:"^[1-9][0-9]{0,29}$"},
+              occurredAt:{type:"string",format:"date-time"},bucket:{enum:["general","restricted"]},
+              restrictionRef:{type:"string"},evidenceRef:{type:"string"}} }
+        ] } } } },
+        responses:{ "201":{description:"Entry recorded or idempotent replay."},"400":{description:"Invalid entry."},
+          "404":{description:"Confirmed merchant order not found."},"409":{description:"Conflicting idempotency key or expense transition."} } }
+    },
+
+    "/v1/merchant/refunds": {
+      get: { summary: "List full refund requests", security: [{ MerchantBearer: [] }], responses: { "200": { description: "Merchant refund requests." } } },
+      post: { summary: "Request a full refund for a confirmed order", security: [{ MerchantBearer: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["orderId"],
+          properties: { orderId: { type: "string", format: "uuid" } }, additionalProperties: false } } } },
+        responses: { "201": { description: "Request created or existing request returned. No funds sent." }, "404": { description: "Confirmed order not found." } } },
+    },
+    "/v1/merchant/refunds/{refundId}/verify": {
+      post: { summary: "Verify an independently sent refund transfer", security: [{ MerchantBearer: [] }],
+        parameters: [{ in: "path", name: "refundId", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["transactionHash","payerAuthorization"],
+          properties: { transactionHash: { type: "string", pattern: "^0x[0-9a-fA-F]{64}$" },
+            payerAuthorization: { type: "string", pattern: "^0x[0-9a-fA-F]{130}$" } }, additionalProperties: false } } } },
+        responses: { "200": { description: "Refund receipt confirmed." }, "202": { description: "Awaiting finality." }, "422": { description: "Evidence does not match." } } },
+    },
+    "/v1/merchant/orders/export.json": {
+      get: { summary: "Export bounded merchant orders as JSON", security: [{ MerchantBearer: [] }],
+        responses: { "200": { description: "Orders and truncation indicator." } } },
+    },
+    "/v1/merchant/webhook-deliveries": {
+      get: {
+        summary: "List recent delivery states without endpoint secrets",
+        security: [{ MerchantBearer: [] }],
+        responses: { "200": { description: "Recent signed webhook deliveries." }, "401": { description: "Invalid merchant credential." }, "429": { description: "Rate limited." } },
+      },
+    },
+    "/v1/operations/webhooks/dispatch": {
+      post: {
+        summary: "Dispatch up to 20 due signed webhook deliveries",
+        security: [{ OperationsBearer: [] }],
+        responses: { "200": { description: "Delivery attempt counts." }, "401": { description: "Invalid operator credential." }, "429": { description: "Rate limited." } },
+      },
+    },
     "/pay/{orderId}": {
       get: {
         summary: "Hosted buyer payment page",
@@ -62,7 +154,7 @@ export const OPENAPI = {
       post: {
         summary: "Create an encrypted operational database backup",
         security: [{ OperationsBearer: [] }],
-        responses: { "201": { description: "AES-256-GCM encrypted, best-effort per-table snapshot stored in private R2; rate-limit rows are excluded and the snapshot is not transactionally atomic." }, "401": { description: "Invalid operator credentials." }, "413": { description: "Snapshot exceeds the configured row or byte limit." }, "429": { description: "Backup creation is rate-limited; retry after Retry-After." }, "503": { description: "Backup encryption key or private R2 storage is unavailable." } },
+        responses: { "201": { description: "AES-256-GCM encrypted D1 transaction snapshot stored in private R2; rate-limit rows are excluded." }, "401": { description: "Invalid operator credentials." }, "413": { description: "Snapshot exceeds the configured row or byte limit." }, "429": { description: "Backup creation is rate-limited; retry after Retry-After." }, "503": { description: "Backup encryption key or private R2 storage is unavailable." } },
       },
     },
     "/v1/operations/backups/download": {
@@ -78,7 +170,7 @@ export const OPENAPI = {
         summary: "Create an idempotent Base USDC order",
         security: [{ MerchantBearer: [] }],
         parameters: [{ in: "header", name: "Idempotency-Key", required: true, schema: { type: "string", minLength: 8, maxLength: 128 } }],
-        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["amountAtomic"], properties: { amountAtomic: { type: "string", pattern: "^[1-9][0-9]*$", description: "USDC atomic units (6 decimals)." }, expectedPayer: { type: "string", pattern: "^0x[0-9a-fA-F]{40}$" }, ttlSeconds: { type: "integer", minimum: 60, maximum: 86400, default: 900 } }, additionalProperties: false } } } },
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["amountAtomic"], properties: { amountAtomic: { type: "string", pattern: "^[1-9][0-9]*$", description: "USDC atomic units (6 decimals)." }, expectedPayer: { type: "string", pattern: "^0x[0-9a-fA-F]{40}$" }, paymentMethod: { type: "string", enum: ["direct", "base-invoice-router"], default: "direct", description: "Router requires an expected payer and an operator-configured, verified treasury and runtime. Its response includes unsigned managerRegistration calldata." }, ttlSeconds: { type: "integer", minimum: 60, maximum: 86400, default: 900 } }, additionalProperties: false } } } },
         responses: { "201": { description: "Created; customerToken is returned once and is required for public order access." }, "200": { description: "Idempotent replay of the same request." }, "409": { description: "Idempotency key reused with different input." }, "429": { description: "Merchant rate limit; retry after the Retry-After interval." }, "503": { description: "Payment intake or rate-limit store is unavailable." } },
       },
       get: {
@@ -130,13 +222,18 @@ export const OPENAPI = {
         summary: "Submit a Base transaction hash for verification",
         security: [{ CustomerBearer: [] }],
         parameters: [{ in: "path", name: "orderId", required: true, schema: { type: "string", format: "uuid" } }],
-        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["transactionHash"], properties: { transactionHash: { type: "string", pattern: "^0x[0-9a-fA-F]{64}$" } }, additionalProperties: false } } } },
+          requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["transactionHash", "payerAuthorization"], properties: {
+            transactionHash: { type: "string", pattern: "^0x[0-9a-fA-F]{64}$" },
+            payerAuthorization: { type: "string", pattern: "^0x[0-9a-fA-F]{130}$", description: "EIP-191 signature of paymentAuthorizationMessage(order, transactionHash) by the transaction sender. No transfer permission." }
+          }, additionalProperties: false } } } },
         responses: { "200": { description: "Receipt verified and order reconciled." }, "202": { description: "Transaction observed; awaiting finality." }, "409": { description: "Transaction is already claimed or order state changed." }, "422": { description: "Receipt does not match the order." }, "429": { description: "Order capability rate limit; retry after the Retry-After interval." } },
       },
     },
   },
   components: {
     securitySchemes: {
+      RouterAutomationBearer: { type: "http", scheme: "bearer", description: "Scoped router reconciliation credential derived from the operations bearer." },
+      DispatchBearer: { type:"http", scheme:"bearer", description:"Scoped HMAC-derived webhook dispatcher credential." },
       OperationsBearer: { type: "http", scheme: "bearer", description: "Private operator credential; never placed in the browser or public clients." },
       MerchantBearer: { type: "http", scheme: "bearer", description: "Merchant API key; shown once on creation/rotation." },
       CustomerBearer: { type: "http", scheme: "bearer", description: "Short-lived order access token returned by order creation." },

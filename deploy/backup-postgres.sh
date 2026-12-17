@@ -9,7 +9,7 @@ for name in "${required[@]}"; do
   fi
 done
 
-for command_name in pg_dump age sha256sum; do
+for command_name in pg_dump pg_restore age sha256sum; do
   command -v "$command_name" >/dev/null 2>&1 || {
     printf 'Required command is unavailable: %s\n' "$command_name" >&2
     exit 2
@@ -36,6 +36,16 @@ trap 'rm -f -- "$temporary"' EXIT
 
 pg_dump --format=custom --no-owner --no-acl \
   | age --encrypt --recipient "$AGE_RECIPIENT" --output "$temporary"
+if [[ -n "${AGE_IDENTITY_FILE:-}" ]]; then
+  [[ -r "$AGE_IDENTITY_FILE" ]] || { printf 'AGE_IDENTITY_FILE is not readable.\n' >&2; exit 2; }
+  # pg_restore can stop after reading the table of contents. Drain the rest so
+  # age authenticates the entire stream and does not receive SIGPIPE.
+  age --decrypt --identity "$AGE_IDENTITY_FILE" "$temporary" | { pg_restore --list >/dev/null && cat >/dev/null; }
+fi
 mv -- "$temporary" "$target"
-(cd -- "$backup_dir" && sha256sum "$(basename -- "$target")" > "$(basename -- "$target").sha256")
-printf 'Encrypted database backup created. Verify by restoring into a separate database: %s\n' "$target"
+(cd -- "$backup_dir" && sha256sum "$(basename "$target")" > "$(basename "$target").sha256")
+if [[ -n "${AGE_IDENTITY_FILE:-}" ]]; then
+  printf 'Encrypted database backup created and archive-validated: %s\n' "$target"
+else
+  printf 'Encrypted database backup created; archive validation requires a separate recovery drill: %s\n' "$target"
+fi

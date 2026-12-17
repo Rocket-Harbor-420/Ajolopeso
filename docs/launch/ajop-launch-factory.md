@@ -18,9 +18,13 @@ sale inventory and remaining allocations must equal the full supply.
 
 AJOP uses 18 decimals. Supply, tier caps, thresholds and allocation amounts
 are decimal strings in base units. Tier rates are whole AJOP per USDC.
-Sale times are Unix seconds. The developer vesting has a one-year cliff and
-three-year total duration. At the cliff one third has vested, with the
-remainder vesting linearly until the end of year three.
+Sale times are Unix seconds. The approved `developerUnlockAt` is `1798783200`,
+corresponding to 2027-01-01 00:00 in Mexico City (06:00 UTC). The factory and
+preparation script reject any other timestamp. No developer tokens can be
+released before that date or before launch. At the unlock date, the releasable
+amount reflects time elapsed since launch. The remaining share vests linearly
+until three years after launch. If launch occurs after the unlock date, linear
+vesting starts at launch without an additional cliff.
 
 The sale counts completed on-chain purchases in `totalSold`. External
 refunds and purchases funded by the project are not identified or deducted.
@@ -44,6 +48,7 @@ deliberately invalid.
     "supply": null,
     "developer": null,
     "developerShareBps": null,
+    "developerUnlockAt": "1798783200",
     "treasury": null,
     "saleOwner": null,
     "unsoldRecipient": null,
@@ -73,6 +78,14 @@ The quote includes buffered execution gas, an L1 data fee upper bound and
 the operator fee. It expires after five minutes. It covers the factory
 deployment only. The launch call creates the token, vesting, sale and vault
 and requires its own estimate after the factory and approved inputs exist.
+
+For a stronger read-only review, set `BASE_MAINNET_RPC_URL` and
+`BASE_MAINNET_RPC_FALLBACK_URL` to independent HTTPS origins and run
+`node scripts/review-ajop-factory-deployment.mjs --operator ADDRESS --deployer ADDRESS`.
+The review recompiles the source, checks the exact runtime including the operator
+immutable against both RPCs, and checks the pending nonce, predicted address,
+balance and gas. It never signs or broadcasts. The predicted address is not a
+deployment. The role addresses and fee ceiling still require operator approval.
 
 ## Deployment sequence
 

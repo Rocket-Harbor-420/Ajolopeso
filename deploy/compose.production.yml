@@ -42,7 +42,7 @@ services:
       BASE_MAINNET_RPC_FALLBACK_URL_FILE: /run/secrets/base_mainnet_rpc_fallback_url
       PAYMENT_MODE: production
       PRODUCTION_PAYMENTS_ENABLED: ${PRODUCTION_PAYMENTS_ENABLED:-false}
-      PAYMENTS_PAUSED: "true"
+      PAYMENTS_PAUSED: ${PAYMENTS_PAUSED:-true}
       MIN_CONFIRMATIONS: ${MIN_CONFIRMATIONS:-12}
       PG_SSL: verify
       PG_POOL_SIZE: ${PG_POOL_SIZE:-10}
@@ -77,6 +77,37 @@ services:
         max-size: 10m
         max-file: "5"
 
+  webhook-worker:
+    profiles: ["webhooks"]
+    image: ajolopeso-merchant-api:local
+    init: true
+    command: ["node", "server/webhook-worker.js"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url
+      WEBHOOK_ENCRYPTION_KEY_FILE: /run/secrets/webhook_encryption_key
+      PG_SSL: verify
+      WEBHOOK_DB_POOL_SIZE: "2"
+      WEBHOOK_POLL_MS: ${WEBHOOK_POLL_MS:-5000}
+    secrets:
+      - database_url
+      - webhook_encryption_key
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
 secrets:
   database_url:
     file: ./secrets/database_url
@@ -88,3 +119,5 @@ secrets:
     file: ./secrets/base_mainnet_rpc_url
   base_mainnet_rpc_fallback_url:
     file: ./secrets/base_mainnet_rpc_fallback_url
+  webhook_encryption_key:
+    file: ./secrets/webhook_encryption_key

@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'agents/public-service-monitor/**'
+      - 'scripts/monitor-production*.mjs'
       - '.github/workflows/public-service-monitor.yml'
 
 permissions:
@@ -26,7 +27,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Test monitor
-        run: node --test agents/public-service-monitor/check.test.mjs
+        run: node --test agents/public-service-monitor/check.test.mjs scripts/monitor-production.test.mjs
+      - name: Check paused Base payment candidate
+        run: >-
+          node scripts/monitor-production.mjs --profile sites
+          --url https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site
       - name: Check live public service
         run: |
           set +e

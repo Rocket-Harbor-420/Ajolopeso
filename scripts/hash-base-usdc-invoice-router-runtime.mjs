@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { keccak256 } from "viem";
+import { canonicalSourceBytes } from "./production-source-manifest.mjs";
 
 const root = process.cwd();
 const artifactPath = path.join(root, "out-solcjs", "BaseUsdcInvoiceRouter.json");
@@ -26,7 +27,7 @@ const artifact = JSON.parse(await readFile(artifactPath, "utf8"));
 const build = JSON.parse(await readFile(buildPath, "utf8"));
 const source = await readFile(sourcePath);
 const runtime = Buffer.from(artifact.evm.deployedBytecode.object, "hex");
-const valuesByName = { treasury, invoiceManager };
+const valuesByName = { treasury };
 const patchedNames = new Set();
 
 for (const [id, references] of Object.entries(build.immutableReferences ?? {})) {
@@ -60,7 +61,7 @@ console.log(JSON.stringify({
     optimizer: build.settings?.optimizer,
     evmVersion: build.settings?.evmVersion,
   },
-  sourceSha256: createHash("sha256").update(source).digest("hex"),
+  sourceSha256: createHash("sha256").update(canonicalSourceBytes(source)).digest("hex"),
   creationBytecodeBytes: artifact.evm.bytecode.object.length / 2,
   creationCodeHash: keccak256(creationCode),
   runtimeBytecodeBytes: runtime.length,

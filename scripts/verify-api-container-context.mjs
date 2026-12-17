@@ -11,6 +11,7 @@ const sdkFiles = [
   "sdk/read-only-rpc.js",
   "sdk/offline-intent-verifier.js",
   "sdk/payment-intent.js",
+  "sdk/payment-authorization.js",
 ];
 
 async function filesUnder(directory) {
@@ -48,6 +49,15 @@ for (const rule of ["sdk", "!sdk", "sdk/*", ...sdkFiles.map((file) => `!${file}`
 }
 for (const file of sdkFiles) {
   if (!dockerfile.includes(file)) missing.push({ importer: "Dockerfile.api", import: file, resolved: "not copied" });
+}
+const browserFiles = ["sdk/vendor/qrcode-generator.mjs",
+  ...["index.html", "style.css", "dashboard-config.js", "dashboard.js"].map(name => `products/merchant-toolkit/dashboard/${name}`),
+  ...["index.html", "style.css", "checkout-config.js", "checkout.js", "checkout-helpers.js", "checkout-i18n.js"].map(name => `products/merchant-toolkit/checkout/${name}`)];
+for (const file of browserFiles) {
+  if (!dockerfile.includes(file) || !dockerignore.includes(`!${file}`)) {
+    missing.push({ importer: "Dockerfile.api/.dockerignore", import: file, resolved: "public browser asset not included" });
+  }
+  await readFile(path.join(root, file));
 }
 
 if (missing.length) {

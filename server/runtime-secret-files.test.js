@@ -19,6 +19,18 @@ test("loads explicitly file-backed runtime secrets and strips only terminal newl
   assert.equal(await readFile(secretPath, "utf8"), "stable-hmac-secret\r\n");
 });
 
+test("webhook worker can load its encryption key from an operator-mounted secret file", async (t) => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "ajolo-webhook-key-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const secretPath = path.join(directory, "webhook-encryption-key");
+  const key = Buffer.alloc(32, 23).toString("base64");
+  await writeFile(secretPath, `${key}\n`, { mode: 0o600 });
+  const env = { WEBHOOK_ENCRYPTION_KEY_FILE: secretPath };
+  await loadRuntimeSecretFiles(env);
+  assert.equal(env.WEBHOOK_ENCRYPTION_KEY, key);
+  assert.equal(Object.hasOwn(env, "WEBHOOK_ENCRYPTION_KEY_FILE"), false);
+});
+
 test("rejects ambiguous direct value and file configuration without exposing either", async () => {
   const env = {
     OPERATIONS_BEARER_TOKEN: "do-not-print-this",

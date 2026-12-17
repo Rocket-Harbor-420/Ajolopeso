@@ -2,13 +2,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import solc from "solc";
+import { canonicalSourceBytes } from "./production-source-manifest.mjs";
 
 const root = process.cwd();
 const sourcePath = "src/payments/BaseUsdcInvoiceRouter.sol";
 const input = {
   language: "Solidity",
   sources: {
-    [sourcePath]: { content: await readFile(path.join(root, sourcePath), "utf8") },
+    [sourcePath]: { content: canonicalSourceBytes(await readFile(path.join(root, sourcePath))).toString("utf8") },
   },
   settings: {
     evmVersion: "cancun",

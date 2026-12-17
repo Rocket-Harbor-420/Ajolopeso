@@ -131,3 +131,42 @@ test("testnet checkout requires the exact chain and never requests a network swi
   assert.deepEqual(calls, [{ method: "eth_chainId" }], "wrong-network rejection must not attempt a wallet switch");
   await assert.rejects(ensureExactEvmChain(provider, 0), /Invalid expected EVM chain ID/);
 });
+
+import { assertPayableOrder, assertCurrentWallet } from "./checkout-helpers.js";
+
+test("payment requires a fresh unchanged unpaused unexpired order", () => {
+  const order = { id: "a", chainId: 8453, environment: "production", tokenAddress: "token", recipient: "recipient", amountAtomic: "1", orderHash: "invoice-a", expiresAt: "2026-12-20T00:00:00Z", status: "pending" };
+  const now = Date.parse("2026-12-19T00:00:00Z");
+  assert.doesNotThrow(() => assertPayableOrder(order, { ...order }, now));
+  for (const change of [{ paymentsPaused: true }, { status: "expired" }, { submittedTransactionHash: "0x123" }, { recipient: "other" }, { amountAtomic: "2" }, { orderHash: "invoice-b" }, { expiresAt: "invalid" }]) {
+    assert.throws(() => assertPayableOrder(order, { ...order, ...change }, now), /order_not_payable/);
+  }
+  assert.throws(() => assertPayableOrder(order, order, Date.parse(order.expiresAt)), /order_not_payable/);
+});
+
+test("rechecks the active wallet and chain without requesting a switch before sending", async () => {
+  const payer = "0x" + "11".repeat(20);
+  const calls = [];
+  const provider = { request: async (request) => {
+    calls.push(request.method);
+    if (request.method === "eth_chainId") return "0x2105";
+    if (request.method === "eth_accounts") return [payer];
+    throw Error("Unexpected request");
+  } };
+  await assertCurrentWallet(provider, 8453, payer);
+  assert.deepEqual(calls, ["eth_chainId", "eth_accounts"]);
+  await assert.rejects(() => assertCurrentWallet(provider, 1, payer), /Switch your wallet manually/);
+  await assert.rejects(() => assertCurrentWallet(provider, 8453, "0x" + "22".repeat(20)), /wallet_wrong_payer/);
+});
+
+test("router checkout validates exact approval and invoice calldata", async () => {
+  const { routerCheckoutCalls, BASE_USDC_ADDRESS } = await import("./checkout-helpers.js");
+  const router="0x"+"33".repeat(20), payer="0x"+"11".repeat(20), id="0x"+"44".repeat(32);
+  const approve={to:BASE_USDC_ADDRESS,data:"0x095ea7b3"+router.slice(2).padStart(64,"0")+(10000n).toString(16).padStart(64,"0")};
+  const pay={to:router,data:"0x222ab347"+id.slice(2)};
+  const order={paymentMethod:"base-invoice-router",routerState:"ready",chainId:8453,tokenAddress:BASE_USDC_ADDRESS,
+    routerAddress:router,expectedPayer:payer,orderHash:id,amountAtomic:"10000",routerPayment:{approveExact:approve,pay}};
+  assert.equal(routerCheckoutCalls(order).pay.data,pay.data);
+  assert.throws(()=>routerCheckoutCalls({...order,routerState:"paused"}));
+  assert.throws(()=>routerCheckoutCalls({...order,routerPayment:{approveExact:{...approve,data:"0x00"},pay}}));
+});

@@ -1,3 +1,2 @@
 deploy/*.sh text eol=lf
-# Preserve published bundle bytes for SHA-256 verification on every platform.
-releases/**/*.bundle.json -text
+cloudflare/merchant-api-base-usdc/** text eol=lf

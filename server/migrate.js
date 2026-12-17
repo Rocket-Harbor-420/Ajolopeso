@@ -1,15 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
+import { postgresConnectionOptions } from "./postgres-connection.js";
 import { loadRuntimeSecretFiles } from "./runtime-secret-files.js";
 
 await loadRuntimeSecretFiles();
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  ...postgresConnectionOptions(),
   max: 1,
   connectionTimeoutMillis: 5000,
-  ssl: process.env.PG_SSL === "disable" ? false : { rejectUnauthorized: true },
 });
 
 try {
@@ -33,7 +33,11 @@ try {
   await pool.query(merchantAccessKeysMigration);
   const merchantGlobalPaymentPauseMigration = await readFile(new URL("../schema/merchant-global-payment-pause-migration.sql", import.meta.url), "utf8");
   await pool.query(merchantGlobalPaymentPauseMigration);
-  process.stdout.write("Ajolopeso merchant schema and gated Base production/token metadata/webhook/session/refund/global-pause migrations applied.\n");
+  const merchantApiRateLimitsMigration = await readFile(new URL("../schema/merchant-api-rate-limits-migration.sql", import.meta.url), "utf8");
+  await pool.query(merchantApiRateLimitsMigration);
+  const routerMigration = await readFile(new URL("../schema/merchant-base-router-migration.sql", import.meta.url), "utf8");
+  await pool.query(routerMigration);
+  process.stdout.write("Ajolopeso merchant schema and gated Base production/token metadata/webhook/session/refund/global-pause/rate-limit migrations applied.\n");
 } finally {
   await pool.end();
 }

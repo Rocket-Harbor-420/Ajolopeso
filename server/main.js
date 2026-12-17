@@ -1,10 +1,12 @@
 import { createServer } from "node:http";
 import { Pool } from "pg";
+import { postgresConnectionOptions } from "./postgres-connection.js";
 import { createMerchantApi } from "./merchant-api.js";
 import { createPostgresStore } from "./postgres-store.js";
 import { resolvePaymentRuntimeConfig } from "./payment-runtime-config.js";
 import { createHttpMetrics, metricsResponse } from "./metrics.js";
 import { loadRuntimeSecretFiles } from "./runtime-secret-files.js";
+import { merchantWebAsset } from "./merchant-web-assets.js";
 
 await loadRuntimeSecretFiles();
 
@@ -22,11 +24,10 @@ const port = Number(process.env.PORT || 8787);
 const host = process.env.HOST || "127.0.0.1";
 const maxBodyBytes = 16 * 1024;
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  ...postgresConnectionOptions(),
   max: Number(process.env.PG_POOL_SIZE || 10),
   connectionTimeoutMillis: 5000,
   idleTimeoutMillis: 30000,
-  ssl: process.env.PG_SSL === "disable" ? false : { rejectUnauthorized: true },
 });
 const httpMetrics = createHttpMetrics();
 const api = createMerchantApi({
@@ -35,6 +36,10 @@ const api = createMerchantApi({
   networkRegistry,
   paymentMode,
   paymentsPaused,
+  routerConfig: (process.env.BASE_USDC_ROUTER_ADDRESS || process.env.BASE_USDC_ROUTER_RUNTIME_SHA256) ? {
+    address: process.env.BASE_USDC_ROUTER_ADDRESS,
+    runtimeSha256: process.env.BASE_USDC_ROUTER_RUNTIME_SHA256,
+  } : null,
   operationsBearerToken: process.env.OPERATIONS_BEARER_TOKEN || null,
   customerTokenSecret: process.env.CUSTOMER_TOKEN_HMAC_SECRET,
   minConfirmations,
@@ -59,6 +64,12 @@ const server = createServer(async (incoming, outgoing) => {
   let requestPath = "/unmatched";
   try {
     requestPath = new URL(incoming.url || "/", "http://localhost").pathname;
+    const asset = await merchantWebAsset(method, requestPath);
+    if (asset) {
+      outgoing.writeHead(asset.status, Object.fromEntries(asset.headers.entries()));
+      outgoing.end(Buffer.from(await asset.arrayBuffer()));
+      return;
+    }
     if (requestPath === "/metrics" && method === "GET") {
       const response = metricsResponse(httpMetrics, process.env.METRICS_BEARER_TOKEN, incoming.headers.authorization);
       outgoing.writeHead(response.status, Object.fromEntries(response.headers.entries()));

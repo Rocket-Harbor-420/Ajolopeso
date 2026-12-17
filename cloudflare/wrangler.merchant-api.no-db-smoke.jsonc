@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/wrangler.json",
+  "name": "ajolopeso-merchant-api-no-db-smoke",
+  "main": "./merchant-api-worker.mjs",
+  "compatibility_date": "2026-12-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "PAYMENT_MODE": "testnet",
+    "PAYMENTS_PAUSED": "true",
+    "MIN_CONFIRMATIONS": "2"
+  }
+}

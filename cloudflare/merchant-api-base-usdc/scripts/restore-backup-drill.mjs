@@ -5,12 +5,16 @@ import { pathToFileURL } from "node:url";
 
 const tables = [
   "ajopeso_payment_control", "ajopeso_payment_control_audit",
-  "ajopeso_merchants", "ajopeso_merchant_audit", "ajopeso_orders",
+  "ajopeso_merchants", "ajopeso_merchant_staff", "ajopeso_merchant_staff_audit", "ajopeso_merchant_audit", "ajopeso_orders",
   "ajopeso_payment_events", "ajopeso_payment_transaction_claims",
+  "ajopeso_webhook_endpoints", "ajopeso_webhook_deliveries",
+  "ajopeso_refund_requests", "ajopeso_accounting_entries",
+  "ajopeso_router_scan", "ajopeso_router_scan_issues", "ajopeso_router_scan_resolutions", "ajopeso_pilot_orders",
 ];
 const migrations = [
   "0001_payment_control.sql", "0002_correct_seed_timestamp.sql",
-  "0003_merchant_orders.sql", "0004_rate_limits.sql",
+  "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0010_router_reconciliation.sql",
+  "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql",
 ];
 
 // All restored data stays in an isolated, in-memory database.
@@ -41,23 +45,38 @@ export async function restoreBackup(envelopeText, keyText) {
     db.exec("BEGIN; DELETE FROM ajopeso_payment_control;");
     const rowCounts = {};
     for (const table of tables) {
-      const rows = snapshot.tables[table];
+      const rows = snapshot.tables[table] ?? (table.startsWith("ajopeso_webhook_") || table.startsWith("ajopeso_router_scan") || table === "ajopeso_pilot_orders" || table === "ajopeso_refund_requests" || table === "ajopeso_accounting_entries" || table.startsWith("ajopeso_merchant_staff") ? [] : undefined);
       if (!Array.isArray(rows) || rows.length > 100000) throw new Error("invalid_table");
       const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
       const insert = db.prepare(`INSERT INTO ${table} (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`);
       for (const row of rows) {
-        if (!row || typeof row !== "object" || Object.keys(row).some((column) => !columns.includes(column)) ||
-            columns.some((column) => !Object.hasOwn(row, column))) throw new Error("invalid_row");
-        insert.run(...columns.map((column) => row[column]));
+        if (!row || typeof row !== "object") throw new Error("invalid_row");
+        // Older snapshots predate the optional router. They remain direct payments.
+        const restored = table === "ajopeso_orders" ? { payment_method: "direct", router_address: null, router_runtime_sha256: null, ...row } : row;
+        if (Object.keys(restored).some((column) => !columns.includes(column)) ||
+            columns.some((column) => !Object.hasOwn(restored, column))) throw new Error("invalid_row");
+        insert.run(...columns.map((column) => restored[column]));
       }
       rowCounts[table] = rows.length;
     }
     db.exec("COMMIT");
     if (db.prepare("PRAGMA foreign_key_check").all().length) throw new Error("foreign_key_check_failed");
+    // Older snapshots were collected per table. Check all snapshots even when
+    // the encryption tag and declared transaction consistency are valid.
+    const inconsistentOrders = db.prepare(`SELECT COUNT(*) AS total FROM ajopeso_orders o
+      LEFT JOIN ajopeso_payment_transaction_claims c ON c.order_id=o.id
+      WHERE o.status='confirmed' AND (o.transaction_hash IS NULL OR o.submitted_transaction_hash IS NOT o.transaction_hash
+        OR o.payer_address IS NULL OR o.confirmed_block IS NULL OR o.confirmed_at IS NULL
+        OR c.transaction_hash IS NOT o.transaction_hash OR c.chain_id IS NOT o.chain_id OR c.block_number IS NOT o.confirmed_block
+        OR NOT EXISTS (SELECT 1 FROM ajopeso_payment_events e WHERE e.order_id=o.id
+          AND e.event_type='order.confirmed' AND e.transaction_hash=o.transaction_hash))`).get().total;
+    const inconsistentClaims = db.prepare(`SELECT COUNT(*) AS total FROM ajopeso_payment_transaction_claims c
+      JOIN ajopeso_orders o ON o.id=c.order_id WHERE o.status<>'confirmed' OR o.transaction_hash IS NOT c.transaction_hash`).get().total;
+    if (inconsistentOrders || inconsistentClaims) throw new Error("inconsistent_payment_records");
     const control = db.prepare("SELECT payments_paused, chain_id FROM ajopeso_payment_control WHERE id = 1").get();
     if (!control || control.chain_id !== 8453) throw new Error("missing_control");
     return { restored: true, isolated: true, chainId: control.chain_id, paymentsPaused: control.payments_paused === 1,
-      consistency: snapshot.consistency, rowCounts };
+      consistency: snapshot.consistency, integrity: { foreignKeys: true, paymentClaims: true, confirmedEvents: true }, rowCounts };
   } finally {
     db.close();
     key.fill(0);

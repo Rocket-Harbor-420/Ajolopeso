@@ -6,6 +6,11 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
+library AjopDeveloperSchedule {
+    // 2027-01-01 00:00 America/Mexico_City (06:00 UTC).
+    uint64 internal constant UNLOCK_AT = 1798783200;
+}
+
 /// @title AjolopesoFixedSupply
 /// @notice Fixed-supply, freely transferable AJOP.
 /// @dev The token does not implement a sale, reserve or redemption promise. Code and transactions are intended for
@@ -30,7 +35,7 @@ contract AjolopesoFixedSupply is ERC20 {
     error DuplicateRecipient(address recipient);
     error AllocationTotalMismatch(uint256 expected, uint256 actual);
 
-    constructor(uint256 supply_, address developer_, uint16 developerShareBps_, Allocation[] memory allocations)
+    constructor(uint256 supply_, address developer_, uint16 developerShareBps_, uint64 developerUnlockAt_, Allocation[] memory allocations)
         ERC20("Ajolopeso", "AJOP")
     {
         if (developer_ == address(0)) revert ZeroAddress();
@@ -64,7 +69,7 @@ contract AjolopesoFixedSupply is ERC20 {
         developerShareBps = developerShareBps_;
         developer = developer_;
 
-        AjopDeveloperVesting vesting = new AjopDeveloperVesting(IERC20(address(this)), developer_, developerAmount);
+        AjopDeveloperVesting vesting = new AjopDeveloperVesting(IERC20(address(this)), developer_, developerAmount, developerUnlockAt_);
         developerVesting = address(vesting);
         _mint(address(vesting), developerAmount);
 
@@ -74,12 +79,12 @@ contract AjolopesoFixedSupply is ERC20 {
     }
 }
 
-/// @notice Non-revocable developer allocation with a one-year cliff and three-year total vesting period.
-/// @dev The cliff is included in the three-year period; one third vests at the cliff.
+/// @notice Non-revocable developer allocation with a fixed unlock date and three-year total vesting period.
+/// @dev Vesting accrues from launch. No release is possible before the approved unlock date.
 contract AjopDeveloperVesting {
     using SafeERC20 for IERC20;
 
-    uint64 public constant CLIFF = 365 days;
+    uint64 public constant UNLOCK_AT = AjopDeveloperSchedule.UNLOCK_AT;
     uint64 public constant DURATION = 3 * 365 days;
 
     IERC20 public immutable token;
@@ -93,12 +98,14 @@ contract AjopDeveloperVesting {
     error TimestampOverflow();
     error NotBeneficiary();
     error NothingToRelease();
+    error InvalidCliff();
 
     event TokensReleased(address indexed beneficiary, uint256 amount);
 
-    constructor(IERC20 token_, address beneficiary_, uint256 allocation_) {
+    constructor(IERC20 token_, address beneficiary_, uint256 allocation_, uint64 unlockAt_) {
         if (address(token_) == address(0) || beneficiary_ == address(0)) revert ZeroAddress();
         if (allocation_ == 0) revert ZeroAllocation();
+        if (unlockAt_ != UNLOCK_AT) revert InvalidCliff();
         if (block.timestamp > type(uint64).max) revert TimestampOverflow();
         token = token_;
         beneficiary = beneficiary_;
@@ -107,7 +114,7 @@ contract AjopDeveloperVesting {
     }
 
     function vestedAmount(uint256 timestamp) public view returns (uint256) {
-        if (timestamp < uint256(start) + CLIFF) return 0;
+        if (timestamp < UNLOCK_AT || timestamp < start) return 0;
         if (timestamp >= uint256(start) + DURATION) return allocation;
         return Math.mulDiv(allocation, timestamp - uint256(start), DURATION);
     }

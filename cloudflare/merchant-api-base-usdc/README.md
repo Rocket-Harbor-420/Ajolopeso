@@ -1,26 +1,38 @@
 # Ajolopeso Merchant API — Base / USDC
 
-Maintained for the Ajolopeso project under operator José Roberto de la Vega Arvizu.
+Maintained for Ajolopeso under operator José Roberto de la Vega Arvizu.
 
-This Worker source is derived from the owner-controlled Sites production-candidate source commit `d79ce9bca3f8284c11e2f0aad674ec92ed32f7e2`. The candidate Site's private project identifier is intentionally omitted. Worker logic, migrations, and build/restore scripts are carried over from that commit. Two frontend files had trailing blank lines normalized; the Site-specific project identifier was removed and package metadata was renamed for this repository.
+This is a sanitized source export of Site version 10, source commit
+`7f125f3729174c7f26d2451605589c203208a184`. The private Site project
+identifier has been removed from the hosting manifest. The live service is
+https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site
+and its intake was paused at the 2026-12-17 verification.
 
 ## Scope
 
-- Base mainnet (chain ID 8453), native USDC (6 decimals).
-- Merchant order creation, payment receipt verification, reconciliation, operator-controlled pause, and encrypted backups to private R2.
-- D1 binding: `AJOLPESO_PAYMENT_DB`.
-- R2 binding: `AJOLPESO_PAYMENT_BACKUPS`.
+- Base Mainnet (8453), native USDC, 6 decimals, direct merchant transfers.
+- Authenticated merchant orders, idempotency, checkout in Spanish and English,
+  signed payer association, two-provider finalized receipt verification.
+- Merchant dashboard, operator console, CSV export, credential rotation,
+  durable pause, encrypted backups, signed webhook delivery with retries, full refund reconciliation and an append-only accounting ledger and scoped staff credentials.
+- D1 binding `AJOLPESO_PAYMENT_DB` and private R2 binding
+  `AJOLPESO_PAYMENT_BACKUPS`.
 
-This service does not deploy or issue the AJOP token. It does not custody customer funds or send on-chain transactions. It verifies merchant-directed USDC transfers. The current source has no merchant refund endpoint; refunds require a separately documented manual process and direct merchant authorization.
+This service does not issue AJOP, custody funds or send transactions. A
+contract wallet cannot currently sign the EIP-191 association. Refunds require
+a separately authorized merchant transfer and manual reconciliation. No
+commercial launch or real payment is established by local tests or readiness.
 
-## Build
+## Build and verification
 
-Run `npm run build` from this directory to copy `src/` and the binding manifest into `dist/` for a Sites Worker deployment. The deployment must bind project-owned D1 and private R2 resources; never copy staging secrets or data. The two intake gates (`PAYMENT_MODE`, `PRODUCTION_PAYMENTS_ENABLED`) and durable D1 pause must remain closed until the operator verifies the target Site, cost limits, credentials, recovery, monitoring, support, and first-pilot terms.
+Run `npm test` with Node 24 or later, then `npm run build`. The checked-in
+verification bundle is generated from pinned dependencies in `vendor/`.
+To regenerate it, run `npm ci --prefix vendor` followed by
+`npm run build --prefix vendor`. Third-party licenses are in
+`vendor/THIRD_PARTY_LICENSES.txt`. The source export excludes Site credentials. Refunds require an independently authorized merchant transfer and do not support partial amounts.
 
-The original candidate Site is still private and has not been deployed. Publishing this source does not mean the service is available or accepting payments. The existing local restore drill targets in-memory SQLite; it is not a D1 recovery demonstration. No tests were run as part of this source publication preparation.
-
-## Provenance
-
-- Source Site version: 1
-- Source commit: `d79ce9bca3f8284c11e2f0aad674ec92ed32f7e2`
-- Operator/project attribution: José Roberto de la Vega Arvizu / Ajolopeso
+Apply migrations in `drizzle/` in order. Read `OPERATIONS.md` for the
+operator controls, webhook scheduling, recovery, and activation conditions.
+Use `scripts/restore-backup-drill.mjs` only against an isolated database.
+The snapshot is best effort per table and is not atomic. No scheduler is
+provisioned by this source export.

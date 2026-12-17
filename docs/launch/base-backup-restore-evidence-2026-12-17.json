@@ -1,0 +1,12 @@
+{
+  "checkedDate": "2026-12-17",
+  "scope": "Existing encrypted production-candidate snapshot, restored locally with the current isolated restore script",
+  "ciphertextSha256": "9b20f6c41865b61c4f2cccd6c90210ebf89b9d59220be015f1f55e1fb54996aa",
+  "restored": true,
+  "isolated": true,
+  "chainId": 8453,
+  "paymentsPaused": true,
+  "consistency": "best-effort-per-table-not-atomic",
+  "rows": { "merchants": 1, "orders": 0, "paymentEvents": 0, "routerScan": 0, "routerIssues": 0, "routerResolutions": 0 },
+  "limitations": "Existing local encrypted snapshot; the restore does not establish recovery of new router records or an actual payment. The live list reported encrypted=false when metadata was absent. The candidate fix has not been deployed."
+}

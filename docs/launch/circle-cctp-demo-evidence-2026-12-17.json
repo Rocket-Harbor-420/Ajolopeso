@@ -1,0 +1,27 @@
+{
+  "source": "base",
+  "destination": "arc",
+  "environment": "mainnet",
+  "amountAtomic": "10000000",
+  "quotes": [
+    {
+      "finalityThreshold": 1000,
+      "minimumFeeBps": "0.325",
+      "estimatedFeeAtomic": "325"
+    },
+    {
+      "finalityThreshold": 2000,
+      "minimumFeeBps": "0",
+      "estimatedFeeAtomic": "0"
+    }
+  ],
+  "observedAt": "2026-12-17T08:26:38.523Z",
+  "sourceUrl": "https://iris-api.circle.com/v2/burn/USDC/fees/6/26",
+  "transactionCreated": false,
+  "credited": false,
+  "excludes": [
+    "gas",
+    "relay",
+    "other fees"
+  ]
+}

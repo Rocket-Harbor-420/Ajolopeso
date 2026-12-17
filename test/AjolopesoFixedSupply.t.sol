@@ -17,7 +17,7 @@ contract AjopProposalFactory {
         AjolopesoFixedSupply.Allocation[] memory allocations =
             new AjolopesoFixedSupply.Allocation[](1);
         allocations[0] = AjolopesoFixedSupply.Allocation({recipient: TREASURY, amount: 1 ether});
-        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, allocations);
+        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, 1798783200, allocations);
     }
 
     function deployDeveloperAsPublicRecipient() external {
@@ -27,7 +27,7 @@ contract AjopProposalFactory {
             recipient: DEVELOPER,
             amount: SUPPLY * 8_000 / 10_000
         });
-        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, allocations);
+        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, 1798783200, allocations);
     }
 
     function deployDuplicateRecipients() external {
@@ -41,7 +41,7 @@ contract AjopProposalFactory {
             recipient: TREASURY,
             amount: SUPPLY * 4_000 / 10_000
         });
-        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, allocations);
+        new AjolopesoFixedSupply(SUPPLY, DEVELOPER, 2_000, 1798783200, allocations);
     }
 }
 
@@ -52,13 +52,36 @@ contract AjolopesoFixedSupplyTest {
     VmMarketProposal private constant vm = VmMarketProposal(address(uint160(uint256(keccak256("hevm cheat code")))));
 
     function _deploy(uint16 developerBps) private returns (AjolopesoFixedSupply token) {
+        return _deployAt(developerBps, 1798783200 - 90 days);
+    }
+
+    function _deployAt(uint16 developerBps, uint256 launchTime) private returns (AjolopesoFixedSupply token) {
+        vm.warp(launchTime);
         AjolopesoFixedSupply.Allocation[] memory allocations =
             new AjolopesoFixedSupply.Allocation[](1);
         allocations[0] = AjolopesoFixedSupply.Allocation({
             recipient: TREASURY,
             amount: SUPPLY - SUPPLY * developerBps / 10_000
         });
-        token = new AjolopesoFixedSupply(SUPPLY, DEVELOPER, developerBps, allocations);
+        token = new AjolopesoFixedSupply(SUPPLY, DEVELOPER, developerBps, 1798783200, allocations);
+    }
+
+    function testApprovedDateAndThreeYearVesting() public {
+        AjolopesoFixedSupply token = _deploy(500);
+        AjopDeveloperVesting vesting = AjopDeveloperVesting(token.developerVesting());
+        require(vesting.UNLOCK_AT() == 1798783200, "wrong unlock date");
+        vm.warp(uint256(vesting.UNLOCK_AT()) - 1);
+        require(vesting.releasable() == 0, "early release");
+        vm.warp(vesting.UNLOCK_AT());
+        require(vesting.releasable() == vesting.allocation() * 90 / 1095, "cliff amount");
+    }
+
+    function testLaunchAfterUnlockHasNoAdditionalCliff() public {
+        AjolopesoFixedSupply token = _deployAt(500, 1798783200 + 1 days);
+        AjopDeveloperVesting vesting = AjopDeveloperVesting(token.developerVesting());
+        require(vesting.vestedAmount(uint256(vesting.start()) - 1) == 0, "vested before launch");
+        vm.warp(uint256(vesting.start()) + 30 days);
+        require(vesting.releasable() == vesting.allocation() * 30 / 1095, "unexpected extra cliff");
     }
 
     function testFixedSupplyAndDeveloperAllocationIsVested() public {
@@ -74,23 +97,24 @@ contract AjolopesoFixedSupplyTest {
         require(token.developerShareBps() == 2_000, "wrong developer share");
     }
 
-    function testDeveloperCannotReleaseBeforeCliffAndCanReleaseOneThirdAtCliff() public {
+    function testDeveloperCannotReleaseBeforeApprovedDate() public {
         AjolopesoFixedSupply token = _deploy(2_000);
         AjopDeveloperVesting vesting = AjopDeveloperVesting(token.developerVesting());
         uint256 developerAmount = SUPPLY * 2_000 / 10_000;
 
-        vm.warp(uint256(vesting.start()) + vesting.CLIFF() - 1);
+        vm.warp(uint256(vesting.UNLOCK_AT()) - 1);
         require(vesting.releasable() == 0, "tokens vested before cliff");
         vm.prank(DEVELOPER);
         (bool earlyRelease,) = address(vesting).call(abi.encodeCall(vesting.release, ()));
         require(!earlyRelease, "developer released before cliff");
 
-        vm.warp(uint256(vesting.start()) + vesting.CLIFF());
-        require(vesting.releasable() == developerAmount / 3, "wrong cliff vesting amount");
+        vm.warp(vesting.UNLOCK_AT());
+        uint256 vested = developerAmount * 90 / 1095;
+        require(vesting.releasable() == vested, "wrong cliff vesting amount");
         vm.prank(DEVELOPER);
         vesting.release();
-        require(token.balanceOf(DEVELOPER) == developerAmount / 3, "cliff release failed");
-        require(vesting.released() == developerAmount / 3, "released amount not recorded");
+        require(token.balanceOf(DEVELOPER) == vested, "cliff release failed");
+        require(vesting.released() == vested, "released amount not recorded");
     }
 
     function testVestingCompletesAtThreeYearsAndCannotReleaseTwice() public {
@@ -129,7 +153,7 @@ contract AjolopesoFixedSupplyTest {
     function testRejectsNonDeveloperRelease() public {
         AjolopesoFixedSupply token = _deploy(2_000);
         AjopDeveloperVesting vesting = AjopDeveloperVesting(token.developerVesting());
-        vm.warp(uint256(vesting.start()) + vesting.CLIFF());
+        vm.warp(vesting.UNLOCK_AT());
         (bool succeeded,) = address(vesting).call(abi.encodeCall(vesting.release, ()));
         require(!succeeded, "non-developer released allocation");
     }

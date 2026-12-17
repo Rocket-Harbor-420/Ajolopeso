@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createAjolopesoCheckout } from "./node-checkout.mjs";
+import { encodeFunctionData, parseAbi } from "viem";
 
 const id = "c6e74b6b-2e75-4bd8-8108-52b6ed34949c";
 const token = "A".repeat(43);
@@ -78,4 +79,29 @@ test("does not return a buyer payment URL for a replayed non-pending order", asy
   const result = await createAjolopesoCheckout(args({ fetchImpl: async () => new Response(JSON.stringify({ ...apiReply, status: "confirmed", replayed: true }), { status: 200 }) }));
   assert.equal(result.status, "confirmed");
   assert.equal(result.checkoutUrl, null);
+});
+
+test("router orders return only matching unsigned manager registration", async () => {
+  const routerAddress = "0x" + "22".repeat(20), routerTreasury = "0x" + "33".repeat(20);
+  const expectedPayer = "0x" + "11".repeat(20), orderHash = "0x" + "44".repeat(32);
+  const data = encodeFunctionData({ abi: parseAbi(["function createInvoice(bytes32,address,uint128,uint64)"]),
+    functionName: "createInvoice", args: [orderHash, expectedPayer, 2500000n, BigInt(Date.parse(apiReply.expiresAt) / 1000)] });
+  const reply = { ...apiReply, paymentMethod: "base-invoice-router", routerAddress, recipient: routerTreasury,
+    expectedPayer, orderHash, routerInstructions: { create: { to: routerAddress, data } } };
+  const options = { paymentMethod: "base-invoice-router", routerAddress, routerTreasury, expectedPayer };
+  let body;
+  const result = await createAjolopesoCheckout(args({ ...options, fetchImpl: async (_, init) => {
+    body = JSON.parse(init.body); return Response.json(reply, { status: 201 });
+  } }));
+  assert.equal(body.paymentMethod, "base-invoice-router");
+  assert.deepEqual(result.managerRegistration, { to: routerAddress, data, value: "0x0", chainId: 8453 });
+  for (const change of [{ recipient: expectedPayer }, { routerAddress: expectedPayer },
+    { expectedPayer: routerTreasury }, { routerInstructions: { create: { to: routerAddress, data: "0x00" } } }]) {
+    await assert.rejects(createAjolopesoCheckout(args({ ...options,
+      fetchImpl: async () => Response.json({ ...reply, ...change }) })), /does not match/);
+  }
+  let called = false;
+  await assert.rejects(createAjolopesoCheckout(args({ ...options, routerTreasury: expectedPayer,
+    fetchImpl: async () => { called = true; } })), /require a payer/);
+  assert.equal(called, false);
 });

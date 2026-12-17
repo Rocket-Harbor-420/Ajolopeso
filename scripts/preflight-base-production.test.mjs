@@ -31,6 +31,7 @@ const readSecretFile = async (filePath) => {
 function rpcFetch({ chainId = "0x2105", code = "0x6001600055", decimals = "0x" + "0".repeat(63) + "6" } = {}) {
   return async (_url, init) => {
     assert.equal(init.redirect, "error");
+    assert.equal(init.cache, "no-store");
     assert.ok(init.signal instanceof AbortSignal);
     const { id, method } = JSON.parse(init.body);
     const result = {
@@ -80,5 +81,5 @@ test("preflight refuses weak secrets and database TLS disable", async () => {
   const weakRead = async (filePath) => filePath.endsWith("customer_token_hmac_secret") ? "too-short" : readSecretFile(filePath);
   await assert.rejects(preflightBaseProduction({ env: env(), readSecretFile: weakRead, fetchImpl: rpcFetch() }), /CUSTOMER_TOKEN_HMAC_SECRET must contain at least 32 bytes/);
   const noTlsRead = async (filePath) => filePath.endsWith("database_url") ? "postgresql://u:p@db.example/db?sslmode=disable" : readSecretFile(filePath);
-  await assert.rejects(preflightBaseProduction({ env: env(), readSecretFile: noTlsRead, fetchImpl: rpcFetch() }), /sslmode=disable/);
+  await assert.rejects(preflightBaseProduction({ env: env(), readSecretFile: noTlsRead, fetchImpl: rpcFetch() }), /sslmode must be verify-full/);
 });

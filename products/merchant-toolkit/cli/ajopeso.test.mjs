@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { runAjolopesoCli } from "./ajopeso.mjs";
+import { encodeFunctionData, parseAbi } from "viem";
 
 const API_KEY = "k".repeat(48);
 const ORDER_ID = "123e4567-e89b-42d3-a456-426614174000";
@@ -11,6 +12,25 @@ const env = {
   AJOLPESO_CHECKOUT_ORIGIN: "https://checkout.example.test",
   AJOLPESO_MERCHANT_API_KEY: API_KEY,
 };
+
+test("production router CLI returns an unsigned registration for the pinned order", async () => {
+  const router = "0x" + "22".repeat(20), treasury = "0x" + "33".repeat(20), payer = "0x" + "11".repeat(20);
+  const orderHash = "0x" + "44".repeat(32), expiresAt = "2026-12-13T12:00:00.000Z";
+  const data = encodeFunctionData({ abi: parseAbi(["function createInvoice(bytes32,address,uint128,uint64)"]),
+    functionName: "createInvoice", args: [orderHash, payer, 2500000n, BigInt(Date.parse(expiresAt) / 1000)] });
+  let output, request;
+  await runAjolopesoCli(["order", "create", "--environment", "production", "--amount-atomic", "2500000",
+    "--idempotency-key", "router-order-123456", "--payment-method", "base-invoice-router", "--expected-payer", payer,
+    "--router-address", router, "--router-treasury", treasury], { env, write: value => { output = value; },
+    fetchImpl: async (_, init) => { request = JSON.parse(init.body); return Response.json({
+      id: ORDER_ID, customerToken: CUSTOMER_TOKEN, amountAtomic: "2500000", chainId: 8453, environment: "production",
+      tokenAddress: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", tokenSymbol: "USDC", tokenDecimals: 6,
+      status: "pending", expiresAt, paymentMethod: "base-invoice-router", routerAddress: router,
+      recipient: treasury, expectedPayer: payer, orderHash, routerInstructions: { create: { to: router, data } }
+    }); } });
+  assert.equal(request.paymentMethod, "base-invoice-router");
+  assert.deepEqual(JSON.parse(output).managerRegistration, { to: router, data, value: "0x0", chainId: 8453 });
+});
 
 test("order create uses an idempotency key, hides API key from output, and identifies scoped link as sensitive", async () => {
   let request;

@@ -1,0 +1,34 @@
+{
+  "kind": "read-only-deployment-verification",
+  "verifiedAt": "2026-12-17T02:19:57.698Z",
+  "expiresAt": "2026-12-17T02:22:16.160Z",
+  "blockNumber": "71417305",
+  "predictedAddress": "0x163665C04D4355dB1424d480e19417a0Ac97f2AB",
+  "constructorDataKeccak": "0xc4b9bd586ab80a8fb1c78306ce8f90b8ab9c385ac84061a12ecfdaa7370d05e5",
+  "deployer": "0x556ca364ea9512fca9e501349630eff15f16b9a9",
+  "treasury": "0x556ca364ea9512fca9e501349630eff15f16b9a9",
+  "invoiceManager": "0x556ca364ea9512fca9e501349630eff15f16b9a9",
+  "maxTotalFeeEth": "0.00001073597116169",
+  "authorization": false,
+  "broadcast": false,
+  "providers": [
+    {
+      "origin": "https://mainnet.base.org",
+      "chainId": 8453,
+      "nonce": 9,
+      "balanceWei": "1289783737279621",
+      "estimatedGas": "676110",
+      "runtimeBytes": 2651,
+      "runtimeSha256": "d8c33c3c95b2e61ad2435fa9303878f1b2418bf1fcb31a4d294edc8c070177d6"
+    },
+    {
+      "origin": "https://base.drpc.org",
+      "chainId": 8453,
+      "nonce": 9,
+      "balanceWei": "1289783737279621",
+      "estimatedGas": "676110",
+      "runtimeBytes": 2651,
+      "runtimeSha256": "d8c33c3c95b2e61ad2435fa9303878f1b2418bf1fcb31a4d294edc8c070177d6"
+    }
+  ]
+}

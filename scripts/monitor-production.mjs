@@ -1,0 +1,79 @@
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+export function serviceOrigin(value, local = false) {
+  let url;
+  try { url = new URL(value); } catch { throw new Error('invalid_service_origin'); }
+  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  if ((url.protocol !== 'https:' && !(local && loopback && url.protocol === 'http:')) ||
+      url.username || url.password || url.search || url.hash || url.pathname !== '/') {
+    throw new Error('invalid_service_origin');
+  }
+  return url.origin;
+}
+
+export async function checkService({ origin, profile = 'node', expectActive = false, local = false, fetchImpl = fetch }) {
+  if (!['node', 'sites'].includes(profile)) throw new Error('invalid_monitor_profile');
+  const base = serviceOrigin(origin, local);
+  async function read(endpoint) {
+    try {
+      const response = await fetchImpl(base + endpoint, {
+        method: 'GET', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15000),
+        headers: { accept: 'application/json' },
+      });
+      let body = null;
+      if (response.ok) { try { body = await response.json(); } catch { /* invalid response */ } }
+      return { status: response.status, body };
+    } catch { return { status: null, body: null }; }
+  }
+  const [live, ready] = await Promise.all([read('/healthz'), read('/readyz')]);
+  const body = ready.body;
+  const networks = Array.isArray(body?.networks) ? body.networks : [];
+  const checks = {
+    liveness: live.status === 200 && live.body?.ok === true,
+    readiness: ready.status === 200 && body?.ok === true,
+    database: body?.databaseHealthy === true,
+    paymentControl: body?.paymentControlHealthy === true,
+    mode: body?.paymentMode === 'production' && body?.productionPaymentsEnabled === true &&
+      body?.paymentsPaused === !expectActive,
+    productionNetworks: networks.length > 0 && networks.every(n => n.environment === 'production' &&
+      Number.isSafeInteger(n.chainId) && n.chainId > 0 && n.rpcEndpointsConfigured > 0 &&
+      n.rpcEndpointsHealthy === n.rpcEndpointsConfigured && n.productionTokenContractsVerified === true &&
+      n.productionFinalitySupported === true),
+  };
+  if (profile === 'sites') {
+    // The Sites worker exposes a different readiness schema. Its rpcHealth
+    // checks chain ID, USDC code and decimals, and the finalized block.
+    checks.mode = body?.service === 'ajolopeso-merchant-api' && body?.paymentMode === 'production' &&
+      body?.paymentsPaused === !expectActive && body?.paymentIntakeOpen === expectActive;
+    checks.productionNetworks = body?.chainId === 8453 && body?.token === 'USDC' &&
+      body?.rpcChecks === 2 && body?.rpcEndpointsHealthy === 2 &&
+      Array.isArray(body?.rpcDiagnostics) && body.rpcDiagnostics.length === 2 &&
+      body.rpcDiagnostics.every(d => d?.healthy === true && d.failures && Object.keys(d.failures).length === 0);
+    checks.configuration = body?.orderSchemaReady === true && body?.secretsConfigured === true &&
+      body?.backupStorageConfigured === true && body?.confirmationPolicyConfigured === true;
+  }
+  return { timestamp: new Date().toISOString(), ok: Object.values(checks).every(Boolean),
+    profile, expected: expectActive ? 'active' : 'paused', http: { live: live.status, ready: ready.status }, checks };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const args = process.argv.slice(2);
+    const index = args.indexOf('--url');
+    const profileIndex = args.indexOf('--profile');
+    if (index < 0 || !args[index + 1] || args.filter(a => a === '--url').length !== 1 ||
+        args.filter(a => a === '--profile').length > 1 || (profileIndex >= 0 && !['node', 'sites'].includes(args[profileIndex + 1])) ||
+        args.some((a, i) => i !== index + 1 && !(profileIndex >= 0 && i === profileIndex + 1) && !['--url', '--profile', '--local', '--expect-active'].includes(a))) {
+      throw new Error('usage: --url https://service.example [--profile node|sites] [--expect-active] [--local]');
+    }
+    const result = await checkService({ origin: args[index + 1], local: args.includes('--local'),
+      profile: profileIndex >= 0 ? args[profileIndex + 1] : 'node',
+      expectActive: args.includes('--expect-active') });
+    console.log(JSON.stringify(result));
+    if (!result.ok) process.exitCode = 1;
+  } catch (error) {
+    console.error(error.message === 'invalid_service_origin' ? error.message : 'usage: --url https://service.example [--profile node|sites] [--expect-active] [--local]');
+    process.exitCode = 2;
+  }
+}

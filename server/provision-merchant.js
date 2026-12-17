@@ -1,4 +1,5 @@
 import { Pool } from "pg";
+import { postgresConnectionOptions } from "./postgres-connection.js";
 import { provisionMerchant } from "./merchant-provisioning.js";
 
 function arg(name, required = true) {
@@ -15,10 +16,9 @@ if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 const chainId = Number(arg("chain-id"));
 const tokenDecimalsValue = arg("token-decimals", false);
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  ...postgresConnectionOptions(),
   max: 1,
   connectionTimeoutMillis: 5000,
-  ssl: process.env.PG_SSL === "disable" ? false : { rejectUnauthorized: true },
 });
 
 try {

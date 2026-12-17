@@ -37,6 +37,9 @@ function mapOrder(row) {
     transactionHash: row.transaction_hash,
     submittedTransactionHash: row.submitted_transaction_hash,
     confirmedBlock: row.confirmed_block == null ? null : String(row.confirmed_block),
+    paymentMethod: row.payment_method || "direct",
+    routerAddress: row.router_address || null,
+    routerRuntimeSha256: row.router_runtime_sha256 || null,
     requestDigest: row.request_digest,
     customerTokenHash: row.customer_token_sha256,
     createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
@@ -90,6 +93,28 @@ export function createPostgresStore(pool) {
     async createMerchantAccessKey(input) { return createMerchantAccessKey(pool, input); },
     async listMerchantAccessKeys(input) { return listMerchantAccessKeys(pool, input); },
     async revokeMerchantAccessKey(input) { return revokeMerchantAccessKey(pool, input); },
+    async consumeMerchantRateLimit({ merchantId, scope, limit, windowSeconds, now = Date.now() }) {
+      if (typeof merchantId !== "string" || typeof scope !== "string" || !Number.isSafeInteger(limit) || limit < 1 || !Number.isSafeInteger(windowSeconds) || windowSeconds < 1) {
+        throw new TypeError("Invalid merchant rate-limit request.");
+      }
+      const windowStart = Math.floor(now / (windowSeconds * 1000)) * windowSeconds;
+      const result = await pool.query(
+        `INSERT INTO ajolopeso.merchant_api_rate_limits (merchant_id, scope, window_start, hits, updated_at)
+         VALUES ($1, $2, $3, 1, now())
+         ON CONFLICT (merchant_id, scope) DO UPDATE
+           SET window_start = EXCLUDED.window_start,
+               hits = CASE WHEN ajolopeso.merchant_api_rate_limits.window_start = EXCLUDED.window_start
+                           THEN ajolopeso.merchant_api_rate_limits.hits + 1 ELSE 1 END,
+               updated_at = now()
+         RETURNING hits, window_start`,
+        [merchantId, scope, windowStart],
+      );
+      const hits = Number(result.rows[0]?.hits);
+      const storedWindowStart = Number(result.rows[0]?.window_start);
+      if (!Number.isSafeInteger(hits) || !Number.isSafeInteger(storedWindowStart)) throw new Error("merchant_rate_limit_storage_invalid");
+      const retryAfterSeconds = Math.max(1, storedWindowStart + windowSeconds - Math.floor(now / 1000));
+      return { allowed: hits <= limit, retryAfterSeconds };
+    },
     async checkDatabase() {
       const result = await pool.query("SELECT 1 AS ready");
       return result.rows[0]?.ready === 1;
@@ -329,9 +354,9 @@ export function createPostgresStore(pool) {
           `INSERT INTO ajolopeso.orders
             (id, merchant_id, status, chain_id, token_address, recipient, amount_atomic,
             token_symbol, token_decimals, order_nonce, order_hash, expected_payer, customer_token_sha256,
-            idempotency_key, request_digest, expires_at)
+            idempotency_key, request_digest, expires_at, payment_method, router_address, router_runtime_sha256)
          VALUES ($1, $2, 'pending', $3, lower($4), lower($5), $6, $7, $8, $9, lower($10),
-                 lower($11), $12, $13, lower($14), $15::timestamptz)
+                 lower($11), $12, $13, lower($14), $15::timestamptz, $16, lower($17), lower($18))
          ON CONFLICT (merchant_id, idempotency_key) DO NOTHING
          RETURNING *`,
           [
@@ -350,6 +375,9 @@ export function createPostgresStore(pool) {
             order.idempotencyKey,
             order.requestDigest,
             order.expiresAt,
+            order.paymentMethod || "direct",
+            order.routerAddress || null,
+            order.routerRuntimeSha256 || null,
           ],
         );
         if (inserted.rows[0]) {
@@ -795,7 +823,7 @@ export function createPostgresStore(pool) {
       }
     },
 
-    async claimTransactionAndConfirm({ orderId, transactionHash, blockNumber, payer = null }) {
+    async claimTransactionAndConfirm({ orderId, transactionHash, blockNumber, payer = null, allowExpired = false }) {
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
@@ -803,11 +831,12 @@ export function createPostgresStore(pool) {
           `INSERT INTO ajolopeso.payment_transaction_claims (chain_id, transaction_hash, order_id, block_number)
            SELECT o.chain_id, lower($2), o.id, $3
              FROM ajolopeso.orders o
-            WHERE o.id = $1 AND o.status = 'pending' AND (o.expires_at > now() OR o.submitted_transaction_hash = lower($2))
+            WHERE o.id = $1 AND (o.status = 'pending' OR ($4::boolean AND o.status = 'expired'))
+              AND ($4::boolean OR o.expires_at > now() OR o.submitted_transaction_hash = lower($2))
               AND (o.submitted_transaction_hash IS NULL OR o.submitted_transaction_hash = lower($2))
            ON CONFLICT DO NOTHING
            RETURNING order_id`,
-          [orderId, transactionHash, blockNumber],
+          [orderId, transactionHash, blockNumber, allowExpired],
         );
         if (claim.rowCount !== 1) {
           await client.query("ROLLBACK");
@@ -818,10 +847,11 @@ export function createPostgresStore(pool) {
               SET status = 'confirmed', transaction_hash = lower($2),
                   submitted_transaction_hash = lower($2), confirmed_block = $3, confirmed_at = now(),
                   payer_address = lower($4)
-            WHERE id = $1 AND status = 'pending' AND (expires_at > now() OR submitted_transaction_hash = lower($2))
+            WHERE id = $1 AND (status = 'pending' OR ($5::boolean AND status = 'expired'))
+              AND ($5::boolean OR expires_at > now() OR submitted_transaction_hash = lower($2))
               AND (submitted_transaction_hash IS NULL OR submitted_transaction_hash = lower($2))
             RETURNING id`,
-          [orderId, transactionHash, blockNumber, payer],
+          [orderId, transactionHash, blockNumber, payer, allowExpired],
         );
         if (updated.rowCount !== 1) {
           await client.query("ROLLBACK");

@@ -18,7 +18,7 @@ function runHash(args = []) {
   return JSON.parse(output);
 }
 
-test("runtime hash includes both constructor immutables and is deterministic", () => {
+test("runtime hash binds the immutable treasury while manager is rotatable", () => {
   const args = ["--treasury", treasury, "--manager", manager];
   const first = runHash(args);
   const second = runHash(args);
@@ -28,11 +28,11 @@ test("runtime hash includes both constructor immutables and is deterministic", (
   assert.equal(first.runtimeCodeHash, second.runtimeCodeHash);
   assert.match(first.runtimeCodeHash, /^0x[0-9a-f]{64}$/);
   assert.notEqual(first.runtimeCodeHash, changedTreasury.runtimeCodeHash);
-  assert.notEqual(first.runtimeCodeHash, changedManager.runtimeCodeHash);
+  assert.equal(first.runtimeCodeHash, changedManager.runtimeCodeHash);
   assert.match(first.creationCodeHash, /^0x[0-9a-f]{64}$/);
-  assert.equal(first.creationBytecodeBytes, 3281);
+  assert.equal(first.creationBytecodeBytes, 3825);
   assert.equal(first.chainId, 8453);
-  assert.equal(first.runtimeBytecodeBytes, 2651);
+  assert.equal(first.runtimeBytecodeBytes, 3202);
 });
 
 test("runtime hash tool rejects missing or zero constructor addresses", () => {

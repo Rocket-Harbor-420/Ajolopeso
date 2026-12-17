@@ -50,6 +50,7 @@ export async function provisionMerchant({ pool, name, chainId, tokenAddress, tok
     }
   }
   const treasury = address(recipient, "recipient");
+  if (treasury === `0x${"0".repeat(40)}`) throw new TypeError("recipient must not be the zero address.");
   const allowedOrigins = parseOrigins(origins);
   const apiKey = `ajop_${randomBytes(32).toString("base64url")}`;
   const apiKeyHash = createHash("sha256").update(apiKey, "utf8").digest("hex");

@@ -1,4 +1,3 @@
-import { amountToAtomic, amountToDisplay, startOfNextUtcDay, startOfUtcDay } from "./format.js";
 const config = window.AJOLOPESO_DASHBOARD_CONFIG || {};
 const apiBaseUrl = String(config.apiBaseUrl || location.origin).replace(/\/$/, "");
 const checkoutBaseUrl = String(config.checkoutBaseUrl || "");
@@ -23,8 +22,34 @@ async function request(path, options = {}) {
     cache: "no-store",
   });
   const body = response.headers.get("content-type")?.includes("json") ? await response.json() : await response.text();
-  if (!response.ok) throw new Error(body?.error || `La solicitud falló (${response.status}).`);
+  if (!response.ok) {
+    const error = new Error(body?.error || `La solicitud falló (${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
   return body;
+}
+
+function showDashboardLoadError(error, initialSessionCheck = false) {
+  if (initialSessionCheck && error?.status === 401 && document.querySelector("#dashboard").hidden) return;
+  if (document.querySelector("#dashboard").hidden) {
+    const text = initialSessionCheck
+      ? "No se pudo validar la sesión. Comprueba la conexión con el API e inténtalo de nuevo."
+      : error?.message || "No se pudo validar el acceso. Comprueba la conexión con el API e inténtalo de nuevo.";
+    message("#login-message", text, true);
+  } else {
+    message("#order-message", "No se pudieron cargar los datos del comercio. Actualiza la página o vuelve a iniciar sesión.", true);
+  }
+}
+
+function amountToAtomic(display, decimals) {
+  const value = display.trim();
+  if (!/^\d+(?:\.\d+)?$/.test(value)) throw new Error("Escribe un importe decimal válido.");
+  const [whole, fraction = ""] = value.split(".");
+  if (fraction.length > decimals) throw new Error(`Este activo admite hasta ${decimals} decimales.`);
+  const atomic = BigInt(whole) * (10n ** BigInt(decimals)) + BigInt(fraction.padEnd(decimals, "0") || "0");
+  if (atomic <= 0n) throw new Error("El importe debe ser mayor que cero.");
+  return atomic.toString();
 }
 
 function checkoutLink(order) {
@@ -395,6 +420,25 @@ async function loadAccessKeys() {
   } catch (error) { list.replaceChildren(element("p", error.message, "notice error")); }
 }
 
+function startOfUtcDay(value) {
+  return value ? `${value}T00:00:00.000Z` : "";
+}
+
+function startOfNextUtcDay(value) {
+  if (!value) return "";
+  const date = new Date(`${value}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString();
+}
+
+function amountToDisplay(amountAtomic, decimals) {
+  const amount = BigInt(amountAtomic);
+  const divisor = 10n ** BigInt(decimals);
+  const whole = amount / divisor;
+  const fraction = (amount % divisor).toString().padStart(decimals, "0").replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : whole.toString();
+}
+
 async function showDashboard() {
   session = await request("/v1/merchant/session");
   document.querySelector("#login-panel").hidden = true;
@@ -430,7 +474,7 @@ document.querySelector("#login-form").addEventListener("submit", async (event) =
   try {
     await request("/v1/merchant/session", { method: "POST", body: JSON.stringify({ apiKey }) });
     await showDashboard();
-  } catch (error) { message("#login-message", error.message, true); }
+  } catch (error) { showDashboardLoadError(error); }
 });
 
 document.querySelector("#order-form").addEventListener("submit", async (event) => {
@@ -539,5 +583,5 @@ if (new URL(apiBaseUrl).origin !== location.origin) {
   message("#login-message", "El panel debe hospedarse en el mismo origen HTTPS que la API para proteger la cookie de sesión.", true);
   document.querySelector("#login-form button").disabled = true;
 } else {
-  showDashboard().catch(() => {});
+  showDashboard().catch((error) => showDashboardLoadError(error, true));
 }

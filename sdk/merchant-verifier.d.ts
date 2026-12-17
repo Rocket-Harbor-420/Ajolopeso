@@ -7,6 +7,8 @@ export interface TrustedPaymentOrder {
   tokenAddress: Address;
   recipient: Address;
   amountAtomic: string;
+  orderHash?: `0x${string}`;
+  createdAt?: string | null;
   payer?: Address | null;
   expectedPayer?: Address | null;
   expiresAt?: string | null;
@@ -18,6 +20,8 @@ export interface ClaimedTransaction {
   orderId: string;
   blockNumber: string;
   payer: Address;
+  /** Set only after verifying a production transaction was included within the order window. */
+  allowExpired?: boolean;
 }
 
 export interface JsonRpcResponse {
@@ -69,6 +73,8 @@ export interface VerifyAjopPaymentOptions {
   rpcUrl: string | readonly string[];
   orderId: string;
   transactionHash: `0x${string}`;
+  /** EIP-191 signature by the sending EOA, required for production transfers. */
+  payerAuthorization?: `0x${string}`;
   loadOrder(orderId: string): Promise<TrustedPaymentOrder | null>;
   /** Must atomically prevent one transaction hash from confirming multiple orders. */
   claimTxHash(transaction: ClaimedTransaction): Promise<boolean>;

@@ -2,7 +2,7 @@ name: Base USDC and AJOP launch tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, agent/production-payment-readiness-20261216]
     paths:
       - 'src/payments/**'
       - 'src/sales/**'
@@ -22,6 +22,15 @@ on:
       - 'foundry.toml'
       - 'package.json'
       - 'package-lock.json'
+      - '.github/workflows/base-invoice-router-tests.yml'
+  pull_request:
+    paths:
+      - 'src/payments/**'
+      - 'test/BaseUsdcInvoiceRouter.t.sol'
+      - 'scripts/*base-usdc-invoice-router*'
+      - 'scripts/*base-router*'
+      - 'package*.json'
+      - 'foundry.toml'
       - '.github/workflows/base-invoice-router-tests.yml'
   workflow_dispatch:
 

@@ -1,3 +1,6 @@
+import { STAFF_HTML, STAFF_SCRIPT } from "./staff-ui.js";
+import { ACCOUNTING_HTML, ACCOUNTING_SCRIPT } from "./accounting-ui.js";
+import { paymentAuthorizationMessage } from "./lib/payment-authorization.js";
 export const DASHBOARD_HTML = String.raw`<!doctype html>
 <html lang="es">
 <head>
@@ -8,14 +11,24 @@ export const DASHBOARD_HTML = String.raw`<!doctype html>
 </style>
 </head>
 <body><main>
-<header><div class="brand">Ajolopeso <span style="font-weight:500">· Consola de comercio</span></div><span class="tag">STAGING · Base · USDC</span></header>
-<p class="notice"><strong>Entorno de preparación.</strong> El intake está pausado. Esta consola no confirma pagos ni habilita cobros; usa la API privada de staging.</p>
+<header><div class="brand">Ajolopeso <span style="font-weight:500">· Consola de comercio</span></div><span class="tag">MAINNET · Base · USDC</span></header>
+<p class="notice" id="intake-status" role="status">Consultando el estado de los cobros en Base Mainnet.</p>
 <div class="grid">
 <section class="card" aria-labelledby="access-title"><h2 id="access-title">Acceso del comercio</h2><p class="hint">La clave se mantiene solo mientras esta pestaña está abierta; no se guarda en el navegador.</p><label for="api-key">Clave API</label><input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Pega la clave del comercio"><div class="actions"><button id="connect">Conectar</button><button id="forget" class="secondary" type="button">Borrar clave</button></div><p id="access-message" class="message" role="status" aria-live="polite"></p>
 <h2 style="margin-top:26px">Crear orden</h2><label for="amount">Importe en USDC</label><input id="amount" inputmode="decimal" placeholder="Ej. 12.50"><label for="payer">Wallet esperada (opcional)</label><input id="payer" placeholder="0x…" spellcheck="false"><label for="ttl">Vigencia</label><select id="ttl"><option value="900">15 minutos</option><option value="3600">1 hora</option><option value="86400">24 horas</option></select><div class="actions"><button id="create-order" class="secondary" disabled>Crear orden</button></div><p class="hint">Crear órdenes requiere que el operador habilite el intake después de completar las comprobaciones de producción.</p><pre id="new-order" hidden></pre><div id="share-area" hidden><label for="checkout-url">Enlace de pago para compartir</label><input id="checkout-url" readonly><div class="actions"><button id="copy-link" class="secondary" type="button">Copiar enlace</button></div><p class="hint">El fragmento del enlace da acceso a esta orden; compártelo solo con el comprador.</p></div><p id="create-message" class="message" role="status" aria-live="polite"></p></section>
-<section class="card" aria-labelledby="orders-title"><h2 id="orders-title">Órdenes y conciliación</h2><div class="filters"><div><label for="status">Estado</label><select id="status"><option value="">Todos</option><option>pending</option><option>confirmed</option><option>cancelled</option><option>expired</option></select></div><div><label for="from">Desde (UTC)</label><input id="from" type="date"></div><div><label for="to">Hasta (UTC)</label><input id="to" type="date"></div><div><label for="query">ID o hash exacto</label><input id="query" placeholder="UUID o 0x…" spellcheck="false"></div></div><div class="actions"><button id="load" disabled>Actualizar</button><button id="export" class="secondary" disabled>Exportar CSV</button></div><p id="orders-message" class="message" role="status" aria-live="polite"></p><div id="orders" class="empty">Conecta la clave API para consultar órdenes.</div></section>
-</div></main>
+<section class="card" aria-labelledby="orders-title"><h2 id="orders-title">Órdenes y conciliación</h2><div class="filters"><div><label for="status">Estado</label><select id="status"><option value="">Todos</option><option>pending</option><option>confirmed</option><option>cancelled</option><option>expired</option></select></div><div><label for="from">Desde (UTC)</label><input id="from" type="date"></div><div><label for="to">Hasta (UTC)</label><input id="to" type="date"></div><div><label for="query">ID o hash exacto</label><input id="query" placeholder="UUID o 0x…" spellcheck="false"></div></div><div class="actions"><button id="load" disabled>Actualizar</button><button id="export" class="secondary" disabled>Exportar CSV</button><button id="export-json" class="secondary" disabled>Exportar JSON</button></div><p id="orders-message" class="message" role="status" aria-live="polite"></p><div id="orders" class="empty">Conecta la clave API para consultar órdenes.</div></section>
+</div>
+<section class="card" style="margin-top:18px" aria-labelledby="refund-title"><h2 id="refund-title">Solicitudes de devolución</h2>
+<p class="hint">Una solicitud registra la devolución total. El comercio debe enviar el pago de regreso por separado. Esta consola nunca mueve fondos.</p>
+<label for="refund-order">ID de la orden confirmada</label><input id="refund-order" placeholder="UUID">
+<div class="actions"><button id="refund-create" disabled>Crear solicitud</button><button id="refund-load" class="secondary" disabled>Consultar solicitudes</button></div>
+<label for="refund-select">Solicitud</label><select id="refund-select"><option value="">Selecciona una solicitud</option></select>
+<label for="refund-hash">Hash de la transferencia de devolución ya enviada</label><input id="refund-hash" placeholder="0x..." spellcheck="false">
+<div class="actions"><button id="refund-verify" class="secondary" disabled>Firmar asociación y verificar</button></div>
+<pre id="refund-details" hidden></pre><p id="refund-message" class="message" role="status" aria-live="polite"></p></section>
+${ACCOUNTING_HTML}${STAFF_HTML}</main>
 <script>
+const paymentAuthorizationMessage = ${paymentAuthorizationMessage.toString()};
 let apiKey="";const $=(id)=>document.getElementById(id);const origin=location.origin;
 function authHeaders(){return {Authorization:"Bearer "+apiKey}}
 function filters(){const p=new URLSearchParams();const s=$("status").value,q=$("query").value.trim(),f=$("from").value,t=$("to").value;if(s)p.set("status",s);if(q)p.set("q",q);if(f)p.set("from",new Date(f+"T00:00:00.000Z").toISOString());if(t){const d=new Date(t+"T00:00:00.000Z");d.setUTCDate(d.getUTCDate()+1);p.set("to",d.toISOString())}return p}
@@ -23,10 +36,43 @@ function showError(id,text){$(id).textContent=text||""}
 async function request(path,options={}){const response=await fetch(origin+path,{...options,headers:{...authHeaders(),...(options.headers||{})},cache:"no-store",credentials:"same-origin"});const type=response.headers.get("content-type")||"";const body=type.includes("application/json")?await response.json():await response.text();if(!response.ok)throw new Error(body?.error||("HTTP "+response.status));return {response,body}}
 function renderOrders(rows){const root=$("orders");root.replaceChildren();if(!rows.length){root.className="empty";root.textContent="No hay órdenes para estos filtros.";return}root.className="table-wrap";const table=document.createElement("table"),thead=document.createElement("thead"),head=document.createElement("tr");for(const label of ["Orden","Estado","Importe","Pago"]){const th=document.createElement("th");th.textContent=label;head.append(th)}thead.append(head);table.append(thead);const tbody=document.createElement("tbody");for(const order of rows){const tr=document.createElement("tr"),id=document.createElement("td"),status=document.createElement("td"),amount=document.createElement("td"),payment=document.createElement("td");id.textContent=order.id;const when=document.createElement("small");when.textContent=new Date(order.createdAt).toLocaleString();id.append(when);status.textContent=order.status;status.className="status";const atomic=BigInt(order.amountAtomic),whole=atomic/1000000n,fraction=(atomic%1000000n).toString().padStart(6,"0");amount.textContent=whole.toString()+"."+fraction+" USDC";const hash=order.transactionHash||order.submittedTransactionHash||"Sin transacción";payment.textContent=hash;if(order.confirmedBlock){const block=document.createElement("small");block.textContent="Bloque "+order.confirmedBlock;payment.append(block)}tr.append(id,status,amount,payment);tbody.append(tr)}table.append(tbody);root.append(table)}
 async function loadOrders(){showError("orders-message","");try{const {body}=await request("/v1/merchant/orders?"+filters().toString());renderOrders(body.orders||[]);showError("orders-message",body.total+" órdenes · Base mainnet · USDC nativo")}catch(error){showError("orders-message",error.message)}}
-function updateConnected(connected){for(const id of ["load","export","create-order"])$(id).disabled=!connected}
+function updateConnected(connected){for(const id of ["load","export","export-json","create-order","refund-create","refund-load","refund-verify","accounting-load","accounting-save","staff-create","staff-load","staff-rotate","staff-revoke"])$(id).disabled=!connected}
 $("connect").addEventListener("click",async()=>{showError("access-message","");apiKey=$("api-key").value.trim();if(!apiKey){showError("access-message","Introduce la clave del comercio.");return}try{await request("/v1/merchant/orders?limit=1");updateConnected(true);showError("access-message","Clave verificada en memoria para esta pestaña.");await loadOrders()}catch(error){apiKey="";updateConnected(false);showError("access-message",error.message)}});
-$("forget").addEventListener("click",()=>{apiKey="";$("api-key").value="";updateConnected(false);$("orders").textContent="Conecta la clave API para consultar órdenes.";$("orders").className="empty";showError("access-message","Clave borrada de memoria.")});
+$("forget").addEventListener("click",()=>{apiKey="";refunds=[];clearAccounting();clearStaff();$("refund-details").hidden=true;$("refund-details").textContent="";$("refund-select").replaceChildren();$("api-key").value="";updateConnected(false);$("orders").textContent="Conecta la clave API para consultar órdenes.";$("orders").className="empty";showError("access-message","Clave borrada de memoria.")});
 $("load").addEventListener("click",loadOrders);$("copy-link").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("checkout-url").value);showError("create-message","Enlace copiado.")}catch{showError("create-message","No se pudo copiar automáticamente; selecciona y copia el enlace.")}});
 $("export").addEventListener("click",async()=>{showError("orders-message","");try{const {response,body}=await request("/v1/merchant/orders/export.csv?"+filters().toString());const blob=new Blob([body],{type:"text/csv;charset=utf-8"}),link=document.createElement("a"),url=URL.createObjectURL(blob);link.href=url;link.download="ajolopeso-orders.csv";link.click();URL.revokeObjectURL(url);showError("orders-message","CSV descargado. Completo: "+(response.headers.get("x-export-truncated")==="false"?"sí":"no; reduce el intervalo o exporta por partes"))}catch(error){showError("orders-message",error.message)}});
 $("create-order").addEventListener("click",async()=>{showError("create-message","");$("new-order").hidden=true;try{const raw=$("amount").value.trim();if(!/^\d+(?:\.\d{1,6})?$/.test(raw))throw new Error("Usa un importe positivo con hasta 6 decimales.");const [whole,fraction=""] = raw.split(".");const atomic=(BigInt(whole)*1000000n+BigInt((fraction+"000000").slice(0,6))).toString();if(BigInt(atomic)===0n)throw new Error("El importe debe ser mayor que cero.");const payer=$("payer").value.trim();if(payer&&!/^0x[0-9a-fA-F]{40}$/.test(payer))throw new Error("La wallet esperada no tiene formato EVM válido.");const {body}=await request("/v1/merchant/orders",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":crypto.randomUUID()},body:JSON.stringify({amountAtomic:atomic,expectedPayer:payer||undefined,ttlSeconds:Number($("ttl").value)})});const safeOrder={...body};delete safeOrder.customerToken;$("new-order").textContent=JSON.stringify(safeOrder,null,2);$("new-order").hidden=false;$("checkout-url").value=origin+"/pay/"+encodeURIComponent(body.id)+"#t="+encodeURIComponent(body.customerToken);$("share-area").hidden=false;await loadOrders()}catch(error){showError("create-message",error.message)}});
-</script></body></html>`;
+
+$("export-json").addEventListener("click",async()=>{try{const {body}=await request("/v1/merchant/orders/export.json?"+filters().toString());
+ const blob=new Blob([JSON.stringify(body,null,2)],{type:"application/json"}),link=document.createElement("a"),url=URL.createObjectURL(blob);
+ link.href=url;link.download="ajopopeso-orders.json";link.click();URL.revokeObjectURL(url);showError("orders-message",body.truncated?"Exportacion parcial.":"JSON descargado.");
+ }catch(e){showError("orders-message",e.message)}});
+let refunds=[];
+async function loadRefunds(){
+  try{const {body}=await request("/v1/merchant/refunds");refunds=body.refunds||[];
+    const select=$("refund-select");select.replaceChildren();
+    const first=document.createElement("option");first.value="";first.textContent="Selecciona una solicitud";select.append(first);
+    for(const refund of refunds){const option=document.createElement("option");option.value=refund.id;option.textContent=refund.id+" · "+refund.status;select.append(option)}
+    $("refund-details").hidden=true;showError("refund-message",refunds.length+" solicitudes.");
+  }catch(e){showError("refund-message",e.message)}
+}
+$("refund-select").addEventListener("change",()=>{const item=refunds.find(r=>r.id===$("refund-select").value);$("refund-details").hidden=!item;if(item)$("refund-details").textContent=JSON.stringify(item,null,2)});
+$("refund-load").addEventListener("click",loadRefunds);
+$("refund-create").addEventListener("click",async()=>{try{const orderId=$("refund-order").value.trim();if(!/^[0-9a-f-]{36}$/.test(orderId))throw new Error("ID de orden invalido.");
+ const {body}=await request("/v1/merchant/refunds",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId})});
+ await loadRefunds();$("refund-select").value=body.id;$("refund-details").hidden=false;$("refund-details").textContent=JSON.stringify(body,null,2);
+ showError("refund-message","Solicitud registrada. No se envio ninguna transferencia.");
+ }catch(e){showError("refund-message",e.message)}});
+$("refund-verify").addEventListener("click",async()=>{try{const refund=refunds.find(r=>r.id===$("refund-select").value),hash=$("refund-hash").value.trim();
+ if(!refund||refund.status!=="pending"||!/^0x[0-9a-fA-F]{64}$/.test(hash))throw new Error("Selecciona una solicitud pendiente e introduce el hash.");
+ if(!window.ethereum)throw new Error("Conecta la cartera del comercio.");
+ const accounts=await window.ethereum.request({method:"eth_requestAccounts"}),account=accounts?.[0];
+ if(!account||account.toLowerCase()!==refund.payer.toLowerCase())throw new Error("Conecta la cartera receptora del pago original.");
+ const bytes=new TextEncoder().encode(paymentAuthorizationMessage(refund,hash));
+ const hex="0x"+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+ const payerAuthorization=await window.ethereum.request({method:"personal_sign",params:[hex,account]});
+ const {body}=await request("/v1/merchant/refunds/"+encodeURIComponent(refund.id)+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({transactionHash:hash,payerAuthorization})});
+ await loadRefunds();showError("refund-message",body.state==="confirmed"?"Devolucion verificada.":"Esperando finalidad. Verifica el mismo hash mas tarde.");
+ }catch(e){showError("refund-message",e.message)}});
+fetch("/readyz",{cache:"no-store"}).then(r=>r.json()).then(r=>{$("intake-status").textContent=r.paymentIntakeOpen?"Base Mainnet · Cobros habilitados.":"Base Mainnet · Cobros en pausa. Las consultas y conciliaciones siguen disponibles."}).catch(()=>{$("intake-status").textContent="No se pudo consultar el estado de cobros."});
+${ACCOUNTING_SCRIPT}${STAFF_SCRIPT}</script></body></html>`;

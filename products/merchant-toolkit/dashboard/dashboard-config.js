@@ -2,5 +2,5 @@
 // Secure, HttpOnly, SameSite session cookie remains first-party.
 window.AJOLOPESO_DASHBOARD_CONFIG = Object.freeze({
   apiBaseUrl: "",
-  checkoutBaseUrl: "",
+  checkoutBaseUrl: location.protocol === "https:" ? `${location.origin}/products/merchant-toolkit/checkout/index.html` : "",
 });

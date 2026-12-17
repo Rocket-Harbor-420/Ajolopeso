@@ -39,6 +39,7 @@ test("PostgreSQL-backed merchant API creates, verifies, reconciles and exports a
       "merchant-api-key-rotation-migration.sql",
       "merchant-access-keys-migration.sql",
       "merchant-global-payment-pause-migration.sql",
+      "merchant-api-rate-limits-migration.sql", "merchant-base-router-migration.sql",
     ]) {
       const migration = await readFile(new URL(`../schema/${filename}`, import.meta.url), "utf8");
       await db.exec(migration);

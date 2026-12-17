@@ -1,0 +1,21 @@
+{
+  "observedAt": "2026-12-17T07:42:39.952Z",
+  "siteVersion": 18,
+  "deploymentId": "appgdep_6b2392553cd48191acd48d5392329590",
+  "sourceCommit": "60b1c48adc969c74962ec62ac40807bb2ab22e80",
+  "repositoryCommit": "1fe1d8acafe877945ccca52b2d7a83b1e283db1a",
+  "url": "https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site",
+  "ready": true,
+  "chainId": 8453,
+  "healthyRpc": 2,
+  "paymentsPaused": true,
+  "backupCreated": true,
+  "encrypted": true,
+  "consistency": "atomic-d1-batch",
+  "backupBytes": 2062,
+  "tableCount": 16,
+  "orders": 0,
+  "freshBackupRestorationVerified": false,
+  "localTestsPassed": 40,
+  "fundsTransferred": false
+}
