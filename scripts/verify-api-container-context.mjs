@@ -11,7 +11,6 @@ const sdkFiles = [
   "sdk/read-only-rpc.js",
   "sdk/offline-intent-verifier.js",
   "sdk/payment-intent.js",
-  "sdk/payment-authorization.js",
 ];
 
 async function filesUnder(directory) {
