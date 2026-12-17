@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "b9ede7efac792e2788648ebc87757fa426d8ce2dfe49ae7d4b4c41678e4b870f",
+  "treeSha256": "b35dad13a938744434022dea38eb704c2c28b46dd0cdd8f5f0610d28cd3aaab2",
   "files": [
     {
       "path": ".dockerignore",
@@ -365,7 +365,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "3542e5f7e01a7a939dda910233081eca801af309372ebcb11374f8ac99446eb6"
+      "sha256": "f29c4c4359dcf702f62cb54c7dcc3892d34ba0a0e2583fb0a5f4f11a26a3d65c"
     },
     {
       "path": "products/merchant-toolkit/README.md",
@@ -706,6 +706,14 @@
     {
       "path": "scripts/install-sites-webhook-dispatch.ps1",
       "sha256": "f01a4692d59fe25282d7534fea9e49dad0046f1a129173fe000de3659865410f"
+    },
+    {
+      "path": "scripts/monitor-ajop-onchain.mjs",
+      "sha256": "121b1d9adc6881b7e35bd50d29143cfcc13f168baf48353bb65bce76f836ee5d"
+    },
+    {
+      "path": "scripts/monitor-ajop-onchain.test.mjs",
+      "sha256": "d37b60ece5b270b4d55814314b0d531b06ed6ed64580371c3e08cb5fbf046852"
     },
     {
       "path": "scripts/monitor-production.mjs",
