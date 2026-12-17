@@ -7,7 +7,8 @@ import { CHECKOUT_HTML } from "./checkout.js";
 import { OPERATIONS_HTML } from "./operations.js";
 import { initializeWebhooks, registerWebhook, dispatchWebhooks } from "./lib/webhooks.js";
 import { initializeRefunds, createRefund, refundOrder } from "./lib/refunds.js";
-import { inspectRouterInvoice, routerCalls, verifyRouterPayment } from "./lib/base-invoice-router.js";
+import { inspectRouterInvoice, routerCalls, verifyRouterPayment, verifyRouterSettlement } from "./lib/base-invoice-router.js";
+import { initializeRouterScan, reconcileRouterEvents, routerScanConfig, routerScanReady } from "./lib/router-reconciliation.js";
 
 const CHAIN_ID = 8453;
 const TOKEN = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
@@ -513,6 +514,8 @@ async function createOrder(request, env, db) {
   if (!["direct", "base-invoice-router"].includes(paymentMethod)) fail(400, "invalid_payment_method");
   const router = paymentMethod === "base-invoice-router" ? configuredRouter(env, merchant.recipient) : null;
   if (paymentMethod === "base-invoice-router" && (!router || !expectedPayer || amount > 1000000000000n)) fail(400, "router_order_not_available");
+  if (router && !routerScanConfig(env)) fail(503, "router_reconciliation_not_configured");
+  if (router && !await routerScanReady(db, env)) fail(503, "router_reconciliation_not_ready");
   const schemaReady = await routerSchemaReady(db);
   if (router && !schemaReady) fail(503, "router_schema_migration_required");
   const ttlSeconds = body.ttlSeconds === undefined ? 900 : body.ttlSeconds;
@@ -746,6 +749,7 @@ const BACKUP_TABLES = [
   "ajopeso_webhook_deliveries",
   "ajopeso_refund_requests",
 ];
+const ROUTER_BACKUP_TABLES = ["ajopeso_router_scan", "ajopeso_router_scan_issues"];
 const BACKUP_PAGE_SIZE = 500;
 const BACKUP_MAX_BYTES = 8 * 1024 * 1024;
 
@@ -768,13 +772,16 @@ async function createBackup(request, env, db) {
   await authenticateOperations(request, env);
   await initializeWebhooks(db);
   await initializeRefunds(db);
+  const includeRouter = await routerSchemaReady(db);
+  if (includeRouter) await initializeRouterScan(db);
+  const backupTables = includeRouter ? [...BACKUP_TABLES, ...ROUTER_BACKUP_TABLES] : BACKUP_TABLES;
   await enforceRateLimit(db, "operations:backup-create", 4, 3600);
   const bucket = env.AJOLPESO_PAYMENT_BACKUPS;
   if (!bucket?.put) fail(503, "backup_storage_unavailable");
   const key = await crypto.subtle.importKey("raw", decodeBackupKey(env.BACKUP_ENCRYPTION_KEY), { name: "AES-GCM" }, false, ["encrypt"]);
   const createdAt = new Date().toISOString();
   const snapshot = { format: "ajolopeso-merchant-api-backup-v1", createdAt, chainId: CHAIN_ID, consistency: "best-effort-per-table-not-atomic", excludedTables: ["ajopeso_rate_limits"], tables: {} };
-  for (const table of BACKUP_TABLES) {
+  for (const table of backupTables) {
     const rows = [];
     for (let offset = 0; ; offset += BACKUP_PAGE_SIZE) {
       const page = await db.prepare(`SELECT * FROM ${table} ORDER BY rowid LIMIT ? OFFSET ?`).bind(BACKUP_PAGE_SIZE, offset).all();
@@ -793,7 +800,7 @@ async function createBackup(request, env, db) {
   const backupId = crypto.randomUUID();
   const objectKey = `ajolopeso/backups/${createdAt.slice(0, 10)}/${createdAt.replaceAll(":", "-")}-${backupId}.json.enc`;
   await bucket.put(objectKey, envelope, { httpMetadata: { contentType: "application/json" }, customMetadata: { format: "ajolopeso-encrypted-backup-v1", createdAt } });
-  return json({ backupId, createdAt, objectKey, encrypted: true, consistency: snapshot.consistency, excludedTables: snapshot.excludedTables, bytes: new TextEncoder().encode(envelope).byteLength, rowCounts: Object.fromEntries(BACKUP_TABLES.map((table) => [table, snapshot.tables[table].length])) }, 201);
+  return json({ backupId, createdAt, objectKey, encrypted: true, consistency: snapshot.consistency, excludedTables: snapshot.excludedTables, bytes: new TextEncoder().encode(envelope).byteLength, rowCounts: Object.fromEntries(backupTables.map((table) => [table, snapshot.tables[table].length])) }, 201);
 }
 
 async function listBackups(request, env) {
@@ -894,6 +901,16 @@ export async function handleRequest(request, env = {}, ctx = {}) {
       if(!equalSecret(bearer(request),scoped)) fail(401,"invalid_dispatch_credentials");
       await enforceRateLimit(db,"automation:webhook-dispatch",120,3600);
       return json(await dispatchWebhooks(db,env,fetchImpl));
+    }
+    if (method === "POST" && url.pathname === "/v1/automation/router-reconciliation") {
+      const root = env.OPERATIONS_BEARER_TOKEN;
+      if (typeof root !== "string" || root.length < 32) fail(503, "dispatcher_unavailable");
+      const scoped = await hmac(root, "ajolopeso-router-reconciliation-v1");
+      if (!equalSecret(bearer(request), scoped)) fail(401, "invalid_dispatch_credentials");
+      await enforceRateLimit(db, "automation:router-reconciliation", 180, 3600);
+      await initializeRefunds(db);
+      return json(await reconcileRouterEvents({ db, env, urls: rpcUrls(env), fetchImpl,
+        mapOrder: mappedOrder, verifySettlement: verifyRouterSettlement }));
     }
     if (method === "POST" && url.pathname === "/v1/operations/webhooks/dispatch") {
       await authenticateOperations(request, env);
@@ -1004,6 +1021,15 @@ export async function handleRequest(request, env = {}, ctx = {}) {
       if (!controlMatchesNetwork(control)) fail(503, "payment_control_unavailable");
       return json({ paused: Number(control.payments_paused) !== 0, updatedAt: control.updated_at });
     }
+    if (method === "GET" && url.pathname === "/v1/operations/router-reconciliation") {
+      await authenticateOperations(request, env);
+      const config = routerScanConfig(env);
+      if (!config) return json({ configured: false });
+      await initializeRouterScan(db);
+      const cursor = await db.prepare("SELECT next_block,next_log_index,checked_at,last_error,finalized_block,caught_up_at FROM ajopeso_router_scan WHERE router_key=?").bind(config.key).first();
+      const issues = await db.prepare("SELECT transaction_hash,log_index,order_id,reason,created_at FROM ajopeso_router_scan_issues WHERE router_key=? ORDER BY created_at DESC LIMIT 100").bind(config.key).all();
+      return json({ configured: true, ready: await routerScanReady(db, env), cursor, issues: issues.results || [] });
+    }
     if (method === "POST" && url.pathname === "/v1/operations/payment-intake") return await setPause(request, env, db, fetchImpl);
 
     if (url.pathname === "/v1/merchant/staff" && (method === "GET" || method === "POST")) {
@@ -1101,6 +1127,14 @@ export async function handleRequest(request, env = {}, ctx = {}) {
 export default {
   fetch: handleRequest,
   async scheduled(_event, env, ctx) {
+    ctx.waitUntil((async () => {
+      if (!routerScanConfig(env)) return;
+      const db = env.AJOLPESO_PAYMENT_DB;
+      await initializeRefunds(db);
+      await reconcileRouterEvents({ db, env, urls: rpcUrls(env), fetchImpl: env.FETCH || fetch,
+        mapOrder: mappedOrder, verifySettlement: verifyRouterSettlement });
+      await dispatchWebhooks(db, env, env.FETCH || fetch);
+    })());
     ctx.waitUntil(dispatchWebhooks(env.AJOLPESO_PAYMENT_DB, env, env.FETCH || fetch));
   },
 };

@@ -81,12 +81,19 @@ export async function inspectRouterInvoice({ order, config, urls, fetchImpl = fe
 }
 
 export async function verifyRouterPayment({ order, config, urls, transactionHash, payerAuthorization, claimTxHash, fetchImpl = fetch, minConfirmations = 2 }) {
-  const { amount, expiry } = context(order, config);
-  validateUrls(urls);
-  if (!hash(transactionHash) || typeof claimTxHash !== "function" || !Number.isInteger(minConfirmations) || minConfirmations < 2) throw Error("invalid_router_verification");
   let authorized = false;
   try { authorized = await verifyMessage({ address: order.expectedPayer, message: paymentAuthorizationMessage(order, transactionHash), signature: payerAuthorization }); } catch {}
   if (!authorized) throw Error("invalid_router_authorization");
+  return verifyRouterSettlement({ order, config, urls, transactionHash, claimTxHash, fetchImpl, minConfirmations });
+}
+
+// Internal reconciliation for indexed router events. The verified transaction itself
+// must be signed by the bound payer and call payInvoice with this exact order hash.
+// Never expose this function directly as a public payment submission endpoint.
+export async function verifyRouterSettlement({ order, config, urls, transactionHash, claimTxHash, fetchImpl = fetch, minConfirmations = 2 }) {
+  const { amount, expiry } = context(order, config);
+  validateUrls(urls);
+  if (!hash(transactionHash) || typeof claimTxHash !== "function" || !Number.isInteger(minConfirmations) || minConfirmations < 2) throw Error("invalid_router_verification");
   const calls = routerCalls(order, config);
   const checks = await Promise.all(urls.map(async url => {
     const [chain, tx, receipt, head, finalized] = await Promise.all([

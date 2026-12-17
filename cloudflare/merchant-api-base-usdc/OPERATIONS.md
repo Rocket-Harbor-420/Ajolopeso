@@ -147,3 +147,39 @@ using the operations bearer as the HMAC key. This credential cannot administer
 merchants or change payment intake. Rotate the local derived credential after
 rotating the operations bearer. The endpoint only delivers previously
 registered, due webhooks. A scheduler must call it while the host is online.
+
+## Base invoice-router reconciliation
+
+The optional router requires a running reconciliation worker before new router
+orders can be created. Direct USDC orders remain independent. Deploy and verify
+the router first, then set the pinned address, runtime SHA-256, treasury and
+`BASE_INVOICE_ROUTER_SCAN_FROM_BLOCK` to the actual deployment block (decimal).
+Apply migrations 0009 and 0010. Keep the router paused while configuring it.
+Do not change the pinned address or runtime while orders remain outstanding.
+
+Run `scripts/run-router-reconciliation.mjs` from an operator-controlled scheduler
+once per minute. Set `AJOLPESO_SERVICE_ORIGIN` to the HTTPS service origin and
+`AJOLPESO_ROUTER_RECONCILIATION_TOKEN` to the scoped base64url HMAC-SHA256 of
+`ajolopeso-router-reconciliation-v1` using the operations bearer as the key.
+Provision the derived token through the scheduler's secret store. It cannot
+administer merchants or open payments. Rotate it after rotating the bearer.
+The Worker scheduled handler also supports this scan where cron triggers are
+actually provisioned. Use one scheduler per deployment and verify its runs.
+
+The scanner compares two Base RPCs, reads finalized `InvoicePaid` logs in
+256-block windows, verifies the exact transaction, runtime, payer, invoice,
+treasury and USDC transfer, and atomically credits at most one event per call.
+It persists its cursor and never sends transactions. The scheduler makes up to
+two calls per tick. Throughput is limited to two events or windows per minute;
+monitor backlog and capacity before increasing traffic. Historical catch-up
+may require more time. A cancelled or conflicting order is flagged for review.
+An unknown invoice is also flagged. No credit is made for either case.
+
+Use authenticated `GET /v1/operations/router-reconciliation` to inspect cursor,
+last error, recent issues and readiness. New router orders fail closed unless
+the scanner has caught up within ten minutes. Alert on failed scheduler runs,
+stale `caught_up_at`, `last_error` and any issues. A fresh heartbeat alone does
+not prove the scheduler will continue running. Preserve the scanner settings
+when disabling new router orders so outstanding payments can still reconcile.
+The encrypted backup includes scanner state and issues when the router schema
+is present. Restore drills remain isolated. Do not expose credentials in logs.

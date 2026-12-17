@@ -6,6 +6,7 @@ import { createHash, createHmac } from "node:crypto";
 import { privateKeyToAccount } from "viem/accounts";
 import { paymentAuthorizationMessage } from "../src/lib/payment-authorization.js";
 import { verifyRouterPayment } from "../src/lib/base-invoice-router.js";
+import { initializeRouterScan, routerScanConfig } from "../src/lib/router-reconciliation.js";
 import { Script } from "node:vm";
 import { dispatchWebhooks, registerWebhook } from "../src/lib/webhooks.js";
 import { handleRequest } from "../src/index.js";
@@ -182,7 +183,7 @@ test("optional router orders require pinned configuration and reconcile only mat
   const runtimeHash = createHash("sha256").update(Buffer.from(code.slice(2), "hex")).digest("hex");
   const word = n => BigInt(n).toString(16).padStart(64, "0");
   const addrWord = a => "0x" + a.slice(2).toLowerCase().padStart(64, "0");
-  let order, registered = false;
+  let order, registered = false, txHash = TX_HASH;
   const transport = async (url, req) => {
     const input = JSON.parse(req.body);
     if (Array.isArray(input)) return rpcFetch(url, req);
@@ -197,13 +198,15 @@ test("optional router orders require pinned configuration and reconcile only mat
         ? "0x" + addrWord(PAYER).slice(2) + word(order.amountAtomic) + word(Math.floor(Date.parse(order.expiresAt) / 1000)) + word(1)
         : "0x" + "0".repeat(256);
       else throw Error("unexpected router call");
-    } else if (method === "eth_getBlockByNumber" && /^0x[0-9a-f]+$/.test(params[0])) result = {
+    } else if (method === "eth_getLogs") result = [{ address: router, blockNumber: "0x64", logIndex: "0x1", blockHash: BLOCK_HASH,
+      transactionHash: txHash, topics: ["0x787fcac3b50ab9534e1ef2e289dfa2a75eb9481de9f9061d4773232074751582", order.orderHash, addrWord(PAYER), addrWord(TOKEN)], data: "0x" + word(order.amountAtomic) }];
+    else if (method === "eth_getBlockByNumber" && /^0x[0-9a-f]+$/.test(params[0])) result = {
       number: params[0], hash: BLOCK_HASH, timestamp: "0x" + Math.floor(Date.now() / 1000).toString(16) };
     else if (method === "eth_getBlockByNumber" && ["latest", "finalized"].includes(params[0])) result = {
       number: params[0] === "latest" ? "0x80" : "0x70", hash: BLOCK_HASH };
-    else if (method === "eth_getTransactionByHash") result = { hash: TX_HASH, blockHash: BLOCK_HASH, from: PAYER, to: router,
+    else if (method === "eth_getTransactionByHash") result = { hash: txHash, blockHash: BLOCK_HASH, from: PAYER, to: router,
       value: "0x0", input: "0x222ab347" + order.orderHash.slice(2) };
-    else if (method === "eth_getTransactionReceipt") result = { transactionHash: TX_HASH, blockNumber: "0x64", blockHash: BLOCK_HASH, status: "0x1", logs: [
+    else if (method === "eth_getTransactionReceipt") result = { transactionHash: txHash, blockNumber: "0x64", blockHash: BLOCK_HASH, status: "0x1", logs: [
       { address: router, topics: ["0x787fcac3b50ab9534e1ef2e289dfa2a75eb9481de9f9061d4773232074751582", order.orderHash, addrWord(PAYER), addrWord(TOKEN)], data: "0x" + word(order.amountAtomic) },
       { address: TOKEN, topics: [TRANSFER_TOPIC, addrWord(PAYER), addrWord(RECIPIENT)], data: "0x" + word(order.amountAtomic) },
     ] };
@@ -212,12 +215,17 @@ test("optional router orders require pinned configuration and reconcile only mat
   };
   try {
     const env = testEnv(db, { FETCH: transport, BASE_INVOICE_ROUTER_ENABLED: "true", BASE_INVOICE_ROUTER_ADDRESS: router,
-      BASE_INVOICE_ROUTER_TREASURY: RECIPIENT, BASE_INVOICE_ROUTER_RUNTIME_SHA256: runtimeHash });
+      BASE_INVOICE_ROUTER_TREASURY: RECIPIENT, BASE_INVOICE_ROUTER_RUNTIME_SHA256: runtimeHash,
+      BASE_INVOICE_ROUTER_SCAN_FROM_BLOCK: "100" });
+    await initializeRouterScan(db);
+    await db.prepare("INSERT INTO ajopeso_router_scan (router_key,next_block,next_log_index,caught_up_at) VALUES (?,?,'0',?)")
+      .bind(routerScanConfig(env).key, "101", new Date().toISOString()).run();
     const merchant = await createMerchant(db, env); await enableIntake(env);
     const body = { amountAtomic: "123456", expectedPayer: PAYER, paymentMethod: "base-invoice-router" };
     const create = (e, b = body) => handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey,
       idempotencyKey: "router-invoice-001", body: b }), e);
     assert.equal((await create({ ...env, BASE_INVOICE_ROUTER_ENABLED: "false" })).status, 400);
+    assert.equal((await create({ ...env, BASE_INVOICE_ROUTER_SCAN_FROM_BLOCK: undefined })).status, 503);
     assert.equal((await create(env, { ...body, expectedPayer: null })).status, 400);
     const response = await create(env); assert.equal(response.status, 201, await response.clone().text());
     order = await response.json();
@@ -246,6 +254,18 @@ test("optional router orders require pinned configuration and reconcile only mat
     assert.equal((await paid.json()).state, "confirmed");
     assert.equal((await db.prepare("SELECT status FROM ajopeso_orders WHERE id=?").bind(order.id).first()).status, "confirmed");
     assert.equal((await submit()).status, 409);
+    const second = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey,
+      idempotencyKey: "router-invoice-002", body }), env);
+    assert.equal(second.status, 201); order = await second.json(); txHash = "0x" + "77".repeat(32);
+    await db.prepare("UPDATE ajopeso_router_scan SET next_block='100',next_log_index='0' WHERE router_key=?")
+      .bind(routerScanConfig(env).key).run();
+    const automation = token => handleRequest(request("/v1/automation/router-reconciliation", { method: "POST", token }), disabled);
+    assert.equal((await automation(OPS)).status, 401);
+    const scoped = createHmac("sha256", OPS).update("ajolopeso-router-reconciliation-v1").digest("base64url");
+    const recovered = await automation(scoped);
+    assert.equal(recovered.status, 200, await recovered.clone().text());
+    assert.equal((await recovered.json()).state, "processed");
+    assert.equal((await db.prepare("SELECT status FROM ajopeso_orders WHERE id=?").bind(order.id).first()).status, "confirmed");
   } finally { db.db.close(); }
 });
 

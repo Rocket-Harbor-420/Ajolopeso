@@ -9,10 +9,11 @@ const tables = [
   "ajopeso_payment_events", "ajopeso_payment_transaction_claims",
   "ajopeso_webhook_endpoints", "ajopeso_webhook_deliveries",
   "ajopeso_refund_requests", "ajopeso_accounting_entries",
+  "ajopeso_router_scan", "ajopeso_router_scan_issues",
 ];
 const migrations = [
   "0001_payment_control.sql", "0002_correct_seed_timestamp.sql",
-  "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql",
+  "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0010_router_reconciliation.sql",
 ];
 
 // All restored data stays in an isolated, in-memory database.
@@ -43,7 +44,7 @@ export async function restoreBackup(envelopeText, keyText) {
     db.exec("BEGIN; DELETE FROM ajopeso_payment_control;");
     const rowCounts = {};
     for (const table of tables) {
-      const rows = snapshot.tables[table] ?? (table.startsWith("ajopeso_webhook_") || table === "ajopeso_refund_requests" || table === "ajopeso_accounting_entries" || table.startsWith("ajopeso_merchant_staff") ? [] : undefined);
+      const rows = snapshot.tables[table] ?? (table.startsWith("ajopeso_webhook_") || table.startsWith("ajopeso_router_scan") || table === "ajopeso_refund_requests" || table === "ajopeso_accounting_entries" || table.startsWith("ajopeso_merchant_staff") ? [] : undefined);
       if (!Array.isArray(rows) || rows.length > 100000) throw new Error("invalid_table");
       const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
       const insert = db.prepare(`INSERT INTO ${table} (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`);
