@@ -56,3 +56,16 @@ test("L1 fee size includes full-width signature fields", async () => {
   await estimateAjopFactory({ artifact, operator, deployer: operator, rpcUrl: "https://rpc.example", fetchImpl });
   assert.ok(oracleSize >= BigInt(dataBytes + 64));
 });
+
+test("rejects a pending transaction that would change the deployment address", async () => {
+  const mock = transport();
+  const fetchImpl = async (url, init) => {
+    const request = JSON.parse(init.body);
+    if (request.method === "eth_getTransactionCount" && request.params[1] === "pending") {
+      return Response.json({ jsonrpc: "2.0", result: "0x2" });
+    }
+    return mock.fetchImpl(url, init);
+  };
+  await assert.rejects(estimateAjopFactory({ artifact, operator, deployer: operator,
+    rpcUrl: "https://rpc.example", fetchImpl }), /Pending nonce/);
+});
