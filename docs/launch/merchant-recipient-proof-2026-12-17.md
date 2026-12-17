@@ -14,4 +14,6 @@ El procedimiento utiliza una firma de mensaje, nunca una transacción. El archiv
 
 ## Alcance de despliegue
 
-Este control corresponde al servidor Node y PostgreSQL. El Worker público con D1 tiene una implementación separada y todavía depende de la comprobación operativa del receptor. No asumir que esta migración cambia el Worker ni habilita cobros en la versión publicada. La paridad de ese entorno debe verificarse antes de activar altas comerciales públicas.
+El Worker con D1 incluye el mismo formato de firma. Con la recepción pausada, aplicar `0015_recipient_proof.sql` o llamar al endpoint autenticado `POST /v1/operations/migrations/recipient-proof` con `{"confirm":"MIGRAR TITULARIDAD"}`. El endpoint es idempotente. Para verificar un comercio existente, enviar `issuedAt` y `signature` a `POST /v1/operations/merchants/{merchantId}/verify-recipient` con la credencial privada de operaciones. El mensaje se construye a partir de la configuración registrada del comercio. El estado de disponibilidad exige que el esquema esté preparado. Los comercios existentes permanecen sin verificar hasta completar el procedimiento.
+
+Estas modificaciones requieren desplegar la versión correspondiente. No habilitan pagos en la versión publicada. El servicio de piloto independiente con destinatario fijado por configuración conserva su propio procedimiento de autorización.

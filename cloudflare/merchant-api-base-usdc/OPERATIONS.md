@@ -90,6 +90,19 @@ An in-flight request may finish after disabling an endpoint.
 
 ## Recovery and release
 
+Recipient ownership verification is required for merchant orders. Keep intake
+paused and apply `0015_recipient_proof.sql`, or use the authenticated
+`POST /v1/operations/migrations/recipient-proof` endpoint with
+`{"confirm":"MIGRAR TITULARIDAD"}`. The endpoint is idempotent. Prepare the
+canonical message with `scripts/prepare-merchant-recipient-proof.mjs` in the
+repository root using the registered merchant name, chain ID 8453, native USDC
+address, recipient and allowed origins. Have the recipient sign the message
+with its wallet. Send only `issuedAt` and `signature` to the authenticated
+`POST /v1/operations/merchants/{merchantId}/verify-recipient` within 15 minutes.
+This supports EOAs. Contract wallets require a separate EIP-1271 procedure.
+Existing merchants remain unverified until this is done. No transfer or token
+approval is requested. Verify the deployment and pause state before activation.
+
 Apply the SQL migrations in order. Webhook tables can also be initialized by
 authenticated operations. Encrypted backups include webhook configuration and
 delivery state. New snapshots use a single D1 batch transaction for all table
