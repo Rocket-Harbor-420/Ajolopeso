@@ -45,13 +45,13 @@ For Base production, the runtime must explicitly enable `PAYMENT_MODE=production
 ## Current product limits
 
 - The production checkout handles only native USDC on Base mainnet. A separate sandbox checkout can pay a merchant-configured ERC-20 token on supported testnets after the merchant records symbol/decimals; it prominently marks the token as valueless testnet and requires the payer to switch networks manually. Testnet display metadata is not proof of token authenticity. Polygon mainnet, other production EVM networks, Cosmos/ATOM, wallet-connect modal fallback and commerce-platform plugins are not supported.
-- The API's direct-transfer path does not call the separate `BaseUsdcInvoiceRouter`. No router deployment is necessary for this direct payment path. The router remains an optional, separate contract design and is not yet wired into order creation.
-- No live production API, database, checkout domain, merchant record or webhook endpoint has been provisioned. A local signed outbox/worker emits only `order.confirmed`; it has not been deployed or configured for a merchant. The static dashboard must be served on the same HTTPS origin as the API; the reverse proxy must rate-limit login and API calls. Server-side browser sessions can be revoked individually or all at once, with an audit record. An owner can now issue and revoke named staff keys in the dashboard; the key is shown once, and the API stores only its hash. Staff credentials do not verify human identity or provide SSO. Rotating the owner's primary API key remains a CLI operation.
+- The API's direct-transfer path does not call `BaseUsdcInvoiceRouter`. The optional router path requires a verified deployment, pinned runtime hash, configured treasury and an invoice manager. The Node connector can request a router order and return an unsigned registration call. The manager reviews and submits that call separately. The buyer checkout becomes payable after the invoice is registered and the router is unpaused.
+- The local toolkit does not provision hosting, databases, merchant records or webhook endpoints. Check each deployed environment separately. A local signed outbox/worker emits only `order.confirmed`; it has not been deployed or configured for a merchant. The static dashboard must be served on the same HTTPS origin as the API; the reverse proxy must rate-limit login and API calls. Server-side browser sessions can be revoked individually or all at once, with an audit record. An owner can now issue and revoke named staff keys in the dashboard; the key is shown once, and the API stores only its hash. Staff credentials do not verify human identity or provide SSO. Rotating the owner's primary API key remains a CLI operation.
 - The API has a global environment-controlled pause: new order creation is rejected, and existing customer checkout pages hide transfer controls while paused. Existing orders remain valid unless the merchant cancels them individually. Transfers already broadcast can still be reconciled; a software pause cannot stop an on-chain transaction already sent. The control is local and not deployed or rehearsed in staging.
 - Refund transfers are separate, irreversible wallet transactions; the API never initiates or reverses them. Local endpoints reserve amounts and reconcile matching receipts, but the API/checkout have not been deployed or rehearsed.
 - Do not offer this kit as production-ready until deployment, merchant-origin CORS, payment receipt, data export, operational recovery, security review, support and refund procedures have been verified in the actual service environment.
 - The Node adapter is a local reference connector. It has mock-API coverage but has not been installed into WooCommerce, Shopify, or a live merchant backend; it does not provide platform order callbacks, webhook fulfillment, refunds, tax/shipping mapping, or a user interface. Each platform needs its own integration and staging rehearsal.
-- The CLI is a local reference utility. Order creation through the current Node connector is limited to Base Mainnet/native USDC; it can provision testnet merchants with explicit token display metadata, list orders, review webhooks, and manage scoped staff access keys. It does not execute refunds or deploy a service. The server's testnet API remains a separate sandbox and must not be described as mainnet checkout.
+- The CLI is a local reference utility. Order creation through the Node connector is limited to Base Mainnet/native USDC, with direct or optional router payment; it can provision testnet merchants with explicit token display metadata, list orders, review webhooks, and manage scoped staff access keys. It does not execute refunds or deploy a service. The server's testnet API remains a separate sandbox and must not be described as mainnet checkout.
 
 ## Support material
 
@@ -75,3 +75,20 @@ The shared SDK tests include pure checkout transfer encoding and token amount fo
 `npm run test:merchant-dashboard` runs a dashboard smoke test for API outage feedback, invalid-key feedback, and clearing the submitted API key. It is not a browser compatibility or full checkout test.
 
 `npm run test:merchant-cli` covers explicit testnet provisioning, production provisioning gates, one-time key issuance/hash storage, testnet/mainnet order environment checks, order idempotency, bounded sanitized listing, webhook-delivery review, HTTPS checks, parameter validation and non-followed redirects with mock DB/API dependencies. `npm run merchant:cli -- help` shows commands. Provisioning requires `DATABASE_URL` in the operator-controlled process environment and explicit `--environment`; production also requires `PAYMENT_MODE=production` and `PRODUCTION_PAYMENTS_ENABLED=true`. API operations require `AJOLPESO_API_ORIGIN` and `AJOLPESO_MERCHANT_API_KEY`; order creation also needs `AJOLPESO_CHECKOUT_ORIGIN`. Never put secrets in shell history or CLI arguments.
+
+### Optional Base invoice router
+
+The production connector accepts `paymentMethod: "base-invoice-router"`, an
+`expectedPayer`, and pinned `routerAddress` and `routerTreasury` addresses.
+Use the verified deployment and its immutable treasury. The merchant recipient
+must equal that treasury. The API must have the verified runtime hash configured.
+
+The CLI accepts the same options on `order create --environment production`
+through `--payment-method base-invoice-router --expected-payer <address>
+--router-address <address> --router-treasury <address>`. Provide the usual
+amount and idempotency key. A pending order includes `managerRegistration`
+with the unsigned createInvoice call. The authorized manager must review and
+submit it on Base. Check registration and the contract pause state before
+sharing the buyer link. A replay may refer to an already registered invoice,
+so check its state before submitting again. The output contains a buyer bearer
+link and should be handled securely. The CLI never signs or broadcasts.
