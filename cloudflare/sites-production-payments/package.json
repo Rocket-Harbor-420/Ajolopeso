@@ -1,0 +1,13 @@
+{
+  "name": "ajolopeso-sites-production-payments",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node scripts/build-production-payments.mjs",
+    "test": "node --test worker/production-payments.test.mjs"
+  },
+  "dependencies": { "viem": "2.58.8" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}

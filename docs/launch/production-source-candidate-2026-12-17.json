@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "bcf8d89bd3ae96da16982e352df0441e7b2fc5d6033ef1e5916e2575eb1be3df",
+  "treeSha256": "0d060fd7c006c7761504087a09df7dcd4196d32c5eae0292236f6680cffbfdd4",
   "files": [
     {
       "path": ".dockerignore",
@@ -238,6 +238,66 @@
     {
       "path": "cloudflare/merchant-api-worker.test.mjs",
       "sha256": "19634aa0e4b0e87017bfeb1acb70d7aa65e81dfe58356498eb9f02b4e9e3d3b5"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/README.md",
+      "sha256": "f2594cccf34744bb0e21926a5a948ba19ee7a133730109010da0c5169be091e6"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/docs/production-d1-payments.md",
+      "sha256": "d99100ebd736fafbb7e5db3d36c05eb877c1076b1630baaea0e6147bc1966503"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/drizzle/0010_production_payment_orders.sql",
+      "sha256": "f2d70bd53f9a9be7e8206acef36fce6243ebd8b120a32097db83e765201a3dfb"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/package-lock.json",
+      "sha256": "afc40f8084ba311ca7e6b6445d2864be5fc63eea2affc6a4f50338dfd667f929"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/package.json",
+      "sha256": "25e5836f8ea5da7023712841f138fc9869e011de002ac3bf4351005a1db3f8ff"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/scripts/build-production-payments.mjs",
+      "sha256": "767129b7186508342922eb792683658111fcf7dbcc080007be227666b1811521"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/worker/production-payments.bundle.js",
+      "sha256": "d0341bcbec1b8b837fa93a2c86f17c9f8c058bc1e8ad415ea4e76f274a2859d6"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/worker/production-payments.mjs",
+      "sha256": "c285f8e4076be3a65e2645f4424817a007916b5808853b95032b6acbdf47a2c8"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/worker/production-payments.test.mjs",
+      "sha256": "db45c786ab7f4a640206ee953b88e9dab48c56eafa6779d0d78637770f349597"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/worker/vendor/sdk/arc-usdc-inspector.js",
+      "sha256": "14ed73f6fa4a2026b43d94043f6da99dabf2ff5fc913ea705752bf8ee17866c1"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/worker/vendor/sdk/evm-payment-networks.js",
+      "sha256": "42be5b3ebb0c6e694a2ecb0b2054b297f24dc6afb902d2a7fbf3a375a03fef74"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/worker/vendor/sdk/evm-testnets.js",
+      "sha256": "37b99891418b1e7f906484a52eaa4a2f4663623925280553afcd686cd835f649"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/worker/vendor/sdk/merchant-verifier.js",
+      "sha256": "385193e872d6a45ac30c8545ca053b19d3eb3eafcc632c5f32e538d4da001149"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/worker/vendor/sdk/payment-authorization.js",
+      "sha256": "253d7304eb2eecb14950f40aeb654bace5b3508ba02a6ace9deb359887bbb723"
+    },
+    {
+      "path": "cloudflare/sites-production-payments/worker/vendor/sdk/read-only-rpc.js",
+      "sha256": "71c99bd2053039b17d7e8088d23f5ce0977bfb7ac3e48d0497199457d164c0ed"
     },
     {
       "path": "cloudflare/wrangler.merchant-api.example.jsonc",
