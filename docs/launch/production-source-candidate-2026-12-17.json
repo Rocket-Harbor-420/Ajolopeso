@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "52ffb011a6ffde80ce4a5e171c6bd759eabc02752f1f767a74de606d66407cb5",
+  "treeSha256": "6e3983f090f98ffaa0ea474076702ee3b2879d4de0068dbd8c1fe998fcca205a",
   "files": [
     {
       "path": ".dockerignore",
@@ -293,15 +293,15 @@
     },
     {
       "path": "products/merchant-toolkit/checkout/checkout-helpers.js",
-      "sha256": "1ac6ed44d9c1ebd957724f5aa8695dbf2367d91c16bc8da7f96caa616242b6c1"
+      "sha256": "521f2c1037f568aec1d52e8ee133dbfe69b2581e8d83938172f2488145056dbd"
     },
     {
       "path": "products/merchant-toolkit/checkout/checkout-helpers.test.js",
-      "sha256": "82cb1ac75151f84ed40019690cd93f1080b423c807838df8e5a7831c489967f2"
+      "sha256": "7892b08eda1d1332dbcdb2e24938173fbf526f96e7ec5a00126bf18800dd15bd"
     },
     {
       "path": "products/merchant-toolkit/checkout/checkout-i18n.js",
-      "sha256": "3f78ab084a02209d51443b1cc3e24e32119664c1137d52e1a63a0925dab9bc21"
+      "sha256": "f9e471cfbb3fa78289fee91ccd51dbaa66858d85e9dcd6b2cbfee05477b160d4"
     },
     {
       "path": "products/merchant-toolkit/checkout/checkout-i18n.test.js",
@@ -309,7 +309,7 @@
     },
     {
       "path": "products/merchant-toolkit/checkout/checkout.js",
-      "sha256": "0bd50c3bcd97acebb0cd4be52be667dd00de9ca24cd4719c1041ef382d729518"
+      "sha256": "ac5c4f05121fd6d78bf3707a30188609f8ba2b9eee9cb998097b9b14fcaa850c"
     },
     {
       "path": "products/merchant-toolkit/checkout/index.html",

@@ -1,4 +1,4 @@
-import { routerCheckoutCalls, BASE_USDC_ADDRESS, productionCheckoutNetwork, assertPayableOrder, assertCurrentWallet, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
+import { routerCheckoutCalls, BASE_USDC_ADDRESS, productionCheckoutNetwork, assertPayableOrder, assertCurrentWallet, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateBaseRouterNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
 import { applyCheckoutLanguage, checkoutMessage, chooseCheckoutLanguage } from "./checkout-i18n.js";
 import qrcode from "../../../sdk/vendor/qrcode-generator.mjs";
 import { requestPaymentAuthorization } from "../../../sdk/payment-authorization.js";
@@ -136,6 +136,10 @@ async function pay() {
       const beforeApproval=await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
       assertPayableOrder(order,beforeApproval);
       routerCheckoutCalls(beforeApproval);
+      await quoteRouterFee({from:payer,...calls.approve,value:"0x0"}, "approve");
+      const approvalOrder=await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
+      assertPayableOrder(order,approvalOrder);
+      routerCheckoutCalls(approvalOrder);
       await assertCurrentWallet(window.ethereum,order.chainId,payer);
       setStatus(t("router.approve"));
       const approval=await window.ethereum.request({method:"eth_sendTransaction",params:[{from:payer,...calls.approve,value:"0x0"}]});
@@ -151,6 +155,10 @@ async function pay() {
     const fresh=await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
     assertPayableOrder(order,fresh);
     const freshCalls=routerCheckoutCalls(fresh);
+    await quoteRouterFee({from:payer,...freshCalls.pay,value:"0x0"}, "pay");
+    const paymentOrder=await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
+    assertPayableOrder(order,paymentOrder);
+    routerCheckoutCalls(paymentOrder);
     await assertCurrentWallet(window.ethereum,order.chainId,payer);
     setStatus(t("router.pay"));
     const hash=await window.ethereum.request({method:"eth_sendTransaction",params:[{from:payer,...freshCalls.pay,value:"0x0"}]});
@@ -185,6 +193,18 @@ async function pay() {
   txInput.value = hash;
   if (order.environment === "production") rememberHash(hash);
   await submitTransaction(hash);
+}
+
+async function quoteRouterFee(transaction, kind) {
+  setStatus(t("fee.calculating"));
+  try {
+    const estimate=await estimateBaseRouterNativeFee(window.ethereum,transaction,order.routerAddress,kind);
+    text("#fee-estimate", `${t(`router.fee.${kind}`)} ≈ ${formatNativeEthFee(estimate.total)} ETH · ${t("fee.includes.base.l1")}`);
+    setStatus(t("fee.review"));
+  } catch {
+    text("#fee-estimate", t("fee.unavailable"));
+    throw new Error(t("router.fee.unavailable"));
+  }
 }
 
 async function submitTransaction(hash) {

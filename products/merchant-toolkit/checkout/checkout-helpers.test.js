@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ARC_USDC_ADDRESS, BASE_GAS_PRICE_ORACLE, BASE_USDC_ADDRESS, productionCheckoutNetwork, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateEvmNativeFee, formatNativeEthFee } from "./checkout-helpers.js";
+import { ARC_USDC_ADDRESS, BASE_GAS_PRICE_ORACLE, BASE_USDC_ADDRESS, productionCheckoutNetwork, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateBaseRouterNativeFee, estimateEvmNativeFee, formatNativeEthFee } from "./checkout-helpers.js";
 
 test("production checkout only accepts explicit network and token metadata", () => {
   assert.equal(productionCheckoutNetwork(8453).token, BASE_USDC_ADDRESS);
@@ -177,4 +177,31 @@ test("router checkout validates exact approval and invoice calldata", async () =
   assert.equal(routerCheckoutCalls(order).pay.data,pay.data);
   assert.throws(()=>routerCheckoutCalls({...order,routerState:"paused"}));
   assert.throws(()=>routerCheckoutCalls({...order,routerPayment:{approveExact:{...approve,data:"0x00"},pay}}));
+});
+
+test("router approval and payment each estimate their exact transaction and network fees", async () => {
+  const router="0x"+"33".repeat(20), from="0x"+"11".repeat(20);
+  const approve={from,to:BASE_USDC_ADDRESS,value:"0x0",data:"0x095ea7b3"+router.slice(2).padStart(64,"0")+"1".padStart(64,"0")};
+  const pay={from,to:router,value:"0x0",data:"0x222ab347"+"44".repeat(32)};
+  const calls=[];
+  const provider={request:async request=>{
+    calls.push(request);
+    if(request.method==="eth_estimateGas") return "0x10";
+    if(request.method==="eth_getBlockByNumber") return {baseFeePerGas:"0x2"};
+    if(request.method==="eth_maxPriorityFeePerGas") return "0x1";
+    if(request.method==="eth_call") return "0x1";
+    throw Error("Unexpected method");
+  }};
+  for(const [tx,kind] of [[approve,"approve"],[pay,"pay"]]) {
+    calls.length=0;
+    const fee=await estimateBaseRouterNativeFee(provider,tx,router,kind);
+    assert.equal(fee.total,"50");
+    assert.deepEqual(calls.find(c=>c.method==="eth_estimateGas").params,[tx]);
+    assert.ok(calls.every(c=>!c.method.includes("send")));
+  }
+  calls.length=0;
+  await assert.rejects(estimateBaseRouterNativeFee(provider,{...approve,data:approve.data.replace(router.slice(2),"55".repeat(20))},router,"approve"),/Invalid Base router/);
+  await assert.rejects(estimateBaseRouterNativeFee(provider,{...pay,to:from},router,"pay"),/Invalid Base router/);
+  await assert.rejects(estimateBaseRouterNativeFee(provider,{...pay,value:"0x1"},router,"pay"),/Invalid Base router/);
+  assert.equal(calls.length,0);
 });
