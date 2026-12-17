@@ -10,6 +10,32 @@ const quantity = v => {
   if (typeof v !== "string" || !/^0x[0-9a-f]+$/i.test(v)) throw Error("Invalid RPC quantity.");
   return BigInt(v);
 };
+
+// This router has exactly one immutable, the treasury. Reject a changed layout
+// instead of treating an unknown immutable as a treasury address.
+export function expectedRouterRuntime(artifact, treasury) {
+  const deployed = artifact?.evm?.deployedBytecode;
+  if (!address(treasury) || !/^(?:[0-9a-f]{2})+$/i.test(deployed?.object ?? "")) {
+    throw Error("Invalid router runtime artifact or treasury.");
+  }
+  const refs = Object.values(deployed.immutableReferences ?? {});
+  if (refs.length !== 1 || !Array.isArray(refs[0]) || refs[0].length === 0) {
+    throw Error("Unexpected router immutable layout.");
+  }
+  const runtime = Buffer.from(deployed.object, "hex");
+  const value = Buffer.from(treasury.slice(2).toLowerCase().padStart(64, "0"), "hex");
+  const used = new Set();
+  for (const { start, length } of refs[0]) {
+    if (!Number.isSafeInteger(start) || start < 0 || length !== 32 || start + length > runtime.length ||
+        runtime.subarray(start, start + length).some(byte => byte !== 0) ||
+        Array.from({ length }, (_, i) => start + i).some(i => used.has(i))) {
+      throw Error("Invalid router immutable reference.");
+    }
+    for (let i = start; i < start + length; i++) used.add(i);
+    value.copy(runtime, start);
+  }
+  return `0x${runtime.toString("hex")}`;
+}
 export function validateDraft(draft, artifact, now = Date.now()) {
   const q=draft?.quote, tx=draft?.transaction;
   if (!q || !tx || draft.authorization !== false || draft.broadcast !== false ||
@@ -32,6 +58,7 @@ export function validateDraft(draft, artifact, now = Date.now()) {
 }
 export async function verifyDraftOnProviders(draft, artifact, urls, fetchImpl=fetch) {
   const {data,predicted}=validateDraft(draft,artifact);
+  const expectedRuntime = expectedRouterRuntime(artifact, draft.quote.treasury);
   if (!Array.isArray(urls) || urls.length !== 2 || urls.some(u=>new URL(u).protocol !== "https:") ||
       new Set(urls.map(u=>new URL(u).origin)).size !== 2) throw Error("Two independent HTTPS origins required.");
   const q=draft.quote, tx=draft.transaction, block=`0x${BigInt(q.blockNumber).toString(16)}`;
@@ -54,7 +81,7 @@ export async function verifyDraftOnProviders(draft, artifact, urls, fetchImpl=fe
     ]);
     if (quantity(chain)!==8453n || quantity(nonce)!==BigInt(tx.nonce) || quantity(pending)!==BigInt(tx.nonce) ||
         code!=="0x" || quantity(balance)<BigInt(q.maxTotalFeeWei) || quantity(gas)>quantity(tx.gas) ||
-        typeof runtime!=="string" || !/^0x(?:[0-9a-f]{2})+$/i.test(runtime)) throw Error("Provider state does not match draft.");
+        typeof runtime!=="string" || runtime.toLowerCase() !== expectedRuntime) throw Error("Provider state or runtime does not match draft.");
     return {origin:new URL(url).origin,chainId:8453,nonce:tx.nonce,balanceWei:quantity(balance).toString(),
       estimatedGas:quantity(gas).toString(),runtimeBytes:(runtime.length-2)/2,
       runtimeSha256:createHash("sha256").update(Buffer.from(runtime.slice(2),"hex")).digest("hex")};
@@ -72,6 +99,9 @@ if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta
   }
   const draft=JSON.parse(await readFile(file,"utf8"));
   const artifact=JSON.parse(await readFile("out-solcjs/BaseUsdcInvoiceRouter.json","utf8"));
+  const { verifyRouterArtifact } = await import("./prepare-base-router-handoff.mjs");
+  const source = await readFile("src/payments/BaseUsdcInvoiceRouter.sol");
+  verifyRouterArtifact(source, artifact);
   console.log(JSON.stringify(await verifyDraftOnProviders(draft,artifact,[
     process.env.BASE_MAINNET_RPC_URL,process.env.BASE_MAINNET_RPC_FALLBACK_URL]),null,2));
 }

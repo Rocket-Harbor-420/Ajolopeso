@@ -44,3 +44,11 @@ Las llamadas no se firman ni envían desde el módulo. El administrador debe reg
 La ruta de pagos directos conserva sus controles. La emisión AJOP, el staking y las ventas de tokens requieren su propio expediente.
 
 La configuración optativa de la API Node requiere BASE_USDC_ROUTER_ADDRESS y BASE_USDC_ROUTER_RUNTIME_SHA256, modo producción y dos RPC Base. Sin esas variables solo se admiten transferencias directas. Verificar el despliegue y los roles antes de configurar el router. Ningún script de esta entrega transmite transacciones.
+
+## Verificación del código simulado, 10:17 UTC
+
+El verificador compara ahora el resultado de la creación simulada de cada RPC con el bytecode compilado del router y la dirección de tesorería codificada en sus referencias inmutables. La compilación fresca exige que la única variable inmutable del contrato sea `treasury`. Una modificación de esa estructura requiere revisar el verificador.
+
+La consulta de solo lectura del bloque 71561473 en Base obtuvo el mismo runtime de 3202 bytes en ambos proveedores. SHA-256 `4b8a166bfa4d3f1e95bcf050a1efbf76c3074ce8123f6fa13650a7caeb104f20`. El nonce observado fue 9 y la dirección prevista `0x163665C04D4355dB1424d480e19417a0Ac97f2AB`. La simulación estimó 820098 unidades de gas. El límite total estimado fue 0.00001302175508901 ETH y la cotización caducó a las 10:22:49 UTC.
+
+La misma dirección pública del operador se usó provisionalmente para los tres roles. Estos valores históricos requieren confirmación y una nueva cotización antes de cualquier firma. La simulación no acredita un despliegue ni autoriza gastos.

@@ -24,6 +24,15 @@ export function verifyRouterArtifact(source, artifact) {
     catch { return { error: "Missing import." }; }
   } }));
   const compiled = result.contracts?.[sourcePath]?.BaseUsdcInvoiceRouter;
+  const routerAst = result.sources?.[sourcePath]?.ast?.nodes?.find(
+    node => node.nodeType === "ContractDefinition" && node.name === "BaseUsdcInvoiceRouter"
+  );
+  const immutables = routerAst?.nodes?.filter(
+    node => node.nodeType === "VariableDeclaration" && node.stateVariable && node.mutability === "immutable"
+  ).map(node => node.name);
+  if (JSON.stringify(immutables) !== JSON.stringify(["treasury"])) {
+    throw new Error("Router immutable layout changed. Review runtime verification before deployment.");
+  }
   if (!compiled || JSON.stringify(compiled.abi) !== JSON.stringify(artifact.abi) ||
       compiled.evm.bytecode.object !== artifact.evm?.bytecode?.object ||
       compiled.evm.deployedBytecode.object !== artifact.evm?.deployedBytecode?.object ||
