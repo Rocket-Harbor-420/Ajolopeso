@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,7 +20,13 @@ export function canonicalSourceBytes(bytes) {
   return Buffer.from(text.replace(/\r\n/g, "\n"), "utf8");
 }
 
-export async function buildManifest(base = root) {
+export function selectTrackedSourceFiles(files, tracked, rejectUntracked = false) {
+  const untracked = files.filter(file => !tracked.has(file));
+  if (rejectUntracked && untracked.length) throw Error(`Stage new source files before recording the manifest: ${untracked.slice(0, 20).join(", ")}`);
+  return { files: files.filter(file => tracked.has(file)), untracked };
+}
+
+export async function buildManifest(base = root, { rejectUntracked = false } = {}) {
   const files = [];
   async function visit(relative) {
     const entries = await readdir(path.join(base, relative), { withFileTypes: true });
@@ -32,6 +40,16 @@ export async function buildManifest(base = root) {
   }
   for (const dir of roots) await visit(dir);
   files.push(...topFiles);
+  // Release contents are defined by the Git index. Temporary files created by
+  // tools on a runner must not silently become part of the release candidate.
+  if (existsSync(path.join(base, ".git"))) {
+    const tracked = new Set(execFileSync("git", ["ls-files", "--cached", "-z"], { cwd: base, maxBuffer: 20 * 1024 * 1024 })
+      .toString("utf8").split("\0").filter(Boolean));
+    const selected = selectTrackedSourceFiles(files, tracked, rejectUntracked);
+    const { untracked } = selected;
+    if (untracked.length) process.stderr.write(`Ignoring ${untracked.length} untracked source files outside the release.\n`);
+    files.splice(0, files.length, ...selected.files);
+  }
   files.sort();
   const entries = [];
   for (const file of files) entries.push({ path: file, sha256: digest(canonicalSourceBytes(await readFile(path.join(base, file)))) });
@@ -42,7 +60,7 @@ export async function buildManifest(base = root) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const mode = process.argv[2];
   const output = path.join(root, "docs/launch/production-source-candidate-2026-12-17.json");
-  const manifest = await buildManifest();
+  const manifest = await buildManifest(root, { rejectUntracked: mode === "--write" });
   if (mode === "--write") {
     await writeFile(output, JSON.stringify(manifest, null, 2) + "\n");
   } else if (mode === "--check") {
