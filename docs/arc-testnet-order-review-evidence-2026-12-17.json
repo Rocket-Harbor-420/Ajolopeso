@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-17T06:08:58.901Z",
+  "purpose": "public third-party testnet sample; no Ajolopeso payment",
+  "rpcOrigins": [
+    "https://rpc.testnet.arc.io",
+    "https://rpc.drpc.testnet.arc.io"
+  ],
+  "result": {
+    "state": "match_candidate",
+    "credited": false,
+    "orderId": "public_demo_001",
+    "chainId": 5042002,
+    "transactionHash": "0x2e4a70281baa3b9933ddf372c31b2560147ccf238e11ecfc33ad12a2a522bb56",
+    "blockHash": "0x3d1dc7ae475bc04faef5b719522c6fd9fd0bfffd8a2136f71ec5170b1b727eda",
+    "blockNumber": "77719542",
+    "receiptKey": "5042002:0x2e4a70281baa3b9933ddf372c31b2560147ccf238e11ecfc33ad12a2a522bb56:1",
+    "transfer": {
+      "logIndex": "1",
+      "from": "0x5794a8284a29493871fbfa3c4f343d42001424d6",
+      "to": "0xd9541b0abf9f43d0e6a6ae91915b04078cd6cb2c",
+      "amountAtomic18": "3469631000000000000",
+      "amountUsdc": "3.469631",
+      "kind": "transfer"
+    }
+  }
+}

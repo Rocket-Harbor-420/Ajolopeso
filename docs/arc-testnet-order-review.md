@@ -20,4 +20,6 @@ Utiliza datos de pedidos de confianza y configura proveedores operados independi
 
 Ejecuta `node --test sdk/arc-usdc-inspector.test.js sdk/arc-testnet-order-review.test.js` desde la raíz. Las pruebas usan respuestas RPC simuladas. La demo pública en [Arc Lab](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/arc-usdc-lab.html) permite consultar fuentes reales en modo de solo lectura.
 
+Para repetir la consulta real de una transacción pública de terceros, ejecuta `node scripts/demo-arc-testnet-order-review.mjs`. El resultado es evidencia de lectura de testnet y no de un pago a Ajolopeso.
+
 Referencias [eventos de Arc](https://docs.arc.io/integrate/infrastructure/indexing-events) y [guía de integración](https://www.arc.io/blog/integrating-arc-for-deposits-and-withdrawals).
