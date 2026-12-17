@@ -41,6 +41,7 @@ contract BaseUsdcAjopSale is Ownable, Pausable, ReentrancyGuard {
     uint256 public immutable totalSaleInventory;
     Tier[] private _tiers;
     uint256 public totalSold;
+    bool public unsoldRecovered;
 
     error WrongChain(uint256 actualChainId);
     error InvalidAddress();
@@ -58,6 +59,7 @@ contract BaseUsdcAjopSale is Ownable, Pausable, ReentrancyGuard {
     error IncorrectUsdcReceipt(uint256 expected, uint256 actual);
     error IncorrectAjopDelivery(uint256 expected, uint256 actual);
     error OwnershipRenunciationDisabled();
+    error UnsoldAlreadyRecovered();
 
     event Purchased(
         address indexed buyer,
@@ -213,8 +215,10 @@ contract BaseUsdcAjopSale is Ownable, Pausable, ReentrancyGuard {
     ///         to the immutable reserve/vesting destination. This cannot move sale proceeds.
     function recoverUnsold() external nonReentrant {
         if (block.timestamp < saleEndsAt) revert SaleNotOpen(block.timestamp);
+        if (unsoldRecovered) revert UnsoldAlreadyRecovered();
         uint256 amount = totalSaleInventory - totalSold;
         if (amount == 0) revert InvalidAmount();
+        unsoldRecovered = true;
         uint256 recipientBefore = ajop.balanceOf(unsoldRecipient);
         ajop.safeTransfer(unsoldRecipient, amount);
         uint256 recipientAfter = ajop.balanceOf(unsoldRecipient);

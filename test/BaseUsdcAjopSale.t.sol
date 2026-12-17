@@ -212,5 +212,10 @@ contract BaseUsdcAjopSaleTest {
         sale.recoverUnsold();
         require(ajop.balanceOf(UNSOLD_RECIPIENT) == 410 * E18, "unsold inventory sent to wrong recipient");
         require(ajop.balanceOf(address(sale)) == 0, "sale inventory remains after recovery");
+        require(sale.unsoldRecovered(), "recovery not recorded");
+        ajop.mint(address(sale), 410 * E18);
+        (bool repeated,) = address(sale).call(abi.encodeCall(sale.recoverUnsold, ()));
+        require(!repeated, "repeated recovery accepted");
+        require(ajop.balanceOf(address(sale)) == 410 * E18, "repeat consumed unrelated deposit");
     }
 }

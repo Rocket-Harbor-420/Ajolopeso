@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "9d28523815726f7bbca696385eae2089d4b97fe5c223c763832045d870f5a15e",
+  "treeSha256": "3a82d8c2ce7a7adc3c2056ff1308508fcbbe6854562be588a7c01ffc1a4d0143",
   "files": [
     {
       "path": ".dockerignore",
@@ -1365,7 +1365,7 @@
     },
     {
       "path": "src/sales/BaseUsdcAjopSale.sol",
-      "sha256": "dfb3ad7a029f72b80b7bab2b29ab987434cfef37252d50430b1c6b1d3931aaf6"
+      "sha256": "3111431bc3cc73e01ed6f251c45f19c4e626293b84d6fdac24253f70e1ed4805"
     },
     {
       "path": "src/sales/BaseUsdcAjopSplitSale.sol",
@@ -1421,7 +1421,7 @@
     },
     {
       "path": "test/BaseUsdcAjopSale.t.sol",
-      "sha256": "d634334bf58ecb4d3335ba8f932a6aa0a4f3373189d038d3bd81e879d00ad7d8"
+      "sha256": "b9804d1fedf6b8e81a5b24569f8502a43fb79aaf73688ae703a2a1fa59170384"
     },
     {
       "path": "test/BaseUsdcInvoiceRouter.t.sol",
