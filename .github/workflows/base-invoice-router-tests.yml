@@ -9,6 +9,7 @@ on:
       - 'src/vesting/**'
       - 'src/tokens/**'
       - 'src/launch/**'
+      - 'src/staking/**'
       - 'script/DeployBaseUsdcInvoiceRouterProduction.s.sol'
       - 'test/BaseUsdcInvoiceRouter.t.sol'
       - 'test/BaseUsdcAjopSale.t.sol'
@@ -17,6 +18,7 @@ on:
       - 'test/AjopLaunchFactory.t.sol'
       - 'test/AjopUsdcProceedsVault.t.sol'
       - 'test/AjopBudgetVault.t.sol'
+      - 'test/AjopStakingPool.t.sol'
       - 'scripts/compile-ajop-launch.mjs'
       - 'scripts/prepare-ajop-*'
       - 'scripts/estimate-ajop-factory-deploy*'
@@ -32,6 +34,7 @@ on:
       - 'src/vesting/**'
       - 'src/tokens/**'
       - 'src/launch/**'
+      - 'src/staking/**'
       - 'test/Ajop*.t.sol'
       - 'test/BaseUsdcAjopSale.t.sol'
       - 'test/BaseUsdcInvoiceRouter.t.sol'
@@ -70,6 +73,7 @@ jobs:
           forge test --match-path test/AjopLaunchFactory.t.sol -vv
           forge test --match-path test/AjopUsdcProceedsVault.t.sol -vv
           forge test --match-path test/AjopBudgetVault.t.sol -vv
+          forge test --match-path test/AjopStakingPool.t.sol -vv
       - name: Check router build and deployment tools
         run: |
           npm run test:payment-router-runtime
