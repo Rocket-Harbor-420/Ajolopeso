@@ -75,3 +75,23 @@ jobs:
         run: |
           docker logs ajolopeso-release-smoke || true
           docker rm -f ajolopeso-release-smoke || true
+      - name: Restore a disposable backup and verify merchant records
+        run: |
+          set -euo pipefail
+          pg_ci() { docker run --rm --network host -e PGPASSWORD=ci-only-password postgres:16 "$@"; }
+          pg_ci psql -h 127.0.0.1 -U postgres -d ajolopeso_ci -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO ajolopeso.merchants (id,name,api_key_sha256,chain_id,token_address,recipient)
+          VALUES ('recovery-ci','Recovery CI',repeat('a',64),84532,'0x' || repeat('1',40),'0x' || repeat('2',40));
+          INSERT INTO ajolopeso.orders (id,merchant_id,status,chain_id,token_address,recipient,amount_atomic,order_nonce,order_hash,customer_token_sha256,idempotency_key,request_digest,expires_at)
+          VALUES ('recovery-order','recovery-ci','pending',84532,'0x' || repeat('1',40),'0x' || repeat('2',40),1234567,1,'0x' || repeat('3',64),repeat('b',64),'recovery-order-0001',repeat('c',64),now() + interval '1 hour');
+          SQL
+          pg_ci pg_dump -h 127.0.0.1 -U postgres -d ajolopeso_ci --format=custom > "$RUNNER_TEMP/ajolopeso-ci.dump"
+          sha256sum "$RUNNER_TEMP/ajolopeso-ci.dump"
+          pg_ci createdb -h 127.0.0.1 -U postgres ajolopeso_restore_ci
+          docker run --rm -i --network host -e PGPASSWORD=ci-only-password postgres:16 pg_restore -h 127.0.0.1 -U postgres -d ajolopeso_restore_ci --exit-on-error --no-owner --no-privileges < "$RUNNER_TEMP/ajolopeso-ci.dump"
+          query="SELECT m.id || '|' || o.id || '|' || o.status || '|' || o.amount_atomic FROM ajolopeso.merchants m JOIN ajolopeso.orders o ON o.merchant_id=m.id WHERE m.id='recovery-ci' AND o.id='recovery-order'"
+          original=$(pg_ci psql -h 127.0.0.1 -U postgres -d ajolopeso_ci -Atc "$query")
+          restored=$(pg_ci psql -h 127.0.0.1 -U postgres -d ajolopeso_restore_ci -Atc "$query")
+          test "$original" = 'recovery-ci|recovery-order|pending|1234567'
+          test "$restored" = "$original"
+          echo 'Disposable backup restored and merchant order verified.'
