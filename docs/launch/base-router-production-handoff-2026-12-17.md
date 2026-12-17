@@ -7,6 +7,8 @@ Responsable José Roberto de la Vega Arvizu
 
 El router existe como código Solidity y el adaptador de servidor genera llamadas sin firma y verifica pagos contra dos RPC. El servicio público v14 incorpora preparación optativa del router y conciliación mediante un escáner de eventos finalizados con cursor persistente. Los pagos permanecen pausados. La integración requiere configurar y verificar un despliegue real antes de activar esa ruta. No se ha desplegado el router ni se ha validado un pago real.
 
+La versión pública v15 incorpora además el bloqueo de nuevas órdenes del router mientras existan incidencias sin resolver. La resolución requiere autenticación de operaciones y una referencia de evidencia, y no acredita ni transfiere fondos. La migración 0011 conserva las resoluciones en los respaldos. La comprobación pública de OpenAPI 0.14.0 y de salud confirmó dos RPC disponibles y recepción pausada. [CI f996d3c](https://github.com/Rocket-Harbor-420/Ajolopeso/actions/runs/49991824443) finalizó correctamente.
+
 ## Simulación de solo lectura
 
 La evidencia base-router-readonly-verification-2026-12-17.json registra dos RPC, bloque, nonce, saldo observado, hash SHA-256 del runtime simulado y límite estimado. El código se recompiló con solc 0.8.37 mediante prepare-base-router-handoff.mjs. El borrador sin firma se guarda fuera del repositorio en .local-ops/ajolopeso.
