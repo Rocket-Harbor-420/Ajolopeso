@@ -46,7 +46,7 @@ contract AjopUsdcProceedsVault is ReentrancyGuard {
     }
 
     /// @notice The sale calls this after verifying the exact USDC receipt.
-    /// @dev Reverts the entire purchase if automatic liquidity provision fails.
+    /// @dev The manager queues liquidity when the router cannot execute within bounds.
     function allocate(uint256 amount) external nonReentrant {
         if (msg.sender != sale || sale == address(0)) revert Unauthorized();
         if (amount == 0 || amount % 4 != 0 || USDC.balanceOf(address(this)) < locked + amount) revert InvalidReceipt();

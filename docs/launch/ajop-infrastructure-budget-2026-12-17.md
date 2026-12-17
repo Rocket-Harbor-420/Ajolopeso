@@ -35,8 +35,9 @@ observación. Los parámetros de gobernanza del ejemplo de prueba son artificial
 
 El contrato conserva el 50% de USDC en la bóveda sin vía de retiro, destina
 el 25% a liquidez automática y el 25% a presupuesto sujeto a propuestas y votos.
-La provisión automática exige que el gestor tenga AJOP disponible y que el
-router acepte la proporción exacta. Si falla, revierte la compra completa.
+La provisión automática intenta utilizar el AJOP disponible dentro de los
+límites del gestor. Si falla, el USDC queda pendiente para reintento y la compra
+puede completarse. El importe pendiente puede requerir reposición de AJOP.
 Los votos requieren delegación previa y están sujetos al quórum y los plazos
 configurados. El reparto se calcula sobre el importe bruto recibido. Las
 comisiones aplicables de red o de terceros deben presupuestarse por separado.

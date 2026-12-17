@@ -37,6 +37,30 @@ contract RevertingV2Router {
     fallback() external { revert("pool unavailable"); }
 }
 
+contract SkewedV2Router {
+    function addLiquidity(address a, address b, uint256 x, uint256 y, uint256 minA, uint256 minB, address, uint256)
+        external returns (uint256, uint256, uint256)
+    {
+        uint256 usedA = x * 995 / 1000;
+        require(usedA >= minA && y >= minB, "minimum");
+        require(IERC20(a).transferFrom(msg.sender, address(this), usedA), "AJOP");
+        require(IERC20(b).transferFrom(msg.sender, address(this), y), "USDC");
+        return (usedA, y, 1);
+    }
+}
+
+contract PartialV2Router {
+    function addLiquidity(address a, address b, uint256 x, uint256 y, uint256 minA, uint256 minB, address, uint256)
+        external returns (uint256, uint256, uint256)
+    {
+        uint256 usedB = y * 995 / 1000;
+        require(x >= minA && usedB >= minB, "minimum");
+        require(IERC20(a).transferFrom(msg.sender, address(this), x), "AJOP");
+        require(IERC20(b).transferFrom(msg.sender, address(this), usedB), "USDC");
+        return (x, usedB, 1);
+    }
+}
+
 contract AjopLaunchFactoryTest {
     VmLaunchTest private constant vm = VmLaunchTest(address(uint160(uint256(keccak256("hevm cheat code")))));
     address private constant USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
@@ -128,7 +152,7 @@ contract AjopLaunchFactoryTest {
         require(!release && proceeds.locked() == 1_000_000, "permanent treasury");
     }
 
-    function testLiquidityFailureRevertsEntirePurchase() public {
+    function testLiquidityFailureQueuesWithoutBlockingPurchaseAndCanRetry() public {
         (address tokenAddress, address saleAddress,) = factory.launch(config());
         RevertingV2Router broken = new RevertingV2Router();
         vm.etch(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24, address(broken).code);
@@ -138,12 +162,54 @@ contract AjopLaunchFactoryTest {
         vm.prank(BUYER);
         BaseSaleTokenMock(USDC).approve(saleAddress, 2_000_000);
         vm.prank(BUYER);
-        (bool ok,) = saleAddress.call(abi.encodeCall(BaseUsdcAjopSale.buyTokens, (200 ether, 2_000_000)));
-        require(!ok, "failed pool accepted");
-        require(BaseSaleTokenMock(USDC).balanceOf(BUYER) == 2_000_000, "USDC not rolled back");
-        require(AjolopesoFixedSupply(tokenAddress).balanceOf(BUYER) == 0, "AJOP not rolled back");
-        require(BaseUsdcAjopSale(saleAddress).totalSold() == 0, "sale counter not rolled back");
-        require(BaseSaleTokenMock(USDC).balanceOf(address(budget)) == 0, "budget not rolled back");
+        BaseUsdcAjopSale(saleAddress).buyTokens(200 ether, 2_000_000);
+        require(BaseSaleTokenMock(USDC).balanceOf(BUYER) == 0, "USDC not paid");
+        require(AjolopesoFixedSupply(tokenAddress).balanceOf(BUYER) == 200 ether, "AJOP not delivered");
+        require(BaseUsdcAjopSale(saleAddress).totalSold() == 200 ether, "sale counter");
+        require(BaseSaleTokenMock(USDC).balanceOf(address(budget)) == 500_000, "budget");
+        require(liquidity.pendingUsdc() == 500_000, "queued");
+        MockV2Router router = new MockV2Router();
+        vm.etch(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24, address(router).code);
+        liquidity.retry();
+        require(liquidity.pendingUsdc() == 0, "retry did not clear");
+        require(BaseSaleTokenMock(USDC).balanceOf(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24) == 500_000, "retry USDC");
+    }
+
+    function testBoundedLiquidityAcceptsSmallDeviationAndRejectsDirectExecution() public {
+        (, address saleAddress,) = factory.launch(config());
+        SkewedV2Router router = new SkewedV2Router();
+        vm.etch(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24, address(router).code);
+        vm.warp(TEST_START + 10);
+        BaseUsdcAjopSale(saleAddress).unpause();
+        BaseSaleTokenMock(USDC).mint(BUYER, 2_000_000);
+        vm.prank(BUYER);
+        BaseSaleTokenMock(USDC).approve(saleAddress, 2_000_000);
+        vm.prank(BUYER);
+        BaseUsdcAjopSale(saleAddress).buyTokens(200 ether, 2_000_000);
+        require(liquidity.pendingUsdc() == 0, "partial USDC queued");
+        require(BaseSaleTokenMock(USDC).balanceOf(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24) == 500_000, "USDC");
+        (bool direct,) = address(liquidity).call(abi.encodeCall(liquidity.executePending, ()));
+        require(!direct, "direct execution");
+    }
+
+    function testPartialLiquidityKeepsOnlyUnusedUsdcPending() public {
+        (, address saleAddress,) = factory.launch(config());
+        PartialV2Router partialRouter = new PartialV2Router();
+        vm.etch(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24, address(partialRouter).code);
+        vm.warp(TEST_START + 10);
+        BaseUsdcAjopSale(saleAddress).unpause();
+        BaseSaleTokenMock(USDC).mint(BUYER, 2_000_000);
+        vm.prank(BUYER);
+        BaseSaleTokenMock(USDC).approve(saleAddress, 2_000_000);
+        vm.prank(BUYER);
+        BaseUsdcAjopSale(saleAddress).buyTokens(200 ether, 2_000_000);
+        require(liquidity.pendingUsdc() == 2_500, "pending remainder");
+        require(BaseSaleTokenMock(USDC).balanceOf(address(liquidity)) == 2_500, "remainder balance");
+        MockV2Router exact = new MockV2Router();
+        vm.etch(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24, address(exact).code);
+        liquidity.retry();
+        require(liquidity.pendingUsdc() == 0, "remainder retry");
+        require(BaseSaleTokenMock(USDC).balanceOf(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24) == 500_000, "total USDC");
     }
 
     function testHolderBudgetVoteCannotSpendPermanentTreasury() public {

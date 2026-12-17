@@ -7,7 +7,7 @@ Estado código candidato local. No desplegado, no auditado externamente y sin ve
 ## Aclaración del operador del 17 de diciembre
 
 - El tesoro del 50% permanece bloqueado. No hay función de liberación, retiro ni redención de ese saldo.
-- El contrato aporta automáticamente el 25% a liquidez durante la compra. La operación revierte si no puede aportar la proporción prevista.
+- El contrato asigna el 25% al gestor e intenta aportarlo a liquidez durante la compra. Si falla, queda pendiente para un reintento público.
 - El otro 25% va a un fondo separado. Su liberación se realiza mediante solicitud de presupuesto, votación de titulares con poder delegado y ejecución tras la demora configurada. Esa gobernanza no tiene acceso al tesoro bloqueado.
 - Solo se consideran comisiones que efectivamente apliquen. Su base de cálculo es el importe bruto pagado. La candidata no cobra una comisión de protocolo. No se ha definido una tasa ni un beneficiario para otra comisión, ni cómo financiarla si se descuenta del pago. Las tres partidas actuales suman el 100% del bruto. Antes de introducir una comisión que se descuente de ese importe se requiere definir y aprobar cómo conservar los fondos y las proporciones. El gas se informa por separado.
 
@@ -15,7 +15,9 @@ Estado código candidato local. No desplegado, no auditado externamente y sin ve
 
 Con 100 USDC recibidos y el supuesto de 1 USDC = USD 1, el comprador recibe 10,000 AJOP. El contrato conserva 50 USDC en el tesoro sin función de retiro. Envía 25 USDC al adaptador de liquidez y otros 25 USDC al fondo de presupuestos. No cobra una comisión propia. Gas y eventuales cargos del proveedor se informan por separado y los porcentajes de venta se calculan sobre el USDC bruto recibido.
 
-La candidata usa Uniswap V2 en Base. Su adaptador dispone de inventario AJOP preasignado y aporta 100 AJOP por USDC del tramo de liquidez. La aportación se realiza en la misma transacción que la compra. Si el pool no acepta exactamente la proporción, falta inventario o falla el router, se revierte toda la compra. Esta decisión evita aportar a un precio distinto del configurado, pero un cambio del precio del pool puede impedir compras. Evaluar una política de tolerancia y recuperación antes de producción. Los tokens de posición LP se envían al destinatario explícito indicado al desplegar el adaptador. Su control y política de retiro requieren aprobación.
+La candidata usa Uniswap V2 en Base. El adaptador dispone de inventario AJOP preasignado y toma 100 AJOP por USDC como referencia del tramo de liquidez. El intento acepta al menos el 99% de cada importe deseado. Este límite requiere revisión antes del despliegue. Una aportación fallida revierte únicamente su suboperación y deja el USDC pendiente. Una aportación parcial puede dejar un remanente. Los tokens LP se envían al destinatario configurado al desplegar el adaptador. Su control y política de retiro requieren aprobación.
+
+El precio puede alejarse del límite durante mucho tiempo. Los fondos pendientes pueden permanecer inmovilizados. Si se consume más AJOP por USDC que la referencia, podría faltar inventario para completar los reintentos. No existe una función de retiro de emergencia en el gestor. Antes de producción se deben definir el seguimiento de `pendingUsdc`, la política de reposición y los límites de ejecución. Los eventos `LiquidityQueued`, `LiquidityDeferred` y `LiquidityAdded` distinguen los estados. La compra no garantiza que la liquidez ya se haya aportado.
 
 Referencia de despliegue del router [Uniswap V2](https://developers.uniswap.org/docs/protocols/v2/deployments). Dos RPC Base devolvieron el mismo hash de código y la misma fábrica para el router en una consulta de solo lectura. Esto no constituye una auditoría del protocolo.
 
@@ -42,7 +44,7 @@ Para mantener proporciones exactas, la compra requiere un importe USDC divisible
 
 ## Riesgos y decisiones abiertas
 
-El tesoro permanente no tiene ruta de recuperación. Una vez depositado USDC no puede destinarse a gastos ni redenciones. Una pausa de venta no recupera ese saldo. La provisión automática puede bloquear ventas si el mercado se separa del precio inicial. El control de LP, las asignaciones finales de AJOP, el quórum y los plazos todavía requieren decisión. El fondo de presupuesto depende de delegación de voto y disponibilidad de titulares; los votos delegados y los préstamos de tokens introducen riesgos de concentración. La revisión local y las pruebas no constituyen auditoría independiente.
+El tesoro permanente no tiene ruta de recuperación. Una vez depositado USDC no puede destinarse a gastos ni redenciones. Una pausa de venta no recupera ese saldo. La provisión automática puede quedar pendiente si el mercado se separa del precio inicial. El control de LP, las asignaciones finales de AJOP, el quórum y los plazos todavía requieren decisión. El fondo de presupuesto depende de delegación de voto y disponibilidad de titulares; los votos delegados y los préstamos de tokens introducen riesgos de concentración. La revisión local y las pruebas no constituyen auditoría independiente.
 ## Simulación sin transacciones
 
 `node scripts/quote-ajop-economic-terms.mjs 100` muestra las tres partidas. El segundo argumento opcional expresa una tasa hipotética de comisión en puntos básicos, por ejemplo `100 125` calcula 1.25 USDC sobre 100 USDC. Es solo una estimación y no modifica el reparto ni representa una comisión activa. El cálculo redondea hacia abajo a la unidad mínima de USDC. El importe bruto debe ser divisible entre cuatro unidades mínimas, como exige la candidata.
