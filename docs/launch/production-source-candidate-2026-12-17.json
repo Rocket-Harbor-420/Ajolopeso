@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "b590f8f4db330a1d8feda0da3072672d8fb7e40bd2416a021ddf41bb79c8058d",
+  "treeSha256": "3ceed9ef23e37ed9142f0b05cd5ba19eef1e61755db7505b0ca821787cb080f4",
   "files": [
     {
       "path": ".dockerignore",
@@ -13,7 +13,11 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "70d47c3891d1f1201c8c015aff426094fe6d1cb14dac6c9299fe7fbbdedb5111"
+      "sha256": "0fff430d8c9bc5cfb6d3c3e6f887267ab4c3a87318670123169cb50fcdd7dba2"
+    },
+    {
+      "path": ".github/workflows/merchant-webhook-dispatch.yml",
+      "sha256": "f9d47b4c3d36b00a81d46b8e4ce7ea5db76d58725163b2737defce4ebbad2fd4"
     },
     {
       "path": ".github/workflows/postgres-recovery-drill.yml",
@@ -633,7 +637,7 @@
     },
     {
       "path": "scripts/production-source-manifest.mjs",
-      "sha256": "5d8cf529938543021181fda67cf77316a046de6b357db8e0ba32ab41c6dc4d7d"
+      "sha256": "188cf0743f9d7986f06571fd4a83d9508a41e90d2b65c72247da7ed969e0c004"
     },
     {
       "path": "scripts/production-source-manifest.test.mjs",
@@ -666,6 +670,14 @@
     {
       "path": "scripts/run-ledger-bootstrap.ps1",
       "sha256": "4e5ddc4f6b31d893a6ef2754d7576d085751587376f9d96d52585927f9819d9d"
+    },
+    {
+      "path": "scripts/run-webhook-dispatch.mjs",
+      "sha256": "afa7f175b6e397d5606b71d9da30d7de24069792de283f1809635f799ff9a319"
+    },
+    {
+      "path": "scripts/run-webhook-dispatch.test.mjs",
+      "sha256": "6261492a9d976aa19318b92aaa165e0e84869917acb39198cdc00ad25e2ef58d"
     },
     {
       "path": "scripts/scan-base-usdc-incoming.mjs",

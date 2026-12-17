@@ -21,3 +21,7 @@ No se enviaron fondos ni se firmaron transacciones durante esta revisión.
 ## Vigilancia externa de la API candidata
 
 El flujo `public-service-monitor.yml` comprueba también `/healthz` y `/readyz` del candidato Sites con el perfil `sites`. Espera la recepción pausada y falla si cambia el estado esperado. La ejecución programada cada seis horas se habilita desde la rama predeterminada cuando se incorpore allí este cambio. Antes de activar cobros se debe actualizar explícitamente el estado esperado del monitor y revisar la alerta resultante. El monitor no verifica cobros ni sustituye las alertas de incidentes o el envío de webhooks.
+
+## Despacho hospedado opcional
+
+`merchant-webhook-dispatch.yml` ofrece un programador de GitHub Actions cada cinco minutos para webhooks ya registrados. Queda desactivado salvo que el operador configure la variable de repositorio `AJOLPESO_WEBHOOK_SCHEDULER_ENABLED=true` y el secreto `AJOLPESO_WEBHOOK_DISPATCH_TOKEN` con el token limitado al despacho descrito en `cloudflare/merchant-api-base-usdc/OPERATIONS.md`. Nunca usar el bearer administrativo. El flujo programado requiere estar en la rama predeterminada. Antes de habilitarlo, verificar la custodia y rotación del token, detener el programador local y confirmar una ejecución manual sin errores. GitHub puede retrasar las ejecuciones programadas, por lo que cinco minutos no constituye un SLA. La conciliación del router conserva su requisito separado de ejecución por minuto. No se provisionó el secreto ni se activó este programador durante esta revisión.

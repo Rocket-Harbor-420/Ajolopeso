@@ -1,0 +1,29 @@
+name: Merchant webhook dispatch
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: merchant-webhook-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    # Opt in only after provisioning the scoped secret and retiring the local scheduler.
+    if: vars.AJOLPESO_WEBHOOK_SCHEDULER_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Dispatch due merchant webhooks
+        env:
+          AJOLPESO_SERVICE_ORIGIN: https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site
+          AJOLPESO_WEBHOOK_DISPATCH_TOKEN: ${{ secrets.AJOLPESO_WEBHOOK_DISPATCH_TOKEN }}
+        run: node scripts/run-webhook-dispatch.mjs
