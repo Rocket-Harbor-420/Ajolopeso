@@ -10,11 +10,14 @@ const tables = [
   "ajopeso_webhook_endpoints", "ajopeso_webhook_deliveries",
   "ajopeso_refund_requests", "ajopeso_accounting_entries",
   "ajopeso_router_scan", "ajopeso_router_scan_issues", "ajopeso_router_scan_resolutions", "ajopeso_pilot_orders",
+  "production_payment_control", "production_payment_control_audit", "production_payment_orders", "base_transaction_registry",
 ];
+const productionTables = ["production_payment_control", "production_payment_control_audit", "production_payment_orders", "base_transaction_registry"];
 const migrations = [
   "0001_payment_control.sql", "0002_correct_seed_timestamp.sql",
   "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0010_router_reconciliation.sql",
-  "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql", "0015_recipient_proof.sql",
+  "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql",
+  "0013_production_payment_orders.sql", "0014_shared_transaction_claims.sql", "0015_recipient_proof.sql",
 ];
 
 // All restored data stays in an isolated, in-memory database.
@@ -34,18 +37,24 @@ export async function restoreBackup(envelopeText, keyText) {
   decipher.setAuthTag(ciphertext.subarray(-16));
   const plaintext = Buffer.concat([decipher.update(ciphertext.subarray(0, -16)), decipher.final()]);
   const snapshot = JSON.parse(plaintext.toString("utf8"));
-  if (snapshot.format !== "ajolopeso-merchant-api-backup-v1" || snapshot.chainId !== 8453 ||
+  if (!["ajolopeso-merchant-api-backup-v1", "ajolopeso-merchant-api-backup-v2"].includes(snapshot.format) || snapshot.chainId !== 8453 ||
       !snapshot.tables || Object.keys(snapshot.tables).some((name) => !tables.includes(name))) {
     throw new Error("invalid_snapshot");
   }
+  const productionCount = productionTables.filter(table => Object.hasOwn(snapshot.tables, table)).length;
+  if (productionCount !== 0 && productionCount !== productionTables.length ||
+      snapshot.format === "ajolopeso-merchant-api-backup-v1" && productionCount !== 0) throw new Error("incomplete_production_snapshot");
   const db = new DatabaseSync(":memory:");
   try {
     db.exec("PRAGMA foreign_keys = ON");
     for (const migration of migrations) db.exec(await readFile(new URL(`../drizzle/${migration}`, import.meta.url), "utf8"));
+    // Restore the captured registry verbatim, then verify it against all
+    // payment claims. Write triggers would otherwise create duplicate rows.
+    db.exec("DROP TRIGGER base_claim_merchant; DROP TRIGGER base_release_unused_merchant; DROP TRIGGER base_claim_refund; DROP TRIGGER base_claim_production;");
     db.exec("BEGIN; DELETE FROM ajopeso_payment_control;");
     const rowCounts = {};
     for (const table of tables) {
-      const rows = snapshot.tables[table] ?? (table.startsWith("ajopeso_webhook_") || table.startsWith("ajopeso_router_scan") || table === "ajopeso_pilot_orders" || table === "ajopeso_refund_requests" || table === "ajopeso_accounting_entries" || table.startsWith("ajopeso_merchant_staff") ? [] : undefined);
+      const rows = snapshot.tables[table] ?? (productionTables.includes(table) || table.startsWith("ajopeso_webhook_") || table.startsWith("ajopeso_router_scan") || table === "ajopeso_pilot_orders" || table === "ajopeso_refund_requests" || table === "ajopeso_accounting_entries" || table.startsWith("ajopeso_merchant_staff") ? [] : undefined);
       if (!Array.isArray(rows) || rows.length > 100000) throw new Error("invalid_table");
       const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
       const insert = db.prepare(`INSERT INTO ${table} (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`);
@@ -58,7 +67,14 @@ export async function restoreBackup(envelopeText, keyText) {
             columns.some((column) => !Object.hasOwn(restored, column))) throw new Error("invalid_row");
         insert.run(...columns.map((column) => restored[column]));
       }
-      rowCounts[table] = rows.length;
+      if (!productionTables.includes(table) || Object.hasOwn(snapshot.tables, table)) rowCounts[table] = rows.length;
+    }
+    if (!productionCount) {
+      // Legacy snapshots predate the shared registry. Rebuild it from the
+      // claims they contain; conflicting historical claims must fail recovery.
+      db.exec(`INSERT INTO base_transaction_registry
+        SELECT lower(transaction_hash), 'merchant', order_id FROM ajopeso_payment_transaction_claims
+        UNION ALL SELECT lower(transaction_hash), 'refund', id FROM ajopeso_refund_requests WHERE transaction_hash IS NOT NULL`);
     }
     db.exec("COMMIT");
     if (db.prepare("PRAGMA foreign_key_check").all().length) throw new Error("foreign_key_check_failed");
@@ -74,10 +90,25 @@ export async function restoreBackup(envelopeText, keyText) {
     const inconsistentClaims = db.prepare(`SELECT COUNT(*) AS total FROM ajopeso_payment_transaction_claims c
       JOIN ajopeso_orders o ON o.id=c.order_id WHERE o.status<>'confirmed' OR o.transaction_hash IS NOT c.transaction_hash`).get().total;
     if (inconsistentOrders || inconsistentClaims) throw new Error("inconsistent_payment_records");
+    const registryMismatch = db.prepare(`WITH expected AS (
+      SELECT lower(transaction_hash) AS transaction_hash, 'merchant' AS owner_type, order_id AS owner_id FROM ajopeso_payment_transaction_claims
+      UNION ALL SELECT lower(transaction_hash), 'refund', id FROM ajopeso_refund_requests WHERE transaction_hash IS NOT NULL
+      UNION ALL SELECT lower(transaction_hash), 'production', id FROM production_payment_orders WHERE transaction_hash IS NOT NULL
+    ), missing AS (SELECT * FROM expected EXCEPT SELECT * FROM base_transaction_registry),
+    extra AS (SELECT * FROM base_transaction_registry EXCEPT SELECT * FROM expected)
+    SELECT (SELECT count(*) FROM missing) + (SELECT count(*) FROM extra) AS total`).get().total;
+    if (registryMismatch) throw new Error("inconsistent_payment_registry");
+    const invalidProduction = db.prepare(`SELECT count(*) AS total FROM production_payment_orders WHERE
+      (status='confirmed' AND (transaction_hash IS NULL OR payer IS NULL OR block_number IS NULL OR confirmed_at IS NULL))
+      OR (status='pending' AND transaction_hash IS NOT NULL)`).get().total;
+    if (invalidProduction) throw new Error("inconsistent_production_orders");
     const control = db.prepare("SELECT payments_paused, chain_id FROM ajopeso_payment_control WHERE id = 1").get();
     if (!control || control.chain_id !== 8453) throw new Error("missing_control");
+    const productionControl = db.prepare("SELECT paused FROM production_payment_control WHERE id=1").get();
     return { restored: true, isolated: true, chainId: control.chain_id, paymentsPaused: control.payments_paused === 1,
-      consistency: snapshot.consistency, integrity: { foreignKeys: true, paymentClaims: true, confirmedEvents: true }, rowCounts };
+      productionPaymentsPaused: !productionControl || productionControl.paused !== 0,
+      consistency: snapshot.consistency, integrity: { foreignKeys: true, paymentClaims: true, confirmedEvents: true,
+        sharedTransactionRegistry: true }, rowCounts };
   } finally {
     db.close();
     key.fill(0);

@@ -878,6 +878,20 @@ const BACKUP_TABLES = [
   "ajopeso_refund_requests",
 ];
 const ROUTER_BACKUP_TABLES = ["ajopeso_router_scan", "ajopeso_router_scan_issues", "ajopeso_router_scan_resolutions"];
+const PRODUCTION_BACKUP_TABLES = [
+  "production_payment_control", "production_payment_control_audit",
+  "production_payment_orders", "base_transaction_registry",
+];
+
+async function productionBackupTables(db, env) {
+  const found = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN (?,?,?,?)")
+    .bind(...PRODUCTION_BACKUP_TABLES).all();
+  if (found.success === false || !Array.isArray(found.results)) fail(503, "production_backup_schema_unavailable");
+  const names = new Set(found.results.map(row => row.name));
+  if (names.size === 0 && env.AJOP_PRODUCTION_ENABLED !== "true") return [];
+  if (names.size !== PRODUCTION_BACKUP_TABLES.length) fail(503, "production_backup_schema_incomplete");
+  return PRODUCTION_BACKUP_TABLES;
+}
 const BACKUP_MAX_ROWS = 100_000;
 const BACKUP_MAX_BYTES = 8 * 1024 * 1024;
 
@@ -903,13 +917,14 @@ async function createBackup(request, env, db) {
   const includeRouter = await routerSchemaReady(db);
   if (includeRouter) await initializeRouterScan(db);
   const backupTables = [...BACKUP_TABLES, ...(includeRouter ? ROUTER_BACKUP_TABLES : []),
-    ...(await pilotSchemaReady(db) ? ["ajopeso_pilot_orders"] : [])];
+    ...(await pilotSchemaReady(db) ? ["ajopeso_pilot_orders"] : []),
+    ...await productionBackupTables(db, env)];
   await enforceRateLimit(db, "operations:backup-create", 4, 3600);
   const bucket = env.AJOLPESO_PAYMENT_BACKUPS;
   if (!bucket?.put) fail(503, "backup_storage_unavailable");
   const key = await crypto.subtle.importKey("raw", decodeBackupKey(env.BACKUP_ENCRYPTION_KEY), { name: "AES-GCM" }, false, ["encrypt"]);
   const createdAt = new Date().toISOString();
-  const snapshot = { format: "ajolopeso-merchant-api-backup-v1", createdAt, chainId: CHAIN_ID, consistency: "atomic-d1-batch", excludedTables: ["ajopeso_rate_limits"], tables: {} };
+  const snapshot = { format: "ajolopeso-merchant-api-backup-v2", createdAt, chainId: CHAIN_ID, consistency: "atomic-d1-batch", excludedTables: ["ajopeso_rate_limits"], tables: {} };
   // D1 executes the batch in one SQLite transaction. Separate paginated reads
   // could otherwise capture an order and its claim at different moments.
   const pages = await db.batch(backupTables.map(table =>

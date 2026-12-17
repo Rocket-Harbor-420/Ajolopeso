@@ -70,11 +70,14 @@ class LocalR2 {
   async get(key) { return this.objects.get(key) || null; }
 }
 
-async function createDb({ legacy = false, recipientProof = true } = {}) {
+async function createDb({ legacy = false, recipientProof = true, production = false } = {}) {
   const db = new DatabaseSync(":memory:");
   for (const file of ["0001_payment_control.sql", "0002_correct_seed_timestamp.sql", "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql", "0015_recipient_proof.sql"]) {
     if (legacy && file === "0009_invoice_router.sql") continue;
     if (!recipientProof && file === "0015_recipient_proof.sql") continue;
+    db.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
+  }
+  if (production) for (const file of ["0013_production_payment_orders.sql", "0014_shared_transaction_claims.sql"]) {
     db.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
   }
   return new LocalD1(db);
@@ -792,6 +795,44 @@ test("Base receipt verification confirms once and rejects replay of the same tra
   const inconsistentDownload = await handleRequest(request("/v1/operations/backups/download?key=" + encodeURIComponent(inconsistent.objectKey), { token: OPS }), env);
   await assert.rejects(restoreBackup(await inconsistentDownload.text(), env.BACKUP_ENCRYPTION_KEY), /inconsistent_payment_records/);
   db.db.close();
+});
+
+test("backup restores production orders, controls and shared claims and rejects inconsistent recovery", async () => {
+  const db = await createDb({ production: true });
+  try {
+    const env = testEnv(db);
+    const time = "2026-12-17T12:00:00.000Z";
+    const hash = "0x" + "ab".repeat(32);
+    db.db.prepare("INSERT INTO production_payment_control VALUES (1, 1, ?)").run(time);
+    db.db.prepare("INSERT INTO production_payment_control_audit VALUES ('audit-1', 1, ?)").run(time);
+    db.db.prepare(`INSERT INTO production_payment_orders
+      (id,idempotency_hash,request_hash,order_hash,reference,recipient,amount_atomic,created_at,expires_at,status)
+      VALUES ('order-1','key-1','request-1','hash-1','reference',?,'123456',?,?,'pending')`).run(RECIPIENT, time, time);
+    db.db.prepare(`UPDATE production_payment_orders SET status='confirmed', transaction_hash=?, payer=?,
+      block_number='123', confirmed_at=? WHERE id='order-1'`).run(hash, PAYER, time);
+    const backup = async () => {
+      const response = await handleRequest(request("/v1/operations/backups", { method: "POST", token: OPS }), env);
+      assert.equal(response.status, 201, await response.clone().text());
+      const info = await response.json();
+      const download = await handleRequest(request("/v1/operations/backups/download?key=" + encodeURIComponent(info.objectKey), { token: OPS }), env);
+      assert.equal(download.status, 200);
+      return { info, envelope: await download.text() };
+    };
+    const saved = await backup();
+    const restored = await restoreBackup(saved.envelope, env.BACKUP_ENCRYPTION_KEY);
+    assert.deepEqual(restored.rowCounts, saved.info.rowCounts);
+    assert.equal(restored.rowCounts.production_payment_orders, 1);
+    assert.equal(restored.rowCounts.production_payment_control_audit, 1);
+    assert.equal(restored.rowCounts.base_transaction_registry, 1);
+    assert.equal(restored.productionPaymentsPaused, true);
+    assert.equal(restored.integrity.sharedTransactionRegistry, true);
+    db.db.prepare("DELETE FROM base_transaction_registry WHERE transaction_hash=?").run(hash);
+    const corrupt = await backup();
+    await assert.rejects(restoreBackup(corrupt.envelope, env.BACKUP_ENCRYPTION_KEY), /inconsistent_payment_registry/);
+    db.db.exec("DROP TABLE base_transaction_registry");
+    const incomplete = await handleRequest(request("/v1/operations/backups", { method: "POST", token: OPS }), env);
+    assert.equal(incomplete.status, 503);
+  } finally { db.db.close(); }
 });
 
 test("full refund requests are scoped and verify a separate merchant transfer without sending funds", async () => {
