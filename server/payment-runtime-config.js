@@ -1,5 +1,5 @@
 import { EVM_TESTNETS } from "../sdk/evm-testnets.js";
-import { EVM_PRODUCTION_NETWORKS } from "../sdk/evm-payment-networks.js";
+import { getProductionPaymentNetworks } from "../sdk/evm-payment-networks.js";
 
 const TESTNET_RPC_ENV = Object.freeze({
   97: "BNB_TESTNET_RPC_URL",
@@ -38,6 +38,9 @@ export function resolvePaymentRuntimeConfig(env = process.env) {
   if (env.PRODUCTION_PAYMENTS_ENABLED !== "true") {
     throw new Error("Production mode requires PRODUCTION_PAYMENTS_ENABLED=true after launch controls are verified.");
   }
+  if (env.ARC_PRODUCTION_PAYMENTS_ENABLED !== undefined && !["true", "false"].includes(env.ARC_PRODUCTION_PAYMENTS_ENABLED)) {
+    throw new Error("ARC_PRODUCTION_PAYMENTS_ENABLED must be true or false.");
+  }
   const endpoints = [env.BASE_MAINNET_RPC_URL, env.BASE_MAINNET_RPC_FALLBACK_URL];
   if (endpoints.some((url) => !url || !/^https:\/\//i.test(url))) {
     throw new Error("Production mode requires two HTTPS Base mainnet RPC URLs.");
@@ -48,10 +51,21 @@ export function resolvePaymentRuntimeConfig(env = process.env) {
   if (!env.MIN_CONFIRMATIONS || !/^\d+$/.test(env.MIN_CONFIRMATIONS) || Number(env.MIN_CONFIRMATIONS) < 2) {
     throw new Error("Production mode requires an explicit MIN_CONFIRMATIONS value of at least 2.");
   }
+  const arcEnabled = env.ARC_PRODUCTION_PAYMENTS_ENABLED === "true";
+  const rpcUrls = { 8453: endpoints };
+  if (arcEnabled) {
+    const arc = [env.ARC_MAINNET_RPC_URL, env.ARC_MAINNET_RPC_FALLBACK_URL];
+    let parsed;
+    try { parsed = arc.map(url => new URL(url)); } catch { throw new Error("Arc production requires two distinct HTTPS RPC URLs."); }
+    if (parsed.some(url => url.protocol !== "https:" || url.username || url.password || url.hash) || parsed[0].origin === parsed[1].origin) {
+      throw new Error("Arc production requires two distinct HTTPS RPC URLs.");
+    }
+    rpcUrls[5042] = arc;
+  }
   return {
     mode,
-    networkRegistry: EVM_PRODUCTION_NETWORKS,
-    rpcUrls: { 8453: endpoints },
+    networkRegistry: getProductionPaymentNetworks({ arcEnabled }),
+    rpcUrls,
     minConfirmations: Number(env.MIN_CONFIRMATIONS),
     paymentsPaused,
   };

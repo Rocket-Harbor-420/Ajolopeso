@@ -1,6 +1,7 @@
 import { Pool } from "pg";
 import { postgresConnectionOptions } from "./postgres-connection.js";
 import { provisionMerchant } from "./merchant-provisioning.js";
+import { resolvePaymentRuntimeConfig } from "./payment-runtime-config.js";
 
 function arg(name, required = true) {
   const flag = `--${name}`;
@@ -33,6 +34,8 @@ try {
     origins: arg("origins").split(",").map((value) => value.trim()),
     environment: arg("environment"),
     productionPaymentsEnabled: process.env.PAYMENT_MODE === "production" && process.env.PRODUCTION_PAYMENTS_ENABLED === "true",
+    arcPaymentsEnabled: chainId === 5042 && process.env.PAYMENT_MODE === "production" &&
+      Boolean(resolvePaymentRuntimeConfig(process.env).rpcUrls[5042]),
   });
   process.stdout.write(`${JSON.stringify({ ...result, apiKeyWarning: "Shown once. Store in the merchant server secret manager; never commit or send it to the browser." })}\n`);
 } finally {
