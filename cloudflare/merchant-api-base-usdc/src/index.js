@@ -1,3 +1,4 @@
+import { productionPayments } from "./production-payments.js";
 import { staffMayAccess, listStaff, createStaff, changeStaff } from "./lib/staff.js";
 import { appendAccountingEntry, accountingReport } from "./lib/accounting.js";
 import { verifyAjopBaseUsdcPayment } from "./lib/merchant-verifier.js";
@@ -774,7 +775,7 @@ async function submitAndVerify(id, request, env, db, fetchImpl, ctx) {
   } catch (error) {
     if (error?.status) throw error;
     if (/rpc_|RPC|fetch failed|network/i.test(String(error?.message || ""))) fail(503, "chain_verification_temporarily_unavailable");
-    if (error?.code === "transaction_already_claimed") fail(409, "transaction_already_claimed");
+    if (error?.code === "transaction_already_claimed" || /transaction_already_claimed/.test(String(error?.message || ""))) fail(409, "transaction_already_claimed");
     fail(422, "transaction_does_not_match_order");
   }
   if (result.state === "pending") {
@@ -943,16 +944,6 @@ export async function handleRequest(request, env = {}, ctx = {}) {
       await authenticateOperations(request, env);
       await enforceRateLimit(db, "operations:invoice-router-migration", 10, 3600);
       return await migrateRouterSchema(request, env, db);
-    }
-    if (method === "POST" && url.pathname === "/v1/operations/migrations/scoped-pilot") {
-      await authenticateOperations(request, env);
-      await enforceRateLimit(db, "operations:pilot-migration", 10, 3600);
-      const body = await readJson(request);
-      if (body.confirmation !== "MIGRAR PILOTO" || Object.keys(body).length !== 1) fail(400, "migration_confirmation_required");
-      const control = await readControl(db);
-      if (!controlMatchesNetwork(control) || Number(control.payments_paused) !== 1) fail(409, "pause_intake_before_migration");
-      await db.prepare("CREATE TABLE IF NOT EXISTS ajopeso_pilot_orders (order_id TEXT PRIMARY KEY, expires_at TEXT NOT NULL, revoked_at TEXT, created_at TEXT NOT NULL)").run();
-      return json({ ok: true, pilotSchemaReady: await pilotSchemaReady(db) });
     }
 
     const ipRateScope = url.pathname.startsWith("/v1/operations/") ? "operations"
@@ -1225,7 +1216,10 @@ export async function handleRequest(request, env = {}, ctx = {}) {
 }
 
 export default {
-  fetch: handleRequest,
+  async fetch(request, env, ctx) {
+    const response = await productionPayments(request, env);
+    return response ?? handleRequest(request, env, ctx);
+  },
   async scheduled(_event, env, ctx) {
     ctx.waitUntil((async () => {
       if (!routerScanConfig(env)) return;

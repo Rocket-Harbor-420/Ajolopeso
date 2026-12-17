@@ -518,19 +518,13 @@ test("merchant order listing is rate-limited per merchant and returns Retry-Afte
   assert.equal(Number(count.hits), 121);
 });
 
-test("scoped pilot migration is authenticated, paused and required for readiness", async () => {
+test("scoped pilot schema migration is required for readiness", async () => {
   const db = await createDb(), env = testEnv(db);
   db.db.exec("DROP TABLE ajopeso_pilot_orders");
-  const migrate = (token, confirmation) => handleRequest(request("/v1/operations/migrations/scoped-pilot", {
-    method: "POST", token, body: { confirmation },
-  }), env);
   assert.equal((await handleRequest(request("/readyz"), env)).status, 503);
-  assert.equal((await migrate("x".repeat(40), "MIGRAR PILOTO")).status, 401);
-  assert.equal((await migrate(OPS, "wrong")).status, 400);
-  assert.equal((await migrate(OPS, "MIGRAR PILOTO")).status, 200);
+  db.db.exec(await readFile(new URL("../drizzle/0012_scoped_pilot.sql", import.meta.url), "utf8"));
   assert.equal((await handleRequest(request("/readyz"), env)).status, 200);
   await enableIntake(env);
-  assert.equal((await migrate(OPS, "MIGRAR PILOTO")).status, 409);
   assert.equal((await handleRequest(request("/v1/operations/pilot-orders", {
     method: "POST", token: OPS, body: { merchantId: crypto.randomUUID(), expectedPayer: PAYER, requestId: crypto.randomUUID() },
   }), env)).status, 503);
