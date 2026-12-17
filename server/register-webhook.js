@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { Pool } from "pg";
+import { postgresConnectionOptions } from "./postgres-connection.js";
 import { decodeWebhookEncryptionKey, encryptWebhookSecret, validateWebhookDestination } from "./webhooks.js";
 
 function argument(name) {
@@ -22,10 +23,9 @@ const encryptionKey = decodeWebhookEncryptionKey(process.env.WEBHOOK_ENCRYPTION_
 const id = randomUUID();
 const encryptedSecret = encryptWebhookSecret(secret, encryptionKey, `ajop-webhook:v1:${merchantId}:${id}`);
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  ...postgresConnectionOptions(),
   max: 1,
   connectionTimeoutMillis: 5000,
-  ssl: process.env.PG_SSL === "disable" ? false : { rejectUnauthorized: true },
 });
 
 try {

@@ -90,9 +90,11 @@ jobs:
 
       - name: Apply schema in the container
         run: |
+          printf '%s' 'postgres://postgres:ci-only-password-not-for-production@ajolopeso-ci-postgres:5432/ajolopeso_ci?sslmode=disable' > "$RUNNER_TEMP/ci-database-url"
           docker run --rm --network ajolopeso-ci \
-            -e DATABASE_URL='postgres://postgres:ci-only-password-not-for-production@ajolopeso-ci-postgres:5432/ajolopeso_ci?sslmode=disable' \
-            -e PG_SSL=disable ajolopeso-api:ci node server/migrate.js
+            -v "$RUNNER_TEMP/ci-database-url:/run/secrets/database_url:ro" \
+            -e DATABASE_URL_FILE=/run/secrets/database_url \
+            -e PG_SSL=disable -e PAYMENT_MODE=testnet ajolopeso-api:ci node server/migrate.js
 
       - name: Boot API and check readiness against Arbitrum Sepolia
         run: |

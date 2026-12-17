@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "e9c1659bf2b42b059dc25c885b7f48d2e50047f173903d5ba4510499b34ae025",
+  "treeSha256": "b43a620ff7ba757860f08fad4172c241ad43a295de1aa63f3d6ee260bc6100c4",
   "files": [
     {
       "path": ".dockerignore",
@@ -9,7 +9,11 @@
     },
     {
       "path": ".github/workflows/api-container-smoke.yml",
-      "sha256": "976497dac5cb2f59f251a2363772dd18746ddf2305d276527c136a1909367158"
+      "sha256": "3c2ce2b6c0a48fb3fe41db6c7cd3a200a3952d538a02f4a5c03278494a9c225f"
+    },
+    {
+      "path": ".github/workflows/postgres-recovery-drill.yml",
+      "sha256": "52e4807dad41323727422592731a92262c935fbfceeb8c180310e9327190cd09"
     },
     {
       "path": "Dockerfile.api",
@@ -101,7 +105,7 @@
     },
     {
       "path": "deploy/README.production.md",
-      "sha256": "6d42258588dc4ff94c21c969a9f021848b55a74900443198401b3556434c3c3f"
+      "sha256": "75aa4134938e68d314039178659fcf73b2a148e0d3a69e1fde43ab479219c022"
     },
     {
       "path": "deploy/backup-postgres.sh",
@@ -117,7 +121,7 @@
     },
     {
       "path": "deploy/test-postgres-recovery.sh",
-      "sha256": "c5d9a4ed4a612ac0beca63bea0d102a30ab9b252bec57215397da80ef3ce501d"
+      "sha256": "9ca81aac898fd10b5161c6ed24cad2bc26a3cfccba2bb00f014f0e78c9b054fc"
     },
     {
       "path": "foundry.toml",
@@ -389,11 +393,11 @@
     },
     {
       "path": "scripts/preflight-base-production.mjs",
-      "sha256": "30b2301920d585ab2fb9a21d9d1339c046f391e1627b7e5c95f023bb331cc1b6"
+      "sha256": "be7743a40c15e50459258ff9c59b67bc888c3b8cd29821f689e94f4c361dc47e"
     },
     {
       "path": "scripts/preflight-base-production.test.mjs",
-      "sha256": "6685766f8557442613117f9361ef250b96e80267219e96f3250a4bb7a1fb8320"
+      "sha256": "18695610b42a7022a32c92e14b3f774372900776180252f0c6289664a49e36bc"
     },
     {
       "path": "scripts/preflight-testnet.mjs",
@@ -425,7 +429,7 @@
     },
     {
       "path": "scripts/production-source-manifest.mjs",
-      "sha256": "dcf321b1ecd0548de5e05f03b8adced0a32a11aeb83a115a2aa99892ae008061"
+      "sha256": "e014526be72e90f7b146a9b1c9456ba1f064385c19e839f545ee76b614e8767a"
     },
     {
       "path": "scripts/production-source-manifest.test.mjs",
@@ -449,7 +453,7 @@
     },
     {
       "path": "scripts/smoke-production-release-local.mjs",
-      "sha256": "71beda870e870eb3d506c40e666cb53356c6c6e0f1856b619bef11214c89dcbe"
+      "sha256": "52127589254c2f3a1d055381d46d739bd98cddc653002c6833ef8ed80b097686"
     },
     {
       "path": "scripts/stage-production-release.mjs",
@@ -629,11 +633,11 @@
     },
     {
       "path": "server/main.js",
-      "sha256": "7139f0453a95dc07a6660505b08e52a62b211ece2f7378ccf8ced8e9f1f534da"
+      "sha256": "4872f9f1c090a9235e9fdda69dd5c8cf92622d160b88cdab219397469da2a465"
     },
     {
       "path": "server/manage-merchant-access-keys.js",
-      "sha256": "4026bc67e7ac6b1bc4eb45009e9610f330f8731e584e970fd03fc9a086c502cb"
+      "sha256": "4fd91618e84ba875ccc123d9cd26545dea5bfa2084dc76daee01ae9b396638bf"
     },
     {
       "path": "server/merchant-access-keys-store.js",
@@ -677,7 +681,7 @@
     },
     {
       "path": "server/migrate.js",
-      "sha256": "49a9e144ba933de5579e2e2ff8af4764ff4677fd8ff31114c6c5dfb1f587c8b1"
+      "sha256": "6fdd8f5d1aebb691d45965ba43da7703589e7384315995d744ee301239bcd02b"
     },
     {
       "path": "server/multitestnet-migration.test.js",
@@ -700,6 +704,14 @@
       "sha256": "175d2a840149cd3302b63dee71e325550350da7f6bad24b1b8e919d564a473bc"
     },
     {
+      "path": "server/postgres-connection.js",
+      "sha256": "45f1afb44fd755330e6e322e1f278ad414cfe5ff8586e3ab9f83bb6b61585914"
+    },
+    {
+      "path": "server/postgres-connection.test.js",
+      "sha256": "de887e90043d57bd1f3213d5b162ebe82256c6e59c7c77f8366d6f1e2d9f4e3d"
+    },
+    {
       "path": "server/postgres-store.js",
       "sha256": "d0319aeff5972bdf37b21f30862426a3e5af1d657a7b4e1a8cb22d00214ca2cb"
     },
@@ -713,7 +725,7 @@
     },
     {
       "path": "server/provision-merchant.js",
-      "sha256": "9a7dfef9ffc0d9bbec3b6a74446a4b70ab26a5cbbe4d5490bf88f55877b395f6"
+      "sha256": "9c67919c5264ae0dc610ff4bbf10edc09a77d29ff715f7f16bdec8979bff0e71"
     },
     {
       "path": "server/reference-store-fulfillment.js",
@@ -729,7 +741,7 @@
     },
     {
       "path": "server/register-webhook.js",
-      "sha256": "6b6a4f419248420e8d19168fef53931be4972296c051dd0db305022ebb48576e"
+      "sha256": "92d9b5490f28bacf9c7b0ad8075752f68e0f8c7c5dab1c4306276acf20b4c3e6"
     },
     {
       "path": "server/restore-postgres-drill.ps1",
@@ -737,7 +749,7 @@
     },
     {
       "path": "server/rotate-merchant-api-key.js",
-      "sha256": "bc5b8020f82eebffa0bc24ec40c3acbc67ffae5372101cc917099bfba1f8a0dd"
+      "sha256": "f2fa72f8552962a393b4d038b894c39755673310c809c33192f9f693e9326775"
     },
     {
       "path": "server/runtime-secret-files.js",
@@ -753,7 +765,7 @@
     },
     {
       "path": "server/webhook-worker.js",
-      "sha256": "e0c041d091bacc7c9df3a5d49f726a3f6e4b8a1b9a9215d64ba87ce5b7fb0ce2"
+      "sha256": "ee9f9fa7842703e7fecf5483d4cdb5ce5ee015cf649aa147c6cfd7f4cb069d27"
     },
     {
       "path": "server/webhooks.js",

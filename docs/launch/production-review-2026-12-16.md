@@ -19,3 +19,7 @@ La API sirve ahora el panel y el checkout desde rutas de archivos permitidos del
 La prueba `server/production-payment-flow.test.js` ejecuta el flujo HTTP con PostgreSQL en memoria y configuración de producción Base/USDC. Usa respuestas RPC, claves y transacciones sintéticas. Comprueba la firma de asociación, la espera de finalidad, la única acreditación persistida, el rechazo de reutilización en otra orden, la pausa y la exportación CSV. La suite del servidor pasó 62 pruebas. Esta evidencia no acredita un pago en Base Mainnet.
 
 El CI de `main` en `fc7be43` falló en la comprobación del contexto porque omitía `sdk/read-only-rpc.js`. La rama candidata incluye ese archivo y habilita el workflow de contenedor para sus propios pushes. La construcción Docker y el ensayo en GitHub Actions deben comprobarse en el resultado de esa ejecución.
+
+## Revisión de conexión PostgreSQL · 17 diciembre 2026 UTC
+
+Se corrigió la carga de `DATABASE_URL_FILE` en el proceso de migración de Compose. La configuración compartida de PostgreSQL impide que parámetros de la URL anulen la verificación TLS en producción. Las conexiones sin TLS requieren seleccionar explícitamente el modo aislado de testnet. El preflight aplica la misma política. La prueba de recuperación en CI ejecuta ahora la migración Node con TLS verificado y un archivo de credenciales de prueba. La prueba local de empaquetado usa testnet y transporte sin TLS sobre una base en memoria, sin habilitar pagos reales. La validación de CI de estos cambios se registra en la solicitud de integración.

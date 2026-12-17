@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Pool } from "pg";
+import { postgresConnectionOptions } from "./postgres-connection.js";
 import { rotateMerchantApiKey } from "./merchant-api-key-rotation.js";
 
 function requiredArg(name) {
@@ -16,10 +17,9 @@ if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 
 const apiKeyHash = createHash("sha256").update(apiKey, "utf8").digest("hex");
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  ...postgresConnectionOptions(),
   max: 1,
   connectionTimeoutMillis: 5000,
-  ssl: process.env.PG_SSL === "disable" ? false : { rejectUnauthorized: true },
 });
 
 try {

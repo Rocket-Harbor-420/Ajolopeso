@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { Pool } from "pg";
+import { postgresConnectionOptions } from "./postgres-connection.js";
 import { createMerchantApi } from "./merchant-api.js";
 import { createPostgresStore } from "./postgres-store.js";
 import { resolvePaymentRuntimeConfig } from "./payment-runtime-config.js";
@@ -23,11 +24,10 @@ const port = Number(process.env.PORT || 8787);
 const host = process.env.HOST || "127.0.0.1";
 const maxBodyBytes = 16 * 1024;
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  ...postgresConnectionOptions(),
   max: Number(process.env.PG_POOL_SIZE || 10),
   connectionTimeoutMillis: 5000,
   idleTimeoutMillis: 30000,
-  ssl: process.env.PG_SSL === "disable" ? false : { rejectUnauthorized: true },
 });
 const httpMetrics = createHttpMetrics();
 const api = createMerchantApi({

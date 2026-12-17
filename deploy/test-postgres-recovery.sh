@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 
-for tool in docker openssl age age-keygen pg_dump pg_restore psql createdb sha256sum; do
+for tool in docker openssl age age-keygen pg_dump pg_restore psql createdb sha256sum node; do
   command -v "$tool" >/dev/null || { printf 'Missing tool: %s\n' "$tool" >&2; exit 2; }
 done
 
@@ -49,12 +49,11 @@ createdb recovery_drill_source
 createdb recovery_drill_target
 export PGDATABASE=recovery_drill_source
 
-for schema in merchant-postgres merchant-multitestnet-migration merchant-base-production-migration \
-  merchant-token-metadata-migration merchant-webhook-management-migration merchant-session-management-migration \
-  merchant-refunds-migration merchant-api-key-rotation-migration merchant-access-keys-migration \
-  merchant-global-payment-pause-migration; do
-  psql -X -q -v ON_ERROR_STOP=1 -f "schema/$schema.sql" >/dev/null
-done
+# Exercise the production migration entry point with a file-mounted URL and
+# certificate-verified TLS. This database and credential are disposable.
+printf 'postgresql://postgres:disposable-recovery-only@localhost:%s/recovery_drill_source?sslmode=verify-full' "$PGPORT" > "$tmp/database-url"
+NODE_EXTRA_CA_CERTS="$tmp/tls/server.crt" DATABASE_URL_FILE="$tmp/database-url" \
+  PG_SSL=verify PAYMENT_MODE=production node server/migrate.js >/dev/null
 
 psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
 INSERT INTO ajolopeso.merchants

@@ -27,8 +27,8 @@ const db = new PGlite();
 const socket = new PGLiteSocketServer({ db, host: "127.0.0.1", port: dbPort, maxConnections: 4 });
 const env = { ...process.env, NODE_ENV: "test", HOST: "127.0.0.1", PORT: String(apiPort),
   DATABASE_URL: `postgres://local:local@127.0.0.1:${dbPort}/postgres`, PG_SSL: "disable",
-  PAYMENT_MODE: "production", PRODUCTION_PAYMENTS_ENABLED: "true", PAYMENTS_PAUSED: "true",
-  MIN_CONFIRMATIONS: "12", CUSTOMER_TOKEN_HMAC_SECRET: randomBytes(32).toString("hex"),
+  PAYMENT_MODE: "testnet", PAYMENTS_PAUSED: "true",
+  ARBITRUM_SEPOLIA_RPC_URL: "https://127.0.0.1:1", CUSTOMER_TOKEN_HMAC_SECRET: randomBytes(32).toString("hex"),
   OPERATIONS_BEARER_TOKEN: randomBytes(32).toString("hex"),
   BASE_MAINNET_RPC_URL: "https://127.0.0.1:1", BASE_MAINNET_RPC_FALLBACK_URL: "https://127.0.0.1:2" };
 for (const key of Object.keys(env)) if (key.endsWith("_FILE")) delete env[key];
@@ -78,7 +78,7 @@ try {
   }
   console.log(JSON.stringify({ migration: "passed", liveness: "passed", databaseHealthy: true,
     paused: true, browserAssetsServed: publicAssets.length, privateSourceExposed: false,
-    unavailableRpcFailsReadiness: true, productionActivated: false }));
+    unavailableRpcFailsReadiness: true, productionActivated: false, transport: "isolated-testnet-plaintext-database" }));
 } finally {
   if (api && api.exitCode === null) {
     api.kill();
