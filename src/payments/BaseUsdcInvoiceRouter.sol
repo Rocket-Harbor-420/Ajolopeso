@@ -33,7 +33,8 @@ contract BaseUsdcInvoiceRouter {
     }
 
     address public immutable treasury;
-    address public immutable invoiceManager;
+    address public invoiceManager;
+    address public pendingInvoiceManager;
     /// @notice Payments start paused until the manager explicitly enables them.
     bool public paused = true;
     mapping(bytes32 invoiceId => Invoice invoice) public invoices;
@@ -51,6 +52,7 @@ contract BaseUsdcInvoiceRouter {
     error PayerMismatch(address expected, address actual);
     error InvoiceExpired(bytes32 invoiceId);
     error PaymentsPaused();
+    error ManagerRotationRequiresPause();
 
     event InvoiceCreated(
         bytes32 indexed invoiceId,
@@ -66,6 +68,8 @@ contract BaseUsdcInvoiceRouter {
     );
     event InvoiceCancelled(bytes32 indexed invoiceId);
     event PaymentsPausedChanged(bool paused, address indexed manager);
+    event InvoiceManagerProposed(address indexed currentManager, address indexed nextManager);
+    event InvoiceManagerChanged(address indexed previousManager, address indexed nextManager);
 
     constructor(address treasury_, address invoiceManager_) {
         if (block.chainid != BASE_CHAIN_ID) revert WrongChain(block.chainid);
@@ -80,6 +84,24 @@ contract BaseUsdcInvoiceRouter {
     modifier onlyManager() {
         if (msg.sender != invoiceManager) revert UnauthorizedManager();
         _;
+    }
+
+    /// @notice Nominate a replacement while payments are paused. Zero cancels a nomination.
+    function proposeInvoiceManager(address nextManager) external onlyManager {
+        if (!paused) revert ManagerRotationRequiresPause();
+        if (nextManager == invoiceManager) revert InvalidAddress();
+        pendingInvoiceManager = nextManager;
+        emit InvoiceManagerProposed(msg.sender, nextManager);
+    }
+
+    /// @notice The nominated account must accept control itself while payments remain paused.
+    function acceptInvoiceManager() external {
+        if (!paused) revert ManagerRotationRequiresPause();
+        if (msg.sender != pendingInvoiceManager || msg.sender == address(0)) revert UnauthorizedManager();
+        address previous = invoiceManager;
+        invoiceManager = msg.sender;
+        pendingInvoiceManager = address(0);
+        emit InvoiceManagerChanged(previous, msg.sender);
     }
 
     /// @notice Registers an immutable invoice for one payer and exact USDC amount.
@@ -118,6 +140,10 @@ contract BaseUsdcInvoiceRouter {
     /// @notice Stops or resumes new invoice payments. Manager control should be a recoverable multisig.
     function setPaused(bool paused_) external onlyManager {
         if (paused == paused_) return;
+        if (!paused_ && pendingInvoiceManager != address(0)) {
+            pendingInvoiceManager = address(0);
+            emit InvoiceManagerProposed(msg.sender, address(0));
+        }
         paused = paused_;
         emit PaymentsPausedChanged(paused_, msg.sender);
     }

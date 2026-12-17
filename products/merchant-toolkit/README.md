@@ -83,6 +83,16 @@ The production connector accepts `paymentMethod: "base-invoice-router"`, an
 Use the verified deployment and its immutable treasury. The merchant recipient
 must equal that treasury. The API must have the verified runtime hash configured.
 
+The treasury cannot be changed in place. Select a recoverable operator-controlled
+treasury before deployment. The invoice manager can be rotated while payments
+are paused. The current manager calls `proposeInvoiceManager(next)`, then the
+nominee calls `acceptInvoiceManager()` from its own account. Verify the new
+`invoiceManager()` and cleared `pendingInvoiceManager()` on Base before resuming.
+Resuming with an outstanding nomination cancels it. Losing access to the current
+manager before rotation requires a new deployment, so use a recoverable
+operator-controlled account for that role. Record both transactions and update
+the operational role register after rotation.
+
 The CLI accepts the same options on `order create --environment production`
 through `--payment-method base-invoice-router --expected-payer <address>
 --router-address <address> --router-treasury <address>`. Provide the usual

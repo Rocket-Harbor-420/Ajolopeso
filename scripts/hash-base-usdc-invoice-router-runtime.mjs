@@ -27,7 +27,7 @@ const artifact = JSON.parse(await readFile(artifactPath, "utf8"));
 const build = JSON.parse(await readFile(buildPath, "utf8"));
 const source = await readFile(sourcePath);
 const runtime = Buffer.from(artifact.evm.deployedBytecode.object, "hex");
-const valuesByName = { treasury, invoiceManager };
+const valuesByName = { treasury };
 const patchedNames = new Set();
 
 for (const [id, references] of Object.entries(build.immutableReferences ?? {})) {
