@@ -4,7 +4,7 @@ pragma solidity ^0.8.20;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
-import {AjolopesoFixedSupply} from "../tokens/AjolopesoFixedSupply.sol";
+import {AjolopesoFixedSupply, AjopDeveloperSchedule} from "../tokens/AjolopesoFixedSupply.sol";
 import {BaseUsdcAjopSale} from "../sales/BaseUsdcAjopSale.sol";
 import {AjopSaleMilestoneVault} from "../vesting/AjopSaleMilestoneVault.sol";
 
@@ -24,7 +24,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
         uint256 supply;
         address developer;
         uint16 developerShareBps;
-        uint64 developerCliffSeconds;
+        uint64 developerUnlockAt;
         address treasury;
         address saleOwner;
         address unsoldRecipient;
@@ -64,7 +64,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
         uint256 developerAmount = (config.supply / 10_000) * config.developerShareBps;
         initial[0] = AjolopesoFixedSupply.Allocation(address(this), config.supply - developerAmount);
         AjolopesoFixedSupply token = new AjolopesoFixedSupply(
-            config.supply, config.developer, config.developerShareBps, config.developerCliffSeconds, initial
+            config.supply, config.developer, config.developerShareBps, config.developerUnlockAt, initial
         );
         BaseUsdcAjopSale sale = _createSale(address(token), config);
         AjopSaleMilestoneVault vault = new AjopSaleMilestoneVault(
@@ -115,7 +115,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
         if (block.chainid != 8453 || config.supply == 0 || config.supply % 10_000 != 0 ||
             config.developer == address(0) || config.developer == address(this) ||
             config.developerShareBps == 0 || config.developerShareBps >= 10_000 ||
-            config.developerCliffSeconds == 365 days || config.developerCliffSeconds >= 3 * 365 days ||
+            config.developerUnlockAt != AjopDeveloperSchedule.UNLOCK_AT ||
             config.treasury == address(this) || config.saleOwner == address(this) ||
             config.unsoldRecipient == address(this) ||
             config.otherAllocations.length > 16 || config.tierCaps.length == 0 ||

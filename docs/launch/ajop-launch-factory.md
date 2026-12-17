@@ -9,7 +9,7 @@ contract at mint.
 
 ## Decisions and inputs
 
-The operator must supply the exact total supply, developer share, address and cliff,
+The operator must supply the exact total supply, developer share and address,
 sale treasury and owner, unsold inventory recipient, sale window, tier amounts
 and rates, three milestone thresholds and beneficiaries, and all remaining
 allocations. No economic values are selected by the factory. Supply must be
@@ -18,12 +18,13 @@ sale inventory and remaining allocations must equal the full supply.
 
 AJOP uses 18 decimals. Supply, tier caps, thresholds and allocation amounts
 are decimal strings in base units. Tier rates are whole AJOP per USDC.
-Sale times are Unix seconds. `developerCliffSeconds` is an explicit duration in
-seconds, shorter than the three-year total vesting period. The launch factory
-rejects a one-year cliff. A value of zero permits linear vesting from launch.
-At the configured cliff, the vested amount reflects elapsed time since launch.
-The remaining share vests linearly until the end of year three. The operator
-must select the cliff before a launch can be prepared.
+Sale times are Unix seconds. The approved `developerUnlockAt` is `1798783200`,
+corresponding to 2027-01-01 00:00 in Mexico City (06:00 UTC). The factory and
+preparation script reject any other timestamp. No developer tokens can be
+released before that date or before launch. At the unlock date, the releasable
+amount reflects time elapsed since launch. The remaining share vests linearly
+until three years after launch. If launch occurs after the unlock date, linear
+vesting starts at launch without an additional cliff.
 
 The sale counts completed on-chain purchases in `totalSold`. External
 refunds and purchases funded by the project are not identified or deducted.
@@ -47,7 +48,7 @@ deliberately invalid.
     "supply": null,
     "developer": null,
     "developerShareBps": null,
-    "developerCliffSeconds": null,
+    "developerUnlockAt": "1798783200",
     "treasury": null,
     "saleOwner": null,
     "unsoldRecipient": null,

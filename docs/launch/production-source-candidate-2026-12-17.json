@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "860913f98d04cc2807667dd8d08b7d8500b34006eda4c18e2877289fa7cd230b",
+  "treeSha256": "06079761df90392891bdb660ae008289899fe0486a7e784bc0b1a292c6331ad4",
   "files": [
     {
       "path": ".dockerignore",
@@ -621,11 +621,11 @@
     },
     {
       "path": "scripts/prepare-ajop-launch.mjs",
-      "sha256": "8d7aae567e5f6e4f47e9f9ac383e9e02614f447aadb56eea35bbbed7634f345b"
+      "sha256": "3f23d3f313267ee560e10affd618e12502a79989341f030984a9502d6a8283c3"
     },
     {
       "path": "scripts/prepare-ajop-launch.test.mjs",
-      "sha256": "2aa1d9d341204a5c1dd9729f32f1f185669785dc4f18bb2cf57658d9c9f703c4"
+      "sha256": "cd4be3bbb0c8e478d8691925741a920dcc1dc3d185fa9c3c26c4142a5c68f1f3"
     },
     {
       "path": "scripts/prepare-base-router-handoff.mjs",
@@ -1113,7 +1113,7 @@
     },
     {
       "path": "src/launch/AjopLaunchFactory.sol",
-      "sha256": "cb263ac83f48c48ff1bf628f1c18232081810fff9ec2d58844c79059049c52cd"
+      "sha256": "0df5280aa1654e93a104e6a1ececb0efec3fedf060810032dc08e53484bf47de"
     },
     {
       "path": "src/payments/BaseUsdcInvoiceRouter.sol",
@@ -1129,7 +1129,7 @@
     },
     {
       "path": "src/tokens/AjolopesoFixedSupply.sol",
-      "sha256": "5f7a2700e46cc01ea6c3eccfe3ef29bf8b0a129e10a98f6f8beeff8dffbe53a4"
+      "sha256": "2fd0018ca25e91d7f1dcbe79ff453b35cc3fa9742e6ff04e2f535c0ddaef8ba8"
     },
     {
       "path": "src/vesting/AjopSaleMilestoneVault.sol",
@@ -1141,11 +1141,11 @@
     },
     {
       "path": "test/AjolopesoFixedSupply.t.sol",
-      "sha256": "16e3c1051807500abd2a4355e295eeba2201f4e2d2caf71724b2f1e702b07636"
+      "sha256": "fcade4bfd546cb0254ac8ec55b9d85ca7bc4de446be2c8578570ec240f4fc390"
     },
     {
       "path": "test/AjopLaunchFactory.t.sol",
-      "sha256": "050b2bc3b7d65c75f7461c25ab934ddde787af1b9ff95e909db74b8ab850020c"
+      "sha256": "4a6eb20c5f1cccb8502e4c175bd0bd1f827f09774f8485a92f2d05d086d1278d"
     },
     {
       "path": "test/AjopSaleMilestoneVault.t.sol",
