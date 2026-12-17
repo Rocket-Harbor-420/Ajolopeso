@@ -2,8 +2,8 @@
 
 Maintained for Ajolopeso under operator José Roberto de la Vega Arvizu.
 
-This is a sanitized source export of Site version 10, source commit
-`7f125f3729174c7f26d2451605589c203208a184`. The private Site project
+This is a sanitized source export of Site version 23, source commit
+`1ea86677d0c552ddfa37aa92d37e4458dcc0ad07`. The private Site project
 identifier has been removed from the hosting manifest. The live service is
 https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site
 and its intake was paused at the 2026-12-17 verification.
@@ -25,7 +25,7 @@ commercial launch or real payment is established by local tests or readiness.
 
 ## Build and verification
 
-Run `npm test` with Node 24 or later, then `npm run build`. The checked-in
+Run `npm ci`, `npm test` with Node 24 or later, then `npm run build`. The checked-in
 verification bundle is generated from pinned dependencies in `vendor/`.
 To regenerate it, run `npm ci --prefix vendor` followed by
 `npm run build --prefix vendor`. Third-party licenses are in
@@ -36,3 +36,7 @@ operator controls, webhook scheduling, recovery, and activation conditions.
 Use `scripts/restore-backup-drill.mjs` only against an isolated database.
 The snapshot is best effort per table and is not atomic. No scheduler is
 provisioned by this source export.
+
+## Version 23 transaction registry
+
+Migrations 0013 and 0014 add the separately configured production adapter and a shared Base transaction registry. The adapter remains disabled by default. Migration 0014 aborts on conflicting historical claims. The hosting manifest intentionally omits the private Site project ID. Restore that ID only in the authorized Site checkout.

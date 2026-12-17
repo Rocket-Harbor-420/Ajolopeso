@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "eb14510e57c5ff742916abcf6cdd751b1102b1342bbcfa003d3662c55abfe331",
+  "treeSha256": "c3fb31e912bbf7199b1700ffc54b12998afad6b809ecd799b94ada4a55c917c8",
   "files": [
     {
       "path": ".dockerignore",
@@ -49,7 +49,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/README.md",
-      "sha256": "4bc99d35d7783f677feeaa49d518959b32f62ba044d4500b6927c4b8425bd05b"
+      "sha256": "3c0fb45e9b44506a416116eb3e874a48aabeecced681a133f373da7ffa4a8d07"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/drizzle/0001_payment_control.sql",
@@ -100,8 +100,20 @@
       "sha256": "550e5cc48a1c12914a277f78816a3e4a9d3b0fc5c84ed9047dc56333014c8e3d"
     },
     {
+      "path": "cloudflare/merchant-api-base-usdc/drizzle/0013_production_payment_orders.sql",
+      "sha256": "f2d70bd53f9a9be7e8206acef36fce6243ebd8b120a32097db83e765201a3dfb"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/drizzle/0014_shared_transaction_claims.sql",
+      "sha256": "a2b485dbe8b5b984b1550ad15f05aeb7eb72994f5606b8839e87268d1e4c8439"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/package-lock.json",
+      "sha256": "2adccbf5e8d88f9040ef785c0a184fd0f844d6c37fac0f0918bc3912d7961ab7"
+    },
+    {
       "path": "cloudflare/merchant-api-base-usdc/package.json",
-      "sha256": "29937d7528256219350866c581378ee9a4a5e2cd5741009aebbc23a5274c3c18"
+      "sha256": "ff8cc6983d121a785955bdc2dfbbe48c9472d36c9a19edf926ed5398d284e423"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/scripts/build.mjs",
@@ -114,6 +126,10 @@
     {
       "path": "cloudflare/merchant-api-base-usdc/scripts/run-router-reconciliation.mjs",
       "sha256": "05a2257dc954ebeb275319ed25bdbefe072e7c48b06474e924e00ba46023d73e"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/scripts/verify-source.mjs",
+      "sha256": "bfd8fb4d515e344d065700abb0b2207d524ec0e53837078ee6cfa5132cb5840c"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/accounting-ui.js",
@@ -129,7 +145,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/index.js",
-      "sha256": "374296d5654491e9faf5fa2d07fc9894c49c6e441aa39fd48ecaf9bb8f2f4331"
+      "sha256": "851b9b9b82a2e2e08cb8b4c69043ae502ce50a7c86e60a07a79473ee2d7c88f0"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/accounting.js",
@@ -188,6 +204,10 @@
       "sha256": "6d8a7b6703c361771c054a35eb34bfc2ddc629acd229221f5b31531821fc5618"
     },
     {
+      "path": "cloudflare/merchant-api-base-usdc/src/production-payments.js",
+      "sha256": "7886754f440b5b1bb9b0356c13f5b11bed18b440a927b39a93adf501419d9229"
+    },
+    {
       "path": "cloudflare/merchant-api-base-usdc/src/staff-ui.js",
       "sha256": "1d4f7136531c0de383888190d4843a93de663b248ce3546e5e90d168159177c6"
     },
@@ -201,11 +221,15 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/index.test.mjs",
-      "sha256": "35f3d56b0f4b85f027821c86e43ae4c9d45b4be4f28a6482f78d883c11831131"
+      "sha256": "96b7c7996d1818c75674ae0cc7b620594fec3dacbbadedc7b11cb965e116e4a6"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/operations-ui.test.mjs",
       "sha256": "c03ebd041e7fb07da86f02ad71ee06006d6493d414b97f4ef26e886b16c934f6"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/test/production-payments.test.mjs",
+      "sha256": "5ab813907add80ff32d1a41e37726ee8953f5ec44ea33f163269c6a6b0540dba"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/router-reconciliation.test.mjs",
@@ -218,6 +242,10 @@
     {
       "path": "cloudflare/merchant-api-base-usdc/test/rpc-timeout.test.mjs",
       "sha256": "d2b5bb0739240add5f171e26b3ef41b7f237e07869f43f39a96da105701190a8"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/test/shared-transaction-claims.test.mjs",
+      "sha256": "1546822ebaefb03a0f9b5b9be5eea2b7e4ff9d37d78290c3dd2e4b8f83dc4a98"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/vendor/build.mjs",

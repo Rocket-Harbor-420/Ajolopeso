@@ -1,9 +1,12 @@
 {
-  "name": "ajolopeso-merchant-api-base-usdc",
+  "name": "ajolopeso-merchant-api-staging",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "viem": "2.58.8"
   }
 }
