@@ -23,6 +23,12 @@ contract BaseUsdcAjopSplitSale is BaseUsdcAjopSale {
         emit SalePaused(msg.sender);
     }
 
+    /// @notice Quote only quantities that can be settled in four equal USDC parts.
+    function quoteTokens(uint256 ajopAmount) public view override returns (uint256) {
+        if (ajopAmount % SALE_LOT != 0) revert InvalidAmount();
+        return super.quoteTokens(ajopAmount);
+    }
+
     function _afterPayment(uint256 amount, uint256 ajopAmount) internal override {
         if (amount % 4 != 0 || ajopAmount != amount * 1e14) revert InvalidAmount();
         proceedsVault.allocate(amount);

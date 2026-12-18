@@ -303,6 +303,8 @@ contract AjopLaunchFactoryTest {
         BaseUsdcAjopSale sale = BaseUsdcAjopSale(saleAddress);
         vm.warp(TEST_START + 10);
         sale.unpause();
+        (bool quoted,) = saleAddress.staticcall(abi.encodeCall(sale.quoteTokens, (1)));
+        require(!quoted && sale.quoteTokens(400_000_000_000_000) == 4, "quote lot mismatch");
         BaseSaleTokenMock(USDC).mint(BUYER, 4);
         vm.prank(BUYER);
         BaseSaleTokenMock(USDC).approve(saleAddress, 4);
