@@ -289,6 +289,22 @@ contract AjopLaunchFactoryTest {
         require(expected == c.supply && allocated == c.supply * 1075 / 1000, "liquidity allocation");
     }
 
+    function testSplitRoundingRejectsDustWithoutTakingFunds() public {
+        (, address saleAddress,) = factory.launch(config());
+        BaseUsdcAjopSale sale = BaseUsdcAjopSale(saleAddress);
+        vm.warp(TEST_START + 10);
+        sale.unpause();
+        BaseSaleTokenMock(USDC).mint(BUYER, 4);
+        vm.prank(BUYER);
+        BaseSaleTokenMock(USDC).approve(saleAddress, 4);
+        vm.prank(BUYER);
+        (bool ok,) = saleAddress.call(abi.encodeCall(sale.buyTokens, (1, 1)));
+        require(!ok && sale.totalSold() == 0 && BaseSaleTokenMock(USDC).balanceOf(BUYER) == 4, "dust charged");
+        vm.prank(BUYER);
+        uint256 paid = sale.buyTokens(400_000_000_000_000, 4);
+        require(paid == 4 && sale.totalSold() == 400_000_000_000_000, "minimum exact purchase");
+    }
+
     function _withoutSelector(bytes memory data) private pure returns (bytes memory result) {
         result = new bytes(data.length - 4);
         for (uint256 i; i < result.length; ++i) result[i] = data[i + 4];
