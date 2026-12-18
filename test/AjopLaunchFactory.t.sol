@@ -289,6 +289,15 @@ contract AjopLaunchFactoryTest {
         require(expected == c.supply && allocated == c.supply * 1075 / 1000, "liquidity allocation");
     }
 
+    function testRejectsTierWithUnsellableRemainder() public {
+        AjopLaunchFactory.LaunchConfig memory c = config();
+        c.tierCaps[0] -= 4;
+        c.otherAllocations[0].amount += 5;
+        (bool ok, bytes memory reason) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched() && bytes4(reason) == AjopLaunchFactory.InvalidConfiguration.selector,
+            "unaligned tier accepted");
+    }
+
     function testSplitRoundingRejectsDustWithoutTakingFunds() public {
         (, address saleAddress,) = factory.launch(config());
         BaseUsdcAjopSale sale = BaseUsdcAjopSale(saleAddress);

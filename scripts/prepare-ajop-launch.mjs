@@ -57,6 +57,8 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
   const tierCaps = c.tierCaps.map((v) => uint(v, 256, "tier cap"));
   const ajopPerUsdc = c.ajopPerUsdc.map((v) => uint(v, 256, "tier rate"));
   if (ajopPerUsdc.some(v => v !== 100n)) throw new Error("All sale rates must be 100 AJOP per USDC.");
+  if (tierCaps.some(v => v % 400_000_000_000_000n !== 0n))
+    throw new Error("Each sale tier must contain whole 0.0004 AJOP lots.");
   const inventory = tierCaps.reduce((sum, v) => sum + v, 0n);
   if (inventory % 4n !== 0n) throw new Error("Sale inventory must be divisible by four.");
   if (!Array.isArray(c.milestoneThresholds) || c.milestoneThresholds.length !== 3 ||
