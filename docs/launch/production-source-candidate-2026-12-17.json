@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "05999c2ed36e6ee2505f6eda21c34737a6ec89d03743a8ffedee7250bcb04d70",
+  "treeSha256": "3ed3da2bcb979180c093681025c5c374773f0b30f6e134a7f925edc2637d2ce6",
   "files": [
     {
       "path": ".dockerignore",
@@ -922,6 +922,14 @@
     {
       "path": "scripts/run-webhook-dispatch.test.mjs",
       "sha256": "6261492a9d976aa19318b92aaa165e0e84869917acb39198cdc00ad25e2ef58d"
+    },
+    {
+      "path": "scripts/scan-base-usdc-checkpoint.mjs",
+      "sha256": "ff06dc53da7fb37593d3ab4f3d9816c3a97f931b77fbd58fde92535be58c3da9"
+    },
+    {
+      "path": "scripts/scan-base-usdc-checkpoint.test.mjs",
+      "sha256": "ce72b9f15ab75a7e35a365bf0b209cc8f751ccd65eb27328c7c0b5f1713176c1"
     },
     {
       "path": "scripts/scan-base-usdc-incoming.mjs",
