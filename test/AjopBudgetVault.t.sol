@@ -66,4 +66,34 @@ contract AjopBudgetVaultTest {
         (bool approved,) = address(vault).call(abi.encodeCall(vault.execute, (id)));
         require(!approved && BaseSaleTokenMock(USDC).balanceOf(RECIPIENT) == 0, "unapproved");
     }
+
+    function testQuorumUsesTotalSupplyIncludingUndelegatedTokens() public {
+        AjopBudgetVault strict = new AjopBudgetVault(address(this), 1, 5, 2, 10_000);
+        strict.bindToken(address(token));
+        BaseSaleTokenMock(USDC).mint(address(strict), 1_000_000);
+        vm.roll(block.number + 1);
+        uint256 id = strict.propose(RECIPIENT, 400_000, keccak256("strict budget"));
+        (,,,uint256 snapshot,uint256 deadline,,,) = strict.proposals(id);
+        vm.roll(snapshot + 1);
+        strict.castVote(id, true);
+        vm.roll(deadline + 3);
+        (bool executed,) = address(strict).call(abi.encodeCall(strict.execute, (id)));
+        require(!executed && BaseSaleTokenMock(USDC).balanceOf(RECIPIENT) == 0, "quorum ignored");
+    }
+
+    function testPostSnapshotTransferCannotCreateAdditionalVotes() public {
+        vm.roll(block.number + 1);
+        uint256 id = vault.propose(RECIPIENT, 400_000, keccak256("snapshot budget"));
+        (,,,uint256 snapshot,,,,) = vault.proposals(id);
+        vm.roll(snapshot + 1);
+        token.transfer(OTHER, 100 ether);
+        vm.prank(OTHER);
+        token.delegate(OTHER);
+        vm.prank(OTHER);
+        (bool voted,) = address(vault).call(abi.encodeCall(vault.castVote, (id, true)));
+        require(!voted, "post-snapshot power accepted");
+        vault.castVote(id, true);
+        (,,,,,uint256 forVotes,,) = vault.proposals(id);
+        require(forVotes == 950 ether, "snapshot weight changed");
+    }
 }
