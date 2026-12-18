@@ -278,6 +278,22 @@ contract AjopLaunchFactoryTest {
         require(!ok && !factory.launched(), "invalid allocation accepted");
     }
 
+    function testHalfPublicSaleNeedsAdditionalLiquidityInventory() public {
+        AjopLaunchFactory.LaunchConfig memory c = config();
+        c.tierCaps[0] = c.supply / 2;
+        c.otherAllocations = new AjopLaunchFactory.Allocation[](0);
+        (bool ok, bytes memory reason) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "overallocated launch accepted");
+        require(reason.length == 68 && bytes4(reason) == AjopLaunchFactory.AllocationMismatch.selector, "wrong error");
+        (uint256 expected, uint256 allocated) = abi.decode(_withoutSelector(reason), (uint256, uint256));
+        require(expected == c.supply && allocated == c.supply * 1075 / 1000, "liquidity allocation");
+    }
+
+    function _withoutSelector(bytes memory data) private pure returns (bytes memory result) {
+        result = new bytes(data.length - 4);
+        for (uint256 i; i < result.length; ++i) result[i] = data[i + 4];
+    }
+
     function testRejectsInvalidStakingConfiguration() public {
         AjopLaunchFactory.LaunchConfig memory c = config();
         c.stakingBudget += 1;
