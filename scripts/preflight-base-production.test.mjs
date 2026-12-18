@@ -28,15 +28,20 @@ const readSecretFile = async (filePath) => {
   return values[key];
 };
 
-function rpcFetch({ chainId = "0x2105", code = "0x6001600055", decimals = "0x" + "0".repeat(63) + "6" } = {}) {
-  return async (_url, init) => {
+function rpcFetch({ chainId = "0x2105", code = "0x6001600055", decimals = "0x" + "0".repeat(63) + "6",
+  anchorHash = "0x" + "11".repeat(32), secondCode, secondAnchorHash } = {}) {
+  return async (url, init) => {
     assert.equal(init.redirect, "error");
     assert.equal(init.cache, "no-store");
     assert.ok(init.signal instanceof AbortSignal);
-    const { id, method } = JSON.parse(init.body);
+    const { id, method, params } = JSON.parse(init.body);
+    const second = url.includes("base-b.example");
+    if (method === "eth_getCode" || method === "eth_call") assert.equal(params.at(-1), "0x64");
     const result = {
       eth_chainId: chainId,
-      eth_getCode: code,
+      eth_getBlockByNumber: { number: params[0] === "finalized" ? "0x64" : params[0],
+        hash: second && secondAnchorHash ? secondAnchorHash : anchorHash },
+      eth_getCode: second && secondCode ? secondCode : code,
       eth_call: decimals,
     }[method];
     assert.notEqual(result, undefined, `unexpected RPC method ${method}`);
@@ -53,6 +58,9 @@ test("Base production preflight validates required inputs and two Base/native-US
   assert.equal(result.paymentsPaused, true);
   assert.equal(result.paymentIntakeOpen, false);
   assert.equal(result.transactionSent, false);
+  assert.equal(result.finalizedBlock, "100");
+  assert.equal(result.finalizedBlockHash, "0x" + "11".repeat(32));
+  assert.match(result.tokenRuntimeSha256, /^[0-9a-f]{64}$/);
   assert.deepEqual(result.rpcOrigins, ["https://base-a.example", "https://base-b.example"]);
   const serialized = JSON.stringify(result);
   assert.equal(serialized.includes("private-a"), false);
@@ -75,6 +83,13 @@ test("preflight rejects an endpoint on the wrong chain, missing token bytecode, 
   await assert.rejects(preflightBaseProduction({ env: env(), readSecretFile, fetchImpl: rpcFetch({ chainId: "0x1" }) }), /not connected to Base Mainnet/);
   await assert.rejects(preflightBaseProduction({ env: env(), readSecretFile, fetchImpl: rpcFetch({ code: "0x" }) }), /bytecode was not found/);
   await assert.rejects(preflightBaseProduction({ env: env(), readSecretFile, fetchImpl: rpcFetch({ decimals: "0x" + "0".repeat(63) + "8" }) }), /decimals do not match/);
+});
+
+test("preflight rejects disagreement on the finalized block or token bytecode", async () => {
+  await assert.rejects(preflightBaseProduction({ env: env(), readSecretFile,
+    fetchImpl: rpcFetch({ secondAnchorHash: "0x" + "22".repeat(32) }) }), /disagree on the finalized block/);
+  await assert.rejects(preflightBaseProduction({ env: env(), readSecretFile,
+    fetchImpl: rpcFetch({ secondCode: "0x6002600055" }) }), /disagree on the finalized block/);
 });
 
 test("preflight refuses weak secrets and database TLS disable", async () => {

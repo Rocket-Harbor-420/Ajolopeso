@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "3ed3da2bcb979180c093681025c5c374773f0b30f6e134a7f925edc2637d2ce6",
+  "treeSha256": "956e857562b228cae4a621b3f392b9558294826cc9eebb5a563b44673f17eb22",
   "files": [
     {
       "path": ".dockerignore",
@@ -773,11 +773,11 @@
     },
     {
       "path": "scripts/preflight-base-production.mjs",
-      "sha256": "be7743a40c15e50459258ff9c59b67bc888c3b8cd29821f689e94f4c361dc47e"
+      "sha256": "fb4bfbace132cec2e7539979bdd202728d07b381758b2510c833a2c5479649fd"
     },
     {
       "path": "scripts/preflight-base-production.test.mjs",
-      "sha256": "18695610b42a7022a32c92e14b3f774372900776180252f0c6289664a49e36bc"
+      "sha256": "a9a404059c7132e0fdc09985bd981dc34440c087cdb059ef0dc750480714e147"
     },
     {
       "path": "scripts/preflight-base-usdc-pilot.mjs",
