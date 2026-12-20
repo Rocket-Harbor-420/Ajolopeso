@@ -28,3 +28,5 @@ The approved maximum is 42,000,000,000,000 AJOP. The approved distribution alloc
 To report a token launch, record the network, canonical address, creation transaction, verified code or bytecode, roles, issuance and distribution transactions, and active controls. To report market capitalization, document circulating supply, treasury and contract exclusions, observed price, market and liquidity. Record physical-asset estimates or internal valuations separately. If data is missing, publish the known status and identify the limitation.
 
 Public Spanish and English materials must agree on dates, status and figures. A target date remains a target until the milestone is verified. Historical reports retain their original dates and findings. Each cycle owner updates this mandate using evidence and leaves a recoverable record.
+
+See the [production status](../launch/production-operation-status-2026-12-20.md) and [public status](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operating-status.html).

@@ -20,15 +20,13 @@ Ajolopeso desarrolla herramientas para relacionar un pago digital con un pedido.
 
 ## Estado al 20 de diciembre de 2026
 
-El equipo opera Ajolopeso como proyecto activo de producto, comercialización y seguimiento de mercado bajo la dirección de José Roberto de la Vega Arvizu. Consulta el [mandato operativo vigente](docs/operations/operating-role-2026-12-20.md) para las responsabilidades de distribución, capitalización, tesorería y comunicación.
-
-El [servicio comercial Base/USDC](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/healthz) está publicado con recepción de pagos pausada. Su comprobación de disponibilidad devolvió 503. Dos RPC mostraron el recibo exitoso de [creación del coordinador en Base](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf), pendiente de finalidad en la consulta. La emisión y las transacciones de distribución requieren conciliación propia. La capitalización requiere oferta circulante y precio de mercado documentados.
+Ajolopeso opera su presencia institucional y comercial para desarrollar pagos, integraciones y relaciones con comercios y socios. Consulta el [rol operativo](docs/operations/operating-role.md) y el [estado público de operación](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operacion.html). La capitalización de mercado y la distribución en producción requieren evidencia de la red y de un mercado verificable.
 
 La demostración pública utiliza ETH de prueba sin valor monetario. La transacción enlazada fue un ensayo del operador y no representa una venta.
 
 El repositorio contiene componentes de API, SDK, herramientas para comercios, una cartera experimental y contratos candidatos para Base. Las pruebas locales y de integración verifican comportamientos concretos. La fusión de código no despliega contratos ni habilita cobros.
 
-El router comercial y el coordinador de AJOP tienen procedimientos de despliegue y activación separados. No se ha verificado aquí un cobro comercial real ni una venta de AJOP. Una dirección prevista depende del nonce y todavía no acredita un despliegue. El 1 de enero de 2027 se conserva como fecha objetivo del lanzamiento del token, sujeta a financiación, controles y aceptación operativa.
+El coordinador de AJOP tiene un recibo exitoso en Base. Consulta el [estado de producción](docs/launch/production-operation-status-2026-12-20.md) para la verificación provisional y la distribución aprobada. La emisión, apertura de venta y pagos comerciales requieren verificaciones separadas.
 
 ## Qué contiene el repositorio
 

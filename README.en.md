@@ -20,15 +20,13 @@ Ajolopeso develops tools for matching a digital payment to an order. The softwar
 
 ## Status on December 20, 2026
 
-The team operates Ajolopeso as an active product, commercial and market-monitoring project under the direction of José Roberto de la Vega Arvizu. The [current operations mandate](docs/operations/operating-role-2026-12-20.en.md) covers distribution, capitalization, treasury and communications.
-
-The [Base/USDC commercial service](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/healthz) is published with payment intake paused. Its readiness check returned 503. Two RPCs showed a successful [coordinator creation receipt on Base](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf), pending finality at the time of the check. Issuance and distribution transactions require separate reconciliation. Market capitalization requires documented circulating supply and an observed market price.
+Ajolopeso is active in institutional and commercial development for payments, integrations and partnerships. See the [operating role](docs/operations/operating-role.en.md) and [public operating status](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operating-status.html). Production distribution and market capitalization require verifiable network and market evidence.
 
 The public demonstration uses test ETH without monetary value. The linked transaction was an operator rehearsal and does not represent a sale.
 
 The repository contains API components, an SDK, merchant tools, an experimental wallet and candidate Base contracts. Local and integration tests verify specific behaviors. Merging code does not deploy contracts or enable payments.
 
-The commercial router and AJOP coordinator have separate deployment and activation procedures. No real commercial payment or AJOP sale has been verified here. A predicted contract address depends on the nonce and does not establish deployment. January 1, 2027 remains the target date for the token launch, subject to funding, controls and operational acceptance.
+The AJOP coordinator has a successful receipt on Base. See the [production status](docs/launch/production-operation-status-2026-12-20.md) for provisional verification and the approved allocation. Issuance, sale activation and commercial payments require separate verification.
 
 ## Repository contents
 

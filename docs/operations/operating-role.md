@@ -28,3 +28,5 @@ El máximo aprobado es de 42 000 000 000 000 AJOP. La distribución aprobada con
 Para declarar el token lanzado, registrar red, dirección canónica, transacción de creación, código o bytecode verificado, roles, transacciones de emisión y distribución y controles activos. Para declarar capitalización, documentar la oferta circulante, exclusiones de tesorería y contratos, precio observado, mercado y liquidez. Una estimación de activos físicos o una valoración interna se registra por separado. Si falta un dato, publicar el estado conocido y señalar la limitación.
 
 Los materiales públicos en español e inglés deben coincidir en fechas, estado y cifras. Una fecha objetivo conserva ese carácter hasta verificarse el hito. Los informes históricos mantienen su fecha y sus conclusiones originales. El responsable de cada ciclo actualiza este mandato mediante evidencia y deja un registro recuperable.
+
+Consulta el [estado de producción](../launch/production-operation-status-2026-12-20.md) y el [estado público](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operacion.html).

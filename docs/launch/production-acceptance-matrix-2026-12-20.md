@@ -2,6 +2,8 @@
 
 Responsable del proyecto José Roberto de la Vega Arvizu. Revisión técnica del 20 de diciembre de 2026. Esta matriz distingue el código del repositorio, el servicio publicado y la operación comercial demostrada. La misión continúa abierta.
 
+**Actualización operativa.** El coordinador AJOP ya tiene un recibo exitoso en Base. La verificación provisional de código y roles y la distribución aprobada se documentan en [estado operativo](production-operation-status-2026-12-20.md). La emisión del token y la apertura comercial siguen pendientes de sus operaciones específicas.
+
 ## Evidencia pública observada
 
 El [servicio Base/USDC](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/) respondió con `/readyz` saludable, cadena 8453, dos RPC saludables, esquema de piloto listo y recepción general pausada. `/openapi.json` anunció 0.15.0 y documentó creación y cierre de pilotos. Sites confirmó la versión 30, commit `7a1a0ac7020b99448209e688a7e3f89a880cf735`, despliegue `appgdep_6b2791ce5d4881919657e57214179f32`. Estas lecturas acreditan disponibilidad puntual y configuración declarada, sin demostrar un pago.
@@ -29,7 +31,7 @@ La versión 32 añade coordinación entre pestañas del mismo perfil y origen. V
 | 13. Soporte | [Guía bilingüe](../../products/merchant-toolkit/SUPPORT.md) | Guía utilizable, sin personal ni horario de respuesta garantizados. |
 | 14. Integración | [Guía del toolkit](../../products/merchant-toolkit/README.md), [SDK de producción](../../sdk/PRODUCTION-MERCHANT.md) | Ejemplos y conectores locales. Validar instalación en el comercio elegido. |
 | 15. Matriz de funciones | Este documento y [revisión de disponibilidad](base-merchant-readiness-2026-12-20.md) | Estados sujetos a evidencia nueva. |
-| 16. Decisiones y dependencias | [Emisión progresiva](ajop-progressive-mint-review-2026-12-20.md) | Falta definir inventario de liquidez, destinatarios y parámetros de gobierno. |
+| 16. Decisiones y dependencias | [Emisión progresiva](ajop-progressive-mint-review-2026-12-20.md) | Destinatarios y gobierno aprobados. Falta definir el inventario de liquidez. |
 | 17. Presupuesto | [Estimación de infraestructura](ajop-infrastructure-budget-2026-12-17.md), [comisiones del piloto](base-pilot-fee-preflight-2026-12-17.md) | Las cotizaciones históricas vencen. Recalcular antes de solicitar fondos o firma. |
 | 18. Expediente AJOP | [Revisión progresiva](ajop-progressive-mint-review-2026-12-20.md), [pruebas](../../test/AjopStakedBudgetVault.t.sol) | Candidata local. Falta resolver parámetros económicos y control de despliegue. |
 | 19. Aceptación de producción | `/readyz`, `/openapi.json` y esta matriz | Incompleta. Falta operación mainnet firmada, conciliada y sin doble crédito, más recuperación comprobada. |
