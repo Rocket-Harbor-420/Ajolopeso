@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "c67061580545da25855da732215da8b6db17e9ba47952c5458ffcf602a87d513",
+  "treeSha256": "68e415aa5dc59d6ecc27d9eca578377621a8044378f772cf0980170dbee67953",
   "files": [
     {
       "path": ".dockerignore",
@@ -153,7 +153,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/index.js",
-      "sha256": "7b0f0bafe09bc819902f9240be5671bcfa9247c1300dcf58617bc1ae74fa3cb5"
+      "sha256": "1b4490260d8682a62d5190b671a8b0c9c5c0825702cb67295a998ca1aa9d6131"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/accounting.js",
@@ -241,11 +241,11 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/index.test.mjs",
-      "sha256": "966e5c7ba88c77f5586b86b7f4e89c09c32b110b5a2f72c496d534e399de870e"
+      "sha256": "1f2a31c7f3e9f3f1f54893487ca47e27cfb271461daed6799974a8d17aee89ee"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/live-rpc-readiness.test.mjs",
-      "sha256": "1b16952e8e42666ad018370cbbd60713e2c888f23e38d8586671fda5d47c5232"
+      "sha256": "f69e375285895626b4815d417ff7d0e83c323f358a934e0d2b77d9c3c60fa472"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/operations-ui.test.mjs",
@@ -261,7 +261,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/rpc-diagnostics.test.mjs",
-      "sha256": "7ccc68248e52e9c90b260ea9f38fc5fb6b372387ff6d0c700c02d45d1ad47daf"
+      "sha256": "8762cc69b24125286f9d67f3d2c9858502a69263dccad2d3d097a63655a59227"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/rpc-timeout.test.mjs",

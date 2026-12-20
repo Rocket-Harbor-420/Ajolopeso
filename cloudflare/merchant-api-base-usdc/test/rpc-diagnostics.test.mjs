@@ -33,7 +33,7 @@ test("readiness retries a rate-limited read once and validates both providers", 
       if (count === 1) return new Response(null, { status: 429, headers: { "retry-after": "0" } });
       const results = JSON.parse(request.body).map(({ id, method }) => ({ id, result:
         method === "eth_chainId" ? "0x2105" : method === "eth_getCode" ? "0x6001" :
-          method === "eth_call" ? "0x06" : { number: "0x64", hash: `0x${"11".repeat(32)}` } }));
+          method === "eth_call" ? "0x06" : { number: "0x64", hash: `0x${"11".repeat(32)}`, timestamp: `0x${Math.floor(Date.now()/1000).toString(16)}` } }));
       return Response.json(results);
     },
   };
@@ -58,4 +58,20 @@ test("readiness does not retry a long rate limit or mark it healthy", async () =
   assert.ok(body.rpcDiagnostics.every(item => !item.healthy && item.failures.chain === "http_429"));
   assert.ok(body.rpcDiagnostics.every(item => item.rateLimit.retryAfterSeconds === 60 && item.rateLimit.cloudflareResponse));
   assert.doesNotMatch(JSON.stringify(body), /private-ray/);
+});
+
+test("readiness rejects stale, future and missing finalized block timestamps", async () => {
+  const now = Math.floor(Date.now() / 1000);
+  for (const timestamp of [undefined, "0x" + (now - 1801).toString(16), "0x" + (now + 61).toString(16)]) {
+    const env = {
+      BASE_MAINNET_RPC_URL: "https://first.example/rpc", BASE_MAINNET_RPC_FALLBACK_URL: "https://second.example/rpc",
+      FETCH: async (_url, request) => Response.json(JSON.parse(request.body).map(({ id, method }) => ({ id,
+        result: method === "eth_chainId" ? "0x2105" : method === "eth_getCode" ? "0x6001" :
+          method === "eth_call" ? "0x06" : { number: "0x64", hash: `0x${"11".repeat(32)}`, timestamp } }))),
+    };
+    const response = await handleRequest(new Request("https://example.invalid/readyz"), env);
+    const body = await response.json();
+    assert.equal(response.status, 503);
+    assert.ok(body.rpcDiagnostics.every(item => !item.healthy && item.failures.finality === "stale_or_invalid_timestamp"));
+  }
 });

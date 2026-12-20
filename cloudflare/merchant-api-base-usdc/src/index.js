@@ -349,10 +349,17 @@ async function checkRpcHealth(url, fetchImpl) {
     const validCode = typeof code === "string" && /^0x(?:[0-9a-f]{2})+$/i.test(code);
     const validDecimals = typeof decimals === "string" && /^0x[0-9a-f]+$/i.test(decimals) && BigInt(decimals) === 6n;
     const validFinality = typeof finalized?.number === "string" && /^0x[0-9a-f]+$/i.test(finalized.number)
-      && typeof finalized?.hash === "string" && /^0x[0-9a-f]{64}$/i.test(finalized.hash);
+      && BigInt(finalized.number) > 0n && typeof finalized?.hash === "string" && /^0x[0-9a-f]{64}$/i.test(finalized.hash);
+    const timestamp = typeof finalized?.timestamp === "string" && /^0x[0-9a-f]+$/i.test(finalized.timestamp)
+      ? BigInt(finalized.timestamp) : null;
+    const age = timestamp === null ? null : BigInt(Math.floor(Date.now() / 1000)) - timestamp;
+    // Base finality normally lags the latest block. A stalled or future-dated
+    // finalized head must not be counted as a healthy settlement provider.
+    const freshFinality = age !== null && age >= -60n && age <= 1800n;
     const validChain = typeof chain === "string" && /^0x[0-9a-f]+$/i.test(chain) && BigInt(chain) === 8453n;
-    return { healthy: validChain && validCode && validDecimals && validFinality,
-      failures: Object.fromEntries(Object.entries({ chain: validChain, code: validCode, decimals: validDecimals, finality: validFinality }).filter(([, ok]) => !ok).map(([name]) => [name, "unexpected_result"])) };
+    return { healthy: validChain && validCode && validDecimals && validFinality && freshFinality,
+      failures: { ...Object.fromEntries(Object.entries({ chain: validChain, code: validCode, decimals: validDecimals, finality: validFinality }).filter(([, ok]) => !ok).map(([name]) => [name, "unexpected_result"])),
+        ...(!freshFinality ? { finality: "stale_or_invalid_timestamp" } : {}) } };
   } catch { return { healthy: false, failures: { validation: "invalid_result" } }; }
 }
 

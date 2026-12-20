@@ -54,7 +54,8 @@ test("default transport uses shared readiness cache and fails closed on rate lim
     return Response.json(checks.map(({ id, method }) => ({
       id, jsonrpc: "2.0",
       result: method === "eth_chainId" ? "0x2105" : method === "eth_getCode" ? "0x6001"
-        : method === "eth_call" ? "0x06" : { number: "0x64", hash: "0x" + "11".repeat(32) },
+        : method === "eth_call" ? "0x06" : { number: "0x64", hash: "0x" + "11".repeat(32),
+          timestamp: "0x" + Math.floor(Date.now() / 1000).toString(16) },
     })));
   };
   try {
