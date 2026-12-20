@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "1a791dc165c107760aa934b84a3bcacd9420ad79da9a3042851f504090d72e68",
+  "treeSha256": "248245b6ffb5ddd6b974d55e3c1a341e434bd1d25b6954bb77c6b51fdaa1a47d",
   "files": [
     {
       "path": ".dockerignore",
@@ -677,7 +677,7 @@
     },
     {
       "path": "scripts/base-router-release-policy.example.json",
-      "sha256": "aa0f340988569384024189d6560833715153b1bc15c3b978142ca157e412138b"
+      "sha256": "9fef1b5348c50979025f9e3ba1aa75e04cbad596d168b4ff39496f62636af88f"
     },
     {
       "path": "scripts/check-base-candidate.mjs",
@@ -977,11 +977,11 @@
     },
     {
       "path": "scripts/review-base-router-release.mjs",
-      "sha256": "0ea171033b822cf41eb2bcec8355a3e9994fb1d5fea68a2ea6015d369cda07d3"
+      "sha256": "2aad4d65c7d17da461ade88a01ab88a2b431222d43d8c8675c4b697370caf754"
     },
     {
       "path": "scripts/review-base-router-release.test.mjs",
-      "sha256": "b292ef824139109e226f1141cc67d4c719747017a3c99d9e30ce334d82d5d826"
+      "sha256": "73191f3c9b139240b7c0683494ac732b3e30990fe6a2b16ed46e7d783c453aed"
     },
     {
       "path": "scripts/review-base-usdt-ajop-route.mjs",

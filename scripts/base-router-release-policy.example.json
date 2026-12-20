@@ -1,5 +1,6 @@
 {
   "chainId": 8453,
+  "allowSharedRoles": false,
   "deployer": null,
   "treasury": null,
   "invoiceManager": null,

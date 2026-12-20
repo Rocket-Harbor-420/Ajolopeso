@@ -9,11 +9,12 @@ import { validateDraft, verifyDraftOnProviders } from "./verify-base-router-draf
 // Public role addresses and the fee ceiling are explicit inputs, never inferred from a draft.
 export function validateReleasePolicy(policy, draft, artifact, now = Date.now()) {
   const names = ["deployer", "treasury", "invoiceManager"];
-  if (!policy || policy.chainId !== 8453 || Object.keys(policy).some(k => !["chainId", ...names, "maxTotalFeeWei"].includes(k)) ||
+  if (!policy || policy.chainId !== 8453 || Object.keys(policy).some(k => !["chainId", ...names, "maxTotalFeeWei", "allowSharedRoles"].includes(k)) ||
       names.some(k => typeof policy[k] !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(policy[k]) || /^0x0{40}$/i.test(policy[k])) ||
-      new Set(names.map(k => policy[k].toLowerCase())).size !== names.length ||
+      (policy.allowSharedRoles !== undefined && typeof policy.allowSharedRoles !== "boolean") ||
+      (new Set(names.map(k => policy[k].toLowerCase())).size !== names.length && policy.allowSharedRoles !== true) ||
       typeof policy.maxTotalFeeWei !== "string" || !/^[1-9][0-9]{0,29}$/.test(policy.maxTotalFeeWei)) {
-    throw Error("Provide three distinct public role addresses and a positive fee ceiling in wei for Base Mainnet.");
+    throw Error("Provide public role addresses and a positive fee ceiling. Shared roles require explicit opt-in.");
   }
   validateDraft(draft, artifact, now);
   if (names.some(k => draft.quote[k]?.toLowerCase() !== policy[k].toLowerCase()) ||
@@ -31,6 +32,7 @@ export async function reviewRelease(policy, draft, artifact, source, urls, fetch
   const verification = await verifyDraftOnProviders(draft, artifact, urls, fetchImpl);
   return { kind: "operator-release-review", authorization: false, broadcast: false, chainId: 8453,
     sourceSha256, compilerVersion, roles: Object.fromEntries(["deployer", "treasury", "invoiceManager"].map(k => [k, policy[k]])),
+    sharedRoles: new Set([policy.deployer, policy.treasury, policy.invoiceManager].map(v => v.toLowerCase())).size < 3,
     proposedFeeCeilingWei: policy.maxTotalFeeWei, estimatedMaxTotalFeeEth: verification.maxTotalFeeEth,
     predictedAddress: verification.predictedAddress, verifiedAt: verification.verifiedAt, expiresAt: verification.expiresAt,
     providers: verification.providers, remaining: ["operator approval and Ledger signature", "verify deployed bytecode and roles",
