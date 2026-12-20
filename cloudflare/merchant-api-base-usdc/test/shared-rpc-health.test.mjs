@@ -19,7 +19,7 @@ function setup() {
 const key="a".repeat(64), healthy={healthy:true,failures:{}};
 test("shared probes coalesce concurrent isolates and expire healthy results",async()=>{
   const t=setup();let time=1000,calls=0,release;
-  const options={now:()=>time,uuid:()=>String(++calls)};
+  const options={now:()=>time,uuid:()=>String(++calls),sleep:async()=>{}};
   const first=sharedRpcHealth(t.db,key,()=>new Promise(resolve=>{release=()=>resolve(healthy)}),options);
   await new Promise(resolve=>setImmediate(resolve));
   const concurrent=await sharedRpcHealth(t.db,key,()=>{throw Error("duplicate")},options);
@@ -29,6 +29,18 @@ test("shared probes coalesce concurrent isolates and expire healthy results",asy
   assert.deepEqual(await sharedRpcHealth(t.db,key,()=>{throw Error("cached")},options),healthy);
   time+=60001;
   assert.deepEqual(await sharedRpcHealth(t.db,key,async()=>healthy,options),healthy);
+  t.close();
+});
+
+test("contending requests use only a fresh completed probe result",async()=>{
+  const t=setup();let time=1000,release,waits=0,serial=0;
+  const options={now:()=>time,uuid:()=>String(++serial),sleep:async()=>{
+    waits++;release();await first;
+  }};
+  const first=sharedRpcHealth(t.db,key,()=>new Promise(resolve=>{release=()=>resolve(healthy)}),options);
+  await new Promise(resolve=>setImmediate(resolve));
+  const second=await sharedRpcHealth(t.db,key,()=>{throw Error("duplicate")},options);
+  assert.deepEqual(second,healthy);assert.equal(waits,1);assert.deepEqual(await first,healthy);
   t.close();
 });
 test("rate limits back off and expired or unavailable cache fails closed",async()=>{
