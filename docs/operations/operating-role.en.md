@@ -8,7 +8,7 @@ The team now operates Ajolopeso as an active product, commercial and market-moni
 
 The operator requests management of the launch, capitalization and distribution phase. On December 20, the published Base/USDC commercial service had intake paused and its readiness check returned 503. The Arbitrum Sepolia demonstration uses test assets.
 
-Two Base Mainnet RPCs returned a successful creation receipt for coordinator `0x163665C04D4355dB1424d480e19417a0Ac97f2AB` in the [creation transaction](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf). Both returned code at the address. Their finalized blocks were still below the creation block at the time of the check. The coordinator receipt alone does not establish AJOP issuance, sales or circulation. The team reported USD 240,000 in market capitalization, pending verification against circulating supply and market price.
+Two Base Mainnet RPCs returned a successful creation receipt for coordinator `0x163665C04D4355dB1424d480e19417a0Ac97f2AB` in the [creation transaction](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf). Both providers confirmed finality and matching code and roles at block 73016707. See the [verification record](../launch/coordinator-finalized-20261220.json). The coordinator receipt alone does not establish AJOP issuance, sales or circulation. The team reported USD 240,000 in market capitalization, pending verification against circulating supply and market price.
 
 ## Continuing responsibilities
 
