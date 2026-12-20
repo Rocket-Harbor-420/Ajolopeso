@@ -22,7 +22,9 @@ export async function checkService({ origin, profile = 'node', expectActive = fa
         headers: { accept: 'application/json' },
       });
       let body = null;
-      if (response.ok) { try { body = await response.json(); } catch { /* invalid response */ } }
+      // Read structured readiness failures as well as successes. Never print
+      // raw response bodies or provider error messages.
+      try { body = await response.json(); } catch { /* invalid response */ }
       return { status: response.status, body };
     } catch { return { status: null, body: null }; }
   }
@@ -50,11 +52,18 @@ export async function checkService({ origin, profile = 'node', expectActive = fa
       body?.rpcChecks === 2 && body?.rpcEndpointsHealthy === 2 &&
       Array.isArray(body?.rpcDiagnostics) && body.rpcDiagnostics.length === 2 &&
       body.rpcDiagnostics.every(d => d?.healthy === true && d.failures && Object.keys(d.failures).length === 0);
-    checks.configuration = body?.orderSchemaReady === true && body?.secretsConfigured === true &&
+    checks.configuration = body?.orderSchemaReady === true && body?.pilotSchemaReady === true &&
+      body?.recipientProofSchemaReady === true && body?.secretsConfigured === true &&
       body?.backupStorageConfigured === true && body?.confirmationPolicyConfigured === true;
   }
+  const safeFailure = /^(http_[0-9]{3}|timeout|request_failed|invalid_rpc_response|unexpected_result|shared_probe_unavailable|probe_in_progress|invalid_result)$/;
+  const rpcFailures = profile === 'sites' && Array.isArray(body?.rpcDiagnostics)
+    ? body.rpcDiagnostics.slice(0, 2).map(d => Object.values(d?.failures ?? {})
+      .filter(v => typeof v === 'string' && safeFailure.test(v)).slice(0, 12))
+    : undefined;
   return { timestamp: new Date().toISOString(), ok: Object.values(checks).every(Boolean),
-    profile, expected: expectActive ? 'active' : 'paused', http: { live: live.status, ready: ready.status }, checks };
+    profile, expected: expectActive ? 'active' : 'paused', http: { live: live.status, ready: ready.status },
+    checks, ...(rpcFailures === undefined ? {} : { rpcFailures }) };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
