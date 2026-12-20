@@ -8,6 +8,8 @@ El 20 de diciembre se deshabilitó la tarea local `Ajolopeso-Base-Webhook-Dispat
 
 ## Supervisión y recuperación
 
+El calendario alojado puede retrasarse. El respaldo local consulta la última ejecución de calendario exitosa y omite el despacho local si tiene menos de doce minutos. Si la consulta falla o la ejecución es antigua, llama al despachador local. El servidor reclama cada entrega mediante una actualización condicional y conserva su identificador de entrega para deduplicación. Los comercios deben procesar los webhooks de forma idempotente. La tarea local requiere una sesión iniciada y sigue siendo una contingencia.
+
 1. Consultar las ejecuciones de [Merchant webhook dispatch](https://github.com/Rocket-Harbor-420/Ajolopeso/actions/workflows/merchant-webhook-dispatch.yml). Revisar errores y retrasos del calendario, además de los eventos pendientes del panel autenticado.
 2. Si el flujo falla, desactivar `AJOLPESO_WEBHOOK_SCHEDULER_ENABLED` antes de habilitar la tarea local. Revisar primero que no haya una ejecución alojada en curso. La tarea local usa una credencial DPAPI del usuario de Windows y requiere su sesión iniciada.
 3. Para volver al servicio alojado, validar la credencial limitada tras cualquier rotación del token de operaciones. Deshabilitar la tarea local, activar la variable y ejecutar manualmente el flujo. Comprobar el resultado antes de dar por terminada la transición.
