@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "5d647ab7a3a8fe9f6f0fefde4232cb508126196898bc219136cf37e579245016",
+  "treeSha256": "c82cf9064cf26acbdc5bfa5885d76436ac11882ff01a937902a37e22779af984",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "3c924e8180a80937b1c5d779ac6c3ae71f5f8ba7ecaac1f1b8aec6f01f088453"
+      "sha256": "e1756199732ce6fc1a75b3dd49da739f134304400a517025b6133e70843315db"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -800,6 +800,22 @@
       "sha256": "e816c5340cb79dbcbbe616ac6b70739b8dd6ab403ce9865396aaa0cfbb4da474"
     },
     {
+      "path": "scripts/portable-merchant-recovery-selftest.ps1",
+      "sha256": "389176bfd55b0f94972b14ffe5c8041cd422092c61c0fecd9a2e6d09b8b7b18d"
+    },
+    {
+      "path": "scripts/portable-merchant-recovery.mjs",
+      "sha256": "c6e5b6af885903434d82449f55e199d81a05742842b2cbd891bcdea1ac67e579"
+    },
+    {
+      "path": "scripts/portable-merchant-recovery.ps1",
+      "sha256": "e1119e12cbd3afee8b674500836eb711dc324588047fed3762f7a43862c2b83f"
+    },
+    {
+      "path": "scripts/portable-merchant-recovery.test.mjs",
+      "sha256": "e227ac17653e846412aca542226eaa9713d8b36371d1d789ce20c33a4c392f8a"
+    },
+    {
       "path": "scripts/preflight-base-production.mjs",
       "sha256": "fb4bfbace132cec2e7539979bdd202728d07b381758b2510c833a2c5479649fd"
     },
@@ -1094,6 +1110,10 @@
     {
       "path": "scripts/verify-hyperdrive-fresh.test.mjs",
       "sha256": "82762773287ab81b29c9ca76139939ffc773347c01f17c953a0f136598664891"
+    },
+    {
+      "path": "scripts/verify-local-merchant-recovery.ps1",
+      "sha256": "53fb10aaa5358855bdcc7f2a91d3b87396851fe0cc0fa0a4f183cfdaef9b86fd"
     },
     {
       "path": "scripts/verify-merchant-postgres-e2e.mjs",

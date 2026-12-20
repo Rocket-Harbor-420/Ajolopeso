@@ -62,6 +62,7 @@ jobs:
           node --test scripts/prepare-base-router-handoff.test.mjs scripts/review-base-router-release.test.mjs scripts/verify-base-router-draft.test.mjs scripts/verify-base-router-deployment.test.mjs scripts/hash-base-usdc-invoice-router-runtime.test.mjs scripts/production-source-manifest.test.mjs scripts/preflight-base-usdc-pilot.test.mjs scripts/verify-base-pilot-settlement.test.mjs
           node --test scripts/quote-ajop-economic-terms.test.mjs
           node --test sdk/cctp-fee-quote.test.js
+          node --test scripts/portable-merchant-recovery.test.mjs
           node scripts/production-source-manifest.mjs --check
           node scripts/stage-base-router-contract.mjs --stage
           node scripts/stage-production-release.mjs --stage
