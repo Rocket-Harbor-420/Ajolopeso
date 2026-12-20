@@ -44,6 +44,8 @@ La versión 32 añade coordinación entre pestañas del mismo perfil y origen. V
 
 El modo `Check` de `scripts/sites-mainnet-pilot.ps1` consulta la orden autenticada y, al confirmarse, cierra el acceso del piloto y contrasta la exportación con la transacción finalizada en dos RPC. Comprueba el importe de 0,01 USDC, el pagador, el receptor, la llamada y el evento de transferencia. La evidencia resultante no demuestra por sí sola el origen externo, el consentimiento ni el reconocimiento contable. Esas comprobaciones siguen a cargo del operador. Si falla la lectura, revisar el estado antes de repetir cualquier pago.
 
+El [procedimiento de recuperación portátil](portable-merchant-recovery-2026-12-20.md) permite exportar las credenciales con una contraseña del operador e importarlas bajo otro usuario de Windows. La restauración aislada del respaldo v30 pasó en la cuenta actual. La recuperación independiente todavía requiere una ejecución del operador en otro entorno.
+
 ## Validación de esta revisión
 
 El Worker del Site pasó 63 pruebas locales y compiló. La copia del repositorio pasó 66 pruebas del Worker. Las pruebas de contrato de emisión y presupuesto pasaron diez casos locales en la revisión precedente. Estas pruebas no acreditan transacciones reales ni auditoría externa.
