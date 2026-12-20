@@ -80,12 +80,21 @@ try {
     return
   }
   $list = Invoke-RestMethod "$base/v1/merchant/orders?q=$($pilot.orderId)" -Headers $merchantHeaders -MaximumRedirection 0
-  $order = @($list.orders) | Select-Object -First 1
-  if (-not $order) { throw 'Pilot order not found.' }
+  $matches = @($list.orders | Where-Object { $_.id -eq $pilot.orderId })
+  if ($matches.Count -ne 1) { throw 'Exact pilot order not found.' }
+  $order = $matches[0]
+  $settlement = $null
   if ($order.status -eq 'confirmed') {
     $null = Invoke-RestMethod "$base/v1/operations/pilot-orders/$($pilot.orderId)/close" -Method Post -Headers $opsHeaders -MaximumRedirection 0
+    $export = Invoke-RestMethod "$base/v1/merchant/orders/export.json?q=$($pilot.orderId)&limit=2" -Headers $merchantHeaders -MaximumRedirection 0
+    $records = @($export.orders | Where-Object { $_.id -eq $pilot.orderId })
+    if ($records.Count -ne 1) { throw 'Exact exported pilot order not found.' }
+    $inputRecord = @{ order = $records[0]; expectedPayer = $pilot.payer } | ConvertTo-Json -Depth 8 -Compress
+    $proof = $inputRecord | & node (Join-Path $PSScriptRoot 'verify-base-pilot-settlement.mjs') --stdin
+    if ($LASTEXITCODE -ne 0) { throw 'Independent finalized settlement verification failed.' }
+    $settlement = ($proof -join "`n") | ConvertFrom-Json
   }
-  [pscustomobject]@{ orderId = $order.id; status = $order.status; transactionHash = $order.transactionHash; confirmedBlock = $order.confirmedBlock; amountAtomic = $order.amountAtomic; recipient = $order.recipient; pilotClosedAfterConfirmation = ($order.status -eq 'confirmed') } | ConvertTo-Json
+  [pscustomobject]@{ orderId = $order.id; status = $order.status; transactionHash = $order.transactionHash; confirmedBlock = $order.confirmedBlock; amountAtomic = $order.amountAtomic; recipient = $order.recipient; pilotClosedAfterConfirmation = ($order.status -eq 'confirmed'); settlementEvidence = $settlement } | ConvertTo-Json -Depth 8
 } catch {
   throw 'Pilot operation failed. Check intake state and encrypted records before retrying. Do not resend a payment if its status is uncertain.'
 } finally {

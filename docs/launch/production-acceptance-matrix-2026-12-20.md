@@ -42,6 +42,8 @@ La versión 32 añade coordinación entre pestañas del mismo perfil y origen. V
 3. Registrar fuente externa, restricciones, costes y comprobante de cualquier ingreso liquidado. Una orden creada o una oferta pendiente no constituyen ingreso.
 4. Mantener la recepción general pausada hasta validar los controles operativos. La emisión AJOP se acepta por separado de los pagos de comercios.
 
+El modo `Check` de `scripts/sites-mainnet-pilot.ps1` consulta la orden autenticada y, al confirmarse, cierra el acceso del piloto y contrasta la exportación con la transacción finalizada en dos RPC. Comprueba el importe de 0,01 USDC, el pagador, el receptor, la llamada y el evento de transferencia. La evidencia resultante no demuestra por sí sola el origen externo, el consentimiento ni el reconocimiento contable. Esas comprobaciones siguen a cargo del operador. Si falla la lectura, revisar el estado antes de repetir cualquier pago.
+
 ## Validación de esta revisión
 
 El Worker del Site pasó 63 pruebas locales y compiló. La copia del repositorio pasó 66 pruebas del Worker. Las pruebas de contrato de emisión y presupuesto pasaron diez casos locales en la revisión precedente. Estas pruebas no acreditan transacciones reales ni auditoría externa.
