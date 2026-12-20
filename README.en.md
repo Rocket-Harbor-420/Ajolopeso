@@ -20,6 +20,8 @@ Ajolopeso develops tools for matching a digital payment to an order. The softwar
 
 ## Status on December 20, 2026
 
+Ajolopeso is active in institutional and commercial development for payments, integrations and partnerships. See the [operating role](docs/operations/operating-role.md) and [public AJOP status](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ajop-launch.html). Production distribution and market capitalization require verifiable network and market evidence.
+
 The public demonstration uses test ETH without monetary value. The linked transaction was an operator rehearsal and does not represent a sale.
 
 The repository contains API components, an SDK, merchant tools, an experimental wallet and candidate Base contracts. Local and integration tests verify specific behaviors. Merging code does not deploy contracts or enable payments.
