@@ -1,0 +1,40 @@
+{
+  "scope": "read-only-mainnet-fee-scenario",
+  "chainId": 8453,
+  "observedAt": "2026-12-20T10:48:20.906Z",
+  "expiresAt": "2026-12-20T10:53:20.906Z",
+  "operator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "nonce": "9",
+  "predictedCoordinator": "0x163665C04D4355dB1424d480e19417a0Ac97f2AB",
+  "governanceScenario": {
+    "votingSeconds": 604800,
+    "executionDelaySeconds": 172800,
+    "quorumBps": 100
+  },
+  "governanceApproved": false,
+  "blocks": [
+    "72866628",
+    "72866628"
+  ],
+  "gasLimits": [
+    "8162097",
+    "6311123",
+    "48491"
+  ],
+  "maxFeePerGasWei": "13200000",
+  "feeEth": {
+    "coordinator": "0.000107907605597973",
+    "launch": "0.000083308818046448",
+    "activation": "0.000000640860075605",
+    "total": "0.000191857283720026"
+  },
+  "balanceEth": "0.001289783737279621",
+  "estimatedShortfallWei": "0",
+  "signed": false,
+  "broadcast": false,
+  "limits": [
+    "Launch and activation gas are local estimates, not mainnet simulations.",
+    "Excludes liquidity inventory, purchase gas, verification, ongoing operations and future fee changes.",
+    "Requote and simulate each transaction after its prerequisites exist."
+  ]
+}

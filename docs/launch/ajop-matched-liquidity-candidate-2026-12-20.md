@@ -30,3 +30,9 @@ Con `BASE_MAINNET_RPC_URL` configurada, `forge test --match-path test/AjopMatche
 `BASE_FORK_BLOCK` permite seleccionar otro bloque. El 20 de diciembre se ejecutó la suite completa sobre el bloque finalizado 72 861 175, hash `0x9f491999decbb1ef6a219dc202405813a4efbed06de3522f732b1f06ab08d3e6`, coincidente en dos proveedores públicos. Pasaron 104 pruebas, sin omisiones. El monitor pasó además sus seis pruebas de Node. Este resultado es un ensayo local de la candidata, sin fondos reales.
 
 Las cotizaciones y transacciones sin firmar del modelo anterior dejan de ser válidas para esta candidata. Antes de cualquier firma deben recompilarse y verificarse el bytecode y los argumentos, repetirse la simulación sobre un fork reciente de Base, establecerse los roles y el presupuesto de gas, y obtenerse la autorización de esta distribución. El coordinador inicial no acuña tokens ni abre la venta. La venta nace pausada y su activación requiere al propietario configurado.
+
+## Estimación histórica de costes
+
+La [simulación local](ajop-matched-local-simulation-2026-12-20.json) y la [cotización de solo lectura](ajop-matched-fee-scenario-2026-12-20.json) del 20 de diciembre a las 10:48 UTC estimaron 0,000191857283720026 ETH para crear el coordinador, lanzar el sistema y activar la venta. La cotización expiró a las 10:53 UTC. La creación se estimó por RPC y las otras dos operaciones se basaron en una simulación local. Los parámetros de gobierno del escenario siguen pendientes de aprobación.
+
+La dirección predicha en la cotización corresponde al coordinador, cuya creación no equivale al despliegue del token. No existe una transacción firmada o difundida. El saldo observado de la dirección operadora no establece un presupuesto autorizado. Se requiere una cotización nueva y autorización del gasto aplicable. La cifra excluye liquidez adicional, operaciones posteriores, verificación, compras y variaciones de tarifas.
