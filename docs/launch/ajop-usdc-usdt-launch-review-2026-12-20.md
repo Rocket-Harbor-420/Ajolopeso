@@ -18,6 +18,20 @@ Se requiere verificar el contrato USDT seleccionado, su representación de seis 
 
 Este adaptador se despliega por separado después de la venta. No incorpora una dirección USDT predeterminada ni conecta fondos a un puente. Si se desea aceptar USDT de otra red directamente, se requiere diseñar un flujo adicional. Las pruebas locales usan contratos simulados y no acreditan liquidez ni una compra real.
 
+## Evidencia de ruta en Base
+
+La revisión de solo lectura identificó el USDT puenteado `0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2`, cuyo `l1Token()` apunta al USDT de Ethereum. Dos RPC coincidieron en el bloque finalizado 72803663 y en los hashes de código, el par y sus reservas. El par directo consultado con el router `0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24` fue `0x6B2a379F803923542047aC2c7f268FFe7989D869`. La cotización para recibir 1 USDC fue 1.006710 USDT. Las reservas observadas fueron aproximadamente 314 unidades de cada activo. La profundidad es reducida y los precios varían.
+
+La evidencia completa se encuentra en `base-usdt-route-review-2026-12-20.json`. Repetir con `npm run review:ajop-usdt-route`. El resultado no autoriza el uso del activo puenteado. Los datos de un bloque finalizado tampoco garantizan una cotización ejecutable. La interfaz debe renovar el precio antes de firmar.
+
+## Preparación de integración
+
+`npm run compile:ajop-usdt-adapter` produce el ABI y bytecode reproducibles. `node scripts/prepare-ajop-usdt-adapter.mjs CONFIG.json` prepara datos sin firma cuando la venta ya existe. La configuración pública exige `operatorReviewedRoute`, `usdt`, `router`, `sale`, `deployer`, `saleRuntimeKeccak256` y `routerRuntimeKeccak256`. No incluir claves. La estimación del adaptador se realiza por separado después de comprobar la venta desplegada.
+
+El SDK exporta `@ajolopeso/pay-widget-prototype/ajop-sale-checkout`. `prepareAjopPurchase` verifica Base, código de venta y adaptador, estado de venta, saldo y límites, y devuelve solicitudes de cartera sin enviarlas. Requiere un manifiesto con direcciones y hashes de los contratos realmente desplegados. Para USDT pide un máximo explícito y un vencimiento de hasta 15 minutos. La cartera debe revisar cada aprobación y compra. No hay direcciones de producción publicadas por este módulo.
+
+`node scripts/prepare-ajop-factory-handoff.mjs --operator DIRECCION --deployer DIRECCION` genera una transacción de creación sin firma tras recompilar y contrastar dos RPC. La ficha caduca a los cinco minutos y cubre únicamente la fábrica. Se requiere verificar control, nonce, límite de gasto y datos en el dispositivo antes de firmar. El token y la venta requieren una operación posterior independiente.
+
 ## Distribución y cierre de lanzamiento
 
 El candidato de fábrica exige que el suministro de 42 billones cubra venta, inventario de liquidez equivalente al 25% de la venta, 30% por hitos, 10% de staking, 5% de equipo y otras asignaciones. El 50% de venta más 12.5% de liquidez, 30% de hitos, 10% de staking y 5% de equipo suma 107.5%. El porcentaje de USDC para liquidez es una regla separada de las asignaciones de AJOP.
