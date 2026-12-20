@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "8d1fe044c2cf227a816bb05a476f9ad28b707f6b2c02f9ec6875385502bcc368",
+  "treeSha256": "2dbf96fdd7134cae799b6ca5518f373d44ae1c35d18222cc4bb4e4475aec53a1",
   "files": [
     {
       "path": ".dockerignore",
@@ -45,7 +45,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/OPERATIONS.md",
-      "sha256": "46c4bc86ab90b8615b12708cc64efd5615bfc69d41cc3e2389fe0252787cb2e3"
+      "sha256": "eed1973fb11c9dc13233606a9f286529934ae5d138ca8b42400262bb8b82b2d9"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/README.md",
@@ -153,7 +153,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/index.js",
-      "sha256": "1b4490260d8682a62d5190b671a8b0c9c5c0825702cb67295a998ca1aa9d6131"
+      "sha256": "ccf18f48815d64023c94f548c734a675c90b63dcd1165b00ec8457c7db41fa15"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/accounting.js",
@@ -198,6 +198,10 @@
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/router-reconciliation.js",
       "sha256": "94f9a8bffe02aef8774637e0a140dd38415f04f958f0b42c246c04907b7d9cd5"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/src/lib/rpc-quorum.js",
+      "sha256": "58cd574f1f7a617844bb7db427b85d60958087dab4a1931ed066cbab0f868581"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/shared-rpc-health.js",
@@ -253,7 +257,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/live-rpc-readiness.test.mjs",
-      "sha256": "f69e375285895626b4815d417ff7d0e83c323f358a934e0d2b77d9c3c60fa472"
+      "sha256": "65322b2a35365a5d7f0006dd6ad46168db8bfaa7252445a4271ac8d4477dc803"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/operations-ui.test.mjs",
@@ -270,6 +274,10 @@
     {
       "path": "cloudflare/merchant-api-base-usdc/test/rpc-diagnostics.test.mjs",
       "sha256": "171c42a76db493d32779735c56548f54273952e22d565ce9e43d3c3eec3f700c"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/test/rpc-quorum.test.mjs",
+      "sha256": "475bb2403183452cfa3bc2726fb507da1d341b9d3c6d59dca9fd1dee2eca318b"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/rpc-timeout.test.mjs",
