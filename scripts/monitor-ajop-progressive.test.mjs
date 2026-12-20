@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { decodeFunctionData, encodeFunctionResult, keccak256, parseAbi, toEventSelector } from "viem";
-import { monitorProgressiveAjop } from "./monitor-ajop-progressive.mjs";
+import { assessLiquidityCoverage, monitorProgressiveAjop } from "./monitor-ajop-progressive.mjs";
 
 const roles = ["coordinator", "tokenDeployer", "token", "teamVault", "sale", "proceeds", "liquidity", "budget"];
 const addresses = Object.fromEntries(roles.map((r, i) => [r, "0x" + String(i + 1).repeat(40)]));
@@ -96,4 +96,31 @@ test("rejects inconsistent providers, stale finality and incomplete configuratio
   await assert.rejects(monitorProgressiveAjop(bad, urls, mock().fetchImpl), /invalid_address/);
   bad.roles.teamBeneficiary = "0x556cA364EA9512fca9E501349630EfF15f16B9a8";
   await assert.rejects(monitorProgressiveAjop(bad, urls, mock().fetchImpl), /invalid_address/);
+});
+
+test("measures declared liquidity coverage without treating missing plans as readiness", () => {
+  const unit = 100n * 10n ** 12n;
+  const state = { inventoryAjop: 30_000_000n * unit, pendingUsdc: 5_000_000n, remainingAjop: 100_000_000n * unit };
+  const unknown = assessLiquidityCoverage(state);
+  assert.equal(unknown.inventorySufficient, null);
+  assert.equal(unknown.maxAdditionalGrossUsdcAtomic, "100000000");
+  const covered = assessLiquidityCoverage({ ...state, plan: { maxAdditionalGrossUsdcAtomic: "100000000" } });
+  assert.equal(covered.inventorySufficient, true);
+  assert.equal(covered.requiredAjopAtomic, (30_000_000n * unit).toString());
+  const short = assessLiquidityCoverage({ ...state, inventoryAjop: state.inventoryAjop - 1n, plan: { maxAdditionalGrossUsdcAtomic: "100000000" } });
+  assert.equal(short.inventorySufficient, false);
+  const exceeds = assessLiquidityCoverage({ ...state, remainingAjop: 24_999_999n * unit, plan: { maxAdditionalGrossUsdcAtomic: "100000000" } });
+  assert.equal(exceeds.saleCapacitySufficient, false);
+  for (const value of ["0", "1", "1.5", "-4", 4, undefined]) {
+    assert.throws(() => assessLiquidityCoverage({ ...state, plan: { maxAdditionalGrossUsdcAtomic: value } }), /invalid_liquidity_plan/);
+  }
+});
+
+test("alerts when a declared sales plan lacks liquidity inventory", async () => {
+  const planned = structuredClone(config);
+  planned.liquidityPlan = { maxAdditionalGrossUsdcAtomic: "100000000" };
+  const result = await monitorProgressiveAjop(planned, urls, mock().fetchImpl);
+  assert.equal(result.liquidityCoverage.inventorySufficient, false);
+  assert.ok(result.alerts.includes("liquidity_plan_inventory_shortfall"));
+  assert.equal(result.ok, false);
 });
