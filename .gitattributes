@@ -2,3 +2,5 @@ deploy/*.sh text eol=lf
 cloudflare/merchant-api-base-usdc/** text eol=lf
 docs/launch/base-usdc-coverage-20261217/*.json text eol=lf
 docs/launch/base-usdc-observation-*/*.json text eol=lf
+
+products/evm-receipt-verifier/*.pdf binary
