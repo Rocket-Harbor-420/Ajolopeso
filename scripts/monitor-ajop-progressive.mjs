@@ -37,27 +37,24 @@ function quantity(v) {
   return BigInt(v);
 }
 
-// Capacity is measured at the contract's fixed sale rate. This does not prove
-// that the AMM will accept the amounts or that LP positions have been created.
+// The candidate mints matching inventory on purchase. Existing inventory must
+// cover the queue, while future purchases consume the remaining supply cap.
+// This does not prove that an AMM will accept the amounts.
 export function assessLiquidityCoverage({ inventoryAjop, pendingUsdc, remainingAjop, plan }) {
   const unit = RATE * 10n ** 12n;
   const inventory = BigInt(inventoryAjop), pending = BigInt(pendingUsdc), remaining = BigInt(remainingAjop);
   if ([inventory, pending, remaining].some(n => n < 0n)) throw Error("invalid_liquidity_state");
   const reserved = pending * unit;
-  const available = inventory > reserved ? inventory - reserved : 0n;
-  const saleCapacity = (remaining / unit / 4n) * 4n;
-  const inventoryCapacity = (available / unit) * 4n;
-  const maxGross = saleCapacity < inventoryCapacity ? saleCapacity : inventoryCapacity;
-  let planned = null, required = null;
+  const saleCapacity = (remaining / (unit * 5n)) * 4n;
+  let planned = null;
   if (plan !== undefined) {
     const raw = plan?.maxAdditionalGrossUsdcAtomic;
     if (typeof raw !== "string" || !/^[1-9][0-9]*$/.test(raw) || BigInt(raw) % 4n !== 0n) throw Error("invalid_liquidity_plan");
     planned = BigInt(raw);
-    required = (pending + planned / 4n) * unit;
   }
-  return { planDeclared: planned !== null, maxAdditionalGrossUsdcAtomic: maxGross.toString(),
-    plannedGrossUsdcAtomic: planned?.toString() ?? null, requiredAjopAtomic: required?.toString() ?? null,
-    inventorySufficient: required === null ? null : inventory >= required,
+  return { planDeclared: planned !== null, maxAdditionalGrossUsdcAtomic: saleCapacity.toString(),
+    plannedGrossUsdcAtomic: planned?.toString() ?? null, requiredAjopAtomic: reserved.toString(),
+    inventorySufficient: inventory >= reserved,
     saleCapacitySufficient: planned === null ? null : planned <= saleCapacity };
 }
 
@@ -144,6 +141,7 @@ export async function monitorProgressiveAjop(config, urls, fetchImpl = fetch, no
       ["teamAllocation", a.teamVault, "allocation"], ["teamFinalSupply", a.teamVault, "finalSupply"],
       ["teamReleased", a.teamVault, "released"], ["teamBalance", a.token, "balanceOf", [a.teamVault]],
       ["saleToken", a.sale, "token"], ["saleProceeds", a.sale, "proceeds"], ["saleOwner", a.sale, "owner"],
+      ["saleLiquidity", a.sale, "liquidityManager"],
       ["paused", a.sale, "paused"], ["saleRate", a.sale, "ajopPerUsdc"], ["received", a.sale, "totalUsdcReceived"],
       ["proceedsBinder", a.proceeds, "binder"], ["proceedsSale", a.proceeds, "sale"],
       ["proceedsLiquidity", a.proceeds, "liquidityManager"], ["proceedsBudget", a.proceeds, "budgetVault"],
@@ -172,14 +170,14 @@ export async function monitorProgressiveAjop(config, urls, fetchImpl = fetch, no
     coordinatorProceeds: a.proceeds, tokenBinder: a.coordinator, tokenSale: a.sale, teamVault: a.teamVault,
     teamToken: a.token, teamBeneficiary: expected.teamBeneficiary, saleToken: a.token, saleProceeds: a.proceeds,
     saleOwner: expected.saleOwner, proceedsBinder: a.coordinator, proceedsSale: a.sale, proceedsLiquidity: a.liquidity,
-    proceedsBudget: a.budget, liquidityBinder: a.coordinator, liquidityToken: a.token, liquidityProceeds: a.proceeds,
+    proceedsBudget: a.budget, saleLiquidity: a.liquidity, liquidityBinder: a.coordinator, liquidityToken: a.token, liquidityProceeds: a.proceeds,
     lpRecipient: expected.lpRecipient, budgetToken: a.token };
   for (const [key, value] of Object.entries(links)) if (!same(v[key], value)) alerts.push("role_" + key);
   if (first.mints.length !== 2 || !same(first.mints[0]?.to, expected.operatorRecipient) ||
       !same(first.mints[1]?.to, a.teamVault) || first.mints.some(m => BigInt(m.value) !== MAX / 20n)) alerts.push("initial_mint_recipients");
   const supply = BigInt(v.supply), received = BigInt(v.received);
   if (BigInt(v.maxSupply) !== MAX || supply < MAX / 10n || supply > MAX ||
-      supply !== MAX / 10n + received * RATE * 10n ** 12n) alerts.push("supply_accounting");
+      supply !== MAX / 10n + received * RATE * 10n ** 12n * 5n / 4n) alerts.push("supply_accounting");
   if (BigInt(v.teamAllocation) !== MAX / 20n || BigInt(v.teamFinalSupply) !== MAX ||
       (!v.teamReleased && BigInt(v.teamBalance) < MAX / 20n) || (v.teamReleased && supply !== MAX)) alerts.push("team_vault");
   if (v.paused !== config.expectPaused || BigInt(v.saleRate) !== RATE || BigInt(v.budgetRate) !== RATE ||

@@ -20,8 +20,10 @@ contract ProgressiveUsdcMock is ERC20 {
 
 contract ProgressiveProceedsMock is IAjopProceedsAllocator {
     address public constant USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
+    address public immutable liquidityManager;
     address public sale;
     uint256 public allocated;
+    constructor() { liquidityManager = address(new ProgressiveLiquidityMock()); }
     function bind(address sale_) external { require(sale == address(0)); sale = sale_; }
     function allocate(uint256 amount) external { require(msg.sender == sale); allocated += amount; }
 }
@@ -59,7 +61,8 @@ contract AjolopesoProgressiveTest {
         require(!pausedBuy, "paused");
         sale.unpause();
         sale.buy(1_000_000, 100 ether, block.timestamp);
-        require(token.totalSupply() == initial + 100 ether, "mint");
+        require(token.totalSupply() == initial + 125 ether, "mint including liquidity");
+        require(token.balanceOf(proceeds.liquidityManager()) == 25 ether, "liquidity inventory");
         require(ProgressiveUsdcMock(USDC).balanceOf(address(proceeds)) == 1_000_000, "payment");
         require(proceeds.allocated() == 1_000_000, "allocation");
         require(sale.totalUsdcReceived() == 1_000_000, "accounting");
@@ -71,10 +74,10 @@ contract AjolopesoProgressiveTest {
         (bool early,) = address(token.teamVault()).call(abi.encodeCall(token.teamVault().release, ()));
         require(!early, "early release");
         sale.unpause();
-        uint256 payment = token.remainingForSale() / 100 / 1e12;
+        uint256 payment = token.remainingForSale() / 125 / 1e12;
         ProgressiveUsdcMock(USDC).mint(address(this), payment);
         ProgressiveUsdcMock(USDC).approve(address(sale), payment);
-        sale.buy(payment, token.remainingForSale(), block.timestamp);
+        sale.buy(payment, payment * 100 * 1e12, block.timestamp);
         token.teamVault().release();
         require(token.balanceOf(address(0xBEEF)) == token.TEAM_SUPPLY(), "team received");
         (bool twice,) = address(token.teamVault()).call(abi.encodeCall(token.teamVault().release, ()));

@@ -12,16 +12,18 @@ import {AjolopesoProgressive} from "../tokens/AjolopesoProgressive.sol";
 interface IAjopProceedsAllocator {
     function sale() external view returns (address);
     function USDC() external view returns (address);
+    function liquidityManager() external view returns (address);
     function allocate(uint256 amount) external;
 }
 
-/// @notice Candidate Base USDC sale that mints only when payment settles atomically.
-/// @dev Proceeds allocator, liquidity inventory and governance must be separately reviewed.
+/// @notice Candidate sale that mints buyer and matching liquidity inventory on payment.
+/// @dev Requires approval of the 72% buyer / 18% liquidity distribution.
 contract BaseUsdcAjopProgressiveSale is Ownable2Step, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
     IERC20 public constant USDC = IERC20(0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913);
     AjolopesoProgressive public immutable token;
     IAjopProceedsAllocator public immutable proceeds;
+    address public immutable liquidityManager;
     uint256 public immutable ajopPerUsdc;
     uint256 public totalUsdcReceived;
     error InvalidConfiguration();
@@ -29,6 +31,7 @@ contract BaseUsdcAjopProgressiveSale is Ownable2Step, Pausable, ReentrancyGuard 
     error InexactPayment();
     error OwnershipRenunciationDisabled();
     event Purchased(address indexed buyer, uint256 usdcAmount, uint256 ajopAmount);
+    event LiquidityInventoryMinted(address indexed manager, uint256 ajopAmount);
 
     constructor(AjolopesoProgressive token_, IAjopProceedsAllocator proceeds_, address owner_, uint256 rate_)
         Ownable(owner_)
@@ -39,6 +42,9 @@ contract BaseUsdcAjopProgressiveSale is Ownable2Step, Pausable, ReentrancyGuard 
         }
         token = token_;
         proceeds = proceeds_;
+        address manager = proceeds_.liquidityManager();
+        if (manager.code.length == 0) revert InvalidConfiguration();
+        liquidityManager = manager;
         ajopPerUsdc = rate_;
         _pause();
     }
@@ -47,7 +53,8 @@ contract BaseUsdcAjopProgressiveSale is Ownable2Step, Pausable, ReentrancyGuard 
         // Four equal USDC base-unit parts are required by the proceeds allocator.
         if (usdcAtomic == 0 || usdcAtomic % 4 != 0) revert InvalidPurchase();
         ajopAmount = usdcAtomic * ajopPerUsdc * 1e12;
-        if (ajopAmount > token.remainingForSale()) revert InvalidPurchase();
+        // The liquidity allocation consumes the same absolute supply cap.
+        if (ajopAmount + ajopAmount / 4 > token.remainingForSale()) revert InvalidPurchase();
     }
 
     function buy(uint256 usdcAtomic, uint256 minAjopOut, uint256 deadline)
@@ -59,6 +66,9 @@ contract BaseUsdcAjopProgressiveSale is Ownable2Step, Pausable, ReentrancyGuard 
         uint256 beforeBalance = USDC.balanceOf(address(proceeds));
         USDC.safeTransferFrom(msg.sender, address(proceeds), usdcAtomic);
         if (USDC.balanceOf(address(proceeds)) != beforeBalance + usdcAtomic) revert InexactPayment();
+        uint256 liquidityAjop = ajopAmount / 4;
+        token.mintForSale(liquidityManager, liquidityAjop);
+        emit LiquidityInventoryMinted(liquidityManager, liquidityAjop);
         proceeds.allocate(usdcAtomic);
         token.mintForSale(msg.sender, ajopAmount);
         totalUsdcReceived += usdcAtomic;

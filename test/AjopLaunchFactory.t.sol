@@ -192,7 +192,7 @@ contract AjopLaunchFactoryTest {
         require(!direct, "direct execution");
     }
 
-    function testPartialLiquidityKeepsOnlyUnusedUsdcPending() public {
+    function testPartialLiquidityThatWouldUnderfundQueueIsDeferred() public {
         (, address saleAddress,) = factory.launch(config());
         PartialV2Router partialRouter = new PartialV2Router();
         vm.etch(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24, address(partialRouter).code);
@@ -203,8 +203,8 @@ contract AjopLaunchFactoryTest {
         BaseSaleTokenMock(USDC).approve(saleAddress, 2_000_000);
         vm.prank(BUYER);
         BaseUsdcAjopSale(saleAddress).buyTokens(200 ether, 2_000_000);
-        require(liquidity.pendingUsdc() == 2_500, "pending remainder");
-        require(BaseSaleTokenMock(USDC).balanceOf(address(liquidity)) == 2_500, "remainder balance");
+        require(liquidity.pendingUsdc() == 500_000, "full queue retained");
+        require(BaseSaleTokenMock(USDC).balanceOf(address(liquidity)) == 500_000, "queue balance");
         MockV2Router exact = new MockV2Router();
         vm.etch(0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24, address(exact).code);
         liquidity.retry();

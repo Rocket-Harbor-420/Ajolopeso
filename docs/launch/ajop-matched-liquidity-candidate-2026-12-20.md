@@ -1,0 +1,28 @@
+# AJOP: propuesta de emisión para compradores y liquidez
+
+20 de diciembre de 2026. **Borrador sujeto a aprobación del operador.** Esta rama cambia la distribución del modelo progresivo. No autoriza una venta, una transacción en Base ni un cambio del contrato de producción.
+
+## Distribución propuesta
+
+El máximo absoluto sigue siendo 42 000 000 000 000 AJOP. Al crear el sistema se acuñan 2 100 000 000 000 AJOP para el operador y otros 2 100 000 000 000 para la bóveda del equipo. La bóveda entrega su asignación al beneficiario fijo solo cuando se alcanza el suministro máximo.
+
+Con la tasa candidata de 100 AJOP por USDC, cada compra acuña cuatro partes para el comprador y una para el gestor de liquidez. Al completar la distribución, el 72% del máximo corresponde a compradores y el 18% a inventario de liquidez. El 5% del operador y el 5% del equipo completan el 100%. La alternativa anterior asignaba el 90% a compradores y requería una fuente adicional de AJOP para liquidez. La nueva distribución necesita aprobación expresa.
+
+Una compra de 100 USDC entrega 10 000 AJOP al comprador y acuña 2 500 AJOP para el gestor. Del pago, 50 USDC quedan en tesorería, 25 se destinan al gestor de liquidez y 25 al presupuesto de gobierno. El gestor intenta añadir ambos activos al pool con límites de ejecución. Si el router falla o el precio no cumple los límites, los fondos quedan pendientes y cualquiera puede reintentar con los mismos destinatarios y límites. Un reintento puede seguir fallando. Los saldos residuales y los tokens LP requieren seguimiento.
+
+| Escenario hipotético de distribución completa | Importe |
+| --- | ---: |
+| AJOP para compradores | 30 240 000 000 000 |
+| AJOP para liquidez | 7 560 000 000 000 |
+| USDC brutos | 302 400 000 000 |
+| USDC tesorería | 151 200 000 000 |
+| USDC liquidez | 75 600 000 000 |
+| USDC presupuesto | 75 600 000 000 |
+
+Los importes resultan del cálculo y suponen compras completas a la tasa fija. No representan demanda, ingresos ni liquidez existentes. La tasa implica 0,01 USDC por AJOP y una valoración totalmente diluida teórica de 420 000 000 000 USDC. El precio negociado puede diferir sustancialmente. El contrato de tesorería actual no ofrece una vía de retiro para su parte retenida. Antes de lanzar hay que decidir si esa inmovilización permanente cumple el objetivo del operador. También deben revisarse la titularidad y salida de posiciones LP, los riesgos de arbitraje y las condiciones jurídicas y económicas de la oferta.
+
+## Verificación y límites
+
+Ejecutar `forge test --summary` y, con `ANVIL_BIN` apuntando al ejecutable local de Anvil, `node scripts/test-matched-liquidity-local.mjs`. La prueba de integración crea una cadena local aislada, usa contratos simulados de USDC y router y comprueba compra, reparto, cola y reintento, límite de emisión, liberación del equipo y conciliación del monitor. La suite local pasó 102 pruebas y omitió una prueba de fork. No se verificó la ejecución contra el router real de Base ni se emitió una transacción pública.
+
+Las cotizaciones y transacciones sin firmar del modelo anterior dejan de ser válidas para esta candidata. Antes de cualquier firma deben recompilarse y verificarse el bytecode y los argumentos, repetirse la simulación sobre un fork de Base, establecerse los roles y el presupuesto de gas, y obtenerse la autorización de esta distribución. El coordinador inicial no acuña tokens ni abre la venta. La venta nace pausada y su activación requiere al propietario configurado.

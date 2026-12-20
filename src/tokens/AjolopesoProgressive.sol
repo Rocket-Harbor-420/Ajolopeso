@@ -11,7 +11,7 @@ interface IAjopProgressiveSaleIdentity {
     function token() external view returns (address);
 }
 
-/// @notice Candidate for a 10% initial mint and 90% minted exclusively on sale.
+/// @notice Candidate for a 10% initial mint and 90% minted on paid purchases for buyers and liquidity.
 /// @dev 5% is transferable by the operator and 5% is locked until full paid distribution.
 contract AjolopesoProgressive is ERC20, ERC20Permit, ERC20Votes {
     uint256 public constant MAX_SUPPLY = 42_000_000_000_000 ether;
