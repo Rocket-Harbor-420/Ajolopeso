@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "f600436f44d331f35e7f9b7dddfe32a93ef4eb5e97589a07b08f7d78add6270c",
+  "treeSha256": "0331776e26a13924342fa07e51d802b736318fc1d0d6988eeec8debadfaf7a28",
   "files": [
     {
       "path": ".dockerignore",
@@ -809,11 +809,11 @@
     },
     {
       "path": "scripts/prepare-ajop-launch.mjs",
-      "sha256": "17bfb932ee11e0cef30bfb7f0c5bc5ae1bf5732b3580ca7b60624db63ddf5554"
+      "sha256": "ab4c9e829da73c84e218f064a7c146e70775e87dd078da99c2956deac63b269f"
     },
     {
       "path": "scripts/prepare-ajop-launch.test.mjs",
-      "sha256": "19250d23c7e981f943b0d8301c4ece3b8cfaa13744371510de2def19466abd4d"
+      "sha256": "be220868de1ab0c557073d69db9f1485473f70e1712280085734e00ab8a5949b"
     },
     {
       "path": "scripts/prepare-base-router-handoff.mjs",
@@ -1405,7 +1405,7 @@
     },
     {
       "path": "src/launch/AjopLaunchFactory.sol",
-      "sha256": "5ea81e183645814e003cf2b8eff073a9504534cd18f561617145b4faad92b9f1"
+      "sha256": "76d675c63dafe2121776001307e53132649be85266cf29d94dd4f7213be8a5b8"
     },
     {
       "path": "src/launch/AjopLiquidityManager.sol",
@@ -1429,7 +1429,7 @@
     },
     {
       "path": "src/sales/BaseUsdcAjopSplitSale.sol",
-      "sha256": "3ae01c958cc4ede00f4471e4fb651930b15b5edb7a26d3894113d9704cccc23a"
+      "sha256": "d66222032523ea76e94cd8f5255fb5f027a93b095d622d018e267243db48c0e4"
     },
     {
       "path": "src/staking/AjopStakingPool.sol",
@@ -1465,7 +1465,7 @@
     },
     {
       "path": "test/AjopLaunchFactory.t.sol",
-      "sha256": "51fdefc1bd057363169b730dc82f1d9c04ff3e5640f03d5e6e16d5a40e3e53f8"
+      "sha256": "2fa7ad88199c63be0c29673f55f63a091f8fc784b22ab65c5387e1da83d6cb7a"
     },
     {
       "path": "test/AjopSaleMilestoneVault.t.sol",

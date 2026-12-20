@@ -3,6 +3,8 @@ import { pathToFileURL } from "node:url";
 import { encodeDeployData, encodeFunctionData, getAddress, zeroAddress } from "viem";
 
 export const DEVELOPER_UNLOCK_AT = 1798783200n;
+// Four USDC subunits at 100 AJOP per USDC, expressed in AJOP base units.
+export const MIN_SALE_LOT = 400_000_000_000_000n;
 
 function keys(value, expected, label) {
   if (!value || typeof value !== "object" || Array.isArray(value) ||
@@ -57,6 +59,7 @@ export function prepareAjopLaunch(input, artifact, nowSeconds = BigInt(Math.floo
   const tierCaps = c.tierCaps.map((v) => uint(v, 256, "tier cap"));
   const ajopPerUsdc = c.ajopPerUsdc.map((v) => uint(v, 256, "tier rate"));
   if (ajopPerUsdc.some(v => v !== 100n)) throw new Error("All sale rates must be 100 AJOP per USDC.");
+  if (tierCaps.some(v => v % MIN_SALE_LOT !== 0n)) throw new Error("Each tier cap must be a multiple of the minimum sale lot.");
   const inventory = tierCaps.reduce((sum, v) => sum + v, 0n);
   if (inventory % 4n !== 0n) throw new Error("Sale inventory must be divisible by four.");
   if (!Array.isArray(c.milestoneThresholds) || c.milestoneThresholds.length !== 3 ||

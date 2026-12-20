@@ -74,3 +74,9 @@ El tesoro permanente no tiene ruta de recuperación. Una vez depositado USDC no 
 ## Simulación sin transacciones
 
 `node scripts/quote-ajop-economic-terms.mjs 100` muestra las tres partidas. El segundo argumento opcional expresa una tasa hipotética de comisión en puntos básicos, por ejemplo `100 125` calcula 1.25 USDC sobre 100 USDC. Es solo una estimación y no modifica el reparto ni representa una comisión activa. El cálculo redondea hacia abajo a la unidad mínima de USDC. El importe bruto debe ser divisible entre cuatro unidades mínimas, como exige la candidata.
+
+## Exact settlement lots / Lotes de liquidación exacta
+
+Each tier cap must be a positive multiple of 400,000,000,000,000 AJOP base units (0.0004 AJOP). At 100 AJOP per USDC this corresponds to four USDC atomic units, allowing the 50/25/25 split without rounding. Purchases must also settle in exact lots. The factory and preparation script reject unaligned caps. Changes require recompilation and a fresh deployment estimate before any production signature.
+
+Cada límite de tramo debe ser un múltiplo positivo de 400,000,000,000,000 unidades base de AJOP (0.0004 AJOP). A 100 AJOP por USDC equivale a cuatro unidades mínimas de USDC, lo que permite repartir 50/25/25 sin redondeo. Las compras también deben liquidarse en lotes exactos. La fábrica y el preparador rechazan límites incompatibles. Los cambios requieren recompilar y estimar de nuevo antes de firmar en producción.
