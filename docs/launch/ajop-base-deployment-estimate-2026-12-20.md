@@ -29,3 +29,11 @@ La estimación usa roles y parámetros ilustrativos. Excluye vinculación, provi
 ## Reproducción
 
 Desde la raíz con las dependencias instaladas, ejecuta `node scripts/estimate-ajop-governed-base-readonly.mjs --from=0xDIRECCION_PUBLICA --accept-bridged-usdt`. El indicador habilita únicamente esta simulación. La salida contiene fuentes y hashes de código, bloques, gas y tarifas del oráculo. El script restringe los métodos RPC a lectura y no dispone de firma ni difusión.
+
+## Paquete de revisión sin firma
+
+`scripts/prepare-ajop-base-unsigned.mjs` recibe `--config=RUTA_LOCAL_JSON`. El JSON requiere `chainId` igual a `8453`, `acceptBridgedUsdt` igual a `true`, las direcciones públicas `deployer`, `operator`, `saleOwner`, `managerOwner`, `treasury` y `lpRecipient`, y las cadenas decimales `votingPeriodSeconds`, `maxStablePerCallUsd`, `maxFeePerGasWei`, `maxPriorityFeePerGasWei` y `creationGasBudgetWei`. Utiliza valores aprobados por el operador. Nunca incluyas secretos.
+
+El programa genera dos transacciones sin firma y la llamada posterior de vinculación. Comprueba la identidad del puente y del router, el nonce y el presupuesto indicado. Calcula el coste estimado al límite de tarifa L2 e incorpora las tarifas de datos L1 y del operador que devuelve el oráculo. Estas dos últimas pueden cambiar y quedan fuera del límite `maxFeePerGas`. Revisa el coste y las direcciones inmediatamente antes de firmar. La llamada de vinculación, la liquidez y la activación requieren presupuestos separados.
+
+Se probó con parámetros sintéticos en Base mainnet mediante RPC de lectura. La generación produjo dos transacciones sin firma y rechazó tanto un presupuesto insuficiente como la falta de aceptación explícita del USDT puenteado. Las direcciones previstas dependen del nonce y carecen de validez como contratos publicados hasta que se confirmen las creaciones.
