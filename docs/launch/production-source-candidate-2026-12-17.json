@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "68e415aa5dc59d6ecc27d9eca578377621a8044378f772cf0980170dbee67953",
+  "treeSha256": "a644dfbd8960cc868b9e444bca9a33ef36ddf8a34b688914ecede8bcbe1ecc09",
   "files": [
     {
       "path": ".dockerignore",
@@ -1492,6 +1492,10 @@
       "sha256": "2bbc510367ad3dda1458c7928bcefde6bd379b2929064438036f38ef26ccba91"
     },
     {
+      "path": "src/sales/BaseUsdcAjopProgressiveSale.sol",
+      "sha256": "0d3a6e845c9b3a348d99037b5834ef4a098cebd941516a3e8be885715f9bfc6d"
+    },
+    {
       "path": "src/sales/BaseUsdcAjopSale.sol",
       "sha256": "82e9a2ef805cfe7f0d8c58f8140f7667a2041cbe4a79c3a1dc717e889c9554d8"
     },
@@ -1516,6 +1520,10 @@
       "sha256": "e9ddbe1ad0f0e009bc977a1fad3f06d1e40c7d7fb4fc7c9f0f1c5a92b5d8cc31"
     },
     {
+      "path": "src/tokens/AjolopesoProgressive.sol",
+      "sha256": "2fa82aa960d13edb0c96356321b947fccf5bddf3e2316a64a26873c8547f1e5f"
+    },
+    {
       "path": "src/vesting/AjopSaleMilestoneVault.sol",
       "sha256": "2af6f41cef2f52d62345143e243d69d936126cb6814c3865b3d105d7854bf368"
     },
@@ -1526,6 +1534,10 @@
     {
       "path": "test/AjolopesoFixedSupply.t.sol",
       "sha256": "fcade4bfd546cb0254ac8ec55b9d85ca7bc4de446be2c8578570ec240f4fc390"
+    },
+    {
+      "path": "test/AjolopesoProgressive.t.sol",
+      "sha256": "868d336db275e6dccd9d76fa55ad2c896a26134fea86e0fbab5766612e35b53f"
     },
     {
       "path": "test/AjopBaseLiquidityFork.t.sol",
