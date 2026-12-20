@@ -8,7 +8,7 @@ El equipo pasa a operar Ajolopeso como proyecto activo de producto, comercializa
 
 El operador solicita gestionar la etapa de lanzamiento, capitalización y distribución. Al 20 de diciembre, el servicio comercial Base/USDC está publicado con recepción pausada y su comprobación de disponibilidad devolvió 503. La demostración de Arbitrum Sepolia usa activos de prueba.
 
-Dos RPC de Base Mainnet mostraron un recibo exitoso para la creación del coordinador `0x163665C04D4355dB1424d480e19417a0Ac97f2AB` en la [transacción de creación](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf). Ambos devolvieron código en la dirección. Sus bloques finalizados aún eran anteriores al bloque de creación en esta consulta. El recibo del coordinador por sí solo no acredita emisión, venta ni circulación de AJOP. El equipo reportó una capitalización de USD 240 000, pendiente de contrastar con oferta circulante y precio de mercado.
+Dos RPC de Base Mainnet mostraron un recibo exitoso para la creación del coordinador `0x163665C04D4355dB1424d480e19417a0Ac97f2AB` en la [transacción de creación](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf). Dos proveedores confirmaron la finalidad y la coincidencia del código y los roles en el bloque 73016707. El recibo del coordinador por sí solo no acredita emisión, venta ni circulación de AJOP. El equipo reportó una capitalización de USD 240 000, pendiente de contrastar con oferta circulante y precio de mercado.
 
 ## Responsabilidades continuas
 

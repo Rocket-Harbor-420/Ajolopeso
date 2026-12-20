@@ -26,7 +26,7 @@ La demostración pública utiliza ETH de prueba sin valor monetario. La transacc
 
 El repositorio contiene componentes de API, SDK, herramientas para comercios, una cartera experimental y contratos candidatos para Base. Las pruebas locales y de integración verifican comportamientos concretos. La fusión de código no despliega contratos ni habilita cobros.
 
-El coordinador de AJOP tiene un recibo exitoso en Base. Consulta el [estado de producción](docs/launch/production-operation-status-2026-12-20.md) para la verificación provisional y la distribución aprobada. La emisión, apertura de venta y pagos comerciales requieren verificaciones separadas.
+El coordinador de AJOP tiene un recibo exitoso en Base. Consulta el [estado de producción](docs/launch/production-operation-status-2026-12-20.md) para la verificación finalizada y la distribución aprobada. La emisión, apertura de venta y pagos comerciales requieren verificaciones separadas.
 
 ## Qué contiene el repositorio
 
