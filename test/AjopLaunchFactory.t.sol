@@ -250,6 +250,40 @@ contract AjopLaunchFactoryTest {
         require(BaseSaleTokenMock(USDC).balanceOf(address(proceeds)) == 1_000_000, "treasury remains locked");
     }
 
+    function testRejectsUnalignedTierCaps() public {
+        AjopLaunchFactory.LaunchConfig memory c = config();
+        uint256 total = c.tierCaps[0];
+        c.tierCaps = new uint256[](2);
+        c.ajopPerUsdc = new uint256[](2);
+        c.tierCaps[0] = total / 2 + 1;
+        c.tierCaps[1] = total / 2 - 1;
+        c.ajopPerUsdc[0] = 100;
+        c.ajopPerUsdc[1] = 100;
+        (bool ok,) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "unaligned tiers accepted");
+    }
+
+    function testAlignedTierBoundaryPurchase() public {
+        AjopLaunchFactory.LaunchConfig memory c = config();
+        uint256 total = c.tierCaps[0];
+        c.tierCaps = new uint256[](2);
+        c.ajopPerUsdc = new uint256[](2);
+        c.tierCaps[0] = 100 ether;
+        c.tierCaps[1] = total - 100 ether;
+        c.ajopPerUsdc[0] = 100;
+        c.ajopPerUsdc[1] = 100;
+        (, address saleAddress,) = factory.launch(c);
+        BaseUsdcAjopSale sale = BaseUsdcAjopSale(saleAddress);
+        vm.warp(TEST_START + 10);
+        sale.unpause();
+        BaseSaleTokenMock(USDC).mint(BUYER, 2_000_000);
+        vm.prank(BUYER);
+        BaseSaleTokenMock(USDC).approve(saleAddress, 2_000_000);
+        vm.prank(BUYER);
+        sale.buyTokens(200 ether, 2_000_000);
+        require(sale.totalSold() == 200 ether, "cross-tier purchase");
+    }
+
     function testRejectsChangedSupplyAndPrice() public {
         AjopLaunchFactory.LaunchConfig memory c = config();
         c.supply += 1 ether;

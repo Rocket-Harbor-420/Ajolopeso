@@ -6,8 +6,8 @@ import {AjopUsdcProceedsVault} from "../launch/AjopUsdcProceedsVault.sol";
 
 /// @notice Sale that allocates each received payment atomically to the proceeds vault.
 contract BaseUsdcAjopSplitSale is BaseUsdcAjopSale {
-    // 100 AJOP per USDC, with a USDC payment divisible into four equal parts.
-    uint256 public constant SALE_LOT = 4e14;
+    /// @notice Smallest purchasable AJOP amount in 18-decimal units.
+    uint256 public constant MIN_PURCHASE_LOT = 4e14;
     AjopUsdcProceedsVault public immutable proceedsVault;
 
     constructor(
@@ -15,18 +15,12 @@ contract BaseUsdcAjopSplitSale is BaseUsdcAjopSale {
         uint64 startAt_, uint64 endAt_, uint256[] memory caps_, uint256[] memory rates_
     ) BaseUsdcAjopSale(ajop_, vault_, owner_, unsoldRecipient_, startAt_, endAt_, caps_, rates_) {
         for (uint256 i; i < caps_.length; ++i) {
-            if (rates_[i] != 100 || caps_[i] % SALE_LOT != 0) revert InvalidAmount();
+            if (rates_[i] != 100 || caps_[i] % MIN_PURCHASE_LOT != 0) revert InvalidAmount();
         }
         AjopUsdcProceedsVault vault = AjopUsdcProceedsVault(vault_);
         proceedsVault = vault;
         _pause();
         emit SalePaused(msg.sender);
-    }
-
-    /// @notice Quote only quantities that can be settled in four equal USDC parts.
-    function quoteTokens(uint256 ajopAmount) public view override returns (uint256) {
-        if (ajopAmount % SALE_LOT != 0) revert InvalidAmount();
-        return super.quoteTokens(ajopAmount);
     }
 
     function _afterPayment(uint256 amount, uint256 ajopAmount) internal override {

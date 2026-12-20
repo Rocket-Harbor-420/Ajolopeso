@@ -62,6 +62,16 @@ test("rejects inconsistent allocations, stale dates and unexpected fields", () =
   }
 });
 
+test("rejects tier caps that cannot be settled in exact USDC split lots", () => {
+  const value = input();
+  const total = BigInt(value.launch.tierCaps[0]);
+  value.launch.tierCaps = [(total / 2n + 1n).toString(), (total / 2n - 1n).toString()];
+  value.launch.ajopPerUsdc = ["100", "100"];
+  assert.throws(() => prepareAjopLaunch(value, artifact, 100n), /minimum sale lot/);
+  value.launch.tierCaps = ["400000000000000", (total - 400000000000000n).toString()];
+  assert.equal(prepareAjopLaunch(value, artifact, 100n).chainId, 8453);
+});
+
 test("rejects a duration in place of the approved unlock date", () => {
   const value = input();
   value.launch.developerUnlockAt = "7776000";

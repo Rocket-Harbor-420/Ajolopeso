@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "10c3574e4b0fd94bccadaf1556d14bc8afa621df880a9f35727c36c817e85e57",
+  "treeSha256": "01fc3c4d21a1ba402dcb5ac40616f5ea1583aff6d8d280b46eab0359a43ac705",
   "files": [
     {
       "path": ".dockerignore",
@@ -857,11 +857,11 @@
     },
     {
       "path": "scripts/prepare-ajop-launch.mjs",
-      "sha256": "d830c3eba06ac2fa787c8b3f725e3f5258c25b2a8eba2613a5d936f5f8fe85cf"
+      "sha256": "ab4c9e829da73c84e218f064a7c146e70775e87dd078da99c2956deac63b269f"
     },
     {
       "path": "scripts/prepare-ajop-launch.test.mjs",
-      "sha256": "aa6c1898e0c7eb7307ae059ad29d15d8c8ff3e685b73ab29261e00a4e5e55eae"
+      "sha256": "632f24bcd6d1ff40e6c5e29476595f4b4959552942393908797d63d85a24612f"
     },
     {
       "path": "scripts/prepare-ajop-progressive-deployment.mjs",
@@ -1561,7 +1561,7 @@
     },
     {
       "path": "src/sales/BaseUsdcAjopSplitSale.sol",
-      "sha256": "a8fc10763a96e3dfce7ceb4af9f73cb62d1312d7f8ace292d8b7d6e5443c5e36"
+      "sha256": "d270bffbb7c28b29c011e6a68abb8cf151ab31281e6b7a58b5aea8b0394d42dc"
     },
     {
       "path": "src/sales/BaseUsdtAjopSwapAdapter.sol",
@@ -1613,7 +1613,7 @@
     },
     {
       "path": "test/AjopLaunchFactory.t.sol",
-      "sha256": "9d28877429b88402fcbc6157c88d4afb15c59372b761d9805996597068d65fdc"
+      "sha256": "b4f10238ef4649ce9e0948b28ac1937fc7ea9e66915a3ad88a7c95f9e900a1b2"
     },
     {
       "path": "test/AjopProgressiveLaunchCoordinator.t.sol",
