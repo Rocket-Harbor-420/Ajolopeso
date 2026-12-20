@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "a644dfbd8960cc868b9e444bca9a33ef36ddf8a34b688914ecede8bcbe1ecc09",
+  "treeSha256": "0dc81f72ec2cb9883775cbdcdd0c7916de5e49c06aa784c0e06f3850f77270dc",
   "files": [
     {
       "path": ".dockerignore",
@@ -1480,6 +1480,10 @@
       "sha256": "be09ee573077b51ba6c9a048178adbc81aad40ff40fb932b64d1ce0c706f96c7"
     },
     {
+      "path": "src/launch/AjopStakedBudgetVault.sol",
+      "sha256": "18eaae42a6a30b0dd567bcbeef7b1002a8fb25a92fa80a180d94c90d8ee04d33"
+    },
+    {
       "path": "src/launch/AjopTokenDeployer.sol",
       "sha256": "c0193899a0049c2a445e0d64915b4ede9e7079cac2c98361f7b18890d326fd01"
     },
@@ -1554,6 +1558,10 @@
     {
       "path": "test/AjopSaleMilestoneVault.t.sol",
       "sha256": "fd4b7d9ae72507bbe2a772e070492c553d8d45093abd071ef28037c21cc1a261"
+    },
+    {
+      "path": "test/AjopStakedBudgetVault.t.sol",
+      "sha256": "f07a45771b1094c530463cedcd80e80694ad6426bb4e2cccc384e53b256d822b"
     },
     {
       "path": "test/AjopStakingPool.t.sol",
