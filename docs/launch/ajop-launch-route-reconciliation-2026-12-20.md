@@ -24,3 +24,8 @@ La creación se estimó en red. El gas de lanzamiento y activación procede de u
 ## Reproducción
 
 Con dependencias instaladas y dos orígenes HTTPS Base distintos, ejecutar `node scripts/quote-ajop-progressive-launch.mjs docs/launch/ajop-coordinator-simulation-2026-12-20.json docs/launch/ajop-launch-decisions-2026-12-20.json`. El script comprueba coincidencia de bytecode y escenario y no firma ni transmite. Las referencias técnicas y los límites económicos están en `ajop-progressive-mint-review-2026-12-20.md` y `ajop-progressive-economic-scenario-2026-12-20.md`.
+
+
+## Revalidación de gas a las 10:16 UTC
+
+Código compilado desde `aa638f7e22c4f8eafe7af1cb0f70db9a6ae0d324`. Dos RPC de Base coincidieron en el bloque 72857110 y el nonce 9. El escenario de 7 días de voto, 2 días de demora y 1 % de cuórum sigue sin aprobación. Coste máximo estimado de creación, lanzamiento y activación juntos: 0.00018901706638502 ETH. Saldo observado: 0.001289783737279621 ETH. Vigencia hasta 2026-12-20T10:21:41.718Z. El coste de lanzamiento y activación procede de simulación local. La estimación excluye liquidez, compras, verificación y operación futura. Como referencia para decisión del operador se propone un tope de 0.00025 ETH solo para estas tres operaciones, sujeto a nueva cotización y aprobación expresa. No se firmó ni transmitió ninguna transacción. La dirección prevista del coordinador depende del nonce y no acredita un contrato AJOP desplegado.
