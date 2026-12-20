@@ -26,7 +26,7 @@ The public demonstration uses test ETH without monetary value. The linked transa
 
 The repository contains API components, an SDK, merchant tools, an experimental wallet and candidate Base contracts. Local and integration tests verify specific behaviors. Merging code does not deploy contracts or enable payments.
 
-The commercial USDC router and AJOP coordinator require operator decisions and signatures for deployment. No real commercial payment or AJOP sale has been verified here. A predicted contract address depends on the nonce and does not establish deployment. The target launch date is January 1, 2027, subject to funding, controls and operational acceptance.
+The AJOP coordinator has a successful receipt on Base. See the [production status](docs/launch/production-operation-status-2026-12-20.md) for provisional verification and the approved allocation. Issuance, sale activation and commercial payments require separate verification.
 
 ## Repository contents
 
