@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "4d3a70ebb8ba5192c39e2067c59502a3114c169dc12c38e416fae4cec903d837",
+  "treeSha256": "8d1fe044c2cf227a816bb05a476f9ad28b707f6b2c02f9ec6875385502bcc368",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "b55676401621189993901a2b5ca8d43453aa3dfc979e0e84ac134eadd5d90e9d"
+      "sha256": "2e24b825f3e7620076b1df926f4278ca0ff2e72733a46857c2e5007b4af8d30e"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -1082,6 +1082,14 @@
     {
       "path": "scripts/verify-ajop-coordinator-deployment.test.mjs",
       "sha256": "74f27be4572f23810c31e02bf12aba3e15fe38e016f04e80d966dc3d382f0d49"
+    },
+    {
+      "path": "scripts/verify-ajop-coordinator-handoff.mjs",
+      "sha256": "48cd480bbebf34821afdea7b5cb8b7f529023c7c80ca529f235062eb44f60da7"
+    },
+    {
+      "path": "scripts/verify-ajop-coordinator-handoff.test.mjs",
+      "sha256": "1d4472f601671449a957c0841f2f86d2e848b051d4e4cae1125e0036059227be"
     },
     {
       "path": "scripts/verify-api-container-context.mjs",
