@@ -12,6 +12,10 @@ function fixture(ready = healthy(), status = 200) {
     assert.equal(options.method, 'GET');
     assert.equal(options.redirect, 'error');
     assert.equal(options.cache, 'no-store');
+    if (url.includes('/v1/')) {
+      assert.equal(options.credentials, 'omit');
+      return new Response(null, { status: 401 });
+    }
     return new Response(JSON.stringify(url.endsWith('/healthz') ? { ok: true } : ready),
       { status: url.endsWith('/healthz') ? 200 : status });
   };
@@ -22,6 +26,29 @@ test('origins exclude credentials, paths, queries, and unencrypted remote hosts'
     'http://example.com', 'https://example.com/#x']) assert.throws(() => serviceOrigin(value));
   assert.throws(() => serviceOrigin('http://localhost:8787'));
   assert.equal(serviceOrigin('http://localhost:8787', true), 'http://localhost:8787');
+});
+
+test('Sites profile fails when a protected route is accessible or unavailable', async () => {
+  const body = { ok: true, service: 'ajolopeso-merchant-api', paymentMode: 'production',
+    chainId: 8453, token: 'USDC', databaseHealthy: true, paymentControlHealthy: true,
+    orderSchemaReady: true, pilotSchemaReady: true, recipientProofSchemaReady: true,
+    secretsConfigured: true, backupStorageConfigured: true, confirmationPolicyConfigured: true,
+    paymentsPaused: true, paymentIntakeOpen: false, rpcChecks: 2, rpcEndpointsHealthy: 2,
+    rpcDiagnostics: [{ healthy: true, failures: {} }, { healthy: true, failures: {} }] };
+  for (const status of [200, 403, null]) {
+    const baseFetch = fixture(body);
+    const result = await checkService({ origin: 'https://example.com', profile: 'sites',
+      fetchImpl: async (url, options) => {
+        if (url.endsWith('/v1/operations/backups')) {
+          if (status === null) throw new Error('private failure');
+          return new Response('private body', { status });
+        }
+        return baseFetch(url, options);
+      } });
+    assert.equal(result.ok, false);
+    assert.equal(result.checks.protectedRoutesRequireAuth, false);
+    assert.equal(JSON.stringify(result).includes('private'), false);
+  }
 });
 
 test('requires the expected production state and healthy production networks', async () => {
