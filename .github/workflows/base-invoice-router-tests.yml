@@ -15,6 +15,7 @@ on:
       - 'test/BaseUsdcAjopSale.t.sol'
       - 'test/AjopSaleMilestoneVault.t.sol'
       - 'test/AjolopesoFixedSupply.t.sol'
+      - 'test/AjolopesoProgressive.t.sol'
       - 'test/AjopLaunchFactory.t.sol'
       - 'test/AjopUsdcProceedsVault.t.sol'
       - 'test/AjopBudgetVault.t.sol'
@@ -74,6 +75,7 @@ jobs:
           forge test --match-path test/BaseUsdcAjopSale.t.sol -vv
           forge test --match-path test/AjopSaleMilestoneVault.t.sol -vv
           forge test --match-path test/AjolopesoFixedSupply.t.sol -vv
+          forge test --match-path test/AjolopesoProgressive.t.sol -vv
           forge test --match-path test/AjopLaunchFactory.t.sol -vv
           forge test --match-path test/AjopUsdcProceedsVault.t.sol -vv
           forge test --match-path test/AjopBudgetVault.t.sol -vv
