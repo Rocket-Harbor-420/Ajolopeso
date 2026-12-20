@@ -6,6 +6,7 @@ import { decodeFunctionResult, encodeDeployData, encodeFunctionData, getAddress,
 import { compileProgressive } from "./prepare-ajop-progressive-deployment.mjs";
 import { prepareCoordinatorLaunch } from "./prepare-ajop-coordinator-launch.mjs";
 import { monitorProgressiveAjop } from "./monitor-ajop-progressive.mjs";
+import { verifyCoordinatorDeployment } from "./verify-ajop-coordinator-deployment.mjs";
 
 // Starts its own loopback-only Anvil. All transactions and impersonation are local.
 // Governance values are scenario inputs until explicitly approved by the operator.
@@ -108,6 +109,11 @@ try {
     ["operatorRecipient", "teamBeneficiary", "lpRecipient", "saleOwner"].map(key => [key, config[key]])) },
     governance: { votingSeconds: config.votingSeconds, executionDelaySeconds: config.executionDelaySeconds, quorumBps: config.quorumBps },
     expectPaused: true, maxFinalizedAgeSeconds: 3600 };
+  const verifiedCoordinator = await verifyCoordinatorDeployment(artifact, {
+    operator, deployer: operator, transactionHash: first.receipt.transactionHash
+  }, ["https://local-one.example", "https://local-two.example"], localMonitorFetch);
+  assert.equal(getAddress(verifiedCoordinator.coordinator), coordinator);
+  assert.equal(getAddress(verifiedCoordinator.tokenDeployer), getAddress(tokenDeployer));
   const monitoredPaused = await monitorProgressiveAjop(monitorConfig, ["https://local-one.example", "https://local-two.example"], localMonitorFetch);
   assert.deepEqual(monitoredPaused.alerts, []);
   assert.equal(getAddress(config.saleOwner), operator, "local activation requires the configured sale owner");
@@ -125,7 +131,7 @@ try {
     governanceScenario: { votingSeconds: config.votingSeconds, executionDelaySeconds: config.executionDelaySeconds, quorumBps: config.quorumBps },
     activationDataKeccak256: keccak256(activationData), governanceApproved: false,
     coordinatorCreation: firstGas, launchCall: secondGas, activationCall: activationGas, launchCalldataBytes: (call.data.length-2)/2,
-    verified: ["initial allocation", "team vault balance", "sale owner", "LP recipient", "sale initially paused", "local activation", "progressive monitor against local contracts with stubbed USDC/router"],
+    verified: ["initial allocation", "team vault balance", "sale owner", "LP recipient", "sale initially paused", "local activation", "coordinator and token deployer runtime", "progressive monitor against local contracts with stubbed USDC/router"],
     mainnetBroadcast: false }, null, 2));
 } finally {
   child.kill();
