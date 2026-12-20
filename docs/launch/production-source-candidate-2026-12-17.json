@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "8646e654961f1fdab1fa63ed875c16f0a97146e0e0fa864f12edf1410174e66b",
+  "treeSha256": "052387c6b1ba99d12733b9b319208ca43fe92cb0c1fb3d9e6617cd1309684f50",
   "files": [
     {
       "path": ".dockerignore",
@@ -1421,7 +1421,7 @@
     },
     {
       "path": "src/governance/AjopLiquidityManager.sol",
-      "sha256": "faca8f05fb966a4def07a579e0af809c4845780b80f669a74f5b44984a7c2794"
+      "sha256": "f59d5137b5f102dd8841216c026b3df34a11ba725e3981691d752b025ba62295"
     },
     {
       "path": "src/launch/AjopBudgetVault.sol",
@@ -1517,7 +1517,7 @@
     },
     {
       "path": "test/governance/ajop-governed.test.mjs",
-      "sha256": "347a862ae21fc795a28dabe3aa4eb3a41dd5dec24405ec989f2bb718454d716c"
+      "sha256": "a65377b9f7917068a17bfbd4edd29e33f01f64a61f2435f62410b002ff57d166"
     }
   ]
 }

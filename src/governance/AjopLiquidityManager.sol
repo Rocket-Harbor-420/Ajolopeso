@@ -24,6 +24,11 @@ interface IV2Pair {
 interface IAjopLiquidityHook {
     function onPurchase(address asset) external;
 }
+interface IAjopSaleIdentity {
+    function liquidityReceiver() external view returns (address);
+    function usdc() external view returns (address);
+    function usdt() external view returns (address);
+}
 
 /// @notice Adds already-issued AJOP and allocated stablecoins to a fixed Uniswap V2-compatible router.
 /// @dev No minting, swaps, arbitrary calls or withdrawals. LP tokens go to the fixed recipient.
@@ -73,6 +78,9 @@ contract AjopLiquidityManager is Ownable, ReentrancyGuard {
     /// @notice Bind once, after deploying the sale with this manager as liquidityReceiver.
     function bindSale(address sale) external onlyOwner {
         if (address(ajop) != address(0) || sale.code.length == 0) revert InvalidConfiguration();
+        IAjopSaleIdentity candidate = IAjopSaleIdentity(sale);
+        if (candidate.liquidityReceiver() != address(this) || candidate.usdc() != usdc ||
+            candidate.usdt() != usdt) revert InvalidConfiguration();
         ajop = IERC20(sale);
         emit Bound(sale);
     }

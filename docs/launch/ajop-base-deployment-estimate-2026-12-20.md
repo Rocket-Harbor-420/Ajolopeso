@@ -26,6 +26,10 @@ Ambos RPC devolvieron el contrato USDT de Ethereum como `l1Token` del USDT puent
 
 La estimación usa roles y parámetros ilustrativos. Excluye vinculación, provisión de AJOP y stablecoins, creación o financiación de pools, activación y operaciones posteriores. La venta comienza pausada. No se firmó ni difundió ninguna transacción. Véase la [comparación Ethereum](ajop-ethereum-deployment-estimate-2026-12-20.md).
 
+### Actualización tras validar la vinculación
+
+El gestor ahora comprueba que la venta apunte al propio gestor y utilice los mismos USDC y USDT antes de aceptar la vinculación irreversible. La prueba local incluye una venta incompatible y un intento de vinculación sin permisos. La simulación de lectura del 20 de diciembre a las 09:44 UTC estimó 1 403 418 gas para crear el gestor y 2 279 444 para la venta. Con margen del 20%, precio observado de 6 000 000 wei y tarifas de datos L1 consultadas, el total orientativo fue **0.000026582690500689 ETH** en el primer RPC. La tarifa de operador observada fue cero. La estimación anterior corresponde a la versión previa del gestor. El coste de vinculación y las demás operaciones sigue excluido.
+
 ## Reproducción
 
 Desde la raíz con las dependencias instaladas, ejecuta `node scripts/estimate-ajop-governed-base-readonly.mjs --from=0xDIRECCION_PUBLICA --accept-bridged-usdt`. El indicador habilita únicamente esta simulación. La salida contiene fuentes y hashes de código, bloques, gas y tarifas del oráculo. El script restringe los métodos RPC a lectura y no dispone de firma ni difusión.

@@ -47,7 +47,7 @@ const routerArtifact = artifact("test/governance/MockV2.sol", "MockV2Router");
 const A = 10n ** 18n;
 const S = 10n ** 6n;
 
-async function setup(withLiquidity = false) {
+async function setup(withLiquidity = false, bindManager = true) {
   const provider = ganache.provider({ logging: { quiet: true }, chain: { hardfork: "shanghai" }, wallet: { totalAccounts: 5 } });
   const client = createPublicClient({ transport: custom(provider) });
   const accounts = await provider.request({ method: "eth_accounts", params: [] });
@@ -71,14 +71,29 @@ async function setup(withLiquidity = false) {
   const router = withLiquidity ? await deploy(routerArtifact, []) : null;
   const manager = withLiquidity ? await deploy(managerArtifact, [accounts[0], router, accounts[3], usdc, usdt, 1000n]) : null;
   const ajop = await deploy(sale, [accounts[0], accounts[0], accounts[2], manager || accounts[3], usdc, usdt, 3600n]);
-  if (manager) await write(0, manager, managerArtifact.abi, "bindSale", [ajop]);
+  if (manager && bindManager) await write(0, manager, managerArtifact.abi, "bindSale", [ajop]);
   await write(0, ajop, sale.abi, "unpause");
   const advance = async n => {
     await provider.request({ method: "evm_increaseTime", params: [n] });
     await provider.request({ method: "evm_mine", params: [] });
   };
-  return { provider, accounts, usdc, usdt, ajop, write, read, advance, client, manager, router };
+  return { provider, accounts, usdc, usdt, ajop, write, read, advance, client, manager, router, deploy };
 }
+
+test("binding rejects an incompatible contract and accepts the intended sale only once", async () => {
+  const x = await setup(true, false);
+  try {
+    const { accounts, usdc, usdt, ajop, manager, write, read, deploy } = x;
+    await assert.rejects(write(0, manager, managerArtifact.abi, "bindSale", [usdc]));
+    const incompatible = await deploy(sale, [accounts[0], accounts[0], accounts[2], accounts[3], usdc, usdt, 3600n]);
+    await assert.rejects(write(0, manager, managerArtifact.abi, "bindSale", [incompatible]));
+    assert.equal(await read(manager, managerArtifact.abi, "ajop"), "0x0000000000000000000000000000000000000000");
+    await assert.rejects(write(1, manager, managerArtifact.abi, "bindSale", [ajop]));
+    await write(0, manager, managerArtifact.abi, "bindSale", [ajop]);
+    assert.equal((await read(manager, managerArtifact.abi, "ajop")).toLowerCase(), ajop.toLowerCase());
+    await assert.rejects(write(0, manager, managerArtifact.abi, "bindSale", [accounts[1]]));
+  } finally { await x.provider.disconnect(); }
+});
 
 test("external split, DAO purchase, vote reservation and early exit penalty", async () => {
   const x = await setup();
