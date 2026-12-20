@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "01fc3c4d21a1ba402dcb5ac40616f5ea1583aff6d8d280b46eab0359a43ac705",
+  "treeSha256": "29ddafa552d582ab795f190196f39098be7f6cba2ab48e1122ea4ab571bcd851",
   "files": [
     {
       "path": ".dockerignore",
@@ -1561,7 +1561,7 @@
     },
     {
       "path": "src/sales/BaseUsdcAjopSplitSale.sol",
-      "sha256": "d270bffbb7c28b29c011e6a68abb8cf151ab31281e6b7a58b5aea8b0394d42dc"
+      "sha256": "fd75c66cfc715e83932dd6cae744ac362666f99ef42f1e0334e495df1a1a060d"
     },
     {
       "path": "src/sales/BaseUsdtAjopSwapAdapter.sol",
