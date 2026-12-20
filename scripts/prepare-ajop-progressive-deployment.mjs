@@ -19,8 +19,8 @@ const sources = {
 export function compileProgressive() {
   const read = name => canonicalSourceBytes(readFileSync(name)).toString("utf8");
   const input = { language: "Solidity", sources: Object.fromEntries(Object.values(sources).map(([file]) => [file, { content: read(file) }])),
-    settings: { evmVersion: "cancun", viaIR: true, optimizer: { enabled: true, runs: 200 },
-      outputSelection: { "*": { "*": ["abi", "evm.bytecode.object", "evm.deployedBytecode.object"] } } } };
+      settings: { evmVersion: "cancun", viaIR: true, optimizer: { enabled: true, runs: 200 },
+      outputSelection: { "*": { "": ["ast"], "*": ["abi", "evm.bytecode.object", "evm.deployedBytecode.object", "evm.deployedBytecode.immutableReferences"] } } } };
   const result = JSON.parse(solc.compile(JSON.stringify(input), { import(name) {
     if (!/^@openzeppelin\/contracts\/[\w/.-]+\.sol$/.test(name) || name.includes("..")) return { error: "Unexpected import" };
     try { return { contents: read(path.join("node_modules", name)) }; } catch { return { error: "Missing import" }; }
@@ -34,7 +34,17 @@ export function compileProgressive() {
     if (!creationBytes || creationBytes > 49152 || runtimeBytes > 24576) throw Error(`Invalid bytecode size for ${key}`);
     return [key, contract];
   }));
-  return { compiler: solc.version(), settings: input.settings, contracts };
+  const immutableNames = {};
+  function visit(node) {
+    if (!node || typeof node !== "object") return;
+    if (node.nodeType === "VariableDeclaration" && node.mutability === "immutable") immutableNames[node.id] = node.name;
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === "object") visit(value);
+    }
+  }
+  for (const source of Object.values(result.sources ?? {})) visit(source.ast);
+  return { compiler: solc.version(), settings: input.settings, contracts, immutableNames };
 }
 
 // Pure planning only. No RPC, wallet, signing, funding, or broadcasting.
