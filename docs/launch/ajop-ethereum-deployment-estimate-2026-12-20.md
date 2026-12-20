@@ -32,3 +32,11 @@ La simulación emplea direcciones de control sintéticas, un receptor provisiona
 Con las dependencias del repositorio instaladas, ejecutar `node scripts/estimate-ajop-governed-ethereum-readonly.mjs --from=0xDIRECCION_PUBLICA` desde la raíz. Sustituir el argumento por una dirección EVM válida. El resultado identifica las fuentes, hashes de código, bloques y estimaciones. El script solo consulta métodos RPC de lectura.
 
 El contrato candidato sigue pausado al crearse. El despliegue exige confirmar red, roles, presupuesto autorizado y mecanismo de firma. La liquidez requiere AJOP y stablecoins disponibles. Un contrato creado aún no acredita un mercado operativo.
+
+## Preparación de un paquete sin firma
+
+`scripts/prepare-ajop-ethereum-unsigned.mjs` compila los contratos locales y consulta Ethereum mediante métodos RPC de solo lectura. Recibe un JSON local con `chainId` igual a `1`, las direcciones públicas `deployer`, `operator`, `saleOwner`, `managerOwner`, `treasury` y `lpRecipient`, y los valores decimales como cadenas `votingPeriodSeconds`, `maxStablePerCallUsd`, `maxFeePerGasWei`, `maxPriorityFeePerGasWei` y `creationGasBudgetWei`. Los valores deben proceder de una decisión explícita del operador. No introduzcas claves privadas ni frases de recuperación.
+
+Ejecuta desde la raíz `node scripts/prepare-ajop-ethereum-unsigned.mjs --config=RUTA_LOCAL_JSON`. La salida contiene dos transacciones sin firma, direcciones previstas, hashes de las fuentes y la llamada posterior de vinculación. El script rechaza una red distinta, límites de tarifas incoherentes, dependencias sin código y un coste máximo de creación superior al presupuesto indicado. No firma ni transmite transacciones.
+
+La estimación de la venta usa un receptor de liquidez provisional para simular la creación. Antes de firmar, vuelve a estimar con los argumentos definitivos y comprueba el nonce. La vinculación, la aportación de liquidez, la activación y las transacciones posteriores requieren sus propios presupuestos y revisiones. Las direcciones previstas pueden cambiar si cambia el nonce. Después de confirmar ambas creaciones, verifica el código y los roles antes de llamar a `bindSale` desde el propietario del gestor. La activación de la venta es una operación separada.
