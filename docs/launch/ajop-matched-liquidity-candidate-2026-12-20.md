@@ -35,7 +35,7 @@ El candidato anterior limitaba los depósitos de cada propuesta a exactamente cu
 
 La prueba `testUnvotedDepositCannotBlockOtherVoters` verifica el caso de un depósito completo sin voto seguido de otro depósito con voto. El 20 de diciembre se ejecutó la suite Foundry con 108 pruebas aprobadas, sin fallos ni omisiones, incluyendo las pruebas de bifurcación del bloque Base 72 880 387. Dos RPC coincidieron en el hash `0x1c72ffc0fe1c16ae75e802f56f1d98b1fa357cdeaf03727218ba6a49bf883e54`. Las pruebas de fork solo modificaron el estado local. También pasó la integración aislada de liquidez y DAO.
 
-La [nueva simulación local](ajop-matched-vote-fix-simulation-2026-12-20.json) corresponde al bytecode corregido. La cotización histórica enlazada más abajo se calculó sobre el bytecode anterior y ya venció. Debe renovarse antes de cualquier autorización de gasto. Los parámetros de gobierno siguen sin aprobar.
+La [nueva simulación local](ajop-matched-vote-fix-simulation-2026-12-20.json) corresponde al bytecode corregido. La cotización histórica enlazada más abajo se calculó sobre el bytecode anterior y ya venció. Se obtuvo una [nueva cotización de solo lectura](ajop-matched-vote-fix-fee-2026-12-20.json) para el bytecode corregido. El escenario suma 0.000210372761004424 ETH y vence a las 2026-12-20T18:59:55.606Z. La creación se estimó en Base y los demás pasos usan gas de la simulación local. El saldo observado no autoriza gasto. Hay que renovar y verificar la cotización antes de firmar. Los parámetros de gobierno siguen sin aprobar.
 
 ## Verificación y límites
 
