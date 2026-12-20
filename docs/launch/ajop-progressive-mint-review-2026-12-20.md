@@ -8,6 +8,12 @@ El suministro máximo es 42,000,000,000,000 AJOP. Al crear el token se acuña el
 
 La bóveda del equipo permite liberar su asignación una sola vez cuando el suministro total llega al máximo y existe una venta vinculada. Cualquier persona puede ejecutar la liberación, pero los tokens van exclusivamente al beneficiario fijado al crear la bóveda. Una pausa, una venta con baja demanda o un cierre comercial anticipado no liberan el 5%. Si nunca se vende el 90% completo, la asignación queda bloqueada indefinidamente. No existe retiro administrativo ni liberación por fecha.
 
+## Destinatario desbloqueado confirmado
+
+El operador confirmó la cuenta Base 3 de Ledger para el 5% desbloqueado. Ledger Wallet mostró la dirección pública `0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A`. Recibiría 2,100,000,000,000 AJOP al crear el token. Este destino no define el beneficiario del 5% bloqueado ni transfiere el control del coordinador. No se ha realizado una acuñación.
+
+El registro de parámetros está en [ajop-launch-decisions-2026-12-20.json](ajop-launch-decisions-2026-12-20.json). El nombre técnico `operatorRecipient` del contrato identifica el destino del 5% desbloqueado. Quedan sin definir el beneficiario del equipo, el receptor LP, el propietario de la venta y los parámetros de gobierno.
+
 ## Componentes
 
 - `AjolopesoProgressive` fija el máximo y permite vincular una sola venta. Solo esa venta puede acuñar.
@@ -30,5 +36,7 @@ Antes de abrir ventas se necesitan las direcciones públicas del beneficiario de
 `node scripts/prepare-ajop-coordinator-handoff.mjs OPERADOR DEPLOYER` consulta dos RPC HTTPS de Base y prepara una transacción sin firma para el primer paso. Las variables `BASE_MAINNET_RPC_URL` y `BASE_MAINNET_RPC_FALLBACK_URL` deben indicar proveedores distintos. La cotización vence a los cinco minutos. El script nunca firma ni transmite. Un despliegue del coordinador no acredita que el token esté lanzado.
 
 `scripts/prepare-ajop-progressive-deployment.mjs CONFIG.json` produce un escenario alternativo de creaciones y vinculaciones sin firmar. Requiere parámetros públicos y no estima gas. No mezclar esa secuencia con la del coordinador. Nunca introducir claves ni semillas en la configuración.
+
+`node scripts/prepare-ajop-coordinator-launch.mjs COORDINADOR DECISIONES.json` codifica la llamada posterior a `launch` para revisión. Rechaza roles o parámetros pendientes. No firma ni envía y no acredita que exista el coordinador. Antes de presentar la llamada al Ledger se deben verificar el contrato desplegado, el propietario, la simulación y el coste total.
 
 Las pruebas Foundry de `AjolopesoProgressive`, `AjopStakedBudgetVault` y `AjopProgressiveLaunchCoordinator` cubren emisión, bloqueo y liberación, gobierno y creación pausada. Son pruebas locales. No prueban una auditoría independiente, una venta real o un despliegue mainnet.

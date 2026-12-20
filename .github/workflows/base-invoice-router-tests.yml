@@ -89,4 +89,5 @@ jobs:
           npm run test:ajop-launch
           node --test scripts/prepare-ajop-progressive-deployment.test.mjs
           node --test scripts/prepare-ajop-coordinator-handoff.test.mjs
+          node --test scripts/prepare-ajop-coordinator-launch.test.mjs
           node --test scripts/compare-ajop-allocation.test.mjs

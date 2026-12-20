@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "network": "base-mainnet",
+  "chainId": 8453,
+  "maxSupplyAjop": "42000000000000",
+  "ajopPerUsdc": "100",
+  "coordinatorOperator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "launchConfig": {
+    "operatorRecipient": "0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A",
+    "teamBeneficiary": null,
+    "lpRecipient": null,
+    "saleOwner": null,
+    "votingSeconds": null,
+    "executionDelaySeconds": null,
+    "quorumBps": null
+  },
+  "evidence": {
+    "operatorRecipient": "Operador confirmó Base 3 de Ledger para el 5% desbloqueado. Dirección pública leída en la pantalla de recepción de Ledger Wallet.",
+    "coordinatorOperator": "Cartera pública del operador registrada previamente. Su control deberá comprobarse al firmar.",
+    "status": "Configuración incompleta. No autoriza despliegue ni apertura de venta."
+  }
+}
