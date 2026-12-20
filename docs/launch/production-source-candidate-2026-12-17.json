@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "4122a10ed40cea763e5edd39142d26e07d506208705d986943c1b469cdc38efe",
+  "treeSha256": "91ee81a79ebd047465c38513983c4a7fc9536eb082690eb596f2236cf8ea409b",
   "files": [
     {
       "path": ".dockerignore",
@@ -393,7 +393,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "f942b26f1881efd46286c6c503888995ee0e03d5e335c6cf704df919923d67a7"
+      "sha256": "be27eda0f9edda748b89e51b39462359820636c4d0738a748aae37382cd651ac"
     },
     {
       "path": "products/merchant-toolkit/README.md",
@@ -833,7 +833,11 @@
     },
     {
       "path": "scripts/prepare-ajop-usdt-adapter.mjs",
-      "sha256": "bc72bf73782a046ced99ac4fdb9ed548467d30cfa3f6d9b8d11eef4b890e195d"
+      "sha256": "3539a70a033d347fd178eb6f9fb657dbf575383cc0e41b2c2cbef66f26e3f535"
+    },
+    {
+      "path": "scripts/prepare-ajop-usdt-adapter.test.mjs",
+      "sha256": "f1f98b17c37affa71044530678f9698fc414dfe8bffe788f25d90d4e3755513d"
     },
     {
       "path": "scripts/prepare-base-router-handoff.mjs",

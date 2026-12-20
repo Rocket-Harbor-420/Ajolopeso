@@ -15,14 +15,29 @@ const hash = value => {
   return value.toLowerCase();
 };
 
-// Only prepares data after the sale exists. No private keys or broadcast methods.
-export async function prepareAdapter(config, artifact, clients, urls) {
+export function reviewedRoutePins(config) {
   if (config?.operatorReviewedRoute !== true || address(config.usdt) !== address(ROUTE.usdt) ||
       address(config.router) !== address(ROUTE.router)) throw Error("Reviewed route required.");
+  return { routerCode: hash(config.routerRuntimeKeccak256),
+    usdtCode: hash(config.usdtRuntimeKeccak256), usdcCode: hash(config.usdcRuntimeKeccak256),
+    factoryCode: hash(config.factoryRuntimeKeccak256), pairCode: hash(config.pairRuntimeKeccak256),
+    factory: address(config.factory), pair: address(config.pair),
+  };
+}
+
+export function assertReviewedRoute(pins, route) {
+  if (Object.entries(pins).some(([key, value]) => String(route[key]).toLowerCase() !== value.toLowerCase())) {
+    throw Error("Reviewed route changed.");
+  }
+}
+
+// Only prepares data after the sale exists. No private keys or broadcast methods.
+export async function prepareAdapter(config, artifact, clients, urls) {
+  const pins = reviewedRoutePins(config);
   const sale = address(config.sale), deployer = address(config.deployer);
-  const saleHash = hash(config.saleRuntimeKeccak256), routerHash = hash(config.routerRuntimeKeccak256);
+  const saleHash = hash(config.saleRuntimeKeccak256);
   const route = await reviewRoute(clients);
-  if (route.routerCode.toLowerCase() !== routerHash) throw Error("Router runtime changed.");
+  assertReviewedRoute(pins, route);
   const saleAbi = parseAbi(["function ajop() view returns (address)", "function treasury() view returns (address)"]);
   const blockNumber = BigInt(route.blockNumber);
   const saleObservations = await Promise.all(clients.map(async client => {
