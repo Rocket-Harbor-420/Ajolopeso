@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
 import { CHECKOUT_HTML } from "../src/checkout.js";
 
+function storage() {
+  const values = new Map();
+  return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, String(value)), removeItem: key => values.delete(key) };
+}
+
 test("checkout displays nonzero sub-satoshi ETH fees without truncation", () => {
   const script = CHECKOUT_HTML.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   const formatter = script?.match(/function ethFeeLabel\(v\)\{[^}]+\}/)?.[0];
@@ -43,6 +48,7 @@ for (const scenario of ["unchanged", "changed order", "changed wallet", "changed
   let postedTransaction;
   let reads = 0;
   const window = {
+    sessionStorage: storage(), localStorage: storage(),
     ethereum: {
       async request({ method, params }) {
         walletCalls.push({ method, params });
@@ -139,7 +145,7 @@ for (const scenario of ["ready", "unregistered", "changed after approval", "fee 
     if (!elements.has(id)) elements.set(id, { textContent: "", value: "", handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } });
     return elements.get(id);
   };
-  const window = { addEventListener(type, fn) { if (type === "load") loadHandler = fn; }, ethereum: { async request({ method, params }) {
+  const window = { sessionStorage: storage(), localStorage: storage(), addEventListener(type, fn) { if (type === "load") loadHandler = fn; }, ethereum: { async request({ method, params }) {
     if (["eth_requestAccounts", "eth_accounts"].includes(method)) return [payer];
     if (method === "eth_chainId") return "0x2105";
     if (method === "eth_getCode") return "0x";

@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "84b9fe413d2422fa40d10bbac8ccce96bd25d6e97f09294d8ab5979255999bcb",
+  "treeSha256": "b1027b2c7654eafbcd814f48452a3c4ea0cb0605af3ad9f51a26cbf65c3fda12",
   "files": [
     {
       "path": ".dockerignore",
@@ -145,7 +145,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/checkout.js",
-      "sha256": "ec5d98557f5e8ad7b2aaa68e6da06b0204da4eee70d022f418eb2e80935847e2"
+      "sha256": "ee3a6af614938bccc3bf65018e70fc92cd1a67eceb39b33948ad091d2bf43d49"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/dashboard.js",
@@ -165,7 +165,11 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/checkout-i18n.js",
-      "sha256": "fdc7d3ab49520b27c6ccd59bb2b8cddb92a3f4d58fc6e3466bc2a3c7d1f0d3d5"
+      "sha256": "20726c44fd89f3f7ebddf56d5b1d62b2a3b4758635c9dd8e5386960b35b7cad2"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/src/lib/checkout-recovery.js",
+      "sha256": "0b817ec94da0eedc367486347f7c7dd7418a2b1fb23ab10162130120ddad3868"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/evm-payment-networks.js",
@@ -232,8 +236,12 @@
       "sha256": "a40b3f65124e4dcddc6c7179cc71e343939fc40bd1443d344a7f03b63f3dd5e3"
     },
     {
+      "path": "cloudflare/merchant-api-base-usdc/test/checkout-recovery.test.mjs",
+      "sha256": "9443ea25a45f350a280356089434e68f704bfcc21e618a9a84a3446a306b72b7"
+    },
+    {
       "path": "cloudflare/merchant-api-base-usdc/test/checkout-ui.test.mjs",
-      "sha256": "972129dd13fb2f585691343c41d2bf8b55988b09ba4200de41a7d42bce967e13"
+      "sha256": "0e3bc72d686c9aa16f642d85c024a03d26cb0018728a433ae2440f1b051fd78b"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/full-migrations.test.mjs",

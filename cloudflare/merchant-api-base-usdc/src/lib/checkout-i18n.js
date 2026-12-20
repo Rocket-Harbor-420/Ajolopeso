@@ -1,4 +1,10 @@
 export const CHECKOUT_EN = {
+  "Revisa la actividad de tu cartera antes de volver a pagar.": "Review your wallet activity before paying again.",
+  "No se pudo guardar el estado de pago en este navegador.": "Payment state could not be saved in this browser.",
+  "Resultado de pago desconocido. Revisa la actividad de tu cartera.": "Payment result is unknown. Review your wallet activity.",
+  "Hay una transacción registrada en este navegador. Comprueba el mismo hash; no vuelvas a pagar.": "This browser has a recorded transaction. Verify the same hash. Do not pay again.",
+  "El resultado del pago es incierto. Revisa la actividad de tu cartera y pega el hash antes de continuar.": "The payment result is uncertain. Review wallet activity and paste the hash before continuing.",
+  "El almacenamiento del navegador no está disponible. No se puede iniciar un pago seguro.": "Browser storage is unavailable. A safe payment cannot be started.",
   "Autorizacion": "Approval",
   "Pago": "Payment",
   "No se pudo estimar el coste de esta operacion. Revisa las autorizaciones en tu cartera antes de reintentar.": "The cost of this operation could not be estimated. Review your wallet allowances before retrying.",

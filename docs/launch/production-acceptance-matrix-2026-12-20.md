@@ -6,6 +6,8 @@ Responsable del proyecto José Roberto de la Vega Arvizu. Revisión técnica del
 
 El [servicio Base/USDC](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/) respondió con `/readyz` saludable, cadena 8453, dos RPC saludables, esquema de piloto listo y recepción general pausada. `/openapi.json` anunció 0.15.0 y documentó creación y cierre de pilotos. Sites confirmó la versión 30, commit `7a1a0ac7020b99448209e688a7e3f89a880cf735`, despliegue `appgdep_6b2791ce5d4881919657e57214179f32`. Estas lecturas acreditan disponibilidad puntual y configuración declarada, sin demostrar un pago.
 
+La versión 31 sustituyó a la 30 con recuperación del checkout ante recarga o resultado incierto. El despliegue y las comprobaciones de lectura están documentados en [checkout-recovery-v31](checkout-recovery-v31-2026-12-20.md). La recepción general sigue pausada.
+
 ## Entregables y evidencia
 
 | Entregable | Implementación y evidencia | Estado y límite |
