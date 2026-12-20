@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "4666cd7b0b8d25f96027e3dd701263a709b292093e5beb1de1573ef2ca8fc6ae",
+  "treeSha256": "33e845aad277af27dd28210d9ce6f685cfa65b3726a9954f3765b46cfe939e80",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "b3a14bc4c7ec36a283e7e19c28563ec557bf0ec88b38fc1e57ecc4e72fba077d"
+      "sha256": "24ecf71340411bde1266b419bbab330a901c21cd67e2ef2701fd8112ce5949e7"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -1589,7 +1589,7 @@
     },
     {
       "path": "src/launch/AjopLiquidityManager.sol",
-      "sha256": "be09ee573077b51ba6c9a048178adbc81aad40ff40fb932b64d1ce0c706f96c7"
+      "sha256": "f4a487b3aeffd593bf37b0df612ede65ec306bfe1cf1d5e20c440c100c6aecea"
     },
     {
       "path": "src/launch/AjopProgressiveLaunchCoordinator.sol",
@@ -1674,6 +1674,10 @@
     {
       "path": "test/AjopLaunchFactory.t.sol",
       "sha256": "b4f10238ef4649ce9e0948b28ac1937fc7ea9e66915a3ad88a7c95f9e900a1b2"
+    },
+    {
+      "path": "test/AjopLiquidityPartialInventory.t.sol",
+      "sha256": "46797c33c10322abe687c3152fc76bd9b963ea67bbc6edf5f0f7419dac6a2764"
     },
     {
       "path": "test/AjopProgressiveLaunchCoordinator.t.sol",

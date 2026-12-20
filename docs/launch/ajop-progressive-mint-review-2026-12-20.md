@@ -29,6 +29,8 @@ El registro de parámetros está en [ajop-launch-decisions-2026-12-20.json](ajop
 
 La venta entrega a compradores todo el 90% pendiente. Si el 25% del USDC se dedica a liquidez al mismo precio, para la venta completa haría falta hasta otro 22.5% del suministro en AJOP. El máximo no permite acuñarlo adicionalmente. Hay que resolver el origen del inventario mediante compras o aportaciones voluntarias, o cambiar explícitamente la distribución o el mecanismo de liquidez. La cola no crea inventario.
 
+El gestor candidato procesa la parte de USDC pendiente cubierta por el inventario AJOP disponible. El saldo restante sigue registrado en la cola y puede reintentarse tras una aportación voluntaria. La ejecución conserva los límites de precio y el destinatario LP configurados. Un fondo de liquidez con precio incompatible puede mantener el importe en espera. La prueba local de inventario parcial usa un router simulado y no acredita liquidez en Base.
+
 Antes de crear el sistema se necesitan el cuórum, la duración de votación y la demora de ejecución aprobados. Hay que revisar el router, la política de liquidez, el alcance legal y el presupuesto completo de despliegue y activación antes de abrir ventas. Las tasas de escenario no son una garantía de precio o rentabilidad.
 
 ## Secuencia y evidencia
