@@ -15,12 +15,15 @@ interface VmBaseRouterTest {
 contract BaseUsdcMock {
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
+    bool public shortTransfer;
 
     function decimals() external pure returns (uint8) { return 6; }
 
     function mint(address to, uint256 amount) external {
         balanceOf[to] += amount;
     }
+
+    function setShortTransfer(bool enabled) external { shortTransfer = enabled; }
 
     function approve(address spender, uint256 amount) external returns (bool) {
         allowance[msg.sender][spender] = amount;
@@ -33,7 +36,7 @@ contract BaseUsdcMock {
         if (approved != type(uint256).max) allowance[from][msg.sender] = approved - amount;
         require(balanceOf[from] >= amount, "insufficient balance");
         balanceOf[from] -= amount;
-        balanceOf[to] += amount;
+        balanceOf[to] += shortTransfer && amount > 0 ? amount - 1 : amount;
         return true;
     }
 }
@@ -160,6 +163,29 @@ contract BaseUsdcInvoiceRouterTest {
         router.createInvoice(invoiceId, PAYER, uint128(INVOICE_AMOUNT), uint64(block.timestamp + 1 hours));
         (bool succeeded,) = address(router).call(abi.encodeCall(router.payInvoice, (invoiceId)));
         require(!succeeded, "unbound payer accepted");
+    }
+
+    function testRejectsTreasuryAsPayer() public {
+        vm.prank(MANAGER);
+        (bool succeeded,) = address(router).call(abi.encodeCall(router.createInvoice,
+            (keccak256("self-payment"), TREASURY, uint128(INVOICE_AMOUNT), uint64(block.timestamp + 1 hours))));
+        require(!succeeded, "treasury could pay itself");
+    }
+
+    function testRejectsInexactTreasuryReceiptAndRollsBack() public {
+        bytes32 invoiceId = keccak256("short-payment");
+        vm.prank(MANAGER);
+        router.createInvoice(invoiceId, PAYER, uint128(INVOICE_AMOUNT), uint64(block.timestamp + 1 hours));
+        vm.prank(PAYER);
+        BaseUsdcMock(USDC).approve(address(router), INVOICE_AMOUNT);
+        BaseUsdcMock(USDC).setShortTransfer(true);
+        vm.prank(PAYER);
+        (bool succeeded,) = address(router).call(abi.encodeCall(router.payInvoice, (invoiceId)));
+        require(!succeeded, "inexact receipt accepted");
+        (,,, BaseUsdcInvoiceRouter.InvoiceStatus status) = router.invoices(invoiceId);
+        require(status == BaseUsdcInvoiceRouter.InvoiceStatus.open, "invoice status did not roll back");
+        require(BaseUsdcMock(USDC).balanceOf(TREASURY) == 0, "treasury balance did not roll back");
+        require(BaseUsdcMock(USDC).balanceOf(PAYER) == INVOICE_AMOUNT * 2, "payer balance did not roll back");
     }
 
     function testRejectsExpiredInvoice() public {
