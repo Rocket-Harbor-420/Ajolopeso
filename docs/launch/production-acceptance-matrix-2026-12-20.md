@@ -1,0 +1,47 @@
+# Ajolopeso · matriz de aceptación de producción
+
+Responsable del proyecto José Roberto de la Vega Arvizu. Revisión técnica del 20 de diciembre de 2026. Esta matriz distingue el código del repositorio, el servicio publicado y la operación comercial demostrada. La misión continúa abierta.
+
+## Evidencia pública observada
+
+El [servicio Base/USDC](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/) respondió con `/readyz` saludable, cadena 8453, dos RPC saludables, esquema de piloto listo y recepción general pausada. `/openapi.json` anunció 0.15.0 y documentó creación y cierre de pilotos. Sites confirmó la versión 30, commit `7a1a0ac7020b99448209e688a7e3f89a880cf735`, despliegue `appgdep_6b2791ce5d4881919657e57214179f32`. Estas lecturas acreditan disponibilidad puntual y configuración declarada, sin demostrar un pago.
+
+La versión 31 sustituyó a la 30 con recuperación del checkout ante recarga o resultado incierto. El despliegue y las comprobaciones de lectura están documentados en [checkout-recovery-v31](checkout-recovery-v31-2026-12-20.md). La recepción general sigue pausada.
+
+La versión 32 añade coordinación entre pestañas del mismo perfil y origen. Véase la [evidencia de publicación y pruebas](checkout-tab-coordination-v32-2026-12-20.md). La coordinación no sustituye la conciliación en el servidor.
+
+## Entregables y evidencia
+
+| Entregable | Implementación y evidencia | Estado y límite |
+| --- | --- | --- |
+| 1. Contratos y artefactos | [Router](../../src/payments/BaseUsdcInvoiceRouter.sol), [emisión progresiva](../../src/tokens/AjolopesoProgressive.sol), [venta](../../src/sales/BaseUsdcAjopProgressiveSale.sol), [bóveda](../../src/launch/AjopStakedBudgetVault.sol) | Compilación y pruebas locales. El router es opcional y el token progresivo no tiene despliegue acreditado. |
+| 2. Despliegue y verificación | [Verificador del router](../../scripts/verify-base-router-deployment.mjs), [estimador](../../scripts/estimate-base-usdc-invoice-router-deploy.mjs), [piloto](../../scripts/sites-mainnet-pilot.ps1) | Preparación sin firma. Requiere control de roles y firma del operador para desplegar. |
+| 3. Redes | [Registro EVM](../../sdk/evm-payment-networks.js), [configuración del servicio](../../cloudflare/merchant-api-base-usdc/OPERATIONS.md) | Base/USDC es la ruta comercial publicada y pausada. Otros adaptadores y testnets tienen alcance distinto. Cosmos/ATOM requiere integración independiente. |
+| 4. Checkout | [Checkout alojable](../../cloudflare/merchant-api-base-usdc/src/checkout.js), [pruebas](../../cloudflare/merchant-api-base-usdc/test/index.test.mjs) | Servicio publicado, sin pago mainnet conciliado acreditado en esta revisión. |
+| 5. Panel | `/merchant` y `/operations` del servicio; [código](../../cloudflare/merchant-api-base-usdc/src/operations.js), [panel local](../../products/merchant-toolkit/dashboard) | Interfaces disponibles en código. Verificar sesión, roles, exportación y recuperación con cuentas autorizadas. |
+| 6. API y OpenAPI | [Especificación](../../cloudflare/merchant-api-base-usdc/src/openapi.js), `/openapi.json` publicado | API alojada, con autenticación y piloto limitado. Recepción general pausada. |
+| 7. SDK | [SDK](../../sdk), [pruebas del verificador](../../sdk/merchant-verifier.test.js) | Biblioteca local con pruebas; instalación y operación por un comercio externo pendientes de evidencia. |
+| 8. CLI | [CLI](../../products/merchant-toolkit/cli/ajopeso.mjs), [pruebas](../../products/merchant-toolkit/cli/ajopeso.test.mjs) | Implementación local con parámetros explícitos de entorno. |
+| 9. Adaptadores | [Redes EVM](../../sdk/evm-payment-networks.js), [pruebas de paridad](../../scripts/network-parity.test.mjs) | La configuración no activa redes adicionales. BNB y Cosmos necesitan su propia aceptación operativa. |
+| 10. Conciliación y webhooks | [Verificador](../../cloudflare/merchant-api-base-usdc/src/lib/merchant-verifier.js), [webhooks](../../cloudflare/merchant-api-base-usdc/src/lib/webhooks.js), [registro compartido](../../cloudflare/merchant-api-base-usdc/drizzle/0014_shared_transaction_claims.sql) | Pruebas de doble crédito, finalidad y reintentos. Verificar entrega y conciliación con un comercio real. |
+| 11. Infraestructura y migraciones | [Worker](../../cloudflare/merchant-api-base-usdc/src/index.js), [migraciones](../../cloudflare/merchant-api-base-usdc/drizzle), [Compose](../../deploy/compose.production.yml) | D1 y almacenamiento de respaldo declarados listos por el servicio. El despliegue alternativo PostgreSQL tiene procedimientos propios. |
+| 12. Seguridad y recuperación | [Restauración aislada](../../cloudflare/merchant-api-base-usdc/scripts/restore-backup-drill.mjs), [respaldo v30](base-backup-restore-v30-2026-12-20.json), [procedimientos](../../cloudflare/merchant-api-base-usdc/OPERATIONS.md) | Respaldo cifrado actual restaurado en SQLite aislado con integridad verificada. Falta comprobar recuperación independiente del operador. |
+| 13. Soporte | [Guía bilingüe](../../products/merchant-toolkit/SUPPORT.md) | Guía utilizable, sin personal ni horario de respuesta garantizados. |
+| 14. Integración | [Guía del toolkit](../../products/merchant-toolkit/README.md), [SDK de producción](../../sdk/PRODUCTION-MERCHANT.md) | Ejemplos y conectores locales. Validar instalación en el comercio elegido. |
+| 15. Matriz de funciones | Este documento y [revisión de disponibilidad](base-merchant-readiness-2026-12-20.md) | Estados sujetos a evidencia nueva. |
+| 16. Decisiones y dependencias | [Emisión progresiva](ajop-progressive-mint-review-2026-12-20.md) | Falta definir inventario de liquidez, destinatarios y parámetros de gobierno. |
+| 17. Presupuesto | [Estimación de infraestructura](ajop-infrastructure-budget-2026-12-17.md), [comisiones del piloto](base-pilot-fee-preflight-2026-12-17.md) | Las cotizaciones históricas vencen. Recalcular antes de solicitar fondos o firma. |
+| 18. Expediente AJOP | [Revisión progresiva](ajop-progressive-mint-review-2026-12-20.md), [pruebas](../../test/AjopStakedBudgetVault.t.sol) | Candidata local. Falta resolver parámetros económicos y control de despliegue. |
+| 19. Aceptación de producción | `/readyz`, `/openapi.json` y esta matriz | Incompleta. Falta operación mainnet firmada, conciliada y sin doble crédito, más recuperación comprobada. |
+| 20. Mantenimiento | [Monitor](../../scripts/monitor-production.mjs), [flujo de monitorización](../../.github/workflows/public-service-monitor.yml), [operaciones](../../cloudflare/merchant-api-base-usdc/OPERATIONS.md) | Herramientas y flujos disponibles. Comprobar ejecución efectiva de alertas y despacho antes de abrir recepción general. |
+
+## Criterios pendientes de cierre
+
+1. Verificar un pagador autorizado distinto del receptor, saldo de 0.01 USDC y gas en Base. Ejecutar el preflight de solo lectura y obtener la firma del pagador para un piloto limitado. Registrar hash, bloque y conciliación. Un piloto financiado por el operador se clasifica como interno.
+2. Verificar exportación, control de duplicados, soporte, alertas y restauración en el entorno publicado. Confirmar que el operador recupera acceso por un procedimiento independiente.
+3. Registrar fuente externa, restricciones, costes y comprobante de cualquier ingreso liquidado. Una orden creada o una oferta pendiente no constituyen ingreso.
+4. Mantener la recepción general pausada hasta validar los controles operativos. La emisión AJOP se acepta por separado de los pagos de comercios.
+
+## Validación de esta revisión
+
+El Worker del Site pasó 63 pruebas locales y compiló. La copia del repositorio pasó 66 pruebas del Worker. Las pruebas de contrato de emisión y presupuesto pasaron diez casos locales en la revisión precedente. Estas pruebas no acreditan transacciones reales ni auditoría externa.

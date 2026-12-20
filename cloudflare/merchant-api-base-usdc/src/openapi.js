@@ -2,10 +2,31 @@ export const OPENAPI = {
   openapi: "3.1.0",
   info: {
     title: "Ajolopeso Merchant API",
-    version: "0.14.0",
+    version: "0.15.0",
     description: "Base mainnet native USDC payment orders. Intake is controlled by the operator and remains paused until operational readiness checks pass. API routes enforce hashed client-IP and authenticated-identity limits; 429 responses include Retry-After.",
   },
   paths: {
+    "/v1/operations/pilot-orders": { post: {
+      summary: "Create a single scoped 0.01 USDC pilot while global intake is paused",
+      description: "Creates an order only. The payer must independently review and authorize any transfer. Reuse requestId for an identical retry.",
+      security: [{ OperationsBearer: [] }],
+      requestBody: { required: true, content: { "application/json": { schema: {
+        type: "object", additionalProperties: false, required: ["merchantId", "expectedPayer", "requestId"],
+        properties: { merchantId: { type: "string", format: "uuid" }, requestId: { type: "string", format: "uuid" },
+          expectedPayer: { type: "string", pattern: "^0x[0-9a-fA-F]{40}$", description: "Nonzero payer address distinct from the merchant recipient." } }
+      } } } },
+      responses: { "201": { description: "Pilot order created. Protect the returned customerToken." },
+        "200": { description: "Idempotent replay of the same open pilot." }, "400": { description: "Invalid request or payer." },
+        "401": { description: "Operator credential required." }, "409": { description: "Pilot closed or idempotency conflict." },
+        "503": { description: "Service must be ready with intake paused and pilot schema installed." } }
+    } },
+    "/v1/operations/pilot-orders/{orderId}/close": { post: {
+      summary: "Revoke a scoped pilot checkout without reversing on-chain payments",
+      security: [{ OperationsBearer: [] }],
+      parameters: [{ in: "path", name: "orderId", required: true, schema: { type: "string", format: "uuid" } }],
+      responses: { "200": { description: "Pilot closed." }, "401": { description: "Operator credential required." },
+        "404": { description: "Pilot not found." }, "503": { description: "Pilot schema unavailable." } }
+    } },
     "/v1/operations/migrations/recipient-proof": { post: {
       summary: "Apply the recipient verification schema while intake is paused",
       security: [{ OperationsBearer: [] }],

@@ -1,0 +1,21 @@
+{
+  "observedAt": "2026-12-20T08:32:51.736Z",
+  "siteVersion": 30,
+  "sourceCommit": "7a1a0ac7020b99448209e688a7e3f89a880cf735",
+  "deploymentId": "appgdep_6b2791ce5d4881919657e57214179f32",
+  "backupObject": "ajolopeso/backups/2026-12-20/2026-12-20T08-32-51.736Z-c1700bbf-6769-4d70-baa5-d114004c420d.json.enc",
+  "restore": {
+    "restored": true,
+    "isolated": true,
+    "chainId": 8453,
+    "paymentsPaused": true,
+    "consistency": "atomic-d1-batch",
+    "productionCoverage": true,
+    "integrity": { "foreignKeys": true, "paymentClaims": true, "confirmedEvents": true, "sharedRegistry": true },
+    "merchantCount": 1,
+    "orderCount": 0,
+    "pilotCount": 0,
+    "productionOrderCount": 0
+  },
+  "limits": "Encrypted copy retained in the operator's local secure store. The restore used the current Windows account; recovery from a separate operator-controlled environment is not verified. No payment was sent."
+}

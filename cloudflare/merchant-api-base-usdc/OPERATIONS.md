@@ -223,9 +223,8 @@ pilot script. A Sites deployment is a separate implementation and does not gain
 this feature merely by updating this repository.
 
 1. Deploy the reviewed release with global intake paused. Back up the database
-   and apply `0012_scoped_pilot.sql`, or use the authenticated
-   `POST /v1/operations/migrations/scoped-pilot` endpoint with JSON
-   `{"confirmation":"MIGRAR PILOTO"}`. The endpoint requires paused intake.
+   and apply `0012_scoped_pilot.sql` using the authorized database migration
+   process. This Worker does not expose a scoped-pilot migration endpoint.
 2. Verify `/readyz` reports `pilotSchemaReady: true`, both RPCs are healthy and
    `paymentIntakeOpen: false`. Verify the configured merchant recipient and the
    independent payer with the operator. Do not expose operations credentials.

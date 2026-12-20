@@ -41,6 +41,7 @@ test("rejects inconsistent allocations, stale dates and unexpected fields", () =
     (v) => { v.launch.otherAllocations[0].amount = "1"; },
     (v) => { v.launch.budgetVault = v.launch.liquidityManager; },
     (v) => { v.launch.ajopPerUsdc = ["50"]; },
+    (v) => { v.launch.tierCaps[0] = (BigInt(v.launch.tierCaps[0]) - 4n).toString(); },
     (v) => { v.launch.supply = units(1000n); },
     (v) => { v.launch.otherAllocations[0].recipient = v.launch.developer; },
     (v) => { v.launch.saleStartsAt = "99"; },

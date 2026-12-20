@@ -1,0 +1,32 @@
+{
+  "kind": "read-only-route-review",
+  "observedAt": "2026-12-20T07:40:07.059Z",
+  "chainId": 8453,
+  "blockNumber": "72803663",
+  "route": {
+    "chainId": 8453,
+    "usdt": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+    "ethereumUsdt": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "router": "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24"
+  },
+  "blockHash": "0xd3adebff4a287853e861b8f1aa2e6a472727023d435917cc318d297af5277b83",
+  "usdtCode": "0x478746a8e4b17181c4efbeb2069d86f22ec395788099ed65c9442ca44df265bc",
+  "usdcCode": "0xa6705a10bb756b5dea144591118be77d7af0c3eee3bf2dfe2583dcb0364fefab",
+  "routerCode": "0xec2a9bc649a4a1f23eee18c570628b28c03c665cdd7ebbdb3c46a6c4007959c1",
+  "factory": "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6",
+  "factoryCode": "0xbab145d02e7005f0d84c6c1639d39b799b0ea16df99ebbdaf5a14d9da820b4e0",
+  "pair": "0x6B2a379F803923542047aC2c7f268FFe7989D869",
+  "pairCode": "0x5b83bdbcc56b2e630f2807bbadd2b0c21619108066b92a58de081261089e9ce5",
+  "token0": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "token1": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+  "reserves": [
+    "314303819",
+    "314459731",
+    "1797749198"
+  ],
+  "inputForOneUsdc": "1006710",
+  "signed": false,
+  "broadcast": false,
+  "approvedForLaunch": false
+}

@@ -312,6 +312,49 @@ contract AjopLaunchFactoryTest {
         require(!ok && !factory.launched(), "invalid allocation accepted");
     }
 
+    function testHalfPublicSaleNeedsAdditionalLiquidityInventory() public {
+        AjopLaunchFactory.LaunchConfig memory c = config();
+        c.tierCaps[0] = c.supply / 2;
+        c.otherAllocations = new AjopLaunchFactory.Allocation[](0);
+        (bool ok, bytes memory reason) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched(), "overallocated launch accepted");
+        require(reason.length == 68 && bytes4(reason) == AjopLaunchFactory.AllocationMismatch.selector, "wrong error");
+        (uint256 expected, uint256 allocated) = abi.decode(_withoutSelector(reason), (uint256, uint256));
+        require(expected == c.supply && allocated == c.supply * 1075 / 1000, "liquidity allocation");
+    }
+
+    function testRejectsTierWithUnsellableRemainder() public {
+        AjopLaunchFactory.LaunchConfig memory c = config();
+        c.tierCaps[0] -= 4;
+        c.otherAllocations[0].amount += 5;
+        (bool ok, bytes memory reason) = address(factory).call(abi.encodeCall(factory.launch, (c)));
+        require(!ok && !factory.launched() && bytes4(reason) == AjopLaunchFactory.InvalidConfiguration.selector,
+            "unaligned tier accepted");
+    }
+
+    function testSplitRoundingRejectsDustWithoutTakingFunds() public {
+        (, address saleAddress,) = factory.launch(config());
+        BaseUsdcAjopSale sale = BaseUsdcAjopSale(saleAddress);
+        vm.warp(TEST_START + 10);
+        sale.unpause();
+        (bool quoted,) = saleAddress.staticcall(abi.encodeCall(sale.quoteTokens, (1)));
+        require(!quoted && sale.quoteTokens(400_000_000_000_000) == 4, "quote lot mismatch");
+        BaseSaleTokenMock(USDC).mint(BUYER, 4);
+        vm.prank(BUYER);
+        BaseSaleTokenMock(USDC).approve(saleAddress, 4);
+        vm.prank(BUYER);
+        (bool ok,) = saleAddress.call(abi.encodeCall(sale.buyTokens, (1, 1)));
+        require(!ok && sale.totalSold() == 0 && BaseSaleTokenMock(USDC).balanceOf(BUYER) == 4, "dust charged");
+        vm.prank(BUYER);
+        uint256 paid = sale.buyTokens(400_000_000_000_000, 4);
+        require(paid == 4 && sale.totalSold() == 400_000_000_000_000, "minimum exact purchase");
+    }
+
+    function _withoutSelector(bytes memory data) private pure returns (bytes memory result) {
+        result = new bytes(data.length - 4);
+        for (uint256 i; i < result.length; ++i) result[i] = data[i + 4];
+    }
+
     function testRejectsInvalidStakingConfiguration() public {
         AjopLaunchFactory.LaunchConfig memory c = config();
         c.stakingBudget += 1;
