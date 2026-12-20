@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
 import { CHECKOUT_HTML } from "../src/checkout.js";
 
+const navigator = { locks: { async request(_key, _options, callback) { return await callback({}); } } };
+
 function storage() {
   const values = new Map();
   return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, String(value)), removeItem: key => values.delete(key) };
@@ -85,7 +87,7 @@ for (const scenario of ["unchanged", "changed order", "changed wallet", "changed
   const script = CHECKOUT_HTML.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script);
   runInNewContext(script, {
-    window,
+    window, navigator,
     document: { getElementById: getElement },
     location: { pathname: `/pay/${orderId}`, search: "", hash: `#t=${customerToken}`, origin: "https://staging.example" },
     history: { replaceState(_state, _title, url) { assert.equal(url, `/pay/${orderId}`); } },
@@ -167,7 +169,7 @@ for (const scenario of ["ready", "unregistered", "changed after approval", "fee 
   const fetch = async (_url, opts) => ({ ok: true, json: async () => opts.method === "POST" ? { state: "confirmed" } :
     scenario === "changed after approval" && sent.length ? { ...order, recipient: "0x" + "77".repeat(20) } : order });
   const script = CHECKOUT_HTML.match(/<script>([\s\S]*?)<\/script>/)[1];
-  runInNewContext(script, { window, document: { getElementById: element }, location: { pathname: `/pay/${order.id}`, search: "", hash: "#t=token" },
+  runInNewContext(script, { window, navigator, document: { getElementById: element }, location: { pathname: `/pay/${order.id}`, search: "", hash: "#t=token" },
     history: { replaceState() {} }, URLSearchParams, Date, BigInt, TextEncoder, encodeURIComponent, fetch });
   loadHandler(); await new Promise(resolve => setImmediate(resolve));
   await element("pay").handlers.click();

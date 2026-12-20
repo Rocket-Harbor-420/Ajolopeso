@@ -8,6 +8,8 @@ El [servicio Base/USDC](https://ajolopeso-merchant-api-prod-candidate-20261216.s
 
 La versión 31 sustituyó a la 30 con recuperación del checkout ante recarga o resultado incierto. El despliegue y las comprobaciones de lectura están documentados en [checkout-recovery-v31](checkout-recovery-v31-2026-12-20.md). La recepción general sigue pausada.
 
+La versión 32 añade coordinación entre pestañas del mismo perfil y origen. Véase la [evidencia de publicación y pruebas](checkout-tab-coordination-v32-2026-12-20.md). La coordinación no sustituye la conciliación en el servidor.
+
 ## Entregables y evidencia
 
 | Entregable | Implementación y evidencia | Estado y límite |

@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "c0e609ee52f3c48f88f0a770fea98952901309487240e9b010f6a38acaf687e9",
+  "treeSha256": "10c3574e4b0fd94bccadaf1556d14bc8afa621df880a9f35727c36c817e85e57",
   "files": [
     {
       "path": ".dockerignore",
@@ -145,7 +145,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/checkout.js",
-      "sha256": "ee3a6af614938bccc3bf65018e70fc92cd1a67eceb39b33948ad091d2bf43d49"
+      "sha256": "1f219fa07fe0e23ce21ee484a5e1aea811860cefe2eff0c13529ceb26099eeac"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/dashboard.js",
@@ -165,11 +165,11 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/checkout-i18n.js",
-      "sha256": "20726c44fd89f3f7ebddf56d5b1d62b2a3b4758635c9dd8e5386960b35b7cad2"
+      "sha256": "edac0f497fe0ab02641c139e88949054cb3e70dee0a4230c3c7d9778df0b3a96"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/checkout-recovery.js",
-      "sha256": "0b817ec94da0eedc367486347f7c7dd7418a2b1fb23ab10162130120ddad3868"
+      "sha256": "fe1c818e77d9ad37f7f7d1e64fa2c5c98a82cd33baa8584245ed08615cfd285d"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/evm-payment-networks.js",
@@ -237,11 +237,11 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/checkout-recovery.test.mjs",
-      "sha256": "9443ea25a45f350a280356089434e68f704bfcc21e618a9a84a3446a306b72b7"
+      "sha256": "c065c4abcd691130be5eac9ec4803cdcf7da6464c3c658892cf3b967700d94c1"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/checkout-ui.test.mjs",
-      "sha256": "0e3bc72d686c9aa16f642d85c024a03d26cb0018728a433ae2440f1b051fd78b"
+      "sha256": "68d0906d680996a3fcf4548214614ac74ee08f82c0af4bf3cb217e9babbd2352"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/full-migrations.test.mjs",
@@ -1025,7 +1025,7 @@
     },
     {
       "path": "scripts/smoke-checkout-browser.mjs",
-      "sha256": "aa85b5206557ff5a8536389771e7fe99a27edf705cd9d16165e8315f296a19ab"
+      "sha256": "50409a663521e11047905035f7e8adb0fe0c762030a61f1d90378a5e018ba27e"
     },
     {
       "path": "scripts/smoke-production-release-local.mjs",

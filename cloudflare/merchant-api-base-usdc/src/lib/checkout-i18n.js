@@ -1,4 +1,6 @@
 export const CHECKOUT_EN = {
+  "Este navegador no permite coordinar pagos de forma segura. Usa un navegador compatible.": "This browser cannot safely coordinate payments. Use a compatible browser.",
+  "Hay otro pago abierto para esta orden. Revisa la otra pestaña.": "Another payment is open for this order. Check the other tab.",
   "Revisa la actividad de tu cartera antes de volver a pagar.": "Review your wallet activity before paying again.",
   "No se pudo guardar el estado de pago en este navegador.": "Payment state could not be saved in this browser.",
   "Resultado de pago desconocido. Revisa la actividad de tu cartera.": "Payment result is unknown. Review your wallet activity.",

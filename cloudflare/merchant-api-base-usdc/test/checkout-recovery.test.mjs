@@ -11,6 +11,26 @@ function storage() {
 const hash = "0x" + "ab".repeat(32);
 const path = "/pay/123e4567-e89b-42d3-a456-426614174000";
 
+test("exclusive wallet flow rejects a competing tab and unavailable lock support", async () => {
+  const shared = storage();
+  const open = () => createCheckoutRecovery({ session: () => shared, shared: () => shared, path });
+  let held = false;
+  const locks = { async request(key, options, callback) {
+    assert.equal(key, open().key);
+    assert.equal(options.ifAvailable, true);
+    if (held) return callback(null);
+    held = true;
+    try { return await callback({ name: key }); } finally { held = false; }
+  } };
+  let release;
+  const first = open().exclusive(locks, () => new Promise(resolve => { release = resolve; }));
+  await assert.rejects(open().exclusive(locks, () => assert.fail("duplicate wallet flow")), /otro pago/);
+  await assert.rejects(open().exclusive(undefined, () => assert.fail("no lock")), /navegador/);
+  release("done");
+  assert.equal(await first, "done");
+  assert.equal(await open().exclusive(locks, async () => "next"), "next");
+});
+
 test("reload retains access in the same tab and a shared payment marker without sharing the access token", () => {
   const session = storage(), shared = storage();
   const open = () => createCheckoutRecovery({ session: () => session, shared: () => shared, path });

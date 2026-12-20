@@ -33,5 +33,14 @@ export function createCheckoutRecovery({ session, shared, path }) {
   function rejected() {
     try { if (read()?.phase === "requesting") shared().removeItem(key); } catch { /* fail closed */ }
   }
-  return { read, access, begin, record, rejected, key };
+  // Serialize the entire wallet flow across tabs on this origin. A localStorage
+  // read followed by a write is not atomic across browser tabs.
+  async function exclusive(locks, run) {
+    if (!locks?.request) throw Error("Este navegador no permite coordinar pagos de forma segura. Usa un navegador compatible.");
+    return await locks.request(key, { ifAvailable: true }, async lock => {
+      if (!lock) throw Error("Hay otro pago abierto para esta orden. Revisa la otra pestaña.");
+      return await run();
+    });
+  }
+  return { read, access, begin, record, rejected, exclusive, key };
 }

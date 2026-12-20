@@ -119,6 +119,49 @@ try {
     else assert.equal(await evaluate('document.getElementById("tx").value'), hash);
     console.log(mode + ": reload prevented a second payment at " + (index ? "390" : "1280") + "px");
   }
+  // Exercise the actual browser lock across two same-origin tabs, independently
+  // of the fake wallet. The local server cannot send a real transaction.
+  const lockUrl = origin + "/pay/123e4567-e89b-42d3-a456-426614174099#t=local-test";
+  await cdp("Page.navigate", { url: lockUrl });
+  await waitFor('typeof recovery === "object" && location.pathname.endsWith("174099")');
+  await evaluate('window.__held = recovery.exclusive(navigator.locks,()=>new Promise(resolve=>window.__release=resolve)); true');
+  await waitFor('typeof window.__release === "function"');
+  const target = await cdp("Target.createTarget", { url: lockUrl });
+  let second;
+  try {
+    const pages = await (await fetch("http://" + debug.host + "/json/list")).json();
+    const other = pages.find(page => page.id === target.targetId);
+    if (!other) throw Error("Second tab not found.");
+    second = new WebSocket(other.webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => { second.addEventListener("open", resolve, { once: true }); second.addEventListener("error", reject, { once: true }); });
+    let sequence = 0;
+    const requests = new Map();
+    second.addEventListener("message", event => {
+      const message = JSON.parse(event.data), request = requests.get(message.id);
+      if (!request) return;
+      requests.delete(message.id);
+      if (message.error) request.reject(Error(message.error.message)); else request.resolve(message.result);
+    });
+    const evaluateSecond = expression => new Promise((resolve, reject) => {
+      const id = ++sequence; requests.set(id, { resolve: result => resolve(result.result.value), reject });
+      second.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, awaitPromise: true, returnByValue: true } }));
+    });
+    let ready = false;
+    for (let i = 0; i < 100 && !ready; i++) {
+      ready = await evaluateSecond('typeof recovery === "object"');
+      if (!ready) await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    assert.equal(ready, true);
+    const check = 'recovery.exclusive(navigator.locks,()=>true).then(()=>false,e=>/otro pago/.test(e.message))';
+    assert.equal(await evaluateSecond(check), true, "second tab must not start a competing wallet flow");
+    await evaluate('window.__release(); true');
+    await evaluate('window.__held');
+    assert.equal(await evaluateSecond('recovery.exclusive(navigator.locks,()=>true)'), true, "lock is released");
+    console.log("two tabs: competing payment blocked and lock released");
+  } finally {
+    second?.close();
+    await cdp("Target.closeTarget", { targetId: target.targetId });
+  }
 } finally {
   socket?.close();
   chrome.kill();
