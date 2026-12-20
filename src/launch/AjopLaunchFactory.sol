@@ -155,7 +155,7 @@ contract AjopLaunchFactory is ReentrancyGuard {
             revert InvalidConfiguration();
         }
         for (uint256 i; i < config.tierCaps.length; ++i) {
-            if (config.ajopPerUsdc[i] != 100) revert InvalidConfiguration();
+            if (config.ajopPerUsdc[i] != 100 || config.tierCaps[i] % 4e14 != 0) revert InvalidConfiguration();
             saleInventory += config.tierCaps[i];
         }
         if (saleInventory == 0 || saleInventory % 4 != 0) revert InvalidConfiguration();
