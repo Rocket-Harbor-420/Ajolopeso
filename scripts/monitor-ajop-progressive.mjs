@@ -37,6 +37,30 @@ function quantity(v) {
   return BigInt(v);
 }
 
+// Capacity is measured at the contract's fixed sale rate. This does not prove
+// that the AMM will accept the amounts or that LP positions have been created.
+export function assessLiquidityCoverage({ inventoryAjop, pendingUsdc, remainingAjop, plan }) {
+  const unit = RATE * 10n ** 12n;
+  const inventory = BigInt(inventoryAjop), pending = BigInt(pendingUsdc), remaining = BigInt(remainingAjop);
+  if ([inventory, pending, remaining].some(n => n < 0n)) throw Error("invalid_liquidity_state");
+  const reserved = pending * unit;
+  const available = inventory > reserved ? inventory - reserved : 0n;
+  const saleCapacity = (remaining / unit / 4n) * 4n;
+  const inventoryCapacity = (available / unit) * 4n;
+  const maxGross = saleCapacity < inventoryCapacity ? saleCapacity : inventoryCapacity;
+  let planned = null, required = null;
+  if (plan !== undefined) {
+    const raw = plan?.maxAdditionalGrossUsdcAtomic;
+    if (typeof raw !== "string" || !/^[1-9][0-9]*$/.test(raw) || BigInt(raw) % 4n !== 0n) throw Error("invalid_liquidity_plan");
+    planned = BigInt(raw);
+    required = (pending + planned / 4n) * unit;
+  }
+  return { planDeclared: planned !== null, maxAdditionalGrossUsdcAtomic: maxGross.toString(),
+    plannedGrossUsdcAtomic: planned?.toString() ?? null, requiredAjopAtomic: required?.toString() ?? null,
+    inventorySufficient: required === null ? null : inventory >= required,
+    saleCapacitySufficient: planned === null ? null : planned <= saleCapacity };
+}
+
 // Read-only. Expected hashes must be obtained from independently verified deployed artifacts.
 export async function monitorProgressiveAjop(config, urls, fetchImpl = fetch, now = Date.now) {
   if (!Array.isArray(urls) || urls.length !== 2 || urls.some(v => {
@@ -166,8 +190,12 @@ export async function monitorProgressiveAjop(config, urls, fetchImpl = fetch, no
   if (BigInt(v.liquidityBalance) < BigInt(v.pending)) alerts.push("liquidity_shortfall");
   if (BigInt(v.liquidityAjop) < BigInt(v.pending) * RATE * 10n ** 12n) alerts.push("liquidity_inventory_shortfall");
   if (BigInt(v.pending) > 0n) alerts.push("liquidity_pending");
+  const liquidityCoverage = assessLiquidityCoverage({ inventoryAjop: v.liquidityAjop, pendingUsdc: v.pending,
+    remainingAjop: supply <= MAX ? MAX - supply : 0n, plan: config.liquidityPlan });
+  if (liquidityCoverage.inventorySufficient === false) alerts.push("liquidity_plan_inventory_shortfall");
+  if (liquidityCoverage.saleCapacitySufficient === false) alerts.push("liquidity_plan_exceeds_sale");
   return { timestamp: new Date(now()).toISOString(), chainId: 8453, finalizedBlock: height.toString(), blockHash: first.blockHash,
-    ok: alerts.length === 0, alerts, values: v, signed: false, broadcast: false };
+    ok: alerts.length === 0, alerts, liquidityCoverage, values: v, signed: false, broadcast: false };
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

@@ -11,6 +11,7 @@ Después del despliegue autorizado, verificar el código de cada contrato y sus 
 - `codeHashes` con el Keccak-256 del bytecode de ejecución verificado de cada dirección anterior y de `usdc` y `router`. No confiar en un hash obtenido de una dirección desconocida sin comparar primero el código compilado y sus valores inmutables.
 - `launchTransactionHash` con el hash de la llamada exitosa a `launch`, ya finalizada. No usar el hash de creación del coordinador ni el de activación.
 - `governance` con `votingSeconds`, `executionDelaySeconds` y `quorumBps` aprobados. `expectPaused` es un booleano y `maxFinalizedAgeSeconds` limita la antigüedad admitida.
+- Opcionalmente, `liquidityPlan.maxAdditionalGrossUsdcAtomic` declara el volumen bruto adicional que se desea cubrir, expresado como cadena de unidades mínimas de USDC. Por ejemplo, `"100000000"` representa 100 USDC. Debe ser positivo y divisible entre cuatro. El valor requiere una decisión operativa explícita y no constituye un límite impuesto a la venta.
 
 Las credenciales RPC se configuran en el entorno como `BASE_MAINNET_RPC_URL` y `BASE_MAINNET_RPC_FALLBACK_URL`, con dos orígenes HTTPS distintos. No incluir claves, semillas ni URLs privadas en el informe.
 
@@ -23,6 +24,8 @@ node scripts/monitor-ajop-progressive.mjs /ruta/segura/ajop-monitor.json
 La salida identifica el bloque finalizado común y las alertas. El código de salida es 0 si las comprobaciones pasan, 1 si hay alertas y 2 si faltan datos o falla la lectura. Configurar las alertas operativas para ambos códigos distintos de cero. Ante discrepancias, revisar los dos proveedores y los eventos antes de decidir una pausa con el propietario de la venta.
 
 El monitor contrasta los vínculos y roles, las dos acuñaciones iniciales mediante el recibo de lanzamiento, el suministro derivado de las ventas, la bóveda del equipo, el saldo del tesoro, las colas de liquidez y los parámetros de gobierno. Una cola pendiente puede requerir inventario AJOP y revisión de la posición. La lectura del hash de un proxy no detecta por sí sola cambios en su implementación. El monitor tampoco acredita control físico de Ledger ni la independencia real de los proveedores.
+
+La salida `liquidityCoverage` calcula el inventario AJOP requerido para la cola y, cuando se declara un plan, para el 25% del volumen bruto adicional a la tasa fija de la venta. Sin plan, la suficiencia del inventario queda sin evaluar. Un resultado correcto del monitor sin plan tampoco acredita preparación de liquidez. La cobertura calculada no demuestra que el mercado automatizado acepte los importes ni que se hayan creado posiciones LP.
 
 ## Verificación del coordinador
 
