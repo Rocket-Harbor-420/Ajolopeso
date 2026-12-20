@@ -20,7 +20,7 @@ Ajolopeso desarrolla herramientas para relacionar un pago digital con un pedido.
 
 ## Estado al 20 de diciembre de 2026
 
-Ajolopeso opera su presencia institucional y comercial para desarrollar pagos, integraciones y relaciones con comercios y socios. Consulta el [rol operativo](docs/operations/operating-role.md) y el [estado público de AJOP](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ajop-lanzamiento.html). La capitalización de mercado y la distribución en producción requieren evidencia de la red y de un mercado verificable.
+Ajolopeso opera su presencia institucional y comercial para desarrollar pagos, integraciones y relaciones con comercios y socios. Consulta el [rol operativo](docs/operations/operating-role.md) y el [estado público de operación](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operacion.html). La capitalización de mercado y la distribución en producción requieren evidencia de la red y de un mercado verificable.
 
 La demostración pública utiliza ETH de prueba sin valor monetario. La transacción enlazada fue un ensayo del operador y no representa una venta.
 

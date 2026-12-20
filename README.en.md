@@ -20,7 +20,7 @@ Ajolopeso develops tools for matching a digital payment to an order. The softwar
 
 ## Status on December 20, 2026
 
-Ajolopeso is active in institutional and commercial development for payments, integrations and partnerships. See the [operating role](docs/operations/operating-role.md) and [public AJOP status](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ajop-launch.html). Production distribution and market capitalization require verifiable network and market evidence.
+Ajolopeso is active in institutional and commercial development for payments, integrations and partnerships. See the [operating role](docs/operations/operating-role.en.md) and [public operating status](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operating-status.html). Production distribution and market capitalization require verifiable network and market evidence.
 
 The public demonstration uses test ETH without monetary value. The linked transaction was an operator rehearsal and does not represent a sale.
 
