@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "33e845aad277af27dd28210d9ce6f685cfa65b3726a9954f3765b46cfe939e80",
+  "treeSha256": "4d3a70ebb8ba5192c39e2067c59502a3114c169dc12c38e416fae4cec903d837",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "24ecf71340411bde1266b419bbab330a901c21cd67e2ef2701fd8112ce5949e7"
+      "sha256": "b55676401621189993901a2b5ca8d43453aa3dfc979e0e84ac134eadd5d90e9d"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -201,7 +201,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/shared-rpc-health.js",
-      "sha256": "747acecbfc79c7cf8c97cf67bba468e9953e7a2c4eecf6a6a729754c1fe245d1"
+      "sha256": "4c84c288ca9d95a637291990cbcdc1de94fa44a9c34e44f3878809a3533c86f6"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/staff.js",
@@ -277,7 +277,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/shared-rpc-health.test.mjs",
-      "sha256": "42f546d571192f83b0cbaa500d84bf64439809b07aefc4bf2dd014d59b4d1a4b"
+      "sha256": "a2f60b8ede4713bcc8a4994762ed776fda89df181564b49ccaa69c9a3def8ed7"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/shared-transaction-claims.test.mjs",
