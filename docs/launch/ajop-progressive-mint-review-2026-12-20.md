@@ -10,16 +10,22 @@ Se interpreta el nombre «Juliopeso» como Ajolopeso. La nueva propuesta acuña 
 
 `BaseUsdcAjopProgressiveSale` comienza pausada, admite únicamente USDC nativo de Base y vincula pago, distribución y acuñación en una transacción. El precio es un parámetro inmutable de despliegue. La tasa anterior de 100 AJOP por USDC se utiliza solo en las pruebas. La venta exige importes USDC divisibles en cuatro unidades mínimas para el reparto exacto de la bóveda existente.
 
-La bóveda existente reparte 50% a tesoro permanente, 25% a gestor de liquidez y 25% a bóveda de propuestas. El contrato de presupuesto existente emplea voto delegado con instantáneas. Ese mecanismo no implementa todavía el nuevo requisito de staking de 12 meses y cuatro veces el importe solicitado.
+La bóveda existente reparte 50% a tesoro permanente, 25% a gestor de liquidez y 25% a bóveda de propuestas. Se añadió `AjopStakedBudgetVault` como candidata para ese último destino. Sustituye la bóveda de presupuesto anterior en un despliegue nuevo.
+
+La candidata acepta propuestas con destinatario, presupuesto en USDC y hash de descripción. Comprueba el saldo disponible al proponer y al pagar. Los holders votan con poder delegado en una instantánea anterior a la propuesta y uno o más pueden bloquear AJOP para ella. Cada depósito queda recuperable después de 365 días desde el último depósito de ese holder en esa propuesta. Una mayoría favorable, el cuórum configurado, el bloqueo agregado de cuatro veces y el saldo suficiente habilitan el pago tras la demora. La solicitud caduca si no se ejecuta a tiempo. Los bloqueos de propuestas rechazadas también duran 365 días.
+
+Para convertir el presupuesto a AJOP, esta candidata usa una tasa fija configurable de AJOP por USDC y redondea hacia arriba. Es una decisión de diseño provisional que requiere confirmación. Por ejemplo, a 100 AJOP por USDC, una solicitud de 100 USDC exige 40,000 AJOP bloqueados. El pago es de 100 USDC al destinatario. La tasa no representa un precio de mercado. Hay que decidir tasa, cuórum, duración de votación y demora antes del despliegue.
 
 ## Decisiones necesarias antes de desplegar
 
 - Confirmar que el nombre se refiere a Ajolopeso, el máximo de 42 billones y la tasa de venta en USDC.
 - Definir destinatarios y cantidades del 10% inicial, incluidos equipo, operador, liquidez y sus bloqueos. Confirmar cuáles asignaciones anteriores se sustituyen.
-- Precisar quién hace staking, qué activo se bloquea durante 12 meses, qué significa cuatro veces el importe solicitado, cuándo se devuelve o libera el stake y cómo se aprueba una propuesta.
+- Confirmar la conversión de USDC a AJOP para calcular el bloqueo, el destino del pago, cuórum, duración de votación, demora y devolución del bloqueo al cumplirse el año incluso si la propuesta fue rechazada.
 - Resolver el inventario de AJOP para liquidez. El gestor existente usa AJOP adicionales al precio de venta. Si el 90% entero se entrega a compradores y la liquidez recibe 25% del USDC, haría falta hasta 22.5% del suministro adicional a ese precio. El 10% inicial no cubre esa cantidad ni deja margen para otras asignaciones. Definir el origen de esos AJOP o cambiar el reparto o la política de liquidez.
 - Identificar públicamente las direcciones y controles de tesoro, liquidez, gobernanza, administración y recuperación. Preparar y aprobar el coste total de despliegue y activación antes de firmar con Ledger.
 
 ## Evidencia y límites
 
 `forge test --match-path test/AjolopesoProgressive.t.sol` comprueba acuñación inicial, compra pagada, tope, autorización, pausa, vencimiento, protección de salida y reparto 50/25/25 con USDC y liquidez simulados. Las pruebas no acreditan un despliegue ni una compra real. Los contratos anteriores de suministro fijo siguen separados y no deben usarse para lanzar este modelo.
+
+`forge test --match-path test/AjopStakedBudgetVault.t.sol` comprueba la suma de bloqueos de varios holders, el pago aprobado, la recuperación del principal, la falta de capacidad o bloqueo suficiente, el rechazo, la caducidad y la prevención de doble pago y sobregiro entre propuestas.

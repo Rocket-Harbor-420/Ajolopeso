@@ -79,6 +79,7 @@ jobs:
           forge test --match-path test/AjopLaunchFactory.t.sol -vv
           forge test --match-path test/AjopUsdcProceedsVault.t.sol -vv
           forge test --match-path test/AjopBudgetVault.t.sol -vv
+          forge test --match-path test/AjopStakedBudgetVault.t.sol -vv
           forge test --match-path test/AjopStakingPool.t.sol -vv
       - name: Check router build and deployment tools
         run: |
