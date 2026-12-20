@@ -26,7 +26,7 @@ The public demonstration uses test ETH without monetary value. The linked transa
 
 The repository contains API components, an SDK, merchant tools, an experimental wallet and candidate Base contracts. Local and integration tests verify specific behaviors. Merging code does not deploy contracts or enable payments.
 
-The AJOP coordinator has a successful receipt on Base. See the [production status](docs/launch/production-operation-status-2026-12-20.md) for provisional verification and the approved allocation. Issuance, sale activation and commercial payments require separate verification.
+The AJOP coordinator has a successful receipt on Base. See the [production status](docs/launch/production-operation-status-2026-12-20.md) for finalized verification and the approved allocation. Issuance, sale activation and commercial payments require separate verification.
 
 ## Repository contents
 

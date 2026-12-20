@@ -2,7 +2,7 @@
 
 Responsable del proyecto José Roberto de la Vega Arvizu. Revisión técnica del 20 de diciembre de 2026. Esta matriz distingue el código del repositorio, el servicio publicado y la operación comercial demostrada. La misión continúa abierta.
 
-**Actualización operativa.** El coordinador AJOP ya tiene un recibo exitoso en Base. La verificación provisional de código y roles y la distribución aprobada se documentan en [estado operativo](production-operation-status-2026-12-20.md). La emisión del token y la apertura comercial siguen pendientes de sus operaciones específicas.
+**Actualización operativa.** El coordinador AJOP ya tiene un recibo exitoso en Base. La verificación finalizada de código y roles y la distribución aprobada se documentan en [estado operativo](production-operation-status-2026-12-20.md). La emisión del token y la apertura comercial siguen pendientes de sus operaciones específicas.
 
 ## Evidencia pública observada
 

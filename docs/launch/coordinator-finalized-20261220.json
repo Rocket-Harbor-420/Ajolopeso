@@ -1,0 +1,19 @@
+{
+  "kind": "finalized-coordinator-verification",
+  "chainId": 8453,
+  "finalizedBlock": "73016707",
+  "compiler": "0.8.37+commit.f401782d.Emscripten.clang",
+  "transactionHash": "0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf",
+  "operator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "deployer": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "blockHash": "0xaeddbfc4f76f1922c6bd670a6aa672039803d9d7090c11d55540b3675ceb916b",
+  "creationBlockHash": "0x09977f9ee619014607bf37618184875a217a5c4b191833ccf1fbc875bf73e4eb",
+  "coordinator": "0x163665C04D4355dB1424d480e19417a0Ac97f2AB",
+  "tokenDeployer": "0x732F7ad0840B6D3c0c8E7cd7A449ff46e4Bdc8Dc",
+  "runtimeHashes": [
+    "0x906268b97ae20294dcc33a1f7f4146d1a266389285607d215414e6c6ffe5b259",
+    "0x1570da1780ecfa9b66bef76978b2803fbad5e15090468972db78b769fdb118fb"
+  ],
+  "signed": false,
+  "broadcast": false
+}
