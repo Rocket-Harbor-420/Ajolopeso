@@ -72,8 +72,12 @@ contract AjopLiquidityManager is ReentrancyGuard {
     /// @dev Only the guarded entry points can invoke this atomic subcall.
     function executePending() external {
         if (msg.sender != address(this) || pendingUsdc == 0) revert Unauthorized();
-        uint256 usdcAmount = pendingUsdc;
+        // Process only the portion covered by the available AJOP inventory.
+        // Remaining USDC stays queued for a later permissionless retry.
         // 100 AJOP per USDC, with 18 AJOP and 6 USDC decimals.
+        uint256 availableUsdc = token.balanceOf(address(this)) / 1e14;
+        uint256 usdcAmount = pendingUsdc < availableUsdc ? pendingUsdc : availableUsdc;
+        if (usdcAmount == 0) revert InexactLiquidity();
         uint256 ajopAmount = usdcAmount * 1e14;
         uint256 minAjop = (ajopAmount * MIN_FILL_BPS + 9999) / 10000;
         uint256 minUsdc = (usdcAmount * MIN_FILL_BPS + 9999) / 10000;

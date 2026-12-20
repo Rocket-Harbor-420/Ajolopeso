@@ -51,6 +51,11 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Verify AJOP liquidity inventory and governance
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ajop-foundry" --no-save --ignore-scripts --no-audit --no-fund @foundry-rs/forge-linux-amd64@1.7.1
+          "$RUNNER_TEMP/ajop-foundry/node_modules/@foundry-rs/forge-linux-amd64/bin/forge" test --match-contract 'Ajop(LiquidityPartialInventory|ProgressiveLaunchCoordinator|StakedBudgetVault)Test'
       - name: Verify Windows readiness monitor fixtures
         shell: pwsh
         run: |
