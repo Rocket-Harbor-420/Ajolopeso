@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "d2a297d54a5c84ca44cc01aea7ca7ba7c6d2083fa84c710bf0a40a032d9d262b",
+  "treeSha256": "b486f50e696f038329df884b5b89b1c7897b1c711df5553d2736cc2e122cb735",
   "files": [
     {
       "path": ".dockerignore",
@@ -1073,7 +1073,7 @@
     },
     {
       "path": "sdk/ajop-sale-element.js",
-      "sha256": "369fb27eaf88297598ac115bd011ca78e6cf6d4e93200f30fc26bac90f00e804"
+      "sha256": "c56dea528ed63691b8ea4a80cb8b9db7e9f093057e6a6a78b0238ec0290e04da"
     },
     {
       "path": "sdk/ajop-sale-element.test.js",

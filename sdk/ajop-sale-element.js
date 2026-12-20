@@ -1,6 +1,16 @@
-import { createPublicClient, createWalletClient, custom, formatUnits, parseUnits } from "viem";
+import { createPublicClient, createWalletClient, custom, decodeFunctionData, formatUnits, parseAbi, parseUnits } from "viem";
 import { base } from "viem/chains";
 import { prepareAjopPurchase } from "./ajop-sale-checkout.js";
+
+const approvalAbi = parseAbi(["function approve(address,uint256) returns (bool)"]);
+function nextOperation(plan) {
+  const tx = plan.transactions[0];
+  if (tx.data.startsWith("0x095ea7b3")) {
+    const { args: [spender, amount] } = decodeFunctionData({ abi: approvalAbi, data: tx.data });
+    return { key: tx.to + ":" + spender + ":" + amount, label: `Permiso de ${formatUnits(amount, 6)} ${plan.asset} para ${spender}.` };
+  }
+  return { key: "purchase:" + tx.to, label: "Siguiente operación: compra de AJOP en " + tx.to + "." };
+}
 
 export function parseSaleAmount(value, decimals, lot = 1n) {
   if (typeof value !== "string" || value.length > 80 || !/^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(value) ||
@@ -48,7 +58,7 @@ export function mountAjopSaleCheckout(root, { manifest, provider = globalThis.et
   }
   function describe(p) {
     const payment = p.asset === "USDT" ? `máximo ${formatUnits(p.paymentLimit, 6)} USDT` : `${formatUnits(p.paymentLimit, 6)} USDC`;
-    return `${formatUnits(p.ajopAmount, 18)} AJOP por ${payment}. Cuenta ${p.account}. Revisa cada solicitud en tu cartera.`;
+    return `${formatUnits(p.ajopAmount, 18)} AJOP por ${payment}. Cuenta ${p.account}. ${nextOperation(p).label} Revisa cada solicitud en tu cartera.`;
   }
   async function onReview(event) {
     event.preventDefault(); if (busy || uncertain) return;
@@ -72,7 +82,8 @@ export function mountAjopSaleCheckout(root, { manifest, provider = globalThis.et
       if (!account || account.toLowerCase() !== accepted.account.toLowerCase()) throw Error("La cuenta cambió. Revisa de nuevo.");
       const fresh = await makePlan(account);
       if (current !== revision || destroyed) throw Error("La selección cambió. Revisa de nuevo.");
-      if (fresh.asset !== accepted.asset || fresh.ajopAmount !== accepted.ajopAmount || fresh.paymentLimit !== accepted.paymentLimit) {
+      if (fresh.asset !== accepted.asset || fresh.ajopAmount !== accepted.ajopAmount || fresh.paymentLimit !== accepted.paymentLimit ||
+          nextOperation(fresh).key !== nextOperation(accepted).key) {
         plan = fresh; show("La cotización cambió. " + describe(fresh)); next.disabled = false; return;
       }
       const tx = fresh.transactions[0];
