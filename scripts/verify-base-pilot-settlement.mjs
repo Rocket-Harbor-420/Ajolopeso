@@ -19,12 +19,25 @@ export async function verifyPilotSettlement(order, expectedPayer, urls, fetchImp
       !address(expectedPayer) || lower(expectedPayer) === RECIPIENT || lower(order.payer) !== lower(expectedPayer) ||
       (order.paymentMethod && order.paymentMethod !== "direct") || !hash(order.transactionHash) ||
       typeof order.confirmedBlock !== "string" || !/^[1-9][0-9]*$/.test(order.confirmedBlock)) throw Error("invalid_pilot_order");
+  const proof = await verifyBaseUsdcTransfer({ transactionHash: order.transactionHash,
+    confirmedBlock: order.confirmedBlock, amountAtomic: order.amountAtomic }, expectedPayer, urls, fetchImpl);
+  return { ...proof, orderId: order.id };
+}
+
+// Read-only verification of an exact, direct USDC transfer to the operator.
+// The agreed amount and payer must come from an independently reviewed invoice.
+export async function verifyBaseUsdcTransfer(transfer, expectedPayer, urls, fetchImpl = fetch) {
+  if (!transfer || !hash(transfer.transactionHash) || !address(expectedPayer) || lower(expectedPayer) === RECIPIENT ||
+      typeof transfer.amountAtomic !== "string" || !/^[1-9][0-9]{0,77}$/.test(transfer.amountAtomic) ||
+      BigInt(transfer.amountAtomic) >= 2n ** 256n || typeof transfer.confirmedBlock !== "string" ||
+      !/^[1-9][0-9]{0,19}$/.test(transfer.confirmedBlock)) throw Error("invalid_transfer_claim");
   if (!Array.isArray(urls) || urls.length !== 2 || urls.some(u => {
     try { const p = new URL(u); return p.protocol !== "https:" || !!p.username || !!p.password || !!p.hash; } catch { return true; }
   }) || new Set(urls.map(u => new URL(u).origin)).size !== 2) throw Error("two_https_origins_required");
-  const txHash = lower(order.transactionHash), payer = lower(expectedPayer), block = BigInt(order.confirmedBlock);
+  const txHash = lower(transfer.transactionHash), payer = lower(expectedPayer), block = BigInt(transfer.confirmedBlock);
+  const amount = BigInt(transfer.amountAtomic);
   const hexBlock = "0x" + block.toString(16);
-  const data = "0xa9059cbb" + word(RECIPIENT) + (10000n).toString(16).padStart(64, "0");
+  const data = "0xa9059cbb" + word(RECIPIENT) + amount.toString(16).padStart(64, "0");
   async function inspect(url) {
     async function rpc(method, params) {
       if (!["eth_chainId", "eth_getTransactionByHash", "eth_getTransactionReceipt", "eth_getBlockByNumber"].includes(method)) throw Error("method_not_allowed");
@@ -49,14 +62,14 @@ export async function verifyPilotSettlement(order, expectedPayer, urls, fetchImp
         !Array.isArray(receipt.logs)) throw Error("settlement_not_finalized_or_mismatch");
     const matches = receipt.logs.filter(l => lower(l.address) === USDC && Array.isArray(l.topics) && l.topics.length === 3 &&
       lower(l.topics[0]) === TRANSFER && lower(l.topics[1]) === "0x" + word(payer) &&
-      lower(l.topics[2]) === "0x" + word(RECIPIENT) && /^0x[0-9a-f]{64}$/i.test(l.data || "") && qty(l.data) === 10000n && !l.removed);
+      lower(l.topics[2]) === "0x" + word(RECIPIENT) && /^0x[0-9a-f]{64}$/i.test(l.data || "") && qty(l.data) === amount && !l.removed);
     if (matches.length !== 1) throw Error("transfer_event_mismatch");
     return { blockHash: lower(canonical.hash), logIndex: qty(matches[0].logIndex).toString(), finalizedBlock: qty(finalized.number).toString() };
   }
   const evidence = await Promise.all(urls.map(inspect));
   if (evidence[0].blockHash !== evidence[1].blockHash || evidence[0].logIndex !== evidence[1].logIndex) throw Error("rpc_disagreement");
-  return { observedAt: new Date().toISOString(), orderId: order.id, chainId: 8453, token: USDC, recipient: RECIPIENT,
-    payer, amountAtomic: "10000", transactionHash: txHash, confirmedBlock: block.toString(), blockHash: evidence[0].blockHash,
+  return { observedAt: new Date().toISOString(), chainId: 8453, token: USDC, recipient: RECIPIENT,
+    payer, amountAtomic: amount.toString(), transactionHash: txHash, confirmedBlock: block.toString(), blockHash: evidence[0].blockHash,
     logIndex: evidence[0].logIndex, providers: evidence.map((e, i) => ({ origin: new URL(urls[i]).origin, finalizedBlock: e.finalizedBlock })),
     chainSettlementVerified: true, externalAttributionVerified: false, revenueRecognized: false, broadcast: false };
 }
