@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "956e857562b228cae4a621b3f392b9558294826cc9eebb5a563b44673f17eb22",
+  "treeSha256": "bef265f0f3446fa03941a2da24653edd8b8f6eb6e6f646f8948110ce60bc3001",
   "files": [
     {
       "path": ".dockerignore",
@@ -813,11 +813,11 @@
     },
     {
       "path": "scripts/prepare-ajop-launch.mjs",
-      "sha256": "17bfb932ee11e0cef30bfb7f0c5bc5ae1bf5732b3580ca7b60624db63ddf5554"
+      "sha256": "d830c3eba06ac2fa787c8b3f725e3f5258c25b2a8eba2613a5d936f5f8fe85cf"
     },
     {
       "path": "scripts/prepare-ajop-launch.test.mjs",
-      "sha256": "19250d23c7e981f943b0d8301c4ece3b8cfaa13744371510de2def19466abd4d"
+      "sha256": "aa6c1898e0c7eb7307ae059ad29d15d8c8ff3e685b73ab29261e00a4e5e55eae"
     },
     {
       "path": "scripts/prepare-base-router-handoff.mjs",
@@ -1417,7 +1417,7 @@
     },
     {
       "path": "src/launch/AjopLaunchFactory.sol",
-      "sha256": "5ea81e183645814e003cf2b8eff073a9504534cd18f561617145b4faad92b9f1"
+      "sha256": "76d675c63dafe2121776001307e53132649be85266cf29d94dd4f7213be8a5b8"
     },
     {
       "path": "src/launch/AjopLiquidityManager.sol",
@@ -1437,11 +1437,11 @@
     },
     {
       "path": "src/sales/BaseUsdcAjopSale.sol",
-      "sha256": "3111431bc3cc73e01ed6f251c45f19c4e626293b84d6fdac24253f70e1ed4805"
+      "sha256": "82e9a2ef805cfe7f0d8c58f8140f7667a2041cbe4a79c3a1dc717e889c9554d8"
     },
     {
       "path": "src/sales/BaseUsdcAjopSplitSale.sol",
-      "sha256": "3ae01c958cc4ede00f4471e4fb651930b15b5edb7a26d3894113d9704cccc23a"
+      "sha256": "a8fc10763a96e3dfce7ceb4af9f73cb62d1312d7f8ace292d8b7d6e5443c5e36"
     },
     {
       "path": "src/staking/AjopStakingPool.sol",
@@ -1473,11 +1473,11 @@
     },
     {
       "path": "test/AjopBudgetVault.t.sol",
-      "sha256": "cdc3df752207d7074846aa9b75d9b80f761e3ff006e86ded891bb1bdfded4fc1"
+      "sha256": "818981d4fa1904e84352afb9aed3fba2d924c69bd41f6bb065e0c81e77e7426c"
     },
     {
       "path": "test/AjopLaunchFactory.t.sol",
-      "sha256": "51fdefc1bd057363169b730dc82f1d9c04ff3e5640f03d5e6e16d5a40e3e53f8"
+      "sha256": "9d28877429b88402fcbc6157c88d4afb15c59372b761d9805996597068d65fdc"
     },
     {
       "path": "test/AjopSaleMilestoneVault.t.sol",
