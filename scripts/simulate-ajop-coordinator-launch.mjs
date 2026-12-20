@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { decodeFunctionResult, encodeDeployData, encodeFunctionData, getAddress, keccak256 } from "viem";
 import { compileProgressive } from "./prepare-ajop-progressive-deployment.mjs";
 import { prepareCoordinatorLaunch } from "./prepare-ajop-coordinator-launch.mjs";
+import { monitorProgressiveAjop } from "./monitor-ajop-progressive.mjs";
 
 // Starts its own loopback-only Anvil. All transactions and impersonation are local.
 // Governance values are scenario inputs until explicitly approved by the operator.
@@ -74,10 +75,48 @@ try {
   assert.equal(getAddress(await read(addresses.sale, artifact.contracts.sale.abi, "owner")), getAddress(config.saleOwner));
   assert.equal(await read(addresses.sale, artifact.contracts.sale.abi, "paused"), true);
   assert.equal(getAddress(await read(addresses.liquidity, artifact.contracts.liquidity.abi, "lpRecipient")), getAddress(config.lpRecipient));
+  // Exercise the monitor against the actual locally deployed contracts. The two
+  // dependency addresses are stubbed because this isolated chain is not Base.
+  const tokenDeployer = await read(coordinator, coordinatorArtifact.abi, "tokenDeployer");
+  const monitored = { coordinator, tokenDeployer, token: addresses.token, teamVault: vault,
+    sale: addresses.sale, proceeds: addresses.proceeds, liquidity: addresses.liquidity, budget: addresses.budget };
+  const usdc = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+  const router = "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24";
+  const hashes = {};
+  for (const [role, target] of Object.entries(monitored)) hashes[role] = keccak256(await rpc("eth_getCode", [target, "latest"]));
+  hashes.usdc = hashes.router = keccak256("0x6000");
+  const localMonitorFetch = async (_origin, init) => {
+    const req = JSON.parse(init.body);
+    // Anvil does not model Base finality. Treat its latest block as finalized
+    // only inside this isolated simulation.
+    if (req.method === "eth_getBlockByNumber" && req.params[0] === "finalized") {
+      req.params[0] = "latest";
+      return fetch(url, { ...init, body: JSON.stringify(req) });
+    }
+    const target = String(req.params?.[0]?.to ?? req.params?.[0]).toLowerCase();
+    if (req.method === "eth_getCode" && [usdc.toLowerCase(), router.toLowerCase()].includes(target)) {
+      return Response.json({ jsonrpc: "2.0", id: req.id, result: "0x6000" });
+    }
+    if (req.method === "eth_call" && target === usdc.toLowerCase()) {
+      const selector = req.params[0].data.slice(0, 10);
+      if (!["0x313ce567", "0x70a08231"].includes(selector)) throw Error("Unexpected local USDC call.");
+      return Response.json({ jsonrpc: "2.0", id: req.id, result: "0x" + (selector === "0x313ce567" ? "6" : "0").padStart(64, "0") });
+    }
+    return fetch(url, init);
+  };
+  const monitorConfig = { addresses: monitored, codeHashes: hashes, launchTransactionHash: second.receipt.transactionHash, roles: { operator, ...Object.fromEntries(
+    ["operatorRecipient", "teamBeneficiary", "lpRecipient", "saleOwner"].map(key => [key, config[key]])) },
+    governance: { votingSeconds: config.votingSeconds, executionDelaySeconds: config.executionDelaySeconds, quorumBps: config.quorumBps },
+    expectPaused: true, maxFinalizedAgeSeconds: 3600 };
+  const monitoredPaused = await monitorProgressiveAjop(monitorConfig, ["https://local-one.example", "https://local-two.example"], localMonitorFetch);
+  assert.deepEqual(monitoredPaused.alerts, []);
   assert.equal(getAddress(config.saleOwner), operator, "local activation requires the configured sale owner");
   const activationData = encodeFunctionData({ abi: artifact.contracts.sale.abi, functionName: "unpause" });
   const activation = await send({ to: addresses.sale, data: activationData, value: "0x0" });
   assert.equal(await read(addresses.sale, artifact.contracts.sale.abi, "paused"), false);
+  monitorConfig.expectPaused = false;
+  const monitoredActive = await monitorProgressiveAjop(monitorConfig, ["https://local-one.example", "https://local-two.example"], localMonitorFetch);
+  assert.deepEqual(monitoredActive.alerts, []);
   const { receipt: _firstReceipt, ...firstGas } = first;
   const { receipt: _secondReceipt, ...secondGas } = second;
   const { receipt: _activationReceipt, ...activationGas } = activation;
@@ -86,7 +125,7 @@ try {
     governanceScenario: { votingSeconds: config.votingSeconds, executionDelaySeconds: config.executionDelaySeconds, quorumBps: config.quorumBps },
     activationDataKeccak256: keccak256(activationData), governanceApproved: false,
     coordinatorCreation: firstGas, launchCall: secondGas, activationCall: activationGas, launchCalldataBytes: (call.data.length-2)/2,
-    verified: ["initial allocation", "team vault balance", "sale owner", "LP recipient", "sale initially paused", "local activation"],
+    verified: ["initial allocation", "team vault balance", "sale owner", "LP recipient", "sale initially paused", "local activation", "progressive monitor against local contracts with stubbed USDC/router"],
     mainnetBroadcast: false }, null, 2));
 } finally {
   child.kill();
