@@ -46,6 +46,7 @@ contract BaseUsdcInvoiceRouter {
     error InvoiceAlreadyExists(bytes32 invoiceId);
     error InvoiceNotOpen(bytes32 invoiceId);
     error InvalidPayer();
+    error InexactPayment();
     error InvalidAmount(uint256 amount);
     error InvalidExpiry(uint64 expiresAt);
     error UnauthorizedManager();
@@ -114,7 +115,7 @@ contract BaseUsdcInvoiceRouter {
     {
         if (invoiceId == bytes32(0)) revert InvalidInvoiceId();
         if (invoices[invoiceId].status != InvoiceStatus.none) revert InvoiceAlreadyExists(invoiceId);
-        if (payer == address(0)) revert InvalidPayer();
+        if (payer == address(0) || payer == treasury) revert InvalidPayer();
         if (amount == 0 || amount > MAX_USDC_BASE_UNITS) revert InvalidAmount(amount);
         if (expiresAt <= block.timestamp || expiresAt > block.timestamp + MAX_INVOICE_TTL) {
             revert InvalidExpiry(expiresAt);
@@ -157,9 +158,11 @@ contract BaseUsdcInvoiceRouter {
         if (msg.sender != invoice.payer) revert PayerMismatch(invoice.payer, msg.sender);
 
         uint256 amount = invoice.amount;
+        uint256 treasuryBalanceBefore = IERC20(USDC).balanceOf(treasury);
         // Effects precede the token call. A failed transfer reverts the status change.
         invoice.status = InvoiceStatus.paid;
         IERC20(USDC).safeTransferFrom(msg.sender, treasury, amount);
+        if (IERC20(USDC).balanceOf(treasury) != treasuryBalanceBefore + amount) revert InexactPayment();
         emit InvoicePaid(invoiceId, msg.sender, USDC, amount);
     }
 }

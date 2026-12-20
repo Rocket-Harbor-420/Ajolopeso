@@ -30,9 +30,9 @@ test("runtime hash binds the immutable treasury while manager is rotatable", () 
   assert.notEqual(first.runtimeCodeHash, changedTreasury.runtimeCodeHash);
   assert.equal(first.runtimeCodeHash, changedManager.runtimeCodeHash);
   assert.match(first.creationCodeHash, /^0x[0-9a-f]{64}$/);
-  assert.equal(first.creationBytecodeBytes, 3825);
+  assert.equal(first.creationBytecodeBytes, 4290);
   assert.equal(first.chainId, 8453);
-  assert.equal(first.runtimeBytecodeBytes, 3202);
+  assert.equal(first.runtimeBytecodeBytes, 3646);
 });
 
 test("runtime hash tool rejects missing or zero constructor addresses", () => {

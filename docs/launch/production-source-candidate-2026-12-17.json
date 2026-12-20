@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "a4f0fe01fc8952f9d231cf73f170efed60214d29c2aecd80543137f398fe4fb3",
+  "treeSha256": "aeac08e18994921375735f79257908c16430089f00c47fddf0d62bff17eab877",
   "files": [
     {
       "path": ".dockerignore",
@@ -745,7 +745,7 @@
     },
     {
       "path": "scripts/hash-base-usdc-invoice-router-runtime.test.mjs",
-      "sha256": "d90bb81e151e1712c7106ef66ebe27e0fa66bcbf2683de3302aab7cfbf7d09df"
+      "sha256": "a9f94860e195318bef3fbc4b236fccf822e00465b613ed8d6760f1305b18c6cc"
     },
     {
       "path": "scripts/inspect-arc-usdc-receipt.mjs",
@@ -1565,7 +1565,7 @@
     },
     {
       "path": "src/payments/BaseUsdcInvoiceRouter.sol",
-      "sha256": "2bbc510367ad3dda1458c7928bcefde6bd379b2929064438036f38ef26ccba91"
+      "sha256": "67c8ecaf169d4b756f6231dee64e9c84ed5338b119407b7c895d489d70cddfd9"
     },
     {
       "path": "src/sales/BaseUsdcAjopProgressiveSale.sol",
@@ -1657,7 +1657,7 @@
     },
     {
       "path": "test/BaseUsdcInvoiceRouter.t.sol",
-      "sha256": "f24cfbc6e5c80494826aff88b837a1400ab13de57a434159d4afe7f18415ca53"
+      "sha256": "2cb8dee220840e4e8621463b2f8cafff5628ac51a150eb8805d01890cf168986"
     },
     {
       "path": "test/BaseUsdtAjopSwapAdapter.t.sol",
