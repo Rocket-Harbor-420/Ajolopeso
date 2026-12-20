@@ -49,7 +49,8 @@ test('HTTP and transport errors fail closed without exposing provider errors', a
 test('Sites profile verifies the published schema and rejects incomplete controls', async () => {
   const sites = () => ({ ok: true, service: 'ajolopeso-merchant-api', paymentMode: 'production',
     chainId: 8453, token: 'USDC', databaseHealthy: true, paymentControlHealthy: true,
-    orderSchemaReady: true, secretsConfigured: true, backupStorageConfigured: true,
+    orderSchemaReady: true, pilotSchemaReady: true, recipientProofSchemaReady: true,
+    secretsConfigured: true, backupStorageConfigured: true,
     confirmationPolicyConfigured: true, paymentsPaused: true, paymentIntakeOpen: false,
     rpcChecks: 2, rpcEndpointsHealthy: 2, rpcDiagnostics: [{ healthy: true, failures: {} }, { healthy: true, failures: {} }] });
   const run = (body, options = {}) => checkService({ origin: 'https://example.com', profile: 'sites', fetchImpl: fixture(body), ...options });
@@ -58,10 +59,24 @@ test('Sites profile verifies the published schema and rejects incomplete control
   for (const change of [b => b.chainId = 1, b => b.token = 'OTHER', b => b.rpcChecks = 1,
     b => b.rpcDiagnostics[1].healthy = false, b => b.rpcDiagnostics[0].failures = { finality: 'failed' },
     b => b.backupStorageConfigured = false, b => b.orderSchemaReady = false,
+    b => b.pilotSchemaReady = false, b => b.recipientProofSchemaReady = false,
     b => b.confirmationPolicyConfigured = false, b => b.paymentIntakeOpen = true]) {
     const body = sites(); change(body); assert.equal((await run(body)).ok, false);
   }
   const active = sites(); active.paymentsPaused = false; active.paymentIntakeOpen = true;
   assert.equal((await run(active, { expectActive: true })).ok, true);
   await assert.rejects(run(sites(), { profile: 'unknown' }));
+});
+
+test('503 readiness diagnostics remain useful and redact untrusted messages', async () => {
+  const body = { ok: false, rpcDiagnostics: [
+    { healthy: false, failures: { chain: 'http_429', provider: 'secret URL or token' } },
+    { healthy: true, failures: {} }
+  ] };
+  const result = await checkService({ origin: 'https://example.com', profile: 'sites',
+    fetchImpl: fixture(body, 503) });
+  assert.equal(result.ok, false);
+  assert.equal(result.http.ready, 503);
+  assert.deepEqual(result.rpcFailures, [['http_429'], []]);
+  assert.equal(JSON.stringify(result).includes('secret URL'), false);
 });
