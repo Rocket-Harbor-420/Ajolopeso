@@ -24,6 +24,7 @@ const ABI = parseAbi([
   "function locked() view returns (uint256)", "function ajop() view returns (address)",
   "function votingDuration() view returns (uint64)", "function executionDelay() view returns (uint64)",
   "function quorumBps() view returns (uint16)", "function totalSupply() view returns (uint256)",
+  "function totalDaoUsdcReceived() view returns (uint256)",
   "function MAX_SUPPLY() view returns (uint256)", "function balanceOf(address) view returns (uint256)",
   "function decimals() view returns (uint8)"
 ]);
@@ -143,6 +144,7 @@ export async function monitorProgressiveAjop(config, urls, fetchImpl = fetch, no
       ["saleToken", a.sale, "token"], ["saleProceeds", a.sale, "proceeds"], ["saleOwner", a.sale, "owner"],
       ["saleLiquidity", a.sale, "liquidityManager"],
       ["paused", a.sale, "paused"], ["saleRate", a.sale, "ajopPerUsdc"], ["received", a.sale, "totalUsdcReceived"],
+      ["daoReceived", a.sale, "totalDaoUsdcReceived"],
       ["proceedsBinder", a.proceeds, "binder"], ["proceedsSale", a.proceeds, "sale"],
       ["proceedsLiquidity", a.proceeds, "liquidityManager"], ["proceedsBudget", a.proceeds, "budgetVault"],
       ["locked", a.proceeds, "locked"], ["treasuryBalance", USDC, "balanceOf", [a.proceeds]],
@@ -150,6 +152,7 @@ export async function monitorProgressiveAjop(config, urls, fetchImpl = fetch, no
       ["liquidityProceeds", a.liquidity, "proceeds"], ["lpRecipient", a.liquidity, "lpRecipient"],
       ["pending", a.liquidity, "pendingUsdc"], ["liquidityBalance", USDC, "balanceOf", [a.liquidity]],
       ["liquidityAjop", a.token, "balanceOf", [a.liquidity]], ["budgetToken", a.budget, "ajop"],
+      ["budgetSale", a.budget, "sale"],
       ["budgetRate", a.budget, "ajopPerUsdc"], ["votingDuration", a.budget, "votingDuration"],
       ["executionDelay", a.budget, "executionDelay"], ["quorumBps", a.budget, "quorumBps"],
       ["budgetBalance", USDC, "balanceOf", [a.budget]], ["usdcDecimals", USDC, "decimals"]
@@ -171,19 +174,20 @@ export async function monitorProgressiveAjop(config, urls, fetchImpl = fetch, no
     teamToken: a.token, teamBeneficiary: expected.teamBeneficiary, saleToken: a.token, saleProceeds: a.proceeds,
     saleOwner: expected.saleOwner, proceedsBinder: a.coordinator, proceedsSale: a.sale, proceedsLiquidity: a.liquidity,
     proceedsBudget: a.budget, saleLiquidity: a.liquidity, liquidityBinder: a.coordinator, liquidityToken: a.token, liquidityProceeds: a.proceeds,
-    lpRecipient: expected.lpRecipient, budgetToken: a.token };
+    lpRecipient: expected.lpRecipient, budgetToken: a.token, budgetSale: a.sale };
   for (const [key, value] of Object.entries(links)) if (!same(v[key], value)) alerts.push("role_" + key);
   if (first.mints.length !== 2 || !same(first.mints[0]?.to, expected.operatorRecipient) ||
       !same(first.mints[1]?.to, a.teamVault) || first.mints.some(m => BigInt(m.value) !== MAX / 20n)) alerts.push("initial_mint_recipients");
-  const supply = BigInt(v.supply), received = BigInt(v.received);
+  const supply = BigInt(v.supply), received = BigInt(v.received), dao = BigInt(v.daoReceived);
+  const direct = received - dao;
   if (BigInt(v.maxSupply) !== MAX || supply < MAX / 10n || supply > MAX ||
-      supply !== MAX / 10n + received * RATE * 10n ** 12n * 5n / 4n) alerts.push("supply_accounting");
+      dao > received || supply !== MAX / 10n + direct * RATE * 10n ** 12n * 5n / 4n + dao * RATE * 10n ** 12n) alerts.push("supply_accounting");
   if (BigInt(v.teamAllocation) !== MAX / 20n || BigInt(v.teamFinalSupply) !== MAX ||
       (!v.teamReleased && BigInt(v.teamBalance) < MAX / 20n) || (v.teamReleased && supply !== MAX)) alerts.push("team_vault");
   if (v.paused !== config.expectPaused || BigInt(v.saleRate) !== RATE || BigInt(v.budgetRate) !== RATE ||
       BigInt(v.votingDuration) !== BigInt(g.votingSeconds) || BigInt(v.executionDelay) !== BigInt(g.executionDelaySeconds) ||
       Number(v.quorumBps) !== g.quorumBps || Number(v.usdcDecimals) !== 6) alerts.push("configuration");
-  if (received % 4n !== 0n || BigInt(v.locked) !== received / 2n) alerts.push("treasury_accounting");
+  if (direct < 0n || direct % 4n !== 0n || BigInt(v.locked) !== direct / 2n + dao) alerts.push("treasury_accounting");
   if (BigInt(v.treasuryBalance) < BigInt(v.locked)) alerts.push("treasury_shortfall");
   if (BigInt(v.liquidityBalance) < BigInt(v.pending)) alerts.push("liquidity_shortfall");
   if (BigInt(v.liquidityAjop) < BigInt(v.pending) * RATE * 10n ** 12n) alerts.push("liquidity_inventory_shortfall");

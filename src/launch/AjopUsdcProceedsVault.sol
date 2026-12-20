@@ -57,4 +57,12 @@ contract AjopUsdcProceedsVault is ReentrancyGuard {
         liquidityManager.provide(quarter);
         emit Allocated(amount, amount - 2 * quarter, quarter, quarter);
     }
+
+    /// @notice DAO purchases go entirely to the retained treasury.
+    function allocateTreasury(uint256 amount) external nonReentrant {
+        if (msg.sender != sale || sale == address(0)) revert Unauthorized();
+        if (amount == 0 || USDC.balanceOf(address(this)) < locked + amount) revert InvalidReceipt();
+        locked += amount;
+        emit Allocated(amount, amount, 0, 0);
+    }
 }

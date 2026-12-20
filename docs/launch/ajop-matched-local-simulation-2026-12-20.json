@@ -2,7 +2,7 @@
   "scope": "isolated-local-simulation",
   "chainId": 8453,
   "compiler": "0.8.37+commit.f401782d.Emscripten.clang",
-  "coordinatorDataKeccak256": "0x88b5ba75df34e17d8d13f6a07711dd35d7a0492ead8933e8acf9c63356034979",
+  "coordinatorDataKeccak256": "0x17f5b5b95d8a4aceb3c6370ad4406035539f4d6930eacb9ab4bb0d8f73c6e5df",
   "launchDataKeccak256": "0x3aa517cc66b7f0d10edde5ac3c4ab8a12ad31a431fab880061f6b1e1e2a7e223",
   "governanceScenario": {
     "votingSeconds": 604800,
@@ -12,16 +12,16 @@
   "activationDataKeccak256": "0x2e0b3eaf0cdee5e3edb3587a639f993dc24c3ed89ce7321ef60ccd2d17df98b1",
   "governanceApproved": false,
   "coordinatorCreation": {
-    "estimateGas": "6732936",
-    "usedGas": "6732936"
+    "estimateGas": "7358586",
+    "usedGas": "7358586"
   },
   "launchCall": {
-    "estimateGas": "5250375",
-    "usedGas": "5245377"
+    "estimateGas": "5833074",
+    "usedGas": "5828076"
   },
   "activationCall": {
-    "estimateGas": "40409",
-    "usedGas": "35609"
+    "estimateGas": "40430",
+    "usedGas": "35630"
   },
   "launchCalldataBytes": 228,
   "verified": [

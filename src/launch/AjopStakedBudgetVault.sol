@@ -7,6 +7,14 @@ import {IVotes} from "@openzeppelin/contracts/governance/utils/IVotes.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
+interface IAjopBudgetSale {
+    function token() external view returns (address);
+    function proceeds() external view returns (address);
+    function buyForBudget(address recipient, uint256 usdcAmount) external returns (uint256);
+}
+interface IAjopBudgetProceeds { function budgetVault() external view returns (address); }
+interface IAjopBudgetSupply { function remainingForSale() external view returns (uint256); }
+
 /// @notice Candidate USDC development budget with holder voting and proposal-specific AJOP locks.
 /// @dev The conversion rate is an explicit governance design parameter, not a market oracle.
 contract AjopStakedBudgetVault is ReentrancyGuard {
@@ -15,6 +23,8 @@ contract AjopStakedBudgetVault is ReentrancyGuard {
     uint256 public constant LOCK_DURATION = 365 days;
     uint256 public constant COLLATERAL_MULTIPLIER = 4;
     IERC20 public immutable ajop;
+    address public immutable binder;
+    IAjopBudgetSale public sale;
     IVotes public immutable votes;
     uint256 public immutable ajopPerUsdc;
     uint64 public immutable votingDuration;
@@ -58,11 +68,21 @@ contract AjopStakedBudgetVault is ReentrancyGuard {
             uint256(votingDuration_) + executionDelay_ + 30 days >= LOCK_DURATION ||
             quorumBps_ > 10000) revert InvalidConfiguration();
         ajop = token_;
+        binder = msg.sender;
         votes = IVotes(address(token_));
         ajopPerUsdc = rate_;
         votingDuration = votingDuration_;
         executionDelay = executionDelay_;
         quorumBps = quorumBps_;
+    }
+
+    function bindSale(address saleAddress) external {
+        IAjopBudgetSale sale_ = IAjopBudgetSale(saleAddress);
+        if (msg.sender != binder || address(sale) != address(0) || address(sale_).code.length == 0 ||
+            sale_.token() != address(ajop) || IAjopBudgetProceeds(sale_.proceeds()).budgetVault() != address(this)) {
+            revert InvalidConfiguration();
+        }
+        sale = sale_;
     }
 
     /// @notice Round the AJOP equivalent up to the smallest token unit.
@@ -72,11 +92,12 @@ contract AjopStakedBudgetVault is ReentrancyGuard {
     }
 
     function propose(address recipient, uint256 usdcAmount, bytes32 descriptionHash) external returns (uint256 id) {
-        if (recipient == address(0) || recipient == address(this) || usdcAmount == 0 ||
+        if (address(sale) == address(0) || recipient == address(0) || recipient == address(this) || usdcAmount == 0 ||
             usdcAmount > USDC.balanceOf(address(this)) || descriptionHash == bytes32(0) ||
             block.number == 0 || ajop.balanceOf(msg.sender) == 0) revert InvalidProposal();
         uint256 requested = Math.mulDiv(usdcAmount, ajopPerUsdc * 1 ether, 1e6, Math.Rounding.Ceil);
-        if (requested > type(uint256).max / COLLATERAL_MULTIPLIER) revert InvalidProposal();
+        if (requested > type(uint256).max / COLLATERAL_MULTIPLIER ||
+            requested > IAjopBudgetSupply(address(ajop)).remainingForSale()) revert InvalidProposal();
         id = ++proposalCount;
         Proposal storage p = proposals[id];
         p.recipient = recipient;
@@ -125,7 +146,11 @@ contract AjopStakedBudgetVault is ReentrancyGuard {
             p.forVotes + p.againstVotes < Math.mulDiv(votes.getPastTotalSupply(p.snapshot), quorumBps, 10000, Math.Rounding.Ceil) ||
             p.usdcAmount > USDC.balanceOf(address(this))) revert NotApproved();
         p.executedAt = block.timestamp;
-        USDC.safeTransfer(p.recipient, p.usdcAmount);
+        if (address(sale) == address(0)) revert InvalidConfiguration();
+        USDC.forceApprove(address(sale), p.usdcAmount);
+        uint256 receivedAjop = sale.buyForBudget(p.recipient, p.usdcAmount);
+        USDC.forceApprove(address(sale), 0);
+        if (receivedAjop != p.requestedAjop) revert InexactTransfer();
         emit Executed(id, p.recipient, p.usdcAmount);
     }
 

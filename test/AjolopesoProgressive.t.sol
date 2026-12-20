@@ -21,11 +21,13 @@ contract ProgressiveUsdcMock is ERC20 {
 contract ProgressiveProceedsMock is IAjopProceedsAllocator {
     address public constant USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
     address public immutable liquidityManager;
+    address public constant budgetVault = address(0xB0B);
     address public sale;
     uint256 public allocated;
     constructor() { liquidityManager = address(new ProgressiveLiquidityMock()); }
     function bind(address sale_) external { require(sale == address(0)); sale = sale_; }
     function allocate(uint256 amount) external { require(msg.sender == sale); allocated += amount; }
+    function allocateTreasury(uint256 amount) external { require(msg.sender == sale); allocated += amount; }
 }
 
 contract ProgressiveLiquidityMock {

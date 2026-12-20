@@ -72,6 +72,7 @@ contract AjopProgressiveLaunchCoordinator is ReentrancyGuard {
         newToken.bindSale(address(newSale));
         newLiquidity.bind(address(newToken), address(newProceeds));
         newProceeds.bindSale(address(newSale));
+        newBudget.bindSale(address(newSale));
         token = address(newToken);
         sale = address(newSale);
         liquidity = address(newLiquidity);

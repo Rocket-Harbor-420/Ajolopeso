@@ -22,6 +22,9 @@ contract AjopStakedBudgetVaultTest {
     address private constant RECIPIENT = address(0xB0B);
     AjolopesoProgressive private token;
     AjopStakedBudgetVault private vault;
+    BaseUsdcAjopProgressiveSale private sale;
+    AjopUsdcProceedsVault private proceeds;
+    ProgressiveLiquidityMock private liquidity;
 
     function setUp() public {
         vm.chainId(8453);
@@ -36,6 +39,13 @@ contract AjopStakedBudgetVaultTest {
         token.delegate(HOLDER);
         vm.roll(101);
         vault = new AjopStakedBudgetVault(token, 100, 7 days, 2 days, 0);
+        liquidity = new ProgressiveLiquidityMock();
+        proceeds = new AjopUsdcProceedsVault(address(liquidity), address(vault));
+        sale = new BaseUsdcAjopProgressiveSale(token, IAjopProceedsAllocator(address(proceeds)), address(this), 100);
+        token.bindSale(address(sale));
+        proceeds.bindSale(address(sale));
+        vault.bindSale(address(sale));
+        sale.unpause();
         ProgressiveUsdcMock(USDC).mint(address(vault), 1_000_000_000);
         token.approve(address(vault), type(uint256).max);
         vm.prank(HOLDER);
@@ -55,7 +65,10 @@ contract AjopStakedBudgetVaultTest {
         require(!early, "early execution");
         vm.warp(block.timestamp + 9 days);
         vault.execute(id);
-        require(ProgressiveUsdcMock(USDC).balanceOf(RECIPIENT) == 100_000_000, "payment");
+        require(token.balanceOf(RECIPIENT) == 10_000 ether, "AJOP purchase");
+        require(ProgressiveUsdcMock(USDC).balanceOf(address(proceeds)) == 100_000_000, "full treasury");
+        require(ProgressiveUsdcMock(USDC).balanceOf(address(vault)) == 900_000_000, "budget spent");
+        require(ProgressiveUsdcMock(USDC).balanceOf(address(liquidity)) == 0, "no DAO liquidity split");
         (bool earlyUnlock,) = address(vault).call(abi.encodeCall(vault.unlock, (id)));
         require(!earlyUnlock, "early unlock");
         vm.warp(block.timestamp + 365 days);
@@ -120,17 +133,16 @@ contract AjopStakedBudgetVaultTest {
         require(!earlyUnlock, "early unlock");
     }
 
+    function testOnlyBoundBudgetCanBuyForProposals() public {
+        (bool direct,) = address(sale).call(abi.encodeCall(sale.buyForBudget, (RECIPIENT, 1_000_000)));
+        require(!direct, "unauthorized DAO purchase");
+        (bool rebound,) = address(vault).call(abi.encodeCall(vault.bindSale, (address(sale))));
+        require(!rebound, "rebound sale");
+    }
+
     function testSaleFundsDevelopmentBudget() public {
-        ProgressiveLiquidityMock liquidity = new ProgressiveLiquidityMock();
-        AjopUsdcProceedsVault proceeds = new AjopUsdcProceedsVault(address(liquidity), address(vault));
-        BaseUsdcAjopProgressiveSale sale = new BaseUsdcAjopProgressiveSale(
-            token, IAjopProceedsAllocator(address(proceeds)), address(this), 100
-        );
-        token.bindSale(address(sale));
-        proceeds.bindSale(address(sale));
         ProgressiveUsdcMock(USDC).mint(address(this), 4_000_000);
         ProgressiveUsdcMock(USDC).approve(address(sale), 4_000_000);
-        sale.unpause();
         uint256 previous = ProgressiveUsdcMock(USDC).balanceOf(address(vault));
         sale.buy(4_000_000, 400 ether, block.timestamp);
         require(ProgressiveUsdcMock(USDC).balanceOf(address(vault)) == previous + 1_000_000, "development share");

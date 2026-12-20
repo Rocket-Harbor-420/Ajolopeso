@@ -13,7 +13,9 @@ interface IAjopProceedsAllocator {
     function sale() external view returns (address);
     function USDC() external view returns (address);
     function liquidityManager() external view returns (address);
+    function budgetVault() external view returns (address);
     function allocate(uint256 amount) external;
+    function allocateTreasury(uint256 amount) external;
 }
 
 /// @notice Candidate sale that mints buyer and matching liquidity inventory on payment.
@@ -26,12 +28,14 @@ contract BaseUsdcAjopProgressiveSale is Ownable2Step, Pausable, ReentrancyGuard 
     address public immutable liquidityManager;
     uint256 public immutable ajopPerUsdc;
     uint256 public totalUsdcReceived;
+    uint256 public totalDaoUsdcReceived;
     error InvalidConfiguration();
     error InvalidPurchase();
     error InexactPayment();
     error OwnershipRenunciationDisabled();
     event Purchased(address indexed buyer, uint256 usdcAmount, uint256 ajopAmount);
     event LiquidityInventoryMinted(address indexed manager, uint256 ajopAmount);
+    event DaoPurchased(address indexed recipient, uint256 usdcAmount, uint256 ajopAmount);
 
     constructor(AjolopesoProgressive token_, IAjopProceedsAllocator proceeds_, address owner_, uint256 rate_)
         Ownable(owner_)
@@ -73,6 +77,21 @@ contract BaseUsdcAjopProgressiveSale is Ownable2Step, Pausable, ReentrancyGuard 
         token.mintForSale(msg.sender, ajopAmount);
         totalUsdcReceived += usdcAtomic;
         emit Purchased(msg.sender, usdcAtomic, ajopAmount);
+    }
+
+    /// @notice A voted budget purchase mints to its recipient and sends all USDC to treasury.
+    function buyForBudget(address recipient, uint256 usdcAtomic) external whenNotPaused nonReentrant returns (uint256 ajopAmount) {
+        if (msg.sender != proceeds.budgetVault() || recipient == address(0) || usdcAtomic == 0) revert InvalidPurchase();
+        ajopAmount = usdcAtomic * ajopPerUsdc * 1e12;
+        if (ajopAmount > token.remainingForSale()) revert InvalidPurchase();
+        uint256 beforeBalance = USDC.balanceOf(address(proceeds));
+        USDC.safeTransferFrom(msg.sender, address(proceeds), usdcAtomic);
+        if (USDC.balanceOf(address(proceeds)) != beforeBalance + usdcAtomic) revert InexactPayment();
+        proceeds.allocateTreasury(usdcAtomic);
+        token.mintForSale(recipient, ajopAmount);
+        totalUsdcReceived += usdcAtomic;
+        totalDaoUsdcReceived += usdcAtomic;
+        emit DaoPurchased(recipient, usdcAtomic, ajopAmount);
     }
 
     function pause() external onlyOwner { _pause(); }

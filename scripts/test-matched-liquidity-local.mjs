@@ -158,17 +158,31 @@ try {
   };
   const monitored = await monitorProgressiveAjop(monitorConfig,['https://local-one.example','https://local-two.example'],localMonitorFetch);
   assert.deepEqual(monitored.alerts,[]);
-  await call(operator,sale,sa,'buy',[fullUsdc-small-deferred,0n,2n**255n]);
+  const ba=artifact.contracts.budget.abi;
+  await call(operator,budget,ba,'propose',[beneficiary,4n*1_000_000n,keccak256('0x01')]);
+  const proposal=await read(budget,ba,'proposalCount');
+  await call(operator,token,ta,'approve',[budget,1600n*10n**18n]);
+  await call(operator,budget,ba,'lock',[proposal,1600n*10n**18n]);
+  await call(operator,budget,ba,'castVote',[proposal,true]);
+  await rpc('evm_increaseTime',[9*86400+1]);
+  await rpc('evm_mine');
+  await call(operator,budget,ba,'execute',[proposal]);
+  assert.equal(await read(sale,sa,'totalDaoUsdcReceived'),4n*1_000_000n);
+  assert.equal(await read(usdc,ua,'balanceOf',[proceeds]),56n*1_000_000n);
+  assert.equal(await read(usdc,ua,'balanceOf',[budget]),22n*1_000_000n);
+  const localNow=()=>Date.now()+9*86400*1000;
+  assert.deepEqual((await monitorProgressiveAjop(monitorConfig,['https://local-one.example','https://local-two.example'],localMonitorFetch,localNow)).alerts,[]);
+  await call(operator,sale,sa,'buy',[fullUsdc-small-deferred-3_200_000n,0n,2n**255n]);
   assert.equal(await read(token,ta,'totalSupply'),42_000_000_000_000n*10n**18n);
   assert.equal(await read(token,ta,'remainingForSale'),0n);
   await assert.rejects(read(sale,sa,'quote',[4n]));
   const va=artifact.contracts.teamVault.abi;
   await call(operator,vault,va,'release');
   assert.equal(await read(token,ta,'balanceOf',[team]),2_100_000_000_000n*10n**18n);
-  assert.deepEqual((await monitorProgressiveAjop(monitorConfig,['https://local-one.example','https://local-two.example'],localMonitorFetch)).alerts,[]);
+  assert.deepEqual((await monitorProgressiveAjop(monitorConfig,['https://local-one.example','https://local-two.example'],localMonitorFetch,localNow)).alerts,[]);
   console.log(JSON.stringify({scope:'isolated-local-anvil-only',checks:['paused launch','100 USDC purchase and both LP assets',
     '50/25/25 allocation','router failure queues both assets and retry clears queue',
-    'monitor reconciles buyer and LP issuance','full cap and excess rejected','team release at full distribution'],operatorSignatureRequested:false,mainnetBroadcast:false}));
+    'DAO purchase sends 100% to treasury','monitor reconciles buyer, DAO and LP issuance','full cap and excess rejected','team release at full distribution'],operatorSignatureRequested:false,mainnetBroadcast:false}));
 } finally {
   child.kill();
 }
