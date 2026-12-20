@@ -17,5 +17,6 @@ El almacenamiento del navegador ayuda a evitar reenvíos accidentales y sincroni
 - [Checkout publicado](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/pay/00000000-0000-4000-8000-000000000000) respondió 200, incluyó el código de recuperación y el control de envío, y devolvió `Cache-Control: no-store`. El identificador de ruta se usó solo para comprobar la página, sin crear una orden.
 - `/readyz` respondió saludable, cadena 8453, dos RPC saludables, esquema de piloto listo y recepción general pausada.
 - 68 pruebas en la copia de Sites y 71 en el repositorio pasaron. Las nuevas pruebas cubren recarga después de recibir un hash, resultado incierto, rechazo explícito y fallos de almacenamiento.
+- `scripts/smoke-checkout-browser.mjs` ejecutó Chrome aislado a 1280 y 390 píxeles con API y cartera simuladas. En ambos casos se recargó la página y se comprobó que el botón de pago permaneció deshabilitado tras un envío o resultado incierto. Este ensayo no ejercita una cartera real.
 
 No se emitió una transacción ni se acreditó un pago real durante esta verificación. Quedan pendientes el piloto con una cartera autorizada, la conciliación en cadena y la recuperación independiente del operador.

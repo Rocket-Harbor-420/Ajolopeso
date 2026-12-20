@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - 'cloudflare/merchant-api-base-usdc/**'
+      - 'scripts/smoke-checkout-browser.mjs'
       - '.github/workflows/merchant-cloudflare-checkout.yml'
   push:
     branches: [main, agent/production-payment-readiness-20261216]
     paths:
       - 'cloudflare/merchant-api-base-usdc/**'
+      - 'scripts/smoke-checkout-browser.mjs'
       - '.github/workflows/merchant-cloudflare-checkout.yml'
   workflow_dispatch:
 
@@ -31,3 +33,9 @@ jobs:
         run: |
           npm run build
           npm test
+      - name: Verify checkout recovery in isolated Chromium
+        shell: bash
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_BIN"
+          node scripts/smoke-checkout-browser.mjs
