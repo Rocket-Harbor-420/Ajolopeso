@@ -86,4 +86,6 @@ jobs:
           npm run test:payment-router-runtime
           npm run test:payment-router-estimator
           npm run test:ajop-launch
+          node --test scripts/prepare-ajop-progressive-deployment.test.mjs
+          node --test scripts/prepare-ajop-progressive-token-draft.test.mjs
           node --test scripts/compare-ajop-allocation.test.mjs
