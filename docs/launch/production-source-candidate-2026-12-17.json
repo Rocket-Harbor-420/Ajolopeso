@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "da091dfc4af421730d66c0a681f67aa638f10a70716e45abf811b1919b422d8e",
+  "treeSha256": "fc249d222588307c4ca40f525a6eb77cfc7340ef9bbcf8c26852dacbdeeb59dd",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "e1756199732ce6fc1a75b3dd49da739f134304400a517025b6133e70843315db"
+      "sha256": "b3a14bc4c7ec36a283e7e19c28563ec557bf0ec88b38fc1e57ecc4e72fba077d"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -718,6 +718,14 @@
     {
       "path": "scripts/demo-arc-testnet-order-review.mjs",
       "sha256": "1cff0eb5edd0c27d2d8d8054b603425cb0f4013ad896a9451a0e523e2896fb17"
+    },
+    {
+      "path": "scripts/dispatch-sites-webhooks-with-hosted-fallback.ps1",
+      "sha256": "26057de5c3b8be2fbfcf937f2b57c811cbbf708f4baab4d29be28bc50e42f570"
+    },
+    {
+      "path": "scripts/dispatch-sites-webhooks-with-hosted-fallback.test.ps1",
+      "sha256": "3aad8450fb0ebf6b81d1f420572f943eeaa69deed52d314296b963a1b4faf3ab"
     },
     {
       "path": "scripts/dispatch-sites-webhooks.ps1",
