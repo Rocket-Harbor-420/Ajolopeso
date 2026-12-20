@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { decodeFunctionData, parseAbi } from "viem";
 import { prepareCoordinatorLaunch } from "./prepare-ajop-coordinator-launch.mjs";
 
@@ -26,4 +27,15 @@ test("rejects missing roles, invalid governance, and self recipients", () => {
     { quorumBps: 0 }, { votingSeconds: 365 * 86400 }, { privateKey: "unexpected" }]) {
     assert.throws(() => prepareCoordinatorLaunch(coordinator, { ...config, ...changes }));
   }
+});
+test("recorded allocation uses the three confirmed accounts and cannot launch without governance", () => {
+  const decision = JSON.parse(readFileSync(new URL("../docs/launch/ajop-launch-decisions-2026-12-20.json", import.meta.url), "utf8"));
+  const roles = decision.launchConfig;
+  assert.equal(roles.operatorRecipient, "0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A");
+  assert.equal(roles.teamBeneficiary, roles.operatorRecipient);
+  assert.equal(roles.lpRecipient, "0x1C4A9C99a076F8220529DEf1B0b3C128d1538584");
+  assert.equal(roles.saleOwner, "0x556cA364EA9512fca9E501349630EfF15f16B9a9");
+  assert.throws(() => prepareCoordinatorLaunch(coordinator, roles), /votingSeconds/);
+  const scenario = prepareCoordinatorLaunch(coordinator, { ...roles, votingSeconds: 604800, executionDelaySeconds: 172800, quorumBps: 100 });
+  assert.equal(scenario.broadcast, false);
 });

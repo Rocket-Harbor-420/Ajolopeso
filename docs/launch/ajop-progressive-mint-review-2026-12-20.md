@@ -8,11 +8,13 @@ El suministro máximo es 42,000,000,000,000 AJOP. Al crear el token se acuña el
 
 La bóveda del equipo permite liberar su asignación una sola vez cuando el suministro total llega al máximo y existe una venta vinculada. Cualquier persona puede ejecutar la liberación, pero los tokens van exclusivamente al beneficiario fijado al crear la bóveda. Una pausa, una venta con baja demanda o un cierre comercial anticipado no liberan el 5%. Si nunca se vende el 90% completo, la asignación queda bloqueada indefinidamente. No existe retiro administrativo ni liberación por fecha.
 
-## Destinatario desbloqueado confirmado
+## Direcciones confirmadas
 
-El operador confirmó la cuenta Base 3 de Ledger para el 5% desbloqueado. Ledger Wallet mostró la dirección pública `0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A`. Recibiría 2,100,000,000,000 AJOP al crear el token. Este destino no define el beneficiario del 5% bloqueado ni transfiere el control del coordinador. No se ha realizado una acuñación.
+El operador confirmó Base 3 de Ledger, `0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A`, para el 5% desbloqueado y como beneficiaria del 5% bloqueado. La primera asignación llega directamente a Base 3 al crear el token. La segunda permanece en la bóveda hasta completar toda la distribución. Cada una equivale a 2,100,000,000,000 AJOP.
 
-El registro de parámetros está en [ajop-launch-decisions-2026-12-20.json](ajop-launch-decisions-2026-12-20.json). El nombre técnico `operatorRecipient` del contrato identifica el destino del 5% desbloqueado. Quedan sin definir el beneficiario del equipo, el receptor LP, el propietario de la venta y los parámetros de gobierno.
+Base 2, `0x1C4A9C99a076F8220529DEf1B0b3C128d1538584`, recibirá las posiciones LP. Base 1, `0x556cA364EA9512fca9E501349630EfF15f16B9a9`, será propietaria de la venta. Las direcciones se leyeron en Ledger Wallet. No se ha realizado una acuñación ni un despliegue.
+
+El registro de parámetros está en [ajop-launch-decisions-2026-12-20.json](ajop-launch-decisions-2026-12-20.json). El nombre técnico `operatorRecipient` del contrato identifica el destino del 5% desbloqueado. Quedan por confirmar la duración de votación, la demora y el cuórum.
 
 ## Componentes
 
@@ -27,7 +29,7 @@ El registro de parámetros está en [ajop-launch-decisions-2026-12-20.json](ajop
 
 La venta entrega a compradores todo el 90% pendiente. Si el 25% del USDC se dedica a liquidez al mismo precio, para la venta completa haría falta hasta otro 22.5% del suministro en AJOP. El máximo no permite acuñarlo adicionalmente. Hay que resolver el origen del inventario mediante compras o aportaciones voluntarias, o cambiar explícitamente la distribución o el mecanismo de liquidez. La cola no crea inventario.
 
-Antes de abrir ventas se necesitan las direcciones públicas del beneficiario del equipo, receptor de LP y propietario de la venta, además de cuórum, duración de votación y demora de ejecución aprobados. Hay que revisar el router, la política de liquidez, el alcance legal y el presupuesto completo de despliegue y activación. Las tasas de escenario no son una garantía de precio o rentabilidad.
+Antes de crear el sistema se necesitan el cuórum, la duración de votación y la demora de ejecución aprobados. Hay que revisar el router, la política de liquidez, el alcance legal y el presupuesto completo de despliegue y activación antes de abrir ventas. Las tasas de escenario no son una garantía de precio o rentabilidad.
 
 ## Secuencia y evidencia
 

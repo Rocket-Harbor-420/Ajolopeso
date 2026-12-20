@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "391311786410c62587946f2a11daa1e2a3e6b3c61a23e59bc83e947058274f1a",
+  "treeSha256": "84b9fe413d2422fa40d10bbac8ccce96bd25d6e97f09294d8ab5979255999bcb",
   "files": [
     {
       "path": ".dockerignore",
@@ -829,7 +829,7 @@
     },
     {
       "path": "scripts/prepare-ajop-coordinator-launch.test.mjs",
-      "sha256": "a657d2c64914d7a5ed47fafdcd7e7b1818e476e8523951c49b0ad6000d9530a2"
+      "sha256": "77592895be61b84f90e01cc91709cfb24e9efaee3162c880ee1db067af745719"
     },
     {
       "path": "scripts/prepare-ajop-factory-handoff.mjs",
@@ -1589,7 +1589,7 @@
     },
     {
       "path": "test/AjopProgressiveLaunchCoordinator.t.sol",
-      "sha256": "1cefc95d3523d461e2bc3a1771de67c2d237e097933416ef8d24ac980e021d3c"
+      "sha256": "1183bb04b6d8c3f8d0db75086af3709fa8fa4735e2500a84a8ba3c6cf15ace58"
     },
     {
       "path": "test/AjopSaleMilestoneVault.t.sol",
