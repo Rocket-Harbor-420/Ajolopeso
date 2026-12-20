@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "91ee81a79ebd047465c38513983c4a7fc9536eb082690eb596f2236cf8ea409b",
+  "treeSha256": "d2a297d54a5c84ca44cc01aea7ca7ba7c6d2083fa84c710bf0a40a032d9d262b",
   "files": [
     {
       "path": ".dockerignore",
@@ -1068,6 +1068,18 @@
       "sha256": "1aa2144db55216005ec736e9c31106c9b46773cc9ac211022e9cc452138b7d72"
     },
     {
+      "path": "sdk/ajop-sale-element.d.ts",
+      "sha256": "e438a62f570ceeb226ef0f41a407e0ff6819bb6aca2278b95fd70fd6e8fe863f"
+    },
+    {
+      "path": "sdk/ajop-sale-element.js",
+      "sha256": "369fb27eaf88297598ac115bd011ca78e6cf6d4e93200f30fc26bac90f00e804"
+    },
+    {
+      "path": "sdk/ajop-sale-element.test.js",
+      "sha256": "4fc75f47a757fd49c2bf60355d5301917147c5f83786fb8d3298e1b95e1fa850"
+    },
+    {
       "path": "sdk/arc-mainnet-order-review.d.ts",
       "sha256": "57593ada9313f10420d56aa9d9c287bcfe9dd92abe300c4f6a2ef2d046151591"
     },
@@ -1201,7 +1213,7 @@
     },
     {
       "path": "sdk/package.json",
-      "sha256": "d606bf6e6cd6fb6db4d2b8c03df7a03e150100573d485985fbe3c9e9cd98d2d1"
+      "sha256": "7e865bae14607ba84b1344fe5546d675fb6eaa20d4c4d3c1490b81b052c369ff"
     },
     {
       "path": "sdk/payment-authorization.d.ts",

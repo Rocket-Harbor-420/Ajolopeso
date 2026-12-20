@@ -30,6 +30,8 @@ La evidencia completa se encuentra en `base-usdt-route-review-2026-12-20.json`. 
 
 El SDK exporta `@ajolopeso/pay-widget-prototype/ajop-sale-checkout`. `prepareAjopPurchase` verifica Base, código de venta y adaptador, estado de venta, saldo y límites, y devuelve solicitudes de cartera sin enviarlas. Requiere un manifiesto con direcciones y hashes de los contratos realmente desplegados. Para USDT pide un máximo explícito y un vencimiento de hasta 15 minutos. La cartera debe revisar cada aprobación y compra. No hay direcciones de producción publicadas por este módulo.
 
+La interfaz reutilizable `@ajolopeso/pay-widget-prototype/ajop-sale-element` exporta `mountAjopSaleCheckout(elemento, { manifest, provider })`. Requiere un manifiesto de despliegue verificado y un proveedor EIP-1193, como MetaMask. Presenta el importe, el máximo de USDT y la cuenta antes de cada solicitud. Cada aprobación y compra requiere un clic y una confirmación en la cartera. Si el resultado de una operación es incierto, la interfaz pide comprobarla antes de recargar. La función devuelve una limpieza para desmontar la interfaz. La aplicación anfitriona debe publicar las condiciones comerciales y el manifiesto verificado junto a la interfaz antes de habilitarla. El módulo no publica una venta ni incluye direcciones ficticias.
+
 `node scripts/prepare-ajop-factory-handoff.mjs --operator DIRECCION --deployer DIRECCION` genera una transacción de creación sin firma tras recompilar y contrastar dos RPC. La ficha caduca a los cinco minutos y cubre únicamente la fábrica. Se requiere verificar control, nonce, límite de gasto y datos en el dispositivo antes de firmar. El token y la venta requieren una operación posterior independiente.
 
 ## Distribución y cierre de lanzamiento
