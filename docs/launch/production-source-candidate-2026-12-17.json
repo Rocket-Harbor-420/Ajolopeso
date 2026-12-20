@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "de8f8e97e0225400b1cb536a8bf26a1121d20d4fb5d522b2ae9ddd1b15cfc987",
+  "treeSha256": "aeac08e18994921375735f79257908c16430089f00c47fddf0d62bff17eab877",
   "files": [
     {
       "path": ".dockerignore",
@@ -873,7 +873,7 @@
     },
     {
       "path": "scripts/prepare-ajop-progressive-deployment.mjs",
-      "sha256": "285d3b9c7c184edfa05ca8de20250e34ca9887e970f0f1c787682a604254d5f3"
+      "sha256": "49c6e370a6f4303439f0a72ef0cf4ad86f46a7642a09ac48bda00097d10d7909"
     },
     {
       "path": "scripts/prepare-ajop-progressive-deployment.test.mjs",
@@ -1021,7 +1021,7 @@
     },
     {
       "path": "scripts/simulate-ajop-coordinator-launch.mjs",
-      "sha256": "7db16a45cb60677fe0a4e9f2ed1660f038b88b478f039d08d5e8481d61c3c542"
+      "sha256": "42f8e8c6416492834dd780b2f82d112b9d8b9db8fc9320b514c851c721ff37bf"
     },
     {
       "path": "scripts/simulate-ajop-launch-local.mjs",
@@ -1046,6 +1046,14 @@
     {
       "path": "scripts/stage-production-release.mjs",
       "sha256": "3d697842bad6d2e9ee51908421a8deffaab1730dabed2559c457644e9726c8bc"
+    },
+    {
+      "path": "scripts/verify-ajop-coordinator-deployment.mjs",
+      "sha256": "d2faf0d46e848ac223f7a95c20cf56d3a057117b564fbbe5deb15ff1c8e1c76d"
+    },
+    {
+      "path": "scripts/verify-ajop-coordinator-deployment.test.mjs",
+      "sha256": "74f27be4572f23810c31e02bf12aba3e15fe38e016f04e80d966dc3d382f0d49"
     },
     {
       "path": "scripts/verify-api-container-context.mjs",

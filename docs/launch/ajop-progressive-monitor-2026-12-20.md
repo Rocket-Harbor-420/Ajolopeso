@@ -24,6 +24,12 @@ La salida identifica el bloque finalizado común y las alertas. El código de sa
 
 El monitor contrasta los vínculos y roles, las dos acuñaciones iniciales mediante el recibo de lanzamiento, el suministro derivado de las ventas, la bóveda del equipo, el saldo del tesoro, las colas de liquidez y los parámetros de gobierno. Una cola pendiente puede requerir inventario AJOP y revisión de la posición. La lectura del hash de un proxy no detecta por sí sola cambios en su implementación. El monitor tampoco acredita control físico de Ledger ni la independencia real de los proveedores.
 
+## Verificación del coordinador
+
+Después de confirmar la creación del coordinador, preparar un JSON con `operator`, `deployer` y `transactionHash`, todos datos públicos. Ejecutar `node scripts/verify-ajop-coordinator-deployment.mjs /ruta/segura/coordinator.json` con los dos RPC configurados. La herramienta exige una creación finalizada cuyo código de creación coincide con una compilación actual. Compara el bytecode de ejecución del coordinador y del desplegador auxiliar, incluyendo las direcciones inmutables, y comprueba sus roles. Un resultado correcto acredita ese primer paso y no acredita la emisión ni la apertura de la venta.
+
+Las propuestas de creación del router comercial y del coordinador pueden indicar la misma dirección prevista cuando comparten desplegador y nonce. Antes de firmar, elegir el orden, confirmar la primera operación y recalcular la siguiente. No reutilizar la dirección prevista en una cotización anterior.
+
 ## Verificación de ingeniería
 
 `node --test scripts/monitor-ajop-progressive.test.mjs` cubre discrepancias, roles, hashes, suministro, liquidez y recibos. Con `ANVIL_BIN` configurado, `node scripts/simulate-ajop-coordinator-launch.mjs` contrasta el monitor con contratos locales reales antes y después de la activación. Solo en esa simulación se sustituyen la finalidad de Base y las dependencias USDC y router. No se envía ninguna transacción a Base.
