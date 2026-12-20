@@ -1,6 +1,8 @@
 # Guía rápida para pagos EVM / Quick guide for EVM payments
 
-**Estado / Status:** guía para el prototipo local. El checkout y la API no están desplegados como servicio comercial de producción. No envíes dinero real usando una demo o configuración de prueba.
+**Estado / Status:** la API de Base/USDC está publicada en [Ajolopeso Merchant](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/). La recepción general permanece pausada. Utiliza únicamente una orden autorizada del comercio y comprueba su red y activo antes de pagar. Las demos de testnet usan activos sin valor comercial.
+
+The Base/USDC API is published at [Ajolopeso Merchant](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/). General intake remains paused. Use only a merchant-authorized order and check its network and asset before paying. Testnet demos use assets with no commercial value.
 
 ## Español
 

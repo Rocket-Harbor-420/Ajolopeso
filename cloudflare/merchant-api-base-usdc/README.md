@@ -2,8 +2,10 @@
 
 Maintained for Ajolopeso under operator José Roberto de la Vega Arvizu.
 
-This is a sanitized source export of Site version 23, source commit
-`1ea86677d0c552ddfa37aa92d37e4458dcc0ad07`. The private Site project
+This is a sanitized source export, originally from Site version 23, source commit
+`1ea86677d0c552ddfa37aa92d37e4458dcc0ad07`. The OpenAPI pilot routes and operations
+instructions were updated in Site version 30, source commit
+`7a1a0ac7020b99448209e688a7e3f89a880cf735`. The private Site project
 identifier has been removed from the hosting manifest. The live service is
 https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site
 and its intake was paused at the 2026-12-17 verification.

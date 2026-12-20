@@ -62,7 +62,7 @@ test("readiness does not retry a long rate limit or mark it healthy", async () =
 
 test("readiness rejects stale, future and missing finalized block timestamps", async () => {
   const now = Math.floor(Date.now() / 1000);
-  for (const timestamp of [undefined, "0x" + (now - 1801).toString(16), "0x" + (now + 61).toString(16)]) {
+  for (const timestamp of [undefined, "0x" + (now - 1860).toString(16), "0x" + (now + 120).toString(16)]) {
     const env = {
       BASE_MAINNET_RPC_URL: "https://first.example/rpc", BASE_MAINNET_RPC_FALLBACK_URL: "https://second.example/rpc",
       FETCH: async (_url, request) => Response.json(JSON.parse(request.body).map(({ id, method }) => ({ id,

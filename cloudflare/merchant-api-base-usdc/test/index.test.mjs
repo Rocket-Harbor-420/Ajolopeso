@@ -479,6 +479,11 @@ test("health endpoint is available and explicitly reports no payment intake", as
   assert.equal(spec.status, 200);
   const body = await spec.json();
   assert.equal(body.openapi, "3.1.0");
+  for (const path of ["/v1/operations/pilot-orders", "/v1/operations/pilot-orders/{orderId}/close"]) {
+    assert.deepEqual(body.paths[path].post.security, [{ OperationsBearer: [] }]);
+  }
+  assert.deepEqual(body.paths["/v1/operations/pilot-orders"].post.requestBody.content["application/json"].schema.required,
+    ["merchantId", "expectedPayer", "requestId"]);
   assert.ok(body.paths["/v1/operations/merchants/{merchantId}/rotate-key"]);
   assert.ok(body.paths["/v1/operations/payment-intake"]);
   assert.ok(body.paths["/v1/operations/router-reconciliation"]);

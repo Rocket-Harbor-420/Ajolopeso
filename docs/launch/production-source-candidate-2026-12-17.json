@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "0dc81f72ec2cb9883775cbdcdd0c7916de5e49c06aa784c0e06f3850f77270dc",
+  "treeSha256": "bdcfb8141e04a325133ed109c3bafdd7b05b01eb082742e6ea0ffb2ef9dd888a",
   "files": [
     {
       "path": ".dockerignore",
@@ -45,11 +45,11 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/OPERATIONS.md",
-      "sha256": "83a8f008642a0ef9e968415b670a6d4eeb9c2a1a6cf8bb31d57f06e2cd2928ac"
+      "sha256": "46c4bc86ab90b8615b12708cc64efd5615bfc69d41cc3e2389fe0252787cb2e3"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/README.md",
-      "sha256": "3c0fb45e9b44506a416116eb3e874a48aabeecced681a133f373da7ffa4a8d07"
+      "sha256": "5aa2782fa85541c7bc27e48e7628adfd323ac63321e7720b9d9b79c2227653c3"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/drizzle/0001_payment_control.sql",
@@ -213,7 +213,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/openapi.js",
-      "sha256": "2a99b1e77a581f6b115c9ce64bc536d4a176ab938622920af46d186053630c42"
+      "sha256": "c5b1f3c688a5e4c9aea35480b1b8d2124e3f9e936b5486a01680e3087df09285"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/operations.js",
@@ -241,7 +241,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/index.test.mjs",
-      "sha256": "1f2a31c7f3e9f3f1f54893487ca47e27cfb271461daed6799974a8d17aee89ee"
+      "sha256": "99dd918191b7e9106696661ed23a0ec8d26e86ef78849dc415ca784201a3795f"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/live-rpc-readiness.test.mjs",
@@ -261,7 +261,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/rpc-diagnostics.test.mjs",
-      "sha256": "8762cc69b24125286f9d67f3d2c9858502a69263dccad2d3d097a63655a59227"
+      "sha256": "171c42a76db493d32779735c56548f54273952e22d565ce9e43d3c3eec3f700c"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/rpc-timeout.test.mjs",
@@ -401,7 +401,7 @@
     },
     {
       "path": "products/merchant-toolkit/SUPPORT.md",
-      "sha256": "fc1a1e3f31c9cea1b54b0b4506a458e7778dca80869a4bd7dc158a913809443c"
+      "sha256": "c05889751d94733fb75618c2bae436f1d85d5e64c4589f6684513e45cd43f77e"
     },
     {
       "path": "products/merchant-toolkit/checkout/checkout-config.js",
