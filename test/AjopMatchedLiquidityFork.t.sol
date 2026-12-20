@@ -11,6 +11,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 interface VmMatchedFork {
     function envOr(string calldata, string calldata) external returns (string memory);
     function envOr(string calldata, uint256) external returns (uint256);
+    function envOr(string calldata, address) external returns (address);
     function createSelectFork(string calldata, uint256) external returns (uint256);
     function skip(bool) external;
     function etch(address, bytes calldata) external;
@@ -77,5 +78,32 @@ contract AjopMatchedLiquidityForkTest {
         require(token.balanceOf(BUYER) == 20_000 ether, "second purchase");
         require(liquidity.pendingUsdc() == 25_000_000, "price movement should defer liquidity");
         require(token.balanceOf(address(liquidity)) >= 2_500 ether, "queue inventory");
+    }
+
+    /// @notice Optional local impersonation on a fork. No real holder is contacted or charged.
+    function testMatchedPurchaseWithRealBaseUsdc() public {
+        string memory url = vm.envOr("BASE_MAINNET_RPC_URL", string(""));
+        address holder = vm.envOr("BASE_FORK_USDC_HOLDER", address(0));
+        if (bytes(url).length == 0 || holder == address(0)) { vm.skip(true); return; }
+        vm.createSelectFork(url, vm.envOr("BASE_FORK_BLOCK", uint256(71_673_943)));
+        require(block.chainid == 8453 && IERC20(USDC).balanceOf(holder) >= 100_000_000, "fork holder balance");
+        AjopProgressiveLaunchCoordinator coordinator = new AjopProgressiveLaunchCoordinator(address(this));
+        coordinator.launch(AjopProgressiveLaunchCoordinator.Config({
+            operatorRecipient: address(0xA11CE), teamBeneficiary: address(0xA11CF), lpRecipient: LP,
+            saleOwner: address(this), votingSeconds: 7 days, executionDelaySeconds: 2 days, quorumBps: 100
+        }));
+        BaseUsdcAjopProgressiveSale sale = BaseUsdcAjopProgressiveSale(coordinator.sale());
+        sale.unpause();
+        vm.prank(holder);
+        require(IERC20(USDC).transfer(BUYER, 100_000_000), "fork transfer");
+        vm.prank(BUYER);
+        require(IERC20(USDC).approve(address(sale), 100_000_000), "fork approval");
+        vm.prank(BUYER);
+        sale.buy(100_000_000, 10_000 ether, block.timestamp + 60);
+        address pair = IV2MatchedFactory(IV2MatchedRouter(ROUTER).factory()).getPair(coordinator.token(), USDC);
+        require(pair != address(0) && IERC20(pair).balanceOf(LP) > 0, "real USDC LP");
+        require(IERC20(USDC).balanceOf(coordinator.proceeds()) == 50_000_000, "real USDC treasury");
+        require(IERC20(USDC).balanceOf(coordinator.budget()) == 25_000_000, "real USDC budget");
+        require(AjopLiquidityManager(coordinator.liquidity()).pendingUsdc() == 0, "real USDC queue");
     }
 }

@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "248245b6ffb5ddd6b974d55e3c1a341e434bd1d25b6954bb77c6b51fdaa1a47d",
+  "treeSha256": "f4d5a2512657582d1c59928d541131fc580ce89b99f62e22fe5cb5cc699859cc",
   "files": [
     {
       "path": ".dockerignore",
@@ -1637,7 +1637,7 @@
     },
     {
       "path": "test/AjopMatchedLiquidityFork.t.sol",
-      "sha256": "d23c4c56c529b00fff4a73ad79fbacc74a0ba32662d78853bad82d7d663c876b"
+      "sha256": "e9392ae5263817ad5633a7911ea5a1f01250f66454a46f68ba4503c7cca68c89"
     },
     {
       "path": "test/AjopProgressiveLaunchCoordinator.t.sol",
