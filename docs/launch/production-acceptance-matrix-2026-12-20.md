@@ -48,4 +48,6 @@ El [procedimiento de recuperación portátil](portable-merchant-recovery-2026-12
 
 ## Validación de esta revisión
 
+El [despacho alojado de webhooks](hosted-webhook-dispatch-2026-12-20.md) se habilitó en GitHub Actions y su ejecución manual terminó correctamente sin eventos pendientes. La tarea local quedó deshabilitada. Falta observar una ejecución programada y una entrega real.
+
 El Worker del Site pasó 63 pruebas locales y compiló. La copia del repositorio pasó 66 pruebas del Worker. Las pruebas de contrato de emisión y presupuesto pasaron diez casos locales en la revisión precedente. Estas pruebas no acreditan transacciones reales ni auditoría externa.
