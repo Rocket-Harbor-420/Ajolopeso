@@ -8,6 +8,8 @@ El equipo opera el producto de pagos, desarrolla ventas e integraciones y mantie
 
 ## Asset and market evidence
 
+The fullstack and DevOps team operates the active Base deployment. The AJOP coordinator has a successful receipt and provisional code and role checks. See [production status](../launch/production-operation-status-2026-12-20.md) for the transaction, approved allocation and remaining stages. Token issuance and sale activation require separate evidence.
+
 Record the canonical token address, chain ID, creation transaction, verified source, administrative roles, and activation state. Reconcile total supply against the absolute cap and classify operator, team, public distribution, treasury and liquidity balances. Record restrictions and the observation block. Candidate allocations in [PR 91](https://github.com/Rocket-Harbor-420/Ajolopeso/pull/91) remain proposals until approved and deployed.
 
 Report market capitalization as observed price times verified circulating supply, with pair, source, timestamp and methodology. Report fully diluted valuation separately. A fixed sale rate is not an observed market price. Treasury receipts require independently attributable settled transfers and are not market capitalization. Track liquidity pool reserves and LP control separately. State unknown values as unknown.

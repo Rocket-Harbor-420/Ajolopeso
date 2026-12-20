@@ -26,7 +26,7 @@ La demostración pública utiliza ETH de prueba sin valor monetario. La transacc
 
 El repositorio contiene componentes de API, SDK, herramientas para comercios, una cartera experimental y contratos candidatos para Base. Las pruebas locales y de integración verifican comportamientos concretos. La fusión de código no despliega contratos ni habilita cobros.
 
-El router comercial de USDC y el coordinador de AJOP requieren decisiones y firmas del operador para su despliegue. No se ha verificado aquí un cobro comercial real ni una venta de AJOP. La dirección prevista de un contrato depende del nonce y todavía no acredita un despliegue. La fecha objetivo de lanzamiento es el 1 de enero de 2027, sujeta a financiación, controles y aceptación operativa.
+El coordinador de AJOP tiene un recibo exitoso en Base. Consulta el [estado de producción](docs/launch/production-operation-status-2026-12-20.md) para la verificación provisional y la distribución aprobada. La emisión, apertura de venta y pagos comerciales requieren verificaciones separadas.
 
 ## Qué contiene el repositorio
 
