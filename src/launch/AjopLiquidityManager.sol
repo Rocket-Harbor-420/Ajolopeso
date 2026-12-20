@@ -12,7 +12,7 @@ interface IUniswapV2Router {
 }
 
 /// @notice Base Uniswap V2 adapter with bounded execution and deferred retries.
-/// @dev The launch must separately fund this contract with AJOP. LP ownership is explicitly configured.
+/// @dev The candidate sale mints matching AJOP to this contract before allocating USDC. LP ownership is explicitly configured.
 contract AjopLiquidityManager is ReentrancyGuard {
     using SafeERC20 for IERC20;
     address public constant ROUTER = 0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24;
@@ -90,6 +90,8 @@ contract AjopLiquidityManager is ReentrancyGuard {
         USDC.forceApprove(ROUTER, 0);
         if (usedAjop < minAjop || usedAjop > ajopAmount || usedUsdc < minUsdc ||
             usedUsdc > usdcAmount || lp == 0) revert InexactLiquidity();
+        // Preserve enough AJOP to pair every remaining queued USDC at the sale rate.
+        if (usedAjop > usedUsdc * 1e14) revert InexactLiquidity();
         if (token.balanceOf(address(this)) != beforeAjop - usedAjop ||
             USDC.balanceOf(address(this)) != beforeUsdc - usedUsdc) revert InexactLiquidity();
         pendingUsdc -= usedUsdc;

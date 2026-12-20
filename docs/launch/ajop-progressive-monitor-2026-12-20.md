@@ -25,7 +25,7 @@ La salida identifica el bloque finalizado común y las alertas. El código de sa
 
 El monitor contrasta los vínculos y roles, las dos acuñaciones iniciales mediante el recibo de lanzamiento, el suministro derivado de las ventas, la bóveda del equipo, el saldo del tesoro, las colas de liquidez y los parámetros de gobierno. Una cola pendiente puede requerir inventario AJOP y revisión de la posición. La lectura del hash de un proxy no detecta por sí sola cambios en su implementación. El monitor tampoco acredita control físico de Ledger ni la independencia real de los proveedores.
 
-La salida `liquidityCoverage` calcula el inventario AJOP requerido para la cola y, cuando se declara un plan, para el 25% del volumen bruto adicional a la tasa fija de la venta. Sin plan, la suficiencia del inventario queda sin evaluar. Un resultado correcto del monitor sin plan tampoco acredita preparación de liquidez. La cobertura calculada no demuestra que el mercado automatizado acepte los importes ni que se hayan creado posiciones LP.
+En esta candidata, `liquidityCoverage` calcula el inventario AJOP requerido para la cola existente y la capacidad de venta adicional dentro del suministro máximo. La venta acuña el inventario de liquidez junto con cada compra. Si se declara un plan, el monitor comprueba que cabe dentro del máximo. La cobertura calculada no demuestra que el mercado automatizado acepte los importes ni que se hayan creado posiciones LP.
 
 ## Verificación del coordinador
 

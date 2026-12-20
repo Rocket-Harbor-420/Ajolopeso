@@ -52,7 +52,7 @@ contract AjopProgressiveLaunchCoordinator is ReentrancyGuard {
 
     /// @notice Creates the system once. Sale remains paused until its owner activates it.
     /// @dev 5% is transferable to the operator recipient. The other 5% stays in a vault
-    ///      until all 90% sale inventory has been paid for and minted.
+    ///      until paid purchases and matching liquidity have minted the remaining 90%.
     function launch(Config calldata config) external nonReentrant {
         if (msg.sender != operator) revert Unauthorized();
         if (token != address(0)) revert AlreadyLaunched();
@@ -72,6 +72,7 @@ contract AjopProgressiveLaunchCoordinator is ReentrancyGuard {
         newToken.bindSale(address(newSale));
         newLiquidity.bind(address(newToken), address(newProceeds));
         newProceeds.bindSale(address(newSale));
+        newBudget.bindSale(address(newSale));
         token = address(newToken);
         sale = address(newSale);
         liquidity = address(newLiquidity);

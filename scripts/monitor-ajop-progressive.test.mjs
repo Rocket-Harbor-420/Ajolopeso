@@ -21,6 +21,7 @@ const abi = parseAbi([
   "function finalSupply() view returns (uint256)", "function released() view returns (bool)",
   "function owner() view returns (address)", "function paused() view returns (bool)",
   "function ajopPerUsdc() view returns (uint256)", "function totalUsdcReceived() view returns (uint256)",
+  "function totalDaoUsdcReceived() view returns (uint256)",
   "function liquidityManager() view returns (address)", "function budgetVault() view returns (address)",
   "function lpRecipient() view returns (address)", "function pendingUsdc() view returns (uint256)",
   "function locked() view returns (uint256)", "function ajop() view returns (address)",
@@ -55,7 +56,7 @@ function mock({ disagree = false, pending = 0n, age = 0, wrongOwner = false, wro
         token: a.token, sale: a.sale, liquidity: a.liquidity, budget: a.budget, proceeds: a.proceeds,
         binder: a.coordinator, teamVault: a.teamVault, beneficiary: e.teamBeneficiary, allocation: max / 20n,
         finalSupply: max, released: false, owner: wrongOwner ? e.operator : e.saleOwner, paused: true,
-        ajopPerUsdc: 100n, totalUsdcReceived: 0n, liquidityManager: a.liquidity, budgetVault: a.budget,
+        ajopPerUsdc: 100n, totalUsdcReceived: 0n, totalDaoUsdcReceived: 0n, liquidityManager: a.liquidity, budgetVault: a.budget,
         lpRecipient: e.lpRecipient, pendingUsdc: pending, locked: 0n, ajop: a.token,
         votingDuration: 604800n, executionDelay: 172800n, quorumBps: 100,
         totalSupply: wrongSupply || (disagree && url === urls[1]) ? 1n : max / 10n, MAX_SUPPLY: max,
@@ -98,29 +99,31 @@ test("rejects inconsistent providers, stale finality and incomplete configuratio
   await assert.rejects(monitorProgressiveAjop(bad, urls, mock().fetchImpl), /invalid_address/);
 });
 
-test("measures declared liquidity coverage without treating missing plans as readiness", () => {
+test("measures queued inventory and future mint capacity separately", () => {
   const unit = 100n * 10n ** 12n;
-  const state = { inventoryAjop: 30_000_000n * unit, pendingUsdc: 5_000_000n, remainingAjop: 100_000_000n * unit };
+  const state = { inventoryAjop: 5_000_000n * unit, pendingUsdc: 5_000_000n, remainingAjop: 100_000_000n * unit };
   const unknown = assessLiquidityCoverage(state);
-  assert.equal(unknown.inventorySufficient, null);
-  assert.equal(unknown.maxAdditionalGrossUsdcAtomic, "100000000");
-  const covered = assessLiquidityCoverage({ ...state, plan: { maxAdditionalGrossUsdcAtomic: "100000000" } });
+  assert.equal(unknown.inventorySufficient, true);
+  assert.equal(unknown.saleCapacitySufficient, null);
+  assert.equal(unknown.maxAdditionalGrossUsdcAtomic, "80000000");
+  const covered = assessLiquidityCoverage({ ...state, plan: { maxAdditionalGrossUsdcAtomic: "80000000" } });
   assert.equal(covered.inventorySufficient, true);
-  assert.equal(covered.requiredAjopAtomic, (30_000_000n * unit).toString());
-  const short = assessLiquidityCoverage({ ...state, inventoryAjop: state.inventoryAjop - 1n, plan: { maxAdditionalGrossUsdcAtomic: "100000000" } });
+  assert.equal(covered.saleCapacitySufficient, true);
+  assert.equal(covered.requiredAjopAtomic, (5_000_000n * unit).toString());
+  const short = assessLiquidityCoverage({ ...state, inventoryAjop: state.inventoryAjop - 1n, plan: { maxAdditionalGrossUsdcAtomic: "80000000" } });
   assert.equal(short.inventorySufficient, false);
-  const exceeds = assessLiquidityCoverage({ ...state, remainingAjop: 24_999_999n * unit, plan: { maxAdditionalGrossUsdcAtomic: "100000000" } });
+  const exceeds = assessLiquidityCoverage({ ...state, plan: { maxAdditionalGrossUsdcAtomic: "80000004" } });
   assert.equal(exceeds.saleCapacitySufficient, false);
   for (const value of ["0", "1", "1.5", "-4", 4, undefined]) {
     assert.throws(() => assessLiquidityCoverage({ ...state, plan: { maxAdditionalGrossUsdcAtomic: value } }), /invalid_liquidity_plan/);
   }
 });
 
-test("alerts when a declared sales plan lacks liquidity inventory", async () => {
+test("alerts when a declared sales plan exceeds remaining mint capacity", async () => {
   const planned = structuredClone(config);
-  planned.liquidityPlan = { maxAdditionalGrossUsdcAtomic: "100000000" };
+  planned.liquidityPlan = { maxAdditionalGrossUsdcAtomic: "302400000000000004" };
   const result = await monitorProgressiveAjop(planned, urls, mock().fetchImpl);
-  assert.equal(result.liquidityCoverage.inventorySufficient, false);
-  assert.ok(result.alerts.includes("liquidity_plan_inventory_shortfall"));
+  assert.equal(result.liquidityCoverage.saleCapacitySufficient, false);
+  assert.ok(result.alerts.includes("liquidity_plan_exceeds_sale"));
   assert.equal(result.ok, false);
 });

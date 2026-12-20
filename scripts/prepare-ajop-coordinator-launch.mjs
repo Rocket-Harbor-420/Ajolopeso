@@ -28,7 +28,7 @@ export function prepareCoordinatorLaunch(coordinator, config) {
   };
   const votingSeconds = integer(config.votingSeconds, "votingSeconds", 365 * 86400);
   const executionDelaySeconds = integer(config.executionDelaySeconds, "executionDelaySeconds", 365 * 86400);
-  const quorumBps = integer(config.quorumBps, "quorumBps", 10000);
+  const quorumBps = config.quorumBps === 0 ? 0 : integer(config.quorumBps, "quorumBps", 10000);
   if (votingSeconds + executionDelaySeconds + 30 * 86400 >= 365 * 86400) throw Error("Invalid governance duration.");
   const data = encodeFunctionData({ abi, functionName: "launch", args: [{ ...roles,
     votingSeconds: BigInt(votingSeconds), executionDelaySeconds: BigInt(executionDelaySeconds), quorumBps }] });

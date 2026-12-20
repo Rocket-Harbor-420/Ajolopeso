@@ -31,7 +31,7 @@ test("progressive plan encodes the deployment and binding sequence without signi
 });
 
 test("planning rejects unsupported liquidity rates and invalid controls", () => {
-  for (const change of [{ ajopPerUsdc: "50" }, { nonce: "-1" }, { quorumBps: "0" },
+  for (const change of [{ ajopPerUsdc: "50" }, { nonce: "-1" }, { quorumBps: "10001" },
     { votingSeconds: "31536000" }, { privateKey: "unexpected" }, { saleOwner: "0x0000000000000000000000000000000000000000" }]) {
     assert.throws(() => prepareProgressivePlan({ ...config, ...change }, { contracts: {} }));
   }

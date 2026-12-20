@@ -23,8 +23,9 @@ test("encodes the confirmed unlocked recipient in the coordinator launch call", 
   assert.equal(call.broadcast, false);
 });
 test("rejects missing roles, invalid governance, and self recipients", () => {
+  assert.equal(prepareCoordinatorLaunch(coordinator, { ...config, quorumBps: 0 }).broadcast, false);
   for (const changes of [{ teamBeneficiary: null }, { lpRecipient: null }, { saleOwner: coordinator },
-    { quorumBps: 0 }, { votingSeconds: 365 * 86400 }, { privateKey: "unexpected" }]) {
+    { quorumBps: -1 }, { votingSeconds: 365 * 86400 }, { privateKey: "unexpected" }]) {
     assert.throws(() => prepareCoordinatorLaunch(coordinator, { ...config, ...changes }));
   }
 });
