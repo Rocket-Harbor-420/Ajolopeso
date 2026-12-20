@@ -2,22 +2,22 @@
   "scope": "isolated-local-simulation",
   "chainId": 8453,
   "compiler": "0.8.37+commit.f401782d.Emscripten.clang",
-  "coordinatorDataKeccak256": "0x58dedb7929a7331c8917b7a29d0db7aeb0868d1a5b52adf8c092f553d3a87947",
-  "launchDataKeccak256": "0x9c1173797c2f6c469535691e9008cccdf5e9a3645330af9352840df7a5115083",
+  "coordinatorDataKeccak256": "0x88b5ba75df34e17d8d13f6a07711dd35d7a0492ead8933e8acf9c63356034979",
+  "launchDataKeccak256": "0x3aa517cc66b7f0d10edde5ac3c4ab8a12ad31a431fab880061f6b1e1e2a7e223",
   "governanceScenario": {
     "votingSeconds": 604800,
     "executionDelaySeconds": 172800,
-    "quorumBps": 100
+    "quorumBps": 0
   },
   "activationDataKeccak256": "0x2e0b3eaf0cdee5e3edb3587a639f993dc24c3ed89ce7321ef60ccd2d17df98b1",
   "governanceApproved": false,
   "coordinatorCreation": {
-    "estimateGas": "6747032",
-    "usedGas": "6747032"
+    "estimateGas": "6732936",
+    "usedGas": "6732936"
   },
   "launchCall": {
-    "estimateGas": "5259269",
-    "usedGas": "5254271"
+    "estimateGas": "5250375",
+    "usedGas": "5245377"
   },
   "activationCall": {
     "estimateGas": "40409",

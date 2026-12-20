@@ -44,7 +44,7 @@ contract AjopMatchedLiquidityForkTest {
         AjopProgressiveLaunchCoordinator coordinator = new AjopProgressiveLaunchCoordinator(address(this));
         coordinator.launch(AjopProgressiveLaunchCoordinator.Config({
             operatorRecipient: address(0xA11CE), teamBeneficiary: address(0xA11CF), lpRecipient: LP,
-            saleOwner: address(this), votingSeconds: 7 days, executionDelaySeconds: 2 days, quorumBps: 100
+            saleOwner: address(this), votingSeconds: 7 days, executionDelaySeconds: 2 days, quorumBps: 0
         }));
         AjolopesoProgressive token = AjolopesoProgressive(coordinator.token());
         BaseUsdcAjopProgressiveSale sale = BaseUsdcAjopProgressiveSale(coordinator.sale());
@@ -90,7 +90,7 @@ contract AjopMatchedLiquidityForkTest {
         AjopProgressiveLaunchCoordinator coordinator = new AjopProgressiveLaunchCoordinator(address(this));
         coordinator.launch(AjopProgressiveLaunchCoordinator.Config({
             operatorRecipient: address(0xA11CE), teamBeneficiary: address(0xA11CF), lpRecipient: LP,
-            saleOwner: address(this), votingSeconds: 7 days, executionDelaySeconds: 2 days, quorumBps: 100
+            saleOwner: address(this), votingSeconds: 7 days, executionDelaySeconds: 2 days, quorumBps: 0
         }));
         BaseUsdcAjopProgressiveSale sale = BaseUsdcAjopProgressiveSale(coordinator.sale());
         sale.unpause();

@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "c88b8b66b31bc59dfee4f6946bd19b70def1182ad72660151ec0505ac3edd328",
+  "treeSha256": "944f7eb4a00712bcdfac8784c65dff55512d1803a4d921431fcd1217899e70ed",
   "files": [
     {
       "path": ".dockerignore",
@@ -777,7 +777,7 @@
     },
     {
       "path": "scripts/monitor-ajop-progressive.mjs",
-      "sha256": "4a9bad94d31b04f2c14b176e88871649cf264e367fd15e02840772eae778c77d"
+      "sha256": "5106fb21527088469dd556e919aee87deab3a4c031191591cca1b0f9d866e749"
     },
     {
       "path": "scripts/monitor-ajop-progressive.test.mjs",
@@ -849,11 +849,11 @@
     },
     {
       "path": "scripts/prepare-ajop-coordinator-launch.mjs",
-      "sha256": "5ff233818f981da7757e6d8f007f9c83b73307b9f513838e54e2e9d4d034008d"
+      "sha256": "729f263a648bd11bba3cb956e3dba4eec5d0c595b721604abd2d00705821b2ec"
     },
     {
       "path": "scripts/prepare-ajop-coordinator-launch.test.mjs",
-      "sha256": "77592895be61b84f90e01cc91709cfb24e9efaee3162c880ee1db067af745719"
+      "sha256": "3b554dd45f77fe23a79fe2916e5c46a05c1fe3854d44c4278923f0c83f2630ea"
     },
     {
       "path": "scripts/prepare-ajop-factory-handoff.mjs",
@@ -873,11 +873,11 @@
     },
     {
       "path": "scripts/prepare-ajop-progressive-deployment.mjs",
-      "sha256": "49c6e370a6f4303439f0a72ef0cf4ad86f46a7642a09ac48bda00097d10d7909"
+      "sha256": "657504f8140931d319866c6de09aaaaf971252230ddce2cd417a974f6bc7f298"
     },
     {
       "path": "scripts/prepare-ajop-progressive-deployment.test.mjs",
-      "sha256": "f1ee4f1e3ce3ed3201a670ce366b7fa25c23a3855b45bd50643b790d0a396fd5"
+      "sha256": "226816d2e8bc4675eb4cda58b833bfa71357a3384ff5faf70dd069d42173a10b"
     },
     {
       "path": "scripts/prepare-ajop-usdt-adapter.mjs",
@@ -1021,7 +1021,7 @@
     },
     {
       "path": "scripts/simulate-ajop-coordinator-launch.mjs",
-      "sha256": "42f8e8c6416492834dd780b2f82d112b9d8b9db8fc9320b514c851c721ff37bf"
+      "sha256": "638f7a0e4782116b07ffebc2f38ee0e7c9522272d6c3ed917dd3f16982e0712b"
     },
     {
       "path": "scripts/simulate-ajop-launch-local.mjs",
@@ -1049,7 +1049,7 @@
     },
     {
       "path": "scripts/test-matched-liquidity-local.mjs",
-      "sha256": "87c85daa1a15ecc1ec8848b8e204999b6245c5d707cb203fa0c3642ff3408e20"
+      "sha256": "2a6a19be149ddc80d5272932621c58397dea13abd7f0d494e9035bf4705cbfc3"
     },
     {
       "path": "scripts/verify-ajop-coordinator-deployment.mjs",
@@ -1565,7 +1565,7 @@
     },
     {
       "path": "src/launch/AjopStakedBudgetVault.sol",
-      "sha256": "18eaae42a6a30b0dd567bcbeef7b1002a8fb25a92fa80a180d94c90d8ee04d33"
+      "sha256": "b8550fd74088aa6e7f213f23fca039cee764595c907f5422410c9307ae6c806b"
     },
     {
       "path": "src/launch/AjopTokenDeployer.sol",
@@ -1645,7 +1645,7 @@
     },
     {
       "path": "test/AjopMatchedLiquidityFork.t.sol",
-      "sha256": "e9392ae5263817ad5633a7911ea5a1f01250f66454a46f68ba4503c7cca68c89"
+      "sha256": "0abcf4472a0719c39bf98bf6a68bea503e34acae55fca84ae9e96940baf3bce2"
     },
     {
       "path": "test/AjopProgressiveLaunchCoordinator.t.sol",
@@ -1657,7 +1657,7 @@
     },
     {
       "path": "test/AjopStakedBudgetVault.t.sol",
-      "sha256": "eebd047525b3d30155a88edfcedf2b4e02389d4901d03dd7f4a5acbabb9d257c"
+      "sha256": "6b61b247938876629b07a0c37071f498f43a1d81c8c664ed1e98dd917e2432f6"
     },
     {
       "path": "test/AjopStakingPool.t.sol",

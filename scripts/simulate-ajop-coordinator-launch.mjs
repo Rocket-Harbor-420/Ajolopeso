@@ -13,7 +13,7 @@ import { verifyCoordinatorDeployment } from "./verify-ajop-coordinator-deploymen
 const binary = process.env.ANVIL_BIN;
 if (!binary) throw Error("Set ANVIL_BIN to the local Anvil executable.");
 const decision = JSON.parse(readFileSync("docs/launch/ajop-launch-decisions-2026-12-20.json", "utf8"));
-const config = { ...decision.launchConfig, votingSeconds: 604800, executionDelaySeconds: 172800, quorumBps: 100 };
+const config = { ...decision.launchConfig, votingSeconds: 604800, executionDelaySeconds: 172800, quorumBps: 0 };
 const operator = getAddress(decision.coordinatorOperator);
 const artifact = compileProgressive();
 const listener = createServer();

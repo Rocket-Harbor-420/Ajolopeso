@@ -72,7 +72,7 @@ export function prepareProgressivePlan(config, artifact) {
   const voting = integer(config.votingSeconds, "voting duration", 365n * 86400n);
   const delay = integer(config.executionDelaySeconds, "execution delay", 365n * 86400n);
   const quorum = integer(config.quorumBps, "quorum", 10000n);
-  if (!voting || !delay || !quorum || voting + delay + 30n * 86400n >= 365n * 86400n) throw Error("Invalid governance parameters.");
+  if (!voting || !delay || voting + delay + 30n * 86400n >= 365n * 86400n) throw Error("Invalid governance parameters.");
   const order = ["token", "liquidity", "budget", "proceeds", "sale"];
   const addresses = Object.fromEntries(order.map((key, i) => [key, getContractAddress({ from: deployer, nonce: nonce + BigInt(i) })]));
   if ([deployer, operatorRecipient, teamBeneficiary, lpRecipient, saleOwner].some(role => Object.values(addresses).includes(role))) {

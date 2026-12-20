@@ -1,32 +1,32 @@
 {
   "scope": "read-only-mainnet-fee-scenario",
   "chainId": 8453,
-  "observedAt": "2026-12-20T10:48:20.906Z",
-  "expiresAt": "2026-12-20T10:53:20.906Z",
+  "observedAt": "2026-12-20T10:58:15.294Z",
+  "expiresAt": "2026-12-20T11:03:15.294Z",
   "operator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
   "nonce": "9",
   "predictedCoordinator": "0x163665C04D4355dB1424d480e19417a0Ac97f2AB",
   "governanceScenario": {
     "votingSeconds": 604800,
     "executionDelaySeconds": 172800,
-    "quorumBps": 100
+    "quorumBps": 0
   },
   "governanceApproved": false,
   "blocks": [
-    "72866628",
-    "72866628"
+    "72869600",
+    "72869600"
   ],
   "gasLimits": [
-    "8162097",
-    "6311123",
+    "8145047",
+    "6300450",
     "48491"
   ],
   "maxFeePerGasWei": "13200000",
   "feeEth": {
-    "coordinator": "0.000107907605597973",
-    "launch": "0.000083308818046448",
-    "activation": "0.000000640860075605",
-    "total": "0.000191857283720026"
+    "coordinator": "0.000107673934229513",
+    "launch": "0.000083167836263182",
+    "activation": "0.000000640821732861",
+    "total": "0.000191482592225556"
   },
   "balanceEth": "0.001289783737279621",
   "estimatedShortfallWei": "0",

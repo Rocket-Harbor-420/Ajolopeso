@@ -99,7 +99,7 @@ try {
   const creation = encodeDeployData({abi:ca,bytecode:'0x'+artifact.contracts.coordinator.evm.bytecode.object,args:[operator]});
   const coordinator = getAddress((await send(operator,null,creation)).contractAddress);
   const config = {operatorRecipient:beneficiary,teamBeneficiary:team,lpRecipient:lp,saleOwner:operator,
-    votingSeconds:604800,executionDelaySeconds:172800,quorumBps:100};
+    votingSeconds:604800,executionDelaySeconds:172800,quorumBps:0};
   const launch = prepareCoordinatorLaunch(coordinator,config);
   const launchReceipt = await send(operator,coordinator,launch.data);
   const token = getAddress(await read(coordinator,ca,'token'));
@@ -149,7 +149,7 @@ try {
   }
   const monitorConfig = {addresses,codeHashes,launchTransactionHash:launchReceipt.transactionHash,
     roles:{operator,operatorRecipient:beneficiary,teamBeneficiary:team,lpRecipient:lp,saleOwner:operator},
-    governance:{votingSeconds:604800,executionDelaySeconds:172800,quorumBps:100},
+    governance:{votingSeconds:604800,executionDelaySeconds:172800,quorumBps:0},
     expectPaused:false,maxFinalizedAgeSeconds:3600};
   const localMonitorFetch = async (_origin, options) => {
     const request = JSON.parse(options.body);

@@ -56,7 +56,7 @@ contract AjopStakedBudgetVault is ReentrancyGuard {
         if (block.chainid != 8453 || address(token_).code.length == 0 || rate_ == 0 || rate_ > 1e18 ||
             votingDuration_ == 0 || executionDelay_ == 0 ||
             uint256(votingDuration_) + executionDelay_ + 30 days >= LOCK_DURATION ||
-            quorumBps_ == 0 || quorumBps_ > 10000) revert InvalidConfiguration();
+            quorumBps_ > 10000) revert InvalidConfiguration();
         ajop = token_;
         votes = IVotes(address(token_));
         ajopPerUsdc = rate_;
@@ -74,7 +74,7 @@ contract AjopStakedBudgetVault is ReentrancyGuard {
     function propose(address recipient, uint256 usdcAmount, bytes32 descriptionHash) external returns (uint256 id) {
         if (recipient == address(0) || recipient == address(this) || usdcAmount == 0 ||
             usdcAmount > USDC.balanceOf(address(this)) || descriptionHash == bytes32(0) ||
-            block.number == 0 || votes.getPastVotes(msg.sender, block.number - 1) == 0) revert InvalidProposal();
+            block.number == 0 || ajop.balanceOf(msg.sender) == 0) revert InvalidProposal();
         uint256 requested = Math.mulDiv(usdcAmount, ajopPerUsdc * 1 ether, 1e6, Math.Rounding.Ceil);
         if (requested > type(uint256).max / COLLATERAL_MULTIPLIER) revert InvalidProposal();
         id = ++proposalCount;
@@ -92,7 +92,7 @@ contract AjopStakedBudgetVault is ReentrancyGuard {
     /// @notice Multiple holders may contribute to the same proposal. Each deposit locks for a year.
     function lock(uint256 id, uint256 amount) external nonReentrant {
         Proposal storage p = proposals[id];
-        if (p.recipient == address(0) || block.timestamp >= p.voteEnd || amount == 0 ||
+        if (p.recipient == address(0) || block.timestamp >= p.voteEnd || voted[id][msg.sender] || amount == 0 ||
             amount > p.requestedAjop * COLLATERAL_MULTIPLIER - p.locked) revert InvalidLock();
         uint256 beforeBalance = ajop.balanceOf(address(this));
         ajop.safeTransferFrom(msg.sender, address(this), amount);
@@ -104,11 +104,11 @@ contract AjopStakedBudgetVault is ReentrancyGuard {
         emit Locked(id, msg.sender, amount, l.unlockAt);
     }
 
-    /// @notice Voting uses delegated power at the block before proposal creation.
+    /// @notice Each vote uses only the principal locked for this proposal. It cannot be reused.
     function castVote(uint256 id, bool support) external {
         Proposal storage p = proposals[id];
         if (p.recipient == address(0) || block.timestamp >= p.voteEnd || voted[id][msg.sender]) revert VotingClosed();
-        uint256 weight = votes.getPastVotes(msg.sender, p.snapshot);
+        uint256 weight = locks[id][msg.sender].amount;
         if (weight == 0) revert VotingClosed();
         voted[id][msg.sender] = true;
         if (support) p.forVotes += weight;
@@ -121,6 +121,7 @@ contract AjopStakedBudgetVault is ReentrancyGuard {
         if (p.recipient == address(0) || p.executedAt != 0 ||
             block.timestamp < p.voteEnd + executionDelay || block.timestamp >= p.expires ||
             p.locked < p.requestedAjop * COLLATERAL_MULTIPLIER || p.forVotes <= p.againstVotes ||
+            p.forVotes + p.againstVotes < p.requestedAjop * COLLATERAL_MULTIPLIER ||
             p.forVotes + p.againstVotes < Math.mulDiv(votes.getPastTotalSupply(p.snapshot), quorumBps, 10000, Math.Rounding.Ceil) ||
             p.usdcAmount > USDC.balanceOf(address(this))) revert NotApproved();
         p.executedAt = block.timestamp;

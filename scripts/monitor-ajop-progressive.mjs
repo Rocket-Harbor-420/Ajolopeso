@@ -75,7 +75,7 @@ export async function monitorProgressiveAjop(config, urls, fetchImpl = fetch, no
       !Number.isSafeInteger(config.maxFinalizedAgeSeconds) || config.maxFinalizedAgeSeconds <= 0 ||
       !g || !Number.isSafeInteger(g.votingSeconds) || !Number.isSafeInteger(g.executionDelaySeconds) ||
       g.votingSeconds <= 0 || g.executionDelaySeconds <= 0 || g.votingSeconds + g.executionDelaySeconds + 30 * 86400 >= 365 * 86400 ||
-      !Number.isSafeInteger(g.quorumBps) || g.quorumBps < 1 || g.quorumBps > 10000) throw Error("invalid_expected_configuration");
+      !Number.isSafeInteger(g.quorumBps) || g.quorumBps < 0 || g.quorumBps > 10000) throw Error("invalid_expected_configuration");
   const allowed = new Set(["eth_chainId", "eth_getBlockByNumber", "eth_getCode", "eth_call", "eth_getTransactionReceipt"]);
   let id = 0;
   async function rpc(url, method, params) {

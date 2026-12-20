@@ -35,7 +35,7 @@ contract AjopStakedBudgetVaultTest {
         vm.prank(HOLDER);
         token.delegate(HOLDER);
         vm.roll(101);
-        vault = new AjopStakedBudgetVault(token, 100, 7 days, 2 days, 100);
+        vault = new AjopStakedBudgetVault(token, 100, 7 days, 2 days, 0);
         ProgressiveUsdcMock(USDC).mint(address(vault), 1_000_000_000);
         token.approve(address(vault), type(uint256).max);
         vm.prank(HOLDER);
@@ -45,10 +45,12 @@ contract AjopStakedBudgetVaultTest {
     function testMultipleHoldersLockAndApprovedBudgetPays() public {
         uint256 id = vault.propose(RECIPIENT, 100_000_000, keccak256("development"));
         require(vault.requiredLock(100_000_000) == 40_000 ether, "four times");
-        vault.castVote(id, true);
         vault.lock(id, 15_000 ether);
         vm.prank(HOLDER);
         vault.lock(id, 25_000 ether);
+        vault.castVote(id, true);
+        vm.prank(HOLDER);
+        vault.castVote(id, true);
         (bool early,) = address(vault).call(abi.encodeCall(vault.execute, (id)));
         require(!early, "early execution");
         vm.warp(block.timestamp + 9 days);
@@ -67,8 +69,8 @@ contract AjopStakedBudgetVaultTest {
         (bool tooLarge,) = address(vault).call(abi.encodeCall(vault.propose, (RECIPIENT, 1_000_000_001, bytes32(uint256(1)))));
         require(!tooLarge, "capacity");
         uint256 id = vault.propose(RECIPIENT, 100_000_000, bytes32(uint256(1)));
-        vault.castVote(id, true);
         vault.lock(id, 39_999 ether);
+        vault.castVote(id, true);
         vm.warp(block.timestamp + 9 days);
         (bool insufficient,) = address(vault).call(abi.encodeCall(vault.execute, (id)));
         require(!insufficient, "collateral");
@@ -78,8 +80,8 @@ contract AjopStakedBudgetVaultTest {
 
     function testRejectedAndExpiredProposalsCannotPay() public {
         uint256 id = vault.propose(RECIPIENT, 100_000_000, bytes32(uint256(1)));
-        vault.castVote(id, false);
         vault.lock(id, 40_000 ether);
+        vault.castVote(id, false);
         vm.warp(block.timestamp + 9 days);
         (bool rejected,) = address(vault).call(abi.encodeCall(vault.execute, (id)));
         require(!rejected, "rejected");
@@ -91,16 +93,31 @@ contract AjopStakedBudgetVaultTest {
     function testConcurrentProposalsCannotSpendSameBalance() public {
         uint256 a = vault.propose(RECIPIENT, 800_000_000, bytes32(uint256(1)));
         uint256 b = vault.propose(RECIPIENT, 800_000_000, bytes32(uint256(2)));
-        vault.castVote(a, true);
-        vault.castVote(b, true);
         vault.lock(a, 320_000 ether);
         vault.lock(b, 320_000 ether);
+        vault.castVote(a, true);
+        vault.castVote(b, true);
         vm.warp(block.timestamp + 9 days);
         vault.execute(a);
         (bool overspend,) = address(vault).call(abi.encodeCall(vault.execute, (b)));
         require(!overspend, "overspend");
         (bool twice,) = address(vault).call(abi.encodeCall(vault.execute, (a)));
         require(!twice, "double execution");
+    }
+
+    function testVotesRequireSeparateLockedPrincipal() public {
+        uint256 a = vault.propose(RECIPIENT, 100_000_000, bytes32(uint256(1)));
+        uint256 b = vault.propose(RECIPIENT, 100_000_000, bytes32(uint256(2)));
+        (bool unlockedVote,) = address(vault).call(abi.encodeCall(vault.castVote, (a, true)));
+        require(!unlockedVote, "unlocked vote");
+        vault.lock(a, 40_000 ether);
+        vault.castVote(a, true);
+        (bool reused,) = address(vault).call(abi.encodeCall(vault.castVote, (b, true)));
+        require(!reused, "reused capacity");
+        (bool addedAfterVote,) = address(vault).call(abi.encodeCall(vault.lock, (a, 1 ether)));
+        require(!addedAfterVote, "vote weight changed");
+        (bool earlyUnlock,) = address(vault).call(abi.encodeCall(vault.unlock, (a)));
+        require(!earlyUnlock, "early unlock");
     }
 
     function testSaleFundsDevelopmentBudget() public {
