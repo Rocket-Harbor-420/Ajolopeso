@@ -27,8 +27,6 @@ on:
       - 'scripts/monitor-ajop-progressive*'
       - 'scripts/simulate-ajop-coordinator-launch.mjs'
       - 'scripts/model-ajop-progressive-economics*'
-      - 'scripts/monitor-ajop-progressive*'
-      - 'scripts/simulate-ajop-coordinator-launch.mjs'
       - 'scripts/*base-usdc-invoice-router*'
       - 'foundry.toml'
       - 'package.json'
@@ -50,6 +48,8 @@ on:
       - 'scripts/*base-usdc-invoice-router*'
       - 'scripts/*base-router*'
       - 'scripts/compare-ajop-allocation*'
+      - 'scripts/monitor-ajop-progressive*'
+      - 'scripts/simulate-ajop-coordinator-launch.mjs'
       - 'scripts/model-ajop-progressive-economics*'
       - 'package*.json'
       - 'foundry.toml'
@@ -98,3 +98,6 @@ jobs:
           node --test scripts/prepare-ajop-coordinator-launch.test.mjs
           node --test scripts/compare-ajop-allocation.test.mjs
           node --test scripts/model-ajop-progressive-economics.test.mjs
+
+      - name: Exercise progressive monitor against local contracts
+        run: ANVIL_BIN="$(command -v anvil)" node scripts/simulate-ajop-coordinator-launch.mjs
