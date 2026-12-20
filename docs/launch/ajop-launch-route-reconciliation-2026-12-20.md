@@ -34,3 +34,16 @@ Código compilado desde `aa638f7e22c4f8eafe7af1cb0f70db9a6ae0d324`. Dos RPC de B
 ## Paquete local de revisión de firma
 
 Se preparó una transacción **sin firmar** para crear únicamente el coordinador desde el código `6352fe9720a9ad3382da89aa9db26df9af2796a6`. Hash de calldata `0x6f2b1636b1148e4936c578b38e0bcfd8bc281c5d01fb7cc364837e067054bca8`, nonce `0x9`, estimación máxima 0.000106245384715457 ETH, válida hasta 2026-12-20T10:24:20.549Z. La comprobación de solo lectura a las 10:20 UTC en dos RPC confirmó Base 8453, nonce pendiente coincidente, gas estimado dentro del límite y ausencia de código en la dirección prevista. No se autorizó gasto ni se firmó o transmitió. El archivo local `ajop-coordinator-unsigned-review-20261220.json` contiene la transacción. SHA-256 del archivo `389279c648e3fbd310029ae3136249d8931b909371c6facee8d7081872da9fd7`. El paquete separado `ajop-launch-conditional-review-20261220.json` contiene la llamada de lanzamiento del escenario de gobernanza pendiente y el selector de activación sin destino. El contrato AJOP aún no existe. Revalidar nonce, gas, saldo y bytecode antes de cualquier firma.
+
+
+## Alternativa económica para financiar ambas partes del pool
+
+Esta alternativa es un cálculo para decisión del operador. El contrato publicado en el código actual conserva el 90 % para compradores y exige financiar por separado el AJOP del gestor de liquidez. No se cambió ni desplegó el contrato.
+
+Si se autorizara emitir AJOP adicional al gestor en proporción a cada compra, dentro del límite absoluto, se podrían asignar 5 % al operador, 5 % a la bóveda del equipo, 72 % a compradores y 18 % al gestor de liquidez. La relación de 100 AJOP por USDC para compradores se conserva. La asignación de 18 % se emitiría solo conforme se liquide cada compra y consumiría el límite de 42 000 000 000 000 AJOP. El 90 % restante tras las asignaciones iniciales se emitiría por compras, dividido entre compradores y liquidez.
+
+Ejemplo hipotético de 100 USDC pagados al contrato. El comprador recibe 10 000 AJOP, el pool recibe 25 USDC y hasta 2 500 AJOP recién emitidos, el tesoro recibe 50 USDC y desarrollo recibe 25 USDC. La ejecución del pool depende de la ruta y del precio; requiere límites y tratamiento de fondos en espera.
+
+Con venta completa, esta alternativa distribuiría 30 240 000 000 000 AJOP a compradores y 7 560 000 000 000 AJOP a liquidez, con 302 400 000 000 USDC de compras hipotéticas. El diseño actual requiere 9 450 000 000 000 AJOP de inventario separado si se venden los 37 800 000 000 000 AJOP previstos. Ninguna cifra es una previsión de ventas o capitalización.
+
+El cambio afecta el reparto y la condición de liberación del equipo. Requiere aprobación expresa, implementación, pruebas y una nueva cotización antes de cualquier despliegue. La aritmética entera de ambos escenarios pasó tres pruebas locales independientes. No se ha autorizado una oferta ni un gasto.
