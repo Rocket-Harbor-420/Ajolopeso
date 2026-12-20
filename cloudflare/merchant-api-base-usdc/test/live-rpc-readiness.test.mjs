@@ -40,6 +40,35 @@ function environment(db) {
   };
 }
 
+test("optional third provider restores readiness only with two healthy RPCs", async () => {
+  const db = await createDatabase();
+  const env = environment(db);
+  env.BASE_MAINNET_RPC_SECOND_FALLBACK_URL = "https://third.example/rpc";
+  let stale = new Set(["second.example"]);
+  env.FETCH = async (url, options) => {
+    const checks = JSON.parse(options.body);
+    const timestamp = Math.floor(Date.now() / 1000) - (stale.has(new URL(url).hostname) ? 1801 : 0);
+    return Response.json(checks.map(({ id, method }) => ({ id, jsonrpc: "2.0",
+      result: method === "eth_chainId" ? "0x2105" : method === "eth_getCode" ? "0x6001"
+        : method === "eth_call" ? "0x06" : { number: "0x64", hash: "0x" + "11".repeat(32),
+          timestamp: "0x" + timestamp.toString(16) },
+    })));
+  };
+  try {
+    const read = () => handleRequest(new Request("https://example.invalid/readyz"), env);
+    const ready = await read();
+    assert.equal(ready.status, 200);
+    const body = await ready.json();
+    assert.equal(body.rpcChecks, 3);
+    assert.equal(body.rpcEndpointsHealthy, 2);
+    assert.equal(body.paymentIntakeOpen, false);
+    stale = new Set(["second.example", "third.example"]);
+    assert.equal((await read()).status, 503);
+    env.BASE_MAINNET_RPC_SECOND_FALLBACK_URL = "https://first.example/other";
+    assert.equal((await read()).status, 503);
+  } finally { db.sqlite.close(); }
+});
+
 test("default transport uses shared readiness cache and fails closed on rate limits", async () => {
   const db = await createDatabase();
   const originalFetch = globalThis.fetch;

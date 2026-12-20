@@ -4,6 +4,23 @@ The commercial route uses native USDC on Base Mainnet (chain ID 8453). A direct
 ERC-20 transfer goes to the merchant recipient. There is no AJOP issuance,
 custody contract, token approval or automatic refund transfer in this flow.
 
+## RPC availability
+
+Configure `BASE_MAINNET_RPC_URL` and `BASE_MAINNET_RPC_FALLBACK_URL` with
+independent HTTPS providers. An optional `BASE_MAINNET_RPC_SECOND_FALLBACK_URL`
+allows the service to select two healthy providers out of three. Each URL must
+have a distinct origin. Different origins alone do not establish independence.
+The operator must review provider ownership, limits and cost before configuring
+an additional endpoint. Keep credential-bearing URLs in the deployment secret
+store and out of source control.
+
+Readiness requires at least two healthy endpoints. Settlement still requires
+agreement on the transaction, receipt and canonical block from the selected
+pair. A disagreement fails verification and requires investigation. The optional
+endpoint does not open payment intake. Check `/readyz` and its diagnostics after
+configuration, while intake remains paused. Revert by removing the optional
+setting if needed.
+
 ## Optional invoice router
 
 The previous schema remains compatible with direct transfers. While intake is
