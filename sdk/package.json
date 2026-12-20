@@ -6,6 +6,8 @@
   "type": "module",
   "types": "./index.d.ts",
   "exports": {
+    "./ajop-sale-checkout": { "types": "./ajop-sale-checkout.d.ts", "import": "./ajop-sale-checkout.js" },
+    "./ajop-sale-element": { "types": "./ajop-sale-element.d.ts", "import": "./ajop-sale-element.js" },
     "./cctp-fee-quote": { "types": "./cctp-fee-quote.d.ts", "import": "./cctp-fee-quote.js" },
     "./arc-testnet-order-review": { "types": "./arc-testnet-order-review.d.ts", "import": "./arc-testnet-order-review.js" },
     "./arc-mainnet-order-review": { "types": "./arc-mainnet-order-review.d.ts", "import": "./arc-mainnet-order-review.js" },

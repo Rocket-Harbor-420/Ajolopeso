@@ -141,7 +141,7 @@ contract BaseUsdcAjopSale is Ownable, Pausable, ReentrancyGuard {
 
     /// @notice Quotes the stablecoin cost for an exact AJOP quantity, consuming the
     ///         current tier first and then later tiers. Costs round up to USDC's 6-decimal unit.
-    function quoteTokens(uint256 ajopAmount) external view returns (uint256 usdcCost) {
+    function quoteTokens(uint256 ajopAmount) public view virtual returns (uint256 usdcCost) {
         (usdcCost,) = _calculateQuote(ajopAmount);
     }
 

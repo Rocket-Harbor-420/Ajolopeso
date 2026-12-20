@@ -15,12 +15,18 @@ contract BaseUsdcAjopSplitSale is BaseUsdcAjopSale {
         uint64 startAt_, uint64 endAt_, uint256[] memory caps_, uint256[] memory rates_
     ) BaseUsdcAjopSale(ajop_, vault_, owner_, unsoldRecipient_, startAt_, endAt_, caps_, rates_) {
         for (uint256 i; i < caps_.length; ++i) {
-            if (caps_[i] % MIN_PURCHASE_LOT != 0) revert InvalidAmount();
+            if (rates_[i] != 100 || caps_[i] % MIN_PURCHASE_LOT != 0) revert InvalidAmount();
         }
         AjopUsdcProceedsVault vault = AjopUsdcProceedsVault(vault_);
         proceedsVault = vault;
         _pause();
         emit SalePaused(msg.sender);
+    }
+
+    /// @notice Quote only amounts that can settle into four exact USDC shares.
+    function quoteTokens(uint256 ajopAmount) public view override returns (uint256 usdcCost) {
+        if (ajopAmount % MIN_PURCHASE_LOT != 0) revert InvalidAmount();
+        return super.quoteTokens(ajopAmount);
     }
 
     function _afterPayment(uint256 amount, uint256 ajopAmount) internal override {

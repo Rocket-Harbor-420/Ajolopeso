@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "bcf7da0d8d333b5f8e1f97be71d0ebb8aacb50ed44b3922291bc13243cf5c29f",
+  "treeSha256": "f6f7b553e68c5917db4abb7007b057b211c5e8a675ad965bdec796b1e3765b6e",
   "files": [
     {
       "path": ".dockerignore",
@@ -45,11 +45,11 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/OPERATIONS.md",
-      "sha256": "83a8f008642a0ef9e968415b670a6d4eeb9c2a1a6cf8bb31d57f06e2cd2928ac"
+      "sha256": "46c4bc86ab90b8615b12708cc64efd5615bfc69d41cc3e2389fe0252787cb2e3"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/README.md",
-      "sha256": "3c0fb45e9b44506a416116eb3e874a48aabeecced681a133f373da7ffa4a8d07"
+      "sha256": "5aa2782fa85541c7bc27e48e7628adfd323ac63321e7720b9d9b79c2227653c3"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/drizzle/0001_payment_control.sql",
@@ -145,7 +145,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/checkout.js",
-      "sha256": "ec5d98557f5e8ad7b2aaa68e6da06b0204da4eee70d022f418eb2e80935847e2"
+      "sha256": "1f219fa07fe0e23ce21ee484a5e1aea811860cefe2eff0c13529ceb26099eeac"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/dashboard.js",
@@ -153,7 +153,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/index.js",
-      "sha256": "d643ed2f4c7d82e2ebd6a5dce0a0db82659365c2fb052f059ee27a312e464392"
+      "sha256": "1b4490260d8682a62d5190b671a8b0c9c5c0825702cb67295a998ca1aa9d6131"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/accounting.js",
@@ -165,7 +165,11 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/checkout-i18n.js",
-      "sha256": "fdc7d3ab49520b27c6ccd59bb2b8cddb92a3f4d58fc6e3466bc2a3c7d1f0d3d5"
+      "sha256": "edac0f497fe0ab02641c139e88949054cb3e70dee0a4230c3c7d9778df0b3a96"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/src/lib/checkout-recovery.js",
+      "sha256": "fe1c818e77d9ad37f7f7d1e64fa2c5c98a82cd33baa8584245ed08615cfd285d"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/lib/evm-payment-networks.js",
@@ -213,7 +217,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/openapi.js",
-      "sha256": "2a99b1e77a581f6b115c9ce64bc536d4a176ab938622920af46d186053630c42"
+      "sha256": "c5b1f3c688a5e4c9aea35480b1b8d2124e3f9e936b5486a01680e3087df09285"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/src/operations.js",
@@ -232,8 +236,12 @@
       "sha256": "a40b3f65124e4dcddc6c7179cc71e343939fc40bd1443d344a7f03b63f3dd5e3"
     },
     {
+      "path": "cloudflare/merchant-api-base-usdc/test/checkout-recovery.test.mjs",
+      "sha256": "c065c4abcd691130be5eac9ec4803cdcf7da6464c3c658892cf3b967700d94c1"
+    },
+    {
       "path": "cloudflare/merchant-api-base-usdc/test/checkout-ui.test.mjs",
-      "sha256": "972129dd13fb2f585691343c41d2bf8b55988b09ba4200de41a7d42bce967e13"
+      "sha256": "68d0906d680996a3fcf4548214614ac74ee08f82c0af4bf3cb217e9babbd2352"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/full-migrations.test.mjs",
@@ -241,7 +249,11 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/index.test.mjs",
-      "sha256": "966e5c7ba88c77f5586b86b7f4e89c09c32b110b5a2f72c496d534e399de870e"
+      "sha256": "99dd918191b7e9106696661ed23a0ec8d26e86ef78849dc415ca784201a3795f"
+    },
+    {
+      "path": "cloudflare/merchant-api-base-usdc/test/live-rpc-readiness.test.mjs",
+      "sha256": "f69e375285895626b4815d417ff7d0e83c323f358a934e0d2b77d9c3c60fa472"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/operations-ui.test.mjs",
@@ -257,7 +269,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/rpc-diagnostics.test.mjs",
-      "sha256": "9f7ed26e1f7bed898964ab32ff04407f861ecb50ec8cd654b77034587a7f3c32"
+      "sha256": "171c42a76db493d32779735c56548f54273952e22d565ce9e43d3c3eec3f700c"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/rpc-timeout.test.mjs",
@@ -389,7 +401,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "05e180f7e0caf125887ff760cd55e5a06a90aa624bd4e4435c326cb12de19442"
+      "sha256": "be27eda0f9edda748b89e51b39462359820636c4d0738a748aae37382cd651ac"
     },
     {
       "path": "products/merchant-toolkit/README.md",
@@ -397,7 +409,7 @@
     },
     {
       "path": "products/merchant-toolkit/SUPPORT.md",
-      "sha256": "fc1a1e3f31c9cea1b54b0b4506a458e7778dca80869a4bd7dc158a913809443c"
+      "sha256": "c05889751d94733fb75618c2bae436f1d85d5e64c4589f6684513e45cd43f77e"
     },
     {
       "path": "products/merchant-toolkit/checkout/checkout-config.js",
@@ -688,6 +700,10 @@
       "sha256": "9de5952701de0249ee2f875300f2e938d4c6dc042c512552bf9fd48c78ecf582"
     },
     {
+      "path": "scripts/compile-ajop-usdt-adapter.mjs",
+      "sha256": "037ab9834c9888b0451ccf7f5e312e66a4c7f897f07124c460284d6010aef49e"
+    },
+    {
       "path": "scripts/compile-base-usdc-invoice-router.mjs",
       "sha256": "909cd2f05b51de036ee543b3089e27e4f9b4dee5eb8d2d434ad8fcd83806d898"
     },
@@ -744,6 +760,14 @@
       "sha256": "f01a4692d59fe25282d7534fea9e49dad0046f1a129173fe000de3659865410f"
     },
     {
+      "path": "scripts/model-ajop-progressive-economics.mjs",
+      "sha256": "2f84134897c90f275429c5d36e3ae8d949d9ee5e87e94e44262d9340c03a0473"
+    },
+    {
+      "path": "scripts/model-ajop-progressive-economics.test.mjs",
+      "sha256": "c73e6419e943b3638c9b9524b98f6d49b7c9f8d002a753632c9952b4f338a62d"
+    },
+    {
       "path": "scripts/monitor-ajop-onchain.mjs",
       "sha256": "121b1d9adc6881b7e35bd50d29143cfcc13f168baf48353bb65bce76f836ee5d"
     },
@@ -769,11 +793,11 @@
     },
     {
       "path": "scripts/preflight-base-production.mjs",
-      "sha256": "be7743a40c15e50459258ff9c59b67bc888c3b8cd29821f689e94f4c361dc47e"
+      "sha256": "fb4bfbace132cec2e7539979bdd202728d07b381758b2510c833a2c5479649fd"
     },
     {
       "path": "scripts/preflight-base-production.test.mjs",
-      "sha256": "18695610b42a7022a32c92e14b3f774372900776180252f0c6289664a49e36bc"
+      "sha256": "a9a404059c7132e0fdc09985bd981dc34440c087cdb059ef0dc750480714e147"
     },
     {
       "path": "scripts/preflight-base-usdc-pilot.mjs",
@@ -808,12 +832,52 @@
       "sha256": "b7fe645582c0592b484314f08137015b97a2f6bbcd0da0e80e26869080e633dd"
     },
     {
+      "path": "scripts/prepare-ajop-coordinator-handoff.mjs",
+      "sha256": "8524e51a44f020db71571def499928d611cb35a4f0352c257c786403046c3c96"
+    },
+    {
+      "path": "scripts/prepare-ajop-coordinator-handoff.test.mjs",
+      "sha256": "377d0a3e91b99f4e9d6781bd37a741a895f5bbe8f9450000240189ae0fdb1af3"
+    },
+    {
+      "path": "scripts/prepare-ajop-coordinator-launch.mjs",
+      "sha256": "5ff233818f981da7757e6d8f007f9c83b73307b9f513838e54e2e9d4d034008d"
+    },
+    {
+      "path": "scripts/prepare-ajop-coordinator-launch.test.mjs",
+      "sha256": "77592895be61b84f90e01cc91709cfb24e9efaee3162c880ee1db067af745719"
+    },
+    {
+      "path": "scripts/prepare-ajop-factory-handoff.mjs",
+      "sha256": "ac0c79cd65efc04bb48930155eb49c4735c98b616809902ac0b7a44cc28951c5"
+    },
+    {
+      "path": "scripts/prepare-ajop-factory-handoff.test.mjs",
+      "sha256": "af5572137b6254802b39a6beafc68585ceb3a669c5bec72303f4fa7fd2616f0b"
+    },
+    {
       "path": "scripts/prepare-ajop-launch.mjs",
       "sha256": "ab4c9e829da73c84e218f064a7c146e70775e87dd078da99c2956deac63b269f"
     },
     {
       "path": "scripts/prepare-ajop-launch.test.mjs",
-      "sha256": "be220868de1ab0c557073d69db9f1485473f70e1712280085734e00ab8a5949b"
+      "sha256": "632f24bcd6d1ff40e6c5e29476595f4b4959552942393908797d63d85a24612f"
+    },
+    {
+      "path": "scripts/prepare-ajop-progressive-deployment.mjs",
+      "sha256": "285d3b9c7c184edfa05ca8de20250e34ca9887e970f0f1c787682a604254d5f3"
+    },
+    {
+      "path": "scripts/prepare-ajop-progressive-deployment.test.mjs",
+      "sha256": "f1ee4f1e3ce3ed3201a670ce366b7fa25c23a3855b45bd50643b790d0a396fd5"
+    },
+    {
+      "path": "scripts/prepare-ajop-usdt-adapter.mjs",
+      "sha256": "3539a70a033d347fd178eb6f9fb657dbf575383cc0e41b2c2cbef66f26e3f535"
+    },
+    {
+      "path": "scripts/prepare-ajop-usdt-adapter.test.mjs",
+      "sha256": "f1f98b17c37affa71044530678f9698fc414dfe8bffe788f25d90d4e3755513d"
     },
     {
       "path": "scripts/prepare-base-router-handoff.mjs",
@@ -864,6 +928,10 @@
       "sha256": "d1a856458e94e5eac69d03db9597d34f0e470bb57b7305da8ca951ddafed7230"
     },
     {
+      "path": "scripts/quote-ajop-progressive-launch.mjs",
+      "sha256": "1411eb1da1d421ac393fb5eb4ed6217cdd00afdf6a5be33bfc0c910749558aec"
+    },
+    {
       "path": "scripts/quote-cctp-usdc-fees.mjs",
       "sha256": "18db4c71decc2636d4c2edc808396d887e53ad2a505067b713f42e0dbd0f943a"
     },
@@ -908,6 +976,14 @@
       "sha256": "b292ef824139109e226f1141cc67d4c719747017a3c99d9e30ce334d82d5d826"
     },
     {
+      "path": "scripts/review-base-usdt-ajop-route.mjs",
+      "sha256": "aa37e88e330bb7f662af75a6ee4f832b473678dc04cb00471cbd966e9bbdb2fe"
+    },
+    {
+      "path": "scripts/review-base-usdt-ajop-route.test.mjs",
+      "sha256": "3a2710901a4ea03a548aa7e4bbb04c2ba5c1ccba2c3d35c8eaf5d6089b5b81b8"
+    },
+    {
       "path": "scripts/run-ledger-bootstrap.ps1",
       "sha256": "4e5ddc4f6b31d893a6ef2754d7576d085751587376f9d96d52585927f9819d9d"
     },
@@ -920,12 +996,24 @@
       "sha256": "6261492a9d976aa19318b92aaa165e0e84869917acb39198cdc00ad25e2ef58d"
     },
     {
+      "path": "scripts/scan-base-usdc-checkpoint.mjs",
+      "sha256": "ff06dc53da7fb37593d3ab4f3d9816c3a97f931b77fbd58fde92535be58c3da9"
+    },
+    {
+      "path": "scripts/scan-base-usdc-checkpoint.test.mjs",
+      "sha256": "ce72b9f15ab75a7e35a365bf0b209cc8f751ccd65eb27328c7c0b5f1713176c1"
+    },
+    {
       "path": "scripts/scan-base-usdc-incoming.mjs",
-      "sha256": "7ffee8c163f819bda30673e459b991e055d4726f5cbeade29cd36230c73611a5"
+      "sha256": "e1c89bab60c24409feeef59de65171feb808cff47a6a59b583b1f9a8fed61ec8"
     },
     {
       "path": "scripts/scan-base-usdc-incoming.test.mjs",
-      "sha256": "5c95b77c3416f22835289072e6d08919674c62bb061ac7bdc09da6b60cc831c8"
+      "sha256": "099cf3d8bcc39c0a430a02ea35b1cdf8a38ebdd1bfd95ab30c5e3044a2130999"
+    },
+    {
+      "path": "scripts/simulate-ajop-coordinator-launch.mjs",
+      "sha256": "2c6808e81954e2b4efa8019c6ff51232b5c6f210a6f3d8f8677f03e24b22ed62"
     },
     {
       "path": "scripts/simulate-ajop-launch-local.mjs",
@@ -934,6 +1022,10 @@
     {
       "path": "scripts/sites-mainnet-pilot.ps1",
       "sha256": "cb23c56f0affc04375bb13f8bcdf1633deb24d11201a504212c85c95fc17687d"
+    },
+    {
+      "path": "scripts/smoke-checkout-browser.mjs",
+      "sha256": "50409a663521e11047905035f7e8adb0fe0c762030a61f1d90378a5e018ba27e"
     },
     {
       "path": "scripts/smoke-production-release-local.mjs",
@@ -1014,6 +1106,34 @@
     {
       "path": "sdk/ajolopeso-pay.test.js",
       "sha256": "9d35d4ddb13ceeb42117f762bbbeec495e91781c48268ac508813231063eea51"
+    },
+    {
+      "path": "sdk/ajop-sale-checkout.d.ts",
+      "sha256": "6b5a2c342f64b98942d1227fa7e6ae0a21c178a7b80b0dba45416e644e81436f"
+    },
+    {
+      "path": "sdk/ajop-sale-checkout.js",
+      "sha256": "69f8bacf10ca2f8fc1951a890e3273978e5185885cb995a6cf61bd7249547d7a"
+    },
+    {
+      "path": "sdk/ajop-sale-checkout.test.js",
+      "sha256": "1aa2144db55216005ec736e9c31106c9b46773cc9ac211022e9cc452138b7d72"
+    },
+    {
+      "path": "sdk/ajop-sale-element-flow.test.js",
+      "sha256": "873869a4fd5107675313e6b5a156b9e117cf7560609e5acd71dc9f0c3a46eb4d"
+    },
+    {
+      "path": "sdk/ajop-sale-element.d.ts",
+      "sha256": "e438a62f570ceeb226ef0f41a407e0ff6819bb6aca2278b95fd70fd6e8fe863f"
+    },
+    {
+      "path": "sdk/ajop-sale-element.js",
+      "sha256": "c56dea528ed63691b8ea4a80cb8b9db7e9f093057e6a6a78b0238ec0290e04da"
+    },
+    {
+      "path": "sdk/ajop-sale-element.test.js",
+      "sha256": "4fc75f47a757fd49c2bf60355d5301917147c5f83786fb8d3298e1b95e1fa850"
     },
     {
       "path": "sdk/arc-mainnet-order-review.d.ts",
@@ -1149,7 +1269,7 @@
     },
     {
       "path": "sdk/package.json",
-      "sha256": "e0351416dec35a884bcdd526e9b2db95ccd831b2f0e16ec36eafb6271add6636"
+      "sha256": "7e865bae14607ba84b1344fe5546d675fb6eaa20d4c4d3c1490b81b052c369ff"
     },
     {
       "path": "sdk/payment-authorization.d.ts",
@@ -1412,6 +1532,14 @@
       "sha256": "be09ee573077b51ba6c9a048178adbc81aad40ff40fb932b64d1ce0c706f96c7"
     },
     {
+      "path": "src/launch/AjopProgressiveLaunchCoordinator.sol",
+      "sha256": "59f7248e7fd70c122a51601c18ce81f2b4cd9a8d558d94cbdbc4803e1d663dec"
+    },
+    {
+      "path": "src/launch/AjopStakedBudgetVault.sol",
+      "sha256": "18eaae42a6a30b0dd567bcbeef7b1002a8fb25a92fa80a180d94c90d8ee04d33"
+    },
+    {
       "path": "src/launch/AjopTokenDeployer.sol",
       "sha256": "c0193899a0049c2a445e0d64915b4ede9e7079cac2c98361f7b18890d326fd01"
     },
@@ -1424,12 +1552,20 @@
       "sha256": "2bbc510367ad3dda1458c7928bcefde6bd379b2929064438036f38ef26ccba91"
     },
     {
+      "path": "src/sales/BaseUsdcAjopProgressiveSale.sol",
+      "sha256": "0d3a6e845c9b3a348d99037b5834ef4a098cebd941516a3e8be885715f9bfc6d"
+    },
+    {
       "path": "src/sales/BaseUsdcAjopSale.sol",
-      "sha256": "3111431bc3cc73e01ed6f251c45f19c4e626293b84d6fdac24253f70e1ed4805"
+      "sha256": "82e9a2ef805cfe7f0d8c58f8140f7667a2041cbe4a79c3a1dc717e889c9554d8"
     },
     {
       "path": "src/sales/BaseUsdcAjopSplitSale.sol",
-      "sha256": "d66222032523ea76e94cd8f5255fb5f027a93b095d622d018e267243db48c0e4"
+      "sha256": "fd75c66cfc715e83932dd6cae744ac362666f99ef42f1e0334e495df1a1a060d"
+    },
+    {
+      "path": "src/sales/BaseUsdtAjopSwapAdapter.sol",
+      "sha256": "8b95af0f0a91f52ef7b79358c22852f427745803eeed68b02601b0741fce73e8"
     },
     {
       "path": "src/staking/AjopStakingPool.sol",
@@ -1444,8 +1580,16 @@
       "sha256": "e9ddbe1ad0f0e009bc977a1fad3f06d1e40c7d7fb4fc7c9f0f1c5a92b5d8cc31"
     },
     {
+      "path": "src/tokens/AjolopesoProgressive.sol",
+      "sha256": "df61e3ba2a9f46d1b383438312cc174264714ac24b51cb6e63a6867800d69635"
+    },
+    {
       "path": "src/vesting/AjopSaleMilestoneVault.sol",
       "sha256": "2af6f41cef2f52d62345143e243d69d936126cb6814c3865b3d105d7854bf368"
+    },
+    {
+      "path": "src/vesting/AjopTeamDistributionVault.sol",
+      "sha256": "9ba21b26c1f384eae9c3af88e5e540fee0cf503bcb846bd6079abfff29499cb3"
     },
     {
       "path": "test/Ajolopeso.t.sol",
@@ -1456,20 +1600,32 @@
       "sha256": "fcade4bfd546cb0254ac8ec55b9d85ca7bc4de446be2c8578570ec240f4fc390"
     },
     {
+      "path": "test/AjolopesoProgressive.t.sol",
+      "sha256": "28eb8dce50e439d8b33456abb4a5f387893502a80637fd40f47043862041803e"
+    },
+    {
       "path": "test/AjopBaseLiquidityFork.t.sol",
       "sha256": "9e134674c408ab2e53506999411d90d123e9e3cd16fbe85071c21ba3c409957e"
     },
     {
       "path": "test/AjopBudgetVault.t.sol",
-      "sha256": "cdc3df752207d7074846aa9b75d9b80f761e3ff006e86ded891bb1bdfded4fc1"
+      "sha256": "818981d4fa1904e84352afb9aed3fba2d924c69bd41f6bb065e0c81e77e7426c"
     },
     {
       "path": "test/AjopLaunchFactory.t.sol",
-      "sha256": "2fa7ad88199c63be0c29673f55f63a091f8fc784b22ab65c5387e1da83d6cb7a"
+      "sha256": "b4f10238ef4649ce9e0948b28ac1937fc7ea9e66915a3ad88a7c95f9e900a1b2"
+    },
+    {
+      "path": "test/AjopProgressiveLaunchCoordinator.t.sol",
+      "sha256": "1183bb04b6d8c3f8d0db75086af3709fa8fa4735e2500a84a8ba3c6cf15ace58"
     },
     {
       "path": "test/AjopSaleMilestoneVault.t.sol",
       "sha256": "fd4b7d9ae72507bbe2a772e070492c553d8d45093abd071ef28037c21cc1a261"
+    },
+    {
+      "path": "test/AjopStakedBudgetVault.t.sol",
+      "sha256": "eebd047525b3d30155a88edfcedf2b4e02389d4901d03dd7f4a5acbabb9d257c"
     },
     {
       "path": "test/AjopStakingPool.t.sol",
@@ -1486,6 +1642,10 @@
     {
       "path": "test/BaseUsdcInvoiceRouter.t.sol",
       "sha256": "f24cfbc6e5c80494826aff88b837a1400ab13de57a434159d4afe7f18415ca53"
+    },
+    {
+      "path": "test/BaseUsdtAjopSwapAdapter.t.sol",
+      "sha256": "70654ec5f8ae47df4cd031d099cd1466b6ca589c4be9df4e77f39c527bc04ea3"
     }
   ]
 }

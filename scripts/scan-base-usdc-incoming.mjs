@@ -7,12 +7,13 @@ const hex = n => "0x" + n.toString(16);
 const word = /^0x[0-9a-f]{64}$/i;
 const quantity = /^0x[0-9a-f]+$/i;
 
-export async function scanIncoming({ urls, from, to, fetchImpl = fetch }) {
+export async function scanIncoming({ urls, from, to, windowSize = 100, fetchImpl = fetch }) {
   if (!Array.isArray(urls) || urls.length !== 2 ||
       urls.some(u => new URL(u).protocol !== "https:") ||
       new Set(urls.map(u => new URL(u).origin)).size !== 2 ||
       typeof from !== "bigint" || typeof to !== "bigint" ||
-      from < 0n || to < from || to - from >= 20000n) {
+      from < 0n || to < from || to - from >= 20000n ||
+      !Number.isInteger(windowSize) || windowSize < 1 || windowSize > 1000) {
     throw Error("Two distinct HTTPS providers and a bounded block range are required.");
   }
   async function rpc(url, method, params) {
@@ -32,9 +33,15 @@ export async function scanIncoming({ urls, from, to, fetchImpl = fetch }) {
     const finalized = await rpc(url, "eth_getBlockByNumber", ["finalized", false]);
     if (BigInt(chain) !== 8453n || !quantity.test(finalized?.number ?? "") ||
         BigInt(finalized.number) < to) throw Error("Range is not finalized on Base.");
+    // Compare the same finalized block across providers before trusting log agreement.
+    const anchor = await rpc(url, "eth_getBlockByNumber", [hex(to), false]);
+    if (!quantity.test(anchor?.number ?? "") || BigInt(anchor.number) !== to || !word.test(anchor?.hash ?? "")) {
+      throw Error("Finalized anchor unavailable.");
+    }
     const logs = [], failedRanges = [];
-    for (let n = from; n <= to; n += 100n) {
-      const end = n + 99n < to ? n + 99n : to;
+    const window = BigInt(windowSize);
+    for (let n = from; n <= to; n += window) {
+      const end = n + window - 1n < to ? n + window - 1n : to;
       try {
         const rows = await rpc(url, "eth_getLogs", [{
           address: USDC, fromBlock: hex(n), toBlock: hex(end),
@@ -64,13 +71,14 @@ export async function scanIncoming({ urls, from, to, fetchImpl = fetch }) {
     const keys = logs.map(x => x.transactionHash + ":" + x.logIndex);
     return {
       origin: new URL(url).origin,
+      anchorHash: anchor.hash.toLowerCase(),
       complete: failedRanges.length === 0 && new Set(keys).size === keys.length,
       failedRanges, logs
     };
   }));
   const normalized = p => JSON.stringify([...p.logs].sort((a, b) =>
     (a.transactionHash + ":" + a.logIndex).localeCompare(b.transactionHash + ":" + b.logIndex)));
-  const agreed = providers.every(p => p.complete) &&
+  const agreed = providers.every(p => p.complete && p.anchorHash === providers[0].anchorHash) &&
     normalized(providers[0]) === normalized(providers[1]);
   return {
     observedAt: new Date().toISOString(), chainId: 8453, token: USDC, recipient: RECIPIENT,

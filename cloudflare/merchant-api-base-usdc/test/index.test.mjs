@@ -118,7 +118,7 @@ function transactionFetch({ payer = PAYER, recipient = RECIPIENT, amount = 12345
     else if (method === "eth_getTransactionByHash") result = tx;
     else if (method === "eth_getTransactionReceipt") result = receipt;
     else if (method === "eth_getBlockByNumber" && params[0] === "latest") result = { number: "0x80", hash: `0x${"77".repeat(32)}` };
-    else if (method === "eth_getBlockByNumber" && params[0] === "finalized") result = { number: "0x70", hash: `0x${"88".repeat(32)}` };
+    else if (method === "eth_getBlockByNumber" && params[0] === "finalized") result = { number: "0x70", hash: `0x${"88".repeat(32)}`, timestamp: `0x${Math.floor(Date.now()/1000).toString(16)}` };
     else if (method === "eth_getBlockByNumber" && params[0] === "0x64") result = { number: "0x64", hash: BLOCK_HASH, timestamp: `0x${Math.floor(Date.now()/1000).toString(16)}` };
     else throw new Error(`Unexpected RPC method ${method}`);
     return { jsonrpc: "2.0", id, result };
@@ -134,7 +134,7 @@ async function rpcFetch(_url, request) {
     const result = method === "eth_chainId" ? "0x2105"
     : method === "eth_getCode" ? "0x60016000"
       : method === "eth_call" ? word("6")
-        : method === "eth_getBlockByNumber" ? { number: "0x64", hash: BLOCK_HASH }
+        : method === "eth_getBlockByNumber" ? { number: "0x64", hash: BLOCK_HASH, timestamp: `0x${Math.floor(Date.now()/1000).toString(16)}` }
           : null;
     return { jsonrpc: "2.0", id, result };
   };
@@ -479,6 +479,11 @@ test("health endpoint is available and explicitly reports no payment intake", as
   assert.equal(spec.status, 200);
   const body = await spec.json();
   assert.equal(body.openapi, "3.1.0");
+  for (const path of ["/v1/operations/pilot-orders", "/v1/operations/pilot-orders/{orderId}/close"]) {
+    assert.deepEqual(body.paths[path].post.security, [{ OperationsBearer: [] }]);
+  }
+  assert.deepEqual(body.paths["/v1/operations/pilot-orders"].post.requestBody.content["application/json"].schema.required,
+    ["merchantId", "expectedPayer", "requestId"]);
   assert.ok(body.paths["/v1/operations/merchants/{merchantId}/rotate-key"]);
   assert.ok(body.paths["/v1/operations/payment-intake"]);
   assert.ok(body.paths["/v1/operations/router-reconciliation"]);

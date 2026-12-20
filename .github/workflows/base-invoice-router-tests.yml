@@ -15,6 +15,7 @@ on:
       - 'test/BaseUsdcAjopSale.t.sol'
       - 'test/AjopSaleMilestoneVault.t.sol'
       - 'test/AjolopesoFixedSupply.t.sol'
+      - 'test/AjolopesoProgressive.t.sol'
       - 'test/AjopLaunchFactory.t.sol'
       - 'test/AjopUsdcProceedsVault.t.sol'
       - 'test/AjopBudgetVault.t.sol'
@@ -23,6 +24,7 @@ on:
       - 'scripts/prepare-ajop-*'
       - 'scripts/estimate-ajop-factory-deploy*'
       - 'scripts/compare-ajop-allocation*'
+      - 'scripts/model-ajop-progressive-economics*'
       - 'scripts/*base-usdc-invoice-router*'
       - 'foundry.toml'
       - 'package.json'
@@ -44,6 +46,7 @@ on:
       - 'scripts/*base-usdc-invoice-router*'
       - 'scripts/*base-router*'
       - 'scripts/compare-ajop-allocation*'
+      - 'scripts/model-ajop-progressive-economics*'
       - 'package*.json'
       - 'foundry.toml'
       - '.github/workflows/base-invoice-router-tests.yml'
@@ -74,13 +77,20 @@ jobs:
           forge test --match-path test/BaseUsdcAjopSale.t.sol -vv
           forge test --match-path test/AjopSaleMilestoneVault.t.sol -vv
           forge test --match-path test/AjolopesoFixedSupply.t.sol -vv
+          forge test --match-path test/AjolopesoProgressive.t.sol -vv
           forge test --match-path test/AjopLaunchFactory.t.sol -vv
+          forge test --match-path test/AjopProgressiveLaunchCoordinator.t.sol -vv
           forge test --match-path test/AjopUsdcProceedsVault.t.sol -vv
           forge test --match-path test/AjopBudgetVault.t.sol -vv
+          forge test --match-path test/AjopStakedBudgetVault.t.sol -vv
           forge test --match-path test/AjopStakingPool.t.sol -vv
       - name: Check router build and deployment tools
         run: |
           npm run test:payment-router-runtime
           npm run test:payment-router-estimator
           npm run test:ajop-launch
+          node --test scripts/prepare-ajop-progressive-deployment.test.mjs
+          node --test scripts/prepare-ajop-coordinator-handoff.test.mjs
+          node --test scripts/prepare-ajop-coordinator-launch.test.mjs
           node --test scripts/compare-ajop-allocation.test.mjs
+          node --test scripts/model-ajop-progressive-economics.test.mjs
