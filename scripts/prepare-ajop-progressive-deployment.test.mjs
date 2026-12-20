@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { decodeFunctionData, encodeDeployData, getContractAddress } from "viem";
 import { compileProgressive, prepareProgressivePlan } from "./prepare-ajop-progressive-deployment.mjs";
 
-const config = { deployer: "0x0000000000000000000000000000000000000001", initialRecipient: "0x0000000000000000000000000000000000000002",
+const config = { deployer: "0x0000000000000000000000000000000000000001", operatorRecipient: "0x0000000000000000000000000000000000000002",
+  teamBeneficiary: "0x0000000000000000000000000000000000000005",
   lpRecipient: "0x0000000000000000000000000000000000000003", saleOwner: "0x0000000000000000000000000000000000000004",
   nonce: "10", ajopPerUsdc: "100", votingSeconds: "604800", executionDelaySeconds: "172800", quorumBps: "100" };
 
@@ -20,7 +21,7 @@ test("progressive plan encodes the deployment and binding sequence without signi
     assert.equal(plan.transactions[i].transaction.value, "0x0");
   }
   assert.equal(plan.transactions[0].transaction.data, encodeDeployData({ abi: artifact.contracts.token.abi,
-    bytecode: "0x" + artifact.contracts.token.evm.bytecode.object, args: [config.initialRecipient, config.deployer] }));
+    bytecode: "0x" + artifact.contracts.token.evm.bytecode.object, args: [config.operatorRecipient, config.teamBeneficiary, config.deployer] }));
   const tokenBind = decodeFunctionData({ abi: artifact.contracts.token.abi, data: plan.transactions[5].transaction.data });
   assert.equal(tokenBind.functionName, "bindSale");
   assert.equal(tokenBind.args[0], plan.addresses.sale);

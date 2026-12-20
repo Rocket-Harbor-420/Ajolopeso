@@ -43,7 +43,7 @@ contract AjolopesoProgressiveTest {
         vm.chainId(8453);
         ProgressiveUsdcMock implementation = new ProgressiveUsdcMock();
         vm.etch(USDC, address(implementation).code);
-        token = new AjolopesoProgressive(address(this), address(this));
+        token = new AjolopesoProgressive(address(this), address(0xBEEF), address(this));
         proceeds = new ProgressiveProceedsMock();
         sale = new BaseUsdcAjopProgressiveSale(token, proceeds, address(this), 100);
         token.bindSale(address(sale));
@@ -63,6 +63,22 @@ contract AjolopesoProgressiveTest {
         require(ProgressiveUsdcMock(USDC).balanceOf(address(proceeds)) == 1_000_000, "payment");
         require(proceeds.allocated() == 1_000_000, "allocation");
         require(sale.totalUsdcReceived() == 1_000_000, "accounting");
+    }
+
+    function testTeamUnlocksOnlyAfterEntireSaleDistribution() public {
+        require(token.balanceOf(address(this)) == token.OPERATOR_SUPPLY(), "operator 5 percent");
+        require(token.balanceOf(address(token.teamVault())) == token.TEAM_SUPPLY(), "team 5 percent locked");
+        (bool early,) = address(token.teamVault()).call(abi.encodeCall(token.teamVault().release, ()));
+        require(!early, "early release");
+        sale.unpause();
+        uint256 payment = token.remainingForSale() / 100 / 1e12;
+        ProgressiveUsdcMock(USDC).mint(address(this), payment);
+        ProgressiveUsdcMock(USDC).approve(address(sale), payment);
+        sale.buy(payment, token.remainingForSale(), block.timestamp);
+        token.teamVault().release();
+        require(token.balanceOf(address(0xBEEF)) == token.TEAM_SUPPLY(), "team received");
+        (bool twice,) = address(token.teamVault()).call(abi.encodeCall(token.teamVault().release, ()));
+        require(!twice, "no double release");
     }
 
     function testUnauthorizedMintAndRebindingFail() public {
@@ -93,7 +109,7 @@ contract AjolopesoProgressiveTest {
         ProgressiveLiquidityMock liquidity = new ProgressiveLiquidityMock();
         ProgressiveBudgetMock budget = new ProgressiveBudgetMock();
         AjopUsdcProceedsVault vault = new AjopUsdcProceedsVault(address(liquidity), address(budget));
-        AjolopesoProgressive newToken = new AjolopesoProgressive(address(this), address(this));
+        AjolopesoProgressive newToken = new AjolopesoProgressive(address(this), address(0xBEEF), address(this));
         BaseUsdcAjopProgressiveSale newSale = new BaseUsdcAjopProgressiveSale(
             newToken, IAjopProceedsAllocator(address(vault)), address(this), 100
         );

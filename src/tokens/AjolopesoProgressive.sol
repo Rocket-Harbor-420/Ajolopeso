@@ -5,18 +5,21 @@ import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {ERC20Permit} from "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
 import {ERC20Votes} from "@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol";
 import {Nonces} from "@openzeppelin/contracts/utils/Nonces.sol";
+import {AjopTeamDistributionVault, IProgressiveSupply} from "../vesting/AjopTeamDistributionVault.sol";
 
 interface IAjopProgressiveSaleIdentity {
     function token() external view returns (address);
 }
 
 /// @notice Candidate for a 10% initial mint and 90% minted exclusively on sale.
-/// @dev The initial recipient receives freely transferable tokens. Use an explicitly
-/// reviewed vesting vault as recipient if the initial allocation must be locked.
+/// @dev 5% is transferable by the operator and 5% is locked until full paid distribution.
 contract AjolopesoProgressive is ERC20, ERC20Permit, ERC20Votes {
     uint256 public constant MAX_SUPPLY = 42_000_000_000_000 ether;
     uint256 public constant INITIAL_SUPPLY = MAX_SUPPLY / 10;
+    uint256 public constant OPERATOR_SUPPLY = MAX_SUPPLY / 20;
+    uint256 public constant TEAM_SUPPLY = MAX_SUPPLY / 20;
     address public immutable binder;
+    AjopTeamDistributionVault public immutable teamVault;
     address public sale;
 
     error InvalidConfiguration();
@@ -24,13 +27,15 @@ contract AjolopesoProgressive is ERC20, ERC20Permit, ERC20Votes {
     error SupplyExceeded();
     event SaleBound(address indexed sale);
 
-    constructor(address initialRecipient, address binder_)
+    constructor(address operatorRecipient, address teamBeneficiary, address binder_)
         ERC20("Ajolopeso", "AJOP") ERC20Permit("Ajolopeso")
     {
-        if (block.chainid != 8453 || initialRecipient == address(0) || binder_ == address(0) ||
-            initialRecipient == address(this)) revert InvalidConfiguration();
+        if (block.chainid != 8453 || operatorRecipient == address(0) || teamBeneficiary == address(0) ||
+            binder_ == address(0) || operatorRecipient == address(this) || teamBeneficiary == address(this)) revert InvalidConfiguration();
         binder = binder_;
-        _mint(initialRecipient, INITIAL_SUPPLY);
+        teamVault = new AjopTeamDistributionVault(IProgressiveSupply(address(this)), teamBeneficiary, TEAM_SUPPLY, MAX_SUPPLY);
+        _mint(operatorRecipient, OPERATOR_SUPPLY);
+        _mint(address(teamVault), TEAM_SUPPLY);
     }
 
     /// @notice Bind once after verifying the deployed sale and its parameters.

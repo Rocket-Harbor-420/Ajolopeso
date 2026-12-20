@@ -29,7 +29,7 @@ contract AjopStakedBudgetVaultTest {
         vm.warp(1_800_000_000);
         ProgressiveUsdcMock implementation = new ProgressiveUsdcMock();
         vm.etch(USDC, address(implementation).code);
-        token = new AjolopesoProgressive(address(this), address(this));
+        token = new AjolopesoProgressive(address(this), address(0xBEEF), address(this));
         token.transfer(HOLDER, 100_000 ether);
         token.delegate(address(this));
         vm.prank(HOLDER);

@@ -6,7 +6,10 @@ import { encodeDeployData, encodeFunctionData, getAddress, getContractAddress, k
 import { canonicalSourceBytes } from "./production-source-manifest.mjs";
 
 const sources = {
+  coordinator: ["src/launch/AjopProgressiveLaunchCoordinator.sol", "AjopProgressiveLaunchCoordinator"],
+  tokenDeployer: ["src/launch/AjopProgressiveLaunchCoordinator.sol", "AjopProgressiveTokenDeployer"],
   token: ["src/tokens/AjolopesoProgressive.sol", "AjolopesoProgressive"],
+  teamVault: ["src/vesting/AjopTeamDistributionVault.sol", "AjopTeamDistributionVault"],
   liquidity: ["src/launch/AjopLiquidityManager.sol", "AjopLiquidityManager"],
   budget: ["src/launch/AjopStakedBudgetVault.sol", "AjopStakedBudgetVault"],
   proceeds: ["src/launch/AjopUsdcProceedsVault.sol", "AjopUsdcProceedsVault"],
@@ -36,7 +39,7 @@ export function compileProgressive() {
 
 // Pure planning only. No RPC, wallet, signing, funding, or broadcasting.
 export function prepareProgressivePlan(config, artifact) {
-  const fields = ["deployer", "initialRecipient", "lpRecipient", "saleOwner", "nonce", "ajopPerUsdc", "votingSeconds", "executionDelaySeconds", "quorumBps"];
+  const fields = ["deployer", "operatorRecipient", "teamBeneficiary", "lpRecipient", "saleOwner", "nonce", "ajopPerUsdc", "votingSeconds", "executionDelaySeconds", "quorumBps"];
   if (!config || typeof config !== "object" || Array.isArray(config) ||
       Object.keys(config).some(key => !fields.includes(key))) throw Error("Unexpected deployment configuration field.");
   const address = value => {
@@ -50,7 +53,7 @@ export function prepareProgressivePlan(config, artifact) {
     if (n > max) throw Error(`Invalid ${label}.`);
     return n;
   };
-  const deployer = address(config.deployer), initialRecipient = address(config.initialRecipient);
+  const deployer = address(config.deployer), operatorRecipient = address(config.operatorRecipient), teamBeneficiary = address(config.teamBeneficiary);
   const lpRecipient = address(config.lpRecipient), saleOwner = address(config.saleOwner);
   const nonce = integer(config.nonce, "nonce", BigInt(Number.MAX_SAFE_INTEGER) - 7n);
   const rate = integer(config.ajopPerUsdc, "rate", 10n ** 18n);
@@ -62,10 +65,10 @@ export function prepareProgressivePlan(config, artifact) {
   if (!voting || !delay || !quorum || voting + delay + 30n * 86400n >= 365n * 86400n) throw Error("Invalid governance parameters.");
   const order = ["token", "liquidity", "budget", "proceeds", "sale"];
   const addresses = Object.fromEntries(order.map((key, i) => [key, getContractAddress({ from: deployer, nonce: nonce + BigInt(i) })]));
-  if ([deployer, initialRecipient, lpRecipient, saleOwner].some(role => Object.values(addresses).includes(role))) {
+  if ([deployer, operatorRecipient, teamBeneficiary, lpRecipient, saleOwner].some(role => Object.values(addresses).includes(role))) {
     throw Error("A control role cannot be a predicted deployment address.");
   }
-  const args = { token: [initialRecipient, deployer], liquidity: [deployer, lpRecipient],
+  const args = { token: [operatorRecipient, teamBeneficiary, deployer], liquidity: [deployer, lpRecipient],
     budget: [addresses.token, rate, voting, delay, Number(quorum)], proceeds: [addresses.liquidity, addresses.budget],
     sale: [addresses.token, addresses.proceeds, saleOwner, rate] };
   const transactions = order.map((key, i) => {
@@ -83,7 +86,7 @@ export function prepareProgressivePlan(config, artifact) {
     value: "0x0", data: encodeFunctionData({ abi: artifact.contracts[key].abi, functionName, args }),
   } }));
   return { kind: "unsigned-progressive-deployment-scenario", chainId: 8453, compiler: artifact.compiler,
-    addresses, roles: { deployer, initialRecipient, lpRecipient, saleOwner },
+    addresses, roles: { deployer, operatorRecipient, teamBeneficiary, lpRecipient, saleOwner },
     assumptions: { ajopPerUsdc: rate.toString(), votingSeconds: voting.toString(), executionDelaySeconds: delay.toString(), quorumBps: quorum.toString() },
     transactions: [...transactions, ...bindings], signed: false, broadcast: false, authorized: false,
     remaining: ["Verify live nonce, bytecode, roles, gas and balances before each signature.",

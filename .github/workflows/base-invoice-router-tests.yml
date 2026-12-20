@@ -77,6 +77,7 @@ jobs:
           forge test --match-path test/AjolopesoFixedSupply.t.sol -vv
           forge test --match-path test/AjolopesoProgressive.t.sol -vv
           forge test --match-path test/AjopLaunchFactory.t.sol -vv
+          forge test --match-path test/AjopProgressiveLaunchCoordinator.t.sol -vv
           forge test --match-path test/AjopUsdcProceedsVault.t.sol -vv
           forge test --match-path test/AjopBudgetVault.t.sol -vv
           forge test --match-path test/AjopStakedBudgetVault.t.sol -vv
@@ -87,5 +88,5 @@ jobs:
           npm run test:payment-router-estimator
           npm run test:ajop-launch
           node --test scripts/prepare-ajop-progressive-deployment.test.mjs
-          node --test scripts/prepare-ajop-progressive-token-draft.test.mjs
+          node --test scripts/prepare-ajop-coordinator-handoff.test.mjs
           node --test scripts/compare-ajop-allocation.test.mjs
