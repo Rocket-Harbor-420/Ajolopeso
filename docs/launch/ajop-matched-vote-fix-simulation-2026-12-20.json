@@ -1,0 +1,38 @@
+{
+  "scope": "isolated-local-simulation",
+  "chainId": 8453,
+  "compiler": "0.8.37+commit.f401782d.Emscripten.clang",
+  "coordinatorDataKeccak256": "0x144db3f7ab62e721a7b4944a0ea095430d4ade177629477c767a12537857b3c8",
+  "launchDataKeccak256": "0x3aa517cc66b7f0d10edde5ac3c4ab8a12ad31a431fab880061f6b1e1e2a7e223",
+  "governanceScenario": {
+    "votingSeconds": 604800,
+    "executionDelaySeconds": 172800,
+    "quorumBps": 0
+  },
+  "activationDataKeccak256": "0x2e0b3eaf0cdee5e3edb3587a639f993dc24c3ed89ce7321ef60ccd2d17df98b1",
+  "governanceApproved": false,
+  "coordinatorCreation": {
+    "estimateGas": "7347549",
+    "usedGas": "7347549"
+  },
+  "launchCall": {
+    "estimateGas": "5822858",
+    "usedGas": "5817860"
+  },
+  "activationCall": {
+    "estimateGas": "40430",
+    "usedGas": "35630"
+  },
+  "launchCalldataBytes": 228,
+  "verified": [
+    "initial allocation",
+    "team vault balance",
+    "sale owner",
+    "LP recipient",
+    "sale initially paused",
+    "local activation",
+    "coordinator and token deployer runtime",
+    "progressive monitor against local contracts with stubbed USDC/router"
+  ],
+  "mainnetBroadcast": false
+}

@@ -133,6 +133,24 @@ contract AjopStakedBudgetVaultTest {
         require(!earlyUnlock, "early unlock");
     }
 
+    function testUnvotedDepositCannotBlockOtherVoters() public {
+        uint256 id = vault.propose(RECIPIENT, 100_000_000, keccak256("unvoted deposit"));
+        // A holder may lock the entire threshold and then abstain. Other holders
+        // must still be able to commit their own principal and vote.
+        vm.prank(HOLDER);
+        vault.lock(id, 40_000 ether);
+        vault.lock(id, 40_000 ether);
+        vault.castVote(id, true);
+        vm.warp(block.timestamp + 9 days);
+        vault.execute(id);
+        require(token.balanceOf(RECIPIENT) == 10_000 ether, "approved purchase");
+        vm.warp(block.timestamp + 365 days);
+        vm.prank(HOLDER);
+        vault.unlock(id);
+        vault.unlock(id);
+        require(token.balanceOf(address(vault)) == 0, "principal returned");
+    }
+
     function testOnlyBoundBudgetCanBuyForProposals() public {
         (bool direct,) = address(sale).call(abi.encodeCall(sale.buyForBudget, (RECIPIENT, 1_000_000)));
         require(!direct, "unauthorized DAO purchase");

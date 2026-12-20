@@ -111,10 +111,11 @@ contract AjopStakedBudgetVault is ReentrancyGuard {
     }
 
     /// @notice Multiple holders may contribute to the same proposal. Each deposit locks for a year.
+    /// @dev Deposits do not reserve the voting threshold. Only votes count toward approval.
     function lock(uint256 id, uint256 amount) external nonReentrant {
         Proposal storage p = proposals[id];
         if (p.recipient == address(0) || block.timestamp >= p.voteEnd || voted[id][msg.sender] || amount == 0 ||
-            amount > p.requestedAjop * COLLATERAL_MULTIPLIER - p.locked) revert InvalidLock();
+            p.executedAt != 0) revert InvalidLock();
         uint256 beforeBalance = ajop.balanceOf(address(this));
         ajop.safeTransferFrom(msg.sender, address(this), amount);
         if (ajop.balanceOf(address(this)) != beforeBalance + amount) revert InexactTransfer();

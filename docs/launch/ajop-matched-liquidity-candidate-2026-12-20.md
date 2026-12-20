@@ -29,6 +29,14 @@ Al ejecutarse una propuesta, la bóveda compra AJOP en la venta para el benefici
 
 El escenario local usa siete días de votación, dos de demora y cero de quórum adicional sobre el suministro. El operador debe decidir estos parámetros. Con un quórum adicional del 1% del suministro, las propuestas pequeñas podrían resultar imposibles porque la bóveda limita el bloqueo por propuesta a cuatro veces el importe solicitado. La candidata conserva la opción de quórum adicional para evaluación.
 
+## Corrección de disponibilidad de voto
+
+El candidato anterior limitaba los depósitos de cada propuesta a exactamente cuatro veces el importe solicitado. Un titular podía llenar ese límite y abstenerse de votar, impidiendo que otros aportaran votos hasta que venciera la propuesta. Ahora se admiten depósitos adicionales durante la votación. La ejecución sigue exigiendo votos emitidos por al menos cuatro veces el importe solicitado, mayoría favorable y el resto de las condiciones. Cada depósito sigue bloqueado 365 días desde su último incremento y no puede reutilizarse mientras esté bloqueado.
+
+La prueba `testUnvotedDepositCannotBlockOtherVoters` verifica el caso de un depósito completo sin voto seguido de otro depósito con voto. El 20 de diciembre se ejecutó la suite Foundry con 108 pruebas aprobadas, sin fallos ni omisiones, incluyendo las pruebas de bifurcación del bloque Base 72 880 387. Dos RPC coincidieron en el hash `0x1c72ffc0fe1c16ae75e802f56f1d98b1fa357cdeaf03727218ba6a49bf883e54`. Las pruebas de fork solo modificaron el estado local. También pasó la integración aislada de liquidez y DAO.
+
+La [nueva simulación local](ajop-matched-vote-fix-simulation-2026-12-20.json) corresponde al bytecode corregido. La cotización histórica enlazada más abajo se calculó sobre el bytecode anterior y ya venció. Debe renovarse antes de cualquier autorización de gasto. Los parámetros de gobierno siguen sin aprobar.
+
 ## Verificación y límites
 
 Ejecutar `forge test --summary` y, con `ANVIL_BIN` apuntando al ejecutable local de Anvil, `node scripts/test-matched-liquidity-local.mjs`. La prueba de integración crea una cadena local aislada, usa contratos simulados de USDC y router y comprueba compra, reparto, cola y reintento, límite de emisión, liberación del equipo y conciliación del monitor.
