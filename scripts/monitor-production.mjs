@@ -55,6 +55,22 @@ export async function checkService({ origin, profile = 'node', expectActive = fa
     checks.configuration = body?.orderSchemaReady === true && body?.pilotSchemaReady === true &&
       body?.recipientProofSchemaReady === true && body?.secretsConfigured === true &&
       body?.backupStorageConfigured === true && body?.confirmationPolicyConfigured === true;
+    // Read-only unauthenticated probes. Do not inspect or log response bodies
+    // from protected routes, even if an unexpected response is returned.
+    const protectedRoutes = ['/v1/merchant/accounting', '/v1/merchant/orders/export.json',
+      '/v1/operations/backups'];
+    const authStatuses = await Promise.all(protectedRoutes.map(async endpoint => {
+      try {
+        const response = await fetchImpl(base + endpoint, {
+          method: 'GET', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15000),
+          headers: { accept: 'application/json' }, credentials: 'omit',
+        });
+        await response.body?.cancel();
+        return response.status;
+      } catch { return null; }
+    }));
+    checks.protectedRoutesRequireAuth = authStatuses.every(status => status === 401);
+    checks.authProbeAvailable = authStatuses.every(status => status !== null);
   }
   const safeFailure = /^(http_[0-9]{3}|timeout|request_failed|invalid_rpc_response|unexpected_result|shared_probe_unavailable|probe_in_progress|invalid_result)$/;
   const rpcFailures = profile === 'sites' && Array.isArray(body?.rpcDiagnostics)
