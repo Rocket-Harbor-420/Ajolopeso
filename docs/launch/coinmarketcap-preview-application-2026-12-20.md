@@ -10,7 +10,7 @@ Estado del 20 de diciembre de 2026. Borrador para el formulario oficial, sin env
 | Correo de contacto publicado | `harboristhelaw@outlook.com` |
 | Asunto | Ajolopeso - AJOP - Add cryptoasset |
 | Relación | Authorized project operations representative acting on the instructions of founder José Roberto de la Vega Arvizu. |
-| Fecha de lanzamiento del proyecto | Pendiente confirmar. El 1 de octubre de 2026 es la fecha del primer paquete de landing conservado. CMC admite hitos como la redacción del plan de negocio. Si se utiliza esta fecha, explicar exactamente qué acredita y enlazar la cronología. No corresponde al lanzamiento del token. |
+| Fecha de lanzamiento del proyecto | Propuesta para confirmar: 28 de noviembre de 2026, fecha UTC del [commit de publicación del código y whitepaper](https://github.com/Rocket-Harbor-420/Ajolopeso/commit/b73a6c784ae3c7824b7d95df1d4326831f63feca). La [cronología](https://github.com/Rocket-Harbor-420/Ajolopeso/blob/main/docs/roadmap.md) conserva un paquete de landing del 1 de octubre. Son hitos documentales y no acreditan la fecha de lanzamiento del token. El operador debe confirmar cuál representa el lanzamiento del proyecto. |
 | Proyecto / símbolo | Ajolopeso / AJOP |
 | Categoría | Payments, si figura en la selección oficial |
 | Descripción breve | Digital payment order verification and reconciliation tools for merchants and developers. |
@@ -21,7 +21,7 @@ Estado del 20 de diciembre de 2026. Borrador para el formulario oficial, sin env
 | Suministro | Máximo propuesto y aprobado de diseño 42 000 000 000 000. No hay suministro emitido o circulante verificable. Dejar vacíos los campos opcionales correspondientes a emisión actual. |
 | Código | https://github.com/Rocket-Harbor-420/Ajolopeso |
 | Documentación | https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ajop-launch.html |
-| Contacto social | El perfil del fundador no se declara cuenta institucional. Omitir campos opcionales hasta confirmar una cuenta del proyecto. |
+| Contactos publicados | [X del creador](https://x.com/GodHarborx) y [contacto comercial publicado](https://t.me/s3wharbor), enlazados desde el sitio oficial. El formulario exige Twitter y Chat. Explicar su función en la evidencia; no afirmar que son comunidades institucionales independientes. |
 | Prioridad y publicidad | No solicitar servicio pagado, publicidad ni consentimiento de marketing. |
 | Términos y privacidad | Revisar las condiciones y obtener confirmación para aceptar en el envío. El formulario incluye declaraciones de exactitud y aceptación de la metodología. |
 
@@ -46,5 +46,5 @@ The next technical steps are to confirm the deployment network and operational r
 - [Estado de la API](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/api/v1/health) y [metadatos](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/api/v1/project).
 - [Cronología documentada](https://github.com/Rocket-Harbor-420/Ajolopeso/blob/main/docs/roadmap.md), cuya fecha inicial conservada no acredita constitución o lanzamiento de token.
 - [Criterios de CoinMarketCap](https://support.coinmarketcap.com/hc/en-us/articles/360043659351-Listings-Criteria) y [formulario oficial](https://support.coinmarketcap.com/hc/en-us/requests/new?ticket_form_id=360000493112). El formulario permite `NA` para un contrato aún inexistente. Una ficha preliminar no implica mercado rastreado.
-- El 20 de diciembre se abrió el formulario oficial y se completaron en el navegador los campos públicos de proyecto, símbolo, categoría Payments token, descripción, enlaces, suministro máximo propuesto y contrato NA. La fecha de lanzamiento del proyecto y el correo de contacto quedaron sin introducir. Las casillas de términos y privacidad siguen desmarcadas. No hay ticket ni envío. La continuación requiere confirmar la fecha documentada y el contacto, revisar las declaraciones y aceptar las condiciones en el momento del envío. El CRM registra la preparación en la revisión 838.
+- El 20 de diciembre se completó en el navegador la solicitud preliminar con el hito documental del 28 de noviembre, descripción, contactos publicados, máximo de diseño y ausencia de contrato y mercado. Se seleccionó Payments token y se rechazó la opción de pago prioritario. Las casillas Terms & Conditions y Privacy Notice quedaron sin marcar. No se pulsó Submit y no existe ticket. La aceptación de condiciones y privacidad requiere confirmación del operador en el momento del envío.
 - No se ha enviado solicitud ni aceptado condiciones. Tras el envío, conservar el número de ticket y evitar duplicados. Solicitar una actualización cuando exista evidencia de contrato y mercados reales.
