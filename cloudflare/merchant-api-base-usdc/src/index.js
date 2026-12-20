@@ -1,5 +1,6 @@
 import { productionPayments } from "./production-payments.js";
 import { sharedRpcHealth } from "./lib/shared-rpc-health.js";
+import { configuredRpcUrls, selectHealthyRpcPair } from "./lib/rpc-quorum.js";
 import { verifyRecipientSignature } from "./lib/recipient-proof.js";
 import { staffMayAccess, listStaff, createStaff, changeStaff } from "./lib/staff.js";
 import { appendAccountingEntry, accountingReport } from "./lib/accounting.js";
@@ -232,13 +233,7 @@ function orderRouter(env, order) {
 }
 
 function rpcUrls(env) {
-  const urls = [env.BASE_MAINNET_RPC_URL, env.BASE_MAINNET_RPC_FALLBACK_URL];
-  if (urls.some((value) => typeof value !== "string" || !/^https:\/\//i.test(value))) return null;
-  try {
-    const origins = urls.map((value) => new URL(value).origin);
-    if (new Set(origins).size !== 2) return null;
-  } catch { return null; }
-  return urls;
+  return configuredRpcUrls(env);
 }
 
 async function rpc(endpoint, method, params, fetchImpl) {
@@ -432,6 +427,27 @@ function controlMatchesNetwork(row) {
     && Number(row?.token_decimals) === TOKEN_DECIMALS;
 }
 
+async function readRpcChecks(urls, db, fetchImpl) {
+  if (!urls) return [];
+  if (fetchImpl !== fetch) return Promise.all(urls.map(url => rpcHealth(url, fetchImpl)));
+  const checks = [];
+  for (const [index, url] of urls.entries()) {
+    checks.push(await sharedRpcHealth(db, await digest("ajolopeso-rpc-health-v3\n" + url), async () => {
+      if (index > 0) await new Promise(resolve => setTimeout(resolve, 1200));
+      return checkRpcHealth(url, fetchImpl);
+    }));
+  }
+  return checks;
+}
+
+// Keep every downstream settlement verifier on exactly two independent RPCs.
+// A third provider is opt-in and never substitutes for transaction agreement.
+async function settlementRpcUrls(env, fetchImpl = fetch) {
+  const urls = rpcUrls(env);
+  if (!urls || urls.length === 2) return urls;
+  return selectHealthyRpcPair(urls, await readRpcChecks(urls, env.AJOLPESO_PAYMENT_DB, fetchImpl));
+}
+
 async function productionReady(env, fetchImpl = fetch) {
   const db = env.AJOLPESO_PAYMENT_DB;
   const control = await readControl(db);
@@ -447,19 +463,9 @@ async function productionReady(env, fetchImpl = fetch) {
   const backupReady = backupKeyReady && Boolean(env.AJOLPESO_PAYMENT_BACKUPS?.put && env.AJOLPESO_PAYMENT_BACKUPS?.list);
   const confirmationsReady = typeof env.MIN_CONFIRMATIONS === "string" && /^\d+$/.test(env.MIN_CONFIRMATIONS) && Number(env.MIN_CONFIRMATIONS) >= 2;
   // Share live probes across isolates. Test transports remain isolated.
-  const rpcChecks = [];
-  if (urls && fetchImpl === fetch) {
-    for (const [index, url] of urls.entries()) {
-      rpcChecks.push(await sharedRpcHealth(db, await digest("ajolopeso-rpc-health-v3\n" + url), async () => {
-        // Space uncached probes to avoid a shared egress burst.
-        if (index > 0) await new Promise(resolve => setTimeout(resolve, 1200));
-        return checkRpcHealth(url, fetchImpl);
-      }));
-    }
-  } else if (urls) {
-    rpcChecks.push(...await Promise.all(urls.map(url => rpcHealth(url, fetchImpl))));
-  }
-  const ready = Boolean(db && pilotReady && recipientSchemaReady && (orderSchemaReady || env.BASE_INVOICE_ROUTER_ENABLED !== "true") && controlMatchesNetwork(control) && urls && secretsReady && backupReady && confirmationsReady && rpcChecks.length === 2 && rpcChecks.every((x) => x.healthy));
+  const rpcChecks = await readRpcChecks(urls, db, fetchImpl);
+  const healthyPair = selectHealthyRpcPair(urls, rpcChecks);
+  const ready = Boolean(db && pilotReady && recipientSchemaReady && (orderSchemaReady || env.BASE_INVOICE_ROUTER_ENABLED !== "true") && controlMatchesNetwork(control) && healthyPair && secretsReady && backupReady && confirmationsReady);
   const configuredToAccept = env.PAYMENT_MODE === "production" && env.PRODUCTION_PAYMENTS_ENABLED === "true";
   return {
     ready,
@@ -645,7 +651,7 @@ async function createOrder(request, env, db, pilotMerchant = null) {
   const customerTokenHash = await digest(customerToken);
   const requestDigest = await digest(JSON.stringify({ amountAtomic: amount.toString(), expectedPayer, ttlSeconds, chainId: CHAIN_ID, tokenAddress: TOKEN, tokenSymbol: "USDC", tokenDecimals: TOKEN_DECIMALS, recipient: merchant.recipient, ...(router ? { paymentMethod, router } : {}) }));
   if (router) {
-    const urls = rpcUrls(env);
+    const urls = await settlementRpcUrls(env, env.FETCH || fetch);
     if (!urls) fail(503, "production_rpc_unavailable");
     try { await inspectRouterInvoice({ order: { chainId: CHAIN_ID, tokenAddress: TOKEN, recipient: merchant.recipient,
       amountAtomic: amount.toString(), expectedPayer, expiresAt, orderHash }, config: router, urls, fetchImpl: env.FETCH || fetch }); }
@@ -681,7 +687,7 @@ async function createOrder(request, env, db, pilotMerchant = null) {
   if (router && order.status === "pending" && Date.parse(order.expiresAt) > Date.now()) {
     const pinned = orderRouter(env, order);
     try {
-      const state = await inspectRouterInvoice({ order, config: pinned, urls: rpcUrls(env), fetchImpl: env.FETCH || fetch });
+      const state = await inspectRouterInvoice({ order, config: pinned, urls: await settlementRpcUrls(env, env.FETCH || fetch), fetchImpl: env.FETCH || fetch });
       if (state.state === "awaiting_registration") managerRegistration = routerCalls(order, pinned).create;
     } catch { fail(503, "router_state_unavailable"); }
   }
@@ -842,7 +848,7 @@ async function submitAndVerify(id, request, env, db, fetchImpl, ctx) {
     || Object.keys(body).length !== 2) fail(400, "transaction_and_payer_authorization_required");
   const txHash = body.transactionHash.toLowerCase();
   if (order.submittedTransactionHash && order.submittedTransactionHash !== txHash) fail(409, "different_transaction_already_submitted");
-  const endpoints = rpcUrls(env);
+  const endpoints = await settlementRpcUrls(env, fetchImpl);
   if (!endpoints) fail(503, "production_rpc_unavailable");
   let result;
   try {
@@ -1085,7 +1091,7 @@ export async function handleRequest(request, env = {}, ctx = {}) {
       if (!equalSecret(bearer(request), scoped)) fail(401, "invalid_dispatch_credentials");
       await enforceRateLimit(db, "automation:router-reconciliation", 180, 3600);
       await initializeRefunds(db);
-      return json(await reconcileRouterEvents({ db, env, urls: rpcUrls(env), fetchImpl,
+      return json(await reconcileRouterEvents({ db, env, urls: await settlementRpcUrls(env, fetchImpl), fetchImpl,
         mapOrder: mappedOrder, verifySettlement: verifyRouterSettlement }));
     }
     if (method === "POST" && url.pathname === "/v1/operations/webhooks/dispatch") {
@@ -1160,7 +1166,7 @@ export async function handleRequest(request, env = {}, ctx = {}) {
         if (row.transaction_hash !== hash) fail(409, "refund_already_confirmed");
         return json({ state: "confirmed", refund: refundOrder(row) });
       }
-      const endpoints = rpcUrls(env);
+      const endpoints = await settlementRpcUrls(env, fetchImpl);
       if (!endpoints) fail(503, "production_rpc_unavailable");
       let result;
       try {
@@ -1295,7 +1301,7 @@ export async function handleRequest(request, env = {}, ctx = {}) {
       const order = await publicOrderAccess(publicMatch[1], request, db);
       let routerDetails = {};
       if (order.paymentMethod === "base-invoice-router") {
-        const config = orderRouter(env, order), urls = rpcUrls(env);
+        const config = orderRouter(env, order), urls = await settlementRpcUrls(env, fetchImpl);
         if (!urls) fail(503, "production_rpc_unavailable");
         try {
           const state = await inspectRouterInvoice({ order, config, urls, fetchImpl });
@@ -1339,7 +1345,7 @@ export default {
       if (!routerScanConfig(env)) return;
       const db = env.AJOLPESO_PAYMENT_DB;
       await initializeRefunds(db);
-      await reconcileRouterEvents({ db, env, urls: rpcUrls(env), fetchImpl: env.FETCH || fetch,
+      await reconcileRouterEvents({ db, env, urls: await settlementRpcUrls(env, env.FETCH || fetch), fetchImpl: env.FETCH || fetch,
         mapOrder: mappedOrder, verifySettlement: verifyRouterSettlement });
       await dispatchWebhooks(db, env, env.FETCH || fetch);
     })());
