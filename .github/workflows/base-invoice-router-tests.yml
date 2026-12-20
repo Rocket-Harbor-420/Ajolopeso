@@ -24,6 +24,7 @@ on:
       - 'scripts/prepare-ajop-*'
       - 'scripts/estimate-ajop-factory-deploy*'
       - 'scripts/compare-ajop-allocation*'
+      - 'scripts/model-ajop-progressive-economics*'
       - 'scripts/*base-usdc-invoice-router*'
       - 'foundry.toml'
       - 'package.json'
@@ -45,6 +46,7 @@ on:
       - 'scripts/*base-usdc-invoice-router*'
       - 'scripts/*base-router*'
       - 'scripts/compare-ajop-allocation*'
+      - 'scripts/model-ajop-progressive-economics*'
       - 'package*.json'
       - 'foundry.toml'
       - '.github/workflows/base-invoice-router-tests.yml'
@@ -91,3 +93,4 @@ jobs:
           node --test scripts/prepare-ajop-coordinator-handoff.test.mjs
           node --test scripts/prepare-ajop-coordinator-launch.test.mjs
           node --test scripts/compare-ajop-allocation.test.mjs
+          node --test scripts/model-ajop-progressive-economics.test.mjs

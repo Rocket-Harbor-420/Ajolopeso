@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "8e62e82c6549778599062b4718684331f9e4d3dcacf9184ff9ab053b7dc7ceac",
+  "treeSha256": "c0e609ee52f3c48f88f0a770fea98952901309487240e9b010f6a38acaf687e9",
   "files": [
     {
       "path": ".dockerignore",
@@ -758,6 +758,14 @@
     {
       "path": "scripts/install-sites-webhook-dispatch.ps1",
       "sha256": "f01a4692d59fe25282d7534fea9e49dad0046f1a129173fe000de3659865410f"
+    },
+    {
+      "path": "scripts/model-ajop-progressive-economics.mjs",
+      "sha256": "2f84134897c90f275429c5d36e3ae8d949d9ee5e87e94e44262d9340c03a0473"
+    },
+    {
+      "path": "scripts/model-ajop-progressive-economics.test.mjs",
+      "sha256": "c73e6419e943b3638c9b9524b98f6d49b7c9f8d002a753632c9952b4f338a62d"
     },
     {
       "path": "scripts/monitor-ajop-onchain.mjs",
