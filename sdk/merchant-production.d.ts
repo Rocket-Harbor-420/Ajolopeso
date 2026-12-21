@@ -8,6 +8,8 @@ export interface ProductionOrder {
   customerToken?: string;
   merchantName?: string | null;
   description?: string | null;
+  paymentState?: "pending" | "in_review" | "confirmed" | "expired" | "cancelled" | "refund_requested" | "refunded";
+  refundTransactionHash?: string | null;
   expiresAt: string;
   [key: string]: unknown;
 }

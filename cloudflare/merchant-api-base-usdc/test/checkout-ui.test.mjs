@@ -189,3 +189,16 @@ for (const scenario of ["ready", "unregistered", "changed after approval", "fee 
     assert.match(element("message").textContent, /Pago confirmado/);
   }
 });
+
+test("checkout renders each recorded payment state without HTML injection", () => {
+  const script = CHECKOUT_HTML.match(/function showPaymentState\(state\)\{[^\n]+/)?.[0];
+  assert.ok(script);
+  const element = { textContent: "" };
+  const showState = runInNewContext("(" + script + ")", { $: () => element, translate: value => value });
+  for (const [state, label] of Object.entries({ pending: "Pendiente de pago", in_review: "En revisión",
+    confirmed: "Confirmado", expired: "Vencido", cancelled: "Cancelado",
+    refund_requested: "Devolución solicitada", refunded: "Reembolsado", unknown: "Estado desconocido" })) {
+    showState(state);
+    assert.equal(element.textContent, label);
+  }
+});

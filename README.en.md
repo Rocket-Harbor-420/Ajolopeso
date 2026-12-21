@@ -15,6 +15,7 @@ Ajolopeso develops tools for matching a digital payment to an order. The softwar
 - [Public site and Arbitrum Sepolia demonstration](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
 - [Merchant review service](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/piloto.html)
 - [Roadmap](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ruta.html) and [funding overview](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/inversionistas.html)
+- [Operating roadmap](docs/roadmap.en.md) and [public launch kit](docs/launch-kit-en.md)
 - [Support development](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/#apoyo) through a voluntary contribution without token or investment rights
 - [Technical documentation](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/docs/)
 - [AJOP launch guide in Spanish](docs/launch/ajop-lanzamiento-guia.md)

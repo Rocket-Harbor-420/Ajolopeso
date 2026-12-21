@@ -15,6 +15,7 @@ Ajolopeso desarrolla herramientas para relacionar un pago digital con un pedido.
 - [Sitio y demostración en Arbitrum Sepolia](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
 - [Servicio de revisión para comercios](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/piloto.html)
 - [Hoja de ruta](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ruta.html) y [presentación de financiación](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/inversionistas.html)
+- [Hoja de ruta operativa](docs/roadmap.md) y [kit público](docs/launch-kit-es.md)
 - [Apoyar el desarrollo](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/#apoyo) mediante una aportación voluntaria sin derechos sobre tokens ni inversión
 - [Documentación técnica](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/docs/)
 - [Guía de lanzamiento de AJOP](docs/launch/ajop-lanzamiento-guia.md)

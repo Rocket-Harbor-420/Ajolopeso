@@ -24,6 +24,8 @@ El nombre del comercio proviene de su cuenta registrada. La descripción es opci
 
 El servicio debe tener recepción habilitada para crear órdenes. El token de comprador es una credencial limitada a la orden. El checkout se abre en /pay/{id} con el token en el fragmento t. La firma de asociación y el envío se hacen en la cartera del comprador.
 
+La respuesta incluye paymentState para distinguir pending, in_review, confirmed, expired, cancelled, refund_requested y refunded. El hash de devolución se expone tras verificar la transferencia separada. El estado original de la orden se conserva en status.
+
 listOrders permite paginar hasta 100 registros por solicitud. requestFullRefund registra una solicitud de devolución completa. verifyRefund solo verifica una transferencia que el comercio haya autorizado y enviado por separado. El cliente nunca firma ni transfiere fondos.
 
 El CLI de consulta utiliza AJOLPESO_API_ORIGIN y AJOLPESO_MERCHANT_API_KEY en el entorno del proceso.

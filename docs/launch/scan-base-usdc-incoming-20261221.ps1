@@ -1,6 +1,6 @@
 param(
   [string]$OutputPath = (Join-Path (Get-Location) 'base-usdc-inflow-latest.json'),
-  [long]$FromBlock = 71528831,
+  [long]$FromBlock = 0,
   [long]$ToBlock = 0
 )
 $ErrorActionPreference = 'Stop'
@@ -34,7 +34,8 @@ $headA = Invoke-ReadOnlyRpc $primary 'eth_getBlockByNumber' @('finalized',$false
 $headB = Invoke-ReadOnlyRpc $anchorProvider 'eth_getBlockByNumber' @('finalized',$false)
 $finalizedHead = [math]::Min((ConvertFrom-RpcHex $headA.number),(ConvertFrom-RpcHex $headB.number))
 $end = if ($ToBlock -eq 0) { $finalizedHead } else { $ToBlock }
-if ($FromBlock -lt 71528831 -or $end -lt $FromBlock -or $end -gt $finalizedHead) { throw 'Invalid or unfinalized scan range' }
+if ($FromBlock -eq 0) { $FromBlock = [math]::Max(71528831L, $end - 999L) }
+if ($FromBlock -lt 71528831 -or $end -lt $FromBlock -or $end -gt $finalizedHead -or ($end - $FromBlock + 1) -gt 10000) { throw 'Invalid or unfinalized scan range; use at most 10000 blocks per run' }
 $endHex = ConvertTo-RpcHex $end
 $a = Invoke-ReadOnlyRpc $primary 'eth_getBlockByNumber' @($endHex,$false)
 $b = Invoke-ReadOnlyRpc $anchorProvider 'eth_getBlockByNumber' @($endHex,$false)
@@ -42,8 +43,10 @@ if (-not $a.hash -or $a.hash -ne $b.hash -or (ConvertFrom-RpcHex $a.number) -ne 
 $filter = @{address=$token;fromBlock=(ConvertTo-RpcHex 71528831);toBlock=(ConvertTo-RpcHex 71528930);topics=@($transfer)}
 $control = Invoke-ReadOnlyRpc $primary 'eth_getLogs' @(,$filter)
 if ($control.Count -lt 1) { throw 'Historical positive control missing' }
+$secondControl = Invoke-ReadOnlyRpc $anchorProvider 'eth_getLogs' @(,$filter)
+if ($secondControl.Count -lt 1) { throw 'Second RPC historical positive control missing' }
 $start = $FromBlock
-$ranges = @(); $transfers = @()
+$ranges = @(); $transfers = @(); $secondTransfers = @()
 for ($lo=$start; $lo -le $end; $lo+=50000L) {
   $hi = [math]::Min($lo+49999L,$end)
   $filter = @{address=$token;fromBlock=(ConvertTo-RpcHex $lo);toBlock=(ConvertTo-RpcHex $hi);topics=@($transfer,$null,$topic)}
@@ -55,7 +58,22 @@ for ($lo=$start; $lo -le $end; $lo+=50000L) {
     if ($height -lt $lo -or $height -gt $hi) { throw 'Transfer outside range' }
     $transfers += @{transactionHash=$row.transactionHash;block=$height;logIndex=$row.logIndex;from=('0x'+$row.topics[1].Substring(26));amountAtomic=$row.data}
   }
-  $ranges += @(@{from=$lo;to=$hi;logs=$rows.Count})
+  $secondRows = @()
+  # The public dRPC plan limits eth_getLogs to 100 blocks per request.
+  for ($subLo=$lo; $subLo -le $hi; $subLo+=100L) {
+    $subHi = [math]::Min($subLo+99L,$hi)
+    $subFilter = @{address=$token;fromBlock=(ConvertTo-RpcHex $subLo);toBlock=(ConvertTo-RpcHex $subHi);topics=@($transfer,$null,$topic)}
+    $subRows = Invoke-ReadOnlyRpc $anchorProvider 'eth_getLogs' @(,$subFilter)
+    if ($null -ne $subRows) { $secondRows += @($subRows) }
+    Start-Sleep -Milliseconds 350
+  }
+  foreach ($row in $secondRows) {
+    if ($row.removed -or $row.address -ne $token -or $row.topics.Count -ne 3 -or $row.topics[0] -ne $transfer -or $row.topics[2] -ne $topic -or $row.transactionHash -notmatch '^0x[0-9a-fA-F]{64}$') { throw 'Invalid second RPC transfer log' }
+    $height = ConvertFrom-RpcHex $row.blockNumber
+    if ($height -lt $lo -or $height -gt $hi) { throw 'Second RPC transfer outside range' }
+    $secondTransfers += @{transactionHash=$row.transactionHash;block=$height;logIndex=$row.logIndex;from=('0x'+$row.topics[1].Substring(26));amountAtomic=$row.data}
+  }
+  $ranges += @(@{from=$lo;to=$hi;logs=$rows.Count;secondLogs=$secondRows.Count})
   Start-Sleep -Milliseconds 500
 }
 $indexUrl = "https://base.blockscout.com/api/v2/addresses/$recipient/token-transfers?type=ERC-20&token=$token"
@@ -98,8 +116,13 @@ $rpcKeys = @($transfers | ForEach-Object {
 $indexKeys = @($indexRows | ForEach-Object {
   $_.transactionHash.ToLowerInvariant()+':'+(Get-AtomicDecimal ([string]$_.logIndex))+':'+(Get-AtomicDecimal ([string]$_.amountAtomic))
 } | Sort-Object)
-$indexerAgreement = $rpcKeys.Count -eq $indexKeys.Count -and ($rpcKeys -join '|') -ceq ($indexKeys -join '|')
-$result = @{observedAt=[DateTime]::UtcNow.ToString('o');chainId=8453;token=$token;recipient=$recipient;fromBlock=$start;toBlock=$end;anchorHash=$a.hash;rpcLogProvider=$primary;secondAnchorProvider=$anchorProvider;positiveControl='USDC transfers without recipient filter in first 100 blocks';ranges=$ranges;transfers=$transfers;indexer='Base Blockscout';indexerAnchorHash=$indexAnchor.hash;indexerAnchorVerified=$indexerAnchorVerified;indexerAgreement=$indexerAgreement;complete=($indexerAnchorVerified -and $indexerAgreement);indexerPages=$pages;indexerIncoming=$indexRows;attribution='Not established by chain data. Match transfers to external counterparties and obligations before recognizing revenue.';limitations='One RPC log scan with a second finalized anchor and indexer cross-check. Covers only Base native USDC in the stated interval.'}
+$secondKeys = @($secondTransfers | ForEach-Object {
+  $_.transactionHash.ToLowerInvariant()+':'+(Get-AtomicDecimal ([string]$_.logIndex))+':'+(Get-AtomicDecimal ([string]$_.amountAtomic))
+} | Sort-Object)
+$rpcAgreement = $rpcKeys.Count -eq $secondKeys.Count -and ($rpcKeys -join '|') -ceq ($secondKeys -join '|')
+$indexerSetMatches = $rpcKeys.Count -eq $indexKeys.Count -and ($rpcKeys -join '|') -ceq ($indexKeys -join '|')
+$indexerAgreement = if ($indexerAnchorVerified) { $indexerSetMatches } else { $null }
+$result = @{observedAt=[DateTime]::UtcNow.ToString('o');chainId=8453;token=$token;recipient=$recipient;fromBlock=$start;toBlock=$end;anchorHash=$a.hash;rpcLogProvider=$primary;secondAnchorProvider=$anchorProvider;secondLogProvider=$anchorProvider;positiveControl='USDC transfers without recipient filter in first 100 blocks';ranges=$ranges;transfers=$transfers;indexer='Base Blockscout';indexerAnchorHash=$indexAnchor.hash;indexerAnchorVerified=$indexerAnchorVerified;indexerAgreement=$indexerAgreement;indexerObservedSetMatches=$indexerSetMatches;rpcLogAgreement=$rpcAgreement;secondRpcTransfers=$secondTransfers;complete=($rpcAgreement -and (-not $indexerAnchorVerified -or $indexerAgreement));indexerPages=$pages;indexerIncoming=$indexRows;attribution='Not established by chain data. Match transfers to external counterparties and obligations before recognizing revenue.';limitations='Two RPC log scans and finalized anchor agreement. Indexer comparison is authoritative only when its anchor is verified. Covers only Base native USDC in the stated interval.'}
 $result | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $OutputPath -Encoding utf8
-@{from=$start;to=$end;ranges=$ranges.Count;rpcTransfers=$transfers.Count;indexerIncoming=$indexRows.Count;pages=$pages;indexerAnchorVerified=$indexerAnchorVerified;indexerAgreement=$indexerAgreement} | ConvertTo-Json -Compress
-if (-not $indexerAnchorVerified -or -not $indexerAgreement) { throw 'Partial evidence saved; indexer anchor or incoming set could not be verified.' }
+@{from=$start;to=$end;ranges=$ranges.Count;rpcTransfers=$transfers.Count;indexerIncoming=$indexRows.Count;pages=$pages;indexerAnchorVerified=$indexerAnchorVerified;indexerAgreement=$indexerAgreement;rpcLogAgreement=$rpcAgreement} | ConvertTo-Json -Compress
+if (-not $rpcAgreement -or ($indexerAnchorVerified -and -not $indexerAgreement)) { throw 'Partial evidence saved; RPC logs or anchored indexer disagree.' }
