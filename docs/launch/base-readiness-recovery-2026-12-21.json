@@ -1,0 +1,16 @@
+{
+  "observed_at_utc": "2026-12-21T00:47:00Z",
+  "service": "https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site",
+  "site_version": 33,
+  "environment_revision": 21,
+  "deployment_id": "appgdep_6b2876f34ff8819185e74ce15446dcd8",
+  "rpc_fallback_public_url": "https://base-mainnet.public.blastapi.io",
+  "readyz_http_status": 200,
+  "ready": true,
+  "chain_id": 8453,
+  "healthy_rpc_count": 2,
+  "payments_paused": true,
+  "payment_intake_open": false,
+  "transactions_sent": false,
+  "scope": "Point-in-time readiness only. Public RPC endpoints are rate limited. No payment or external revenue was demonstrated."
+}
