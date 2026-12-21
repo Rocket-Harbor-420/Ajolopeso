@@ -4,7 +4,7 @@
     <field name="name">ajolopeso.evm.receipt.list</field>
     <field name="model">ajolopeso.evm.receipt</field>
     <field name="arch" type="xml">
-      <list create="false" delete="false">
+      <list delete="false">
         <field name="order_reference"/>
         <field name="chain_id"/>
         <field name="transaction_hash"/>

@@ -8,7 +8,7 @@ Módulo de preparación para importar el CSV generado por [el exportador](../../
 
 1. Copia la carpeta `ajolopeso_receipt_staging` a una ruta de complementos de Odoo 18 incluida en `addons_path`.
 2. En una base de ensayo, actualiza la lista de aplicaciones e instala **Ajolopeso EVM Receipt Review**. El acceso al modelo y al menú se limita al grupo de administración de ajustes.
-3. Genera el CSV con el exportador de recibos y revisa el código de salida. En **Ajolopeso → EVM receipt review**, usa la importación de registros de Odoo y selecciona el archivo UTF-8. Si el asistente no detecta los campos, mapea las columnas según la tabla.
+3. Genera el CSV con el exportador de recibos y revisa el código de salida. En **Ajolopeso → EVM receipt review**, abre el menú de acciones y selecciona la importación de registros de Odoo. Selecciona el archivo UTF-8. Si el asistente no detecta los campos, mapea las columnas según la tabla.
 4. Ejecuta primero la prueba de importación. Importa y revisa la fila. Una reimportación con el mismo ID externo actualiza esa fila. Un ID externo diferente para la misma red y hash se rechaza por la restricción única.
 5. Verifica la finalidad de la transacción, el pedido y los criterios contables antes de registrar un asiento o entregar un pedido por separado. El módulo no consulta la cadena, no contabiliza y no autoriza entregas.
 
