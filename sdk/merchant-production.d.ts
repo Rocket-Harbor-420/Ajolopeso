@@ -1,3 +1,11 @@
+export type PaymentState = "pending" | "in_review" | "confirmed" | "expired" | "cancelled" | "refund_requested" | "refunded";
+export interface OrderFilters {
+  query?: string;
+  status?: "pending" | "confirmed" | "cancelled" | "expired";
+  paymentState?: PaymentState;
+  from?: string;
+  to?: string;
+}
 export interface ProductionOrder {
   id: string;
   status: string;
@@ -8,14 +16,15 @@ export interface ProductionOrder {
   customerToken?: string;
   merchantName?: string | null;
   description?: string | null;
-  paymentState?: "pending" | "in_review" | "confirmed" | "expired" | "cancelled" | "refund_requested" | "refunded";
+  paymentState?: PaymentState;
   refundTransactionHash?: string | null;
   expiresAt: string;
   [key: string]: unknown;
 }
 export interface ProductionMerchantClient {
   createOrder(options: { amountAtomic: string; expectedPayer?: string; description?: string; ttlSeconds?: number; idempotencyKey: string }): Promise<ProductionOrder>;
-  listOrders(options?: { limit?: number; offset?: number; query?: string }): Promise<{ orders: ProductionOrder[]; total: number; nextOffset: number | null }>;
+  listOrders(options?: OrderFilters & { limit?: number; offset?: number }): Promise<{ orders: ProductionOrder[]; total: number; nextOffset: number | null }>;
+  exportOrders(options?: OrderFilters & { limit?: number }): Promise<{ orders: ProductionOrder[]; truncated: boolean }>;
   accountingReport(): Promise<Record<string, unknown>>;
   appendAccountingEntry(entry: Record<string, unknown>, idempotencyKey: string): Promise<Record<string, unknown>>;
   listStaff(): Promise<{ staff: Array<{ id: string; label: string; role: "viewer" | "analyst" | "operator"; createdAt: string; revokedAt: string | null }> }>;

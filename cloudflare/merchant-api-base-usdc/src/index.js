@@ -767,10 +767,10 @@ async function listOrders(request, merchant, db) {
   if (limit < 1 || limit > 100 || offset > 100000) fail(400, "pagination_out_of_range");
   const filter = orderFilter(url, merchant.id);
   const result = await db.prepare(
-    `SELECT *, (SELECT merchant_name FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS merchant_name, (SELECT description FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS order_description, (SELECT status FROM ajopeso_refund_requests WHERE order_id=ajopeso_orders.id) AS refund_status, (SELECT transaction_hash FROM ajopeso_refund_requests WHERE order_id=ajopeso_orders.id) AS refund_transaction_hash, CASE WHEN status = 'pending' AND expires_at <= ? THEN 'expired' ELSE status END AS display_status FROM ajopeso_orders WHERE ${filter.sql} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
-  ).bind(new Date().toISOString(), ...filter.values, limit, offset).all();
+    `SELECT *, (SELECT merchant_name FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS merchant_name, (SELECT description FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS order_description, (SELECT status FROM ajopeso_refund_requests WHERE order_id=ajopeso_orders.id) AS refund_status, (SELECT transaction_hash FROM ajopeso_refund_requests WHERE order_id=ajopeso_orders.id) AS refund_transaction_hash FROM ajopeso_orders WHERE ${filter.sql} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
+  ).bind(...filter.values, limit, offset).all();
   const count = await db.prepare(`SELECT COUNT(*) AS total FROM ajopeso_orders WHERE ${filter.sql}`).bind(...filter.values).first();
-  const orders = (result.results || []).map((row) => publicOrder({ ...mappedOrder(row, merchant.allowedOrigins), status: row.display_status }));
+  const orders = (result.results || []).map((row) => publicOrder(mappedOrder(row, merchant.allowedOrigins)));
   const total = Number(count?.total || 0);
   return json({ orders, total, limit, offset, nextOffset: offset + orders.length < total ? offset + orders.length : null });
 }
@@ -784,6 +784,22 @@ function orderFilter(url, merchantId) {
     if (status === "pending") { clauses.push("status = 'pending' AND expires_at > ?"); values.push(new Date().toISOString()); }
     else if (status === "expired") { clauses.push("(status = 'expired' OR (status = 'pending' AND expires_at <= ?))"); values.push(new Date().toISOString()); }
     else { clauses.push("status = ?"); values.push(status); }
+  }
+  const paymentState = url.searchParams.get("paymentState");
+  if (paymentState !== null) {
+    const refund = value => "EXISTS (SELECT 1 FROM ajopeso_refund_requests r WHERE r.order_id=ajopeso_orders.id AND r.status='" + value + "')";
+    const conditions = {
+      pending: "status='pending' AND submitted_transaction_hash IS NULL AND expires_at > ?",
+      in_review: "status='pending' AND submitted_transaction_hash IS NOT NULL",
+      expired: "(status='expired' OR (status='pending' AND submitted_transaction_hash IS NULL AND expires_at <= ?))",
+      cancelled: "status='cancelled'",
+      confirmed: "status='confirmed' AND NOT " + refund("requested") + " AND NOT " + refund("confirmed"),
+      refund_requested: "status='confirmed' AND " + refund("requested"),
+      refunded: "status='confirmed' AND " + refund("confirmed"),
+    };
+    if (!Object.hasOwn(conditions, paymentState)) fail(400, "invalid_payment_state_filter");
+    clauses.push("(" + conditions[paymentState] + ")");
+    if (paymentState === "pending" || paymentState === "expired") values.push(new Date().toISOString());
   }
   const from = url.searchParams.get("from");
   const to = url.searchParams.get("to");
@@ -821,22 +837,22 @@ async function exportOrders(request, merchant, db, format = "csv") {
   if (limit < 1 || limit > 5000) fail(400, "export_limit_out_of_range");
   const filter = orderFilter(url, merchant.id);
   const result = await db.prepare(
-    `SELECT *, (SELECT merchant_name FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS merchant_name, (SELECT description FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS order_description, (SELECT status FROM ajopeso_refund_requests WHERE order_id=ajopeso_orders.id) AS refund_status, (SELECT transaction_hash FROM ajopeso_refund_requests WHERE order_id=ajopeso_orders.id) AS refund_transaction_hash, CASE WHEN status = 'pending' AND expires_at <= ? THEN 'expired' ELSE status END AS display_status FROM ajopeso_orders WHERE ${filter.sql} ORDER BY created_at ASC, id ASC LIMIT ?`,
-  ).bind(new Date().toISOString(), ...filter.values, limit + 1).all();
+    `SELECT *, (SELECT merchant_name FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS merchant_name, (SELECT description FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS order_description, (SELECT status FROM ajopeso_refund_requests WHERE order_id=ajopeso_orders.id) AS refund_status, (SELECT transaction_hash FROM ajopeso_refund_requests WHERE order_id=ajopeso_orders.id) AS refund_transaction_hash FROM ajopeso_orders WHERE ${filter.sql} ORDER BY created_at ASC, id ASC LIMIT ?`,
+  ).bind(...filter.values, limit + 1).all();
   const rows = result.results || [];
   const truncated = rows.length > limit;
   if (format === "json") return json({ orders: rows.slice(0, limit).map(row => ({
-    ...publicOrder({ ...mappedOrder(row), status: row.display_status }), payer: row.payer_address || null,
+    ...publicOrder(mappedOrder(row)), payer: row.payer_address || null,
     confirmedAt: row.confirmed_at || null,
   })), truncated });
-  const columns = ["order_id", "status", "chain_id", "token_address", "token_symbol", "amount_atomic", "recipient", "payer", "transaction_hash", "submitted_transaction_hash", "confirmed_block", "created_at", "expires_at", "confirmed_at"];
+  const columns = ["order_id", "status", "chain_id", "token_address", "token_symbol", "amount_atomic", "recipient", "payer", "transaction_hash", "submitted_transaction_hash", "confirmed_block", "created_at", "expires_at", "confirmed_at", "payment_state", "refund_transaction_hash"];
   const lines = [columns.join(",")];
   for (const row of rows.slice(0, limit)) {
-    const order = { ...mappedOrder(row), status: row.display_status };
+    const order = { ...mappedOrder(row), ...publicOrder(mappedOrder(row)) };
     lines.push([
       order.id, order.status, order.chainId, order.tokenAddress, order.tokenSymbol, order.amountAtomic,
       order.recipient, order.payer, order.transactionHash, order.submittedTransactionHash,
-      order.confirmedBlock, order.createdAt, order.expiresAt, row.confirmed_at,
+      order.confirmedBlock, order.createdAt, order.expiresAt, row.confirmed_at, order.paymentState, order.refundTransactionHash,
     ].map(csvCell).join(","));
   }
   const headers = new Headers({

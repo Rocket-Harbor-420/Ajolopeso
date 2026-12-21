@@ -55,3 +55,24 @@ test("accounting and staff methods use scoped API routes", async () => {
   assert.equal(calls[3].url,origin+"/v1/merchant/staff/"+id+"/rotate");
   assert.equal(calls[4].url,origin+"/v1/merchant/staff/"+id+"/revoke");
 });
+
+test("list and export use the same validated payment-state filters", async () => {
+  const calls = [];
+  const client = createProductionMerchantClient({ apiOrigin: origin, apiKey: key, fetchImpl: async url => {
+    calls.push(new URL(url)); return Response.json({ orders: [], total: 0, truncated: false });
+  } });
+  const filters = { paymentState: "refund_requested", from: "2026-12-01T00:00:00.000Z",
+    to: "2026-12-02T00:00:00.000Z", query: "0x" + "1".repeat(64) };
+  await client.listOrders({ ...filters, limit: 10, offset: 20 });
+  await client.exportOrders({ ...filters, limit: 100 });
+  for (const call of calls) {
+    for (const [k, v] of Object.entries({ paymentState: filters.paymentState, from: filters.from,
+      to: filters.to, q: filters.query })) assert.equal(call.searchParams.get(k), v);
+  }
+  assert.equal(calls[0].pathname, "/v1/merchant/orders");
+  assert.equal(calls[1].pathname, "/v1/merchant/orders/export.json");
+  assert.throws(() => client.listOrders({ paymentState: "unknown" }));
+  assert.throws(() => client.listOrders({ from: "yesterday" }));
+  assert.throws(() => client.exportOrders({ from: filters.to, to: filters.from }));
+  assert.throws(() => client.exportOrders({ limit: 5001 }));
+});
