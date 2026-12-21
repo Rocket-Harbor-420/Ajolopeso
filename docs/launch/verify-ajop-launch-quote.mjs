@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { keccak256 } from "viem";
-import { prepareCoordinatorLaunch } from "./prepare-ajop-coordinator-launch.mjs";
+import { prepareCoordinatorLaunch } from "../../scripts/prepare-ajop-coordinator-launch.mjs";
 
 // Checks a read-only preflight against the independently supplied decisions.
 // This does not authorize spending, sign, broadcast, or refresh chain state.

@@ -25,7 +25,7 @@ La [observación del 21 de diciembre](ajop-launch-preflight-20261221.json) regis
 Después del preflight, guarda su salida JSON fuera del repositorio y comprueba el contenido contra las decisiones aprobadas y la dirección del coordinador obtenida de la evidencia de despliegue.
 
 ```powershell
-node scripts/verify-ajop-launch-quote.mjs <cotizacion.json> docs/launch/ajop-launch-approved-20261221.json 0x163665C04D4355dB1424d480e19417a0Ac97f2AB
+node docs/launch/verify-ajop-launch-quote.mjs <cotizacion.json> docs/launch/ajop-launch-approved-20261221.json 0x163665C04D4355dB1424d480e19417a0Ac97f2AB
 ```
 
 El verificador contrasta red, remitente, destino, importe nativo cero, llamada codificada, hash, nonce, límites de tarifas y vigencia. Comprueba la coherencia del coste declarado y del saldo observado. La comprobación local no autentica por sí sola el origen de la cotización ni consulta de nuevo la cadena. Regenera el preflight con dos RPC antes de revisar la firma si caducó o cambió el estado.

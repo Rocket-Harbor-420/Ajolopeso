@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareCoordinatorLaunch } from "./prepare-ajop-coordinator-launch.mjs";
+import { prepareCoordinatorLaunch } from "../../scripts/prepare-ajop-coordinator-launch.mjs";
 import { verifyLaunchQuote } from "./verify-ajop-launch-quote.mjs";
 
 const addr = digit => "0x" + digit.repeat(40);
