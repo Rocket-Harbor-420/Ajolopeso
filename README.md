@@ -20,13 +20,13 @@ Ajolopeso desarrolla herramientas para relacionar un pago digital con un pedido.
 
 ## Estado al 20 de diciembre de 2026
 
-Ajolopeso opera su presencia institucional y comercial para desarrollar pagos, integraciones y relaciones con comercios y socios. Consulta el [rol operativo](docs/operations/operating-role.md) y el [estado público de operación](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operacion.html). La capitalización de mercado y la distribución en producción requieren evidencia de la red y de un mercado verificable.
+Ajolopeso opera como proyecto institucional activo de pagos, integraciones y relaciones con comercios y socios. El equipo mantiene la infraestructura de producción y sigue la distribución y el mercado de AJOP. Consulta el [rol operativo](docs/operations/operating-role.md) y el [estado público de operación](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operacion.html). La capitalización de mercado y la distribución en producción requieren evidencia de la red y de un mercado verificable.
 
 La demostración pública utiliza ETH de prueba sin valor monetario. La transacción enlazada fue un ensayo del operador y no representa una venta.
 
 El repositorio contiene componentes de API, SDK, herramientas para comercios, una cartera experimental y contratos candidatos para Base. Las pruebas locales y de integración verifican comportamientos concretos. La fusión de código no despliega contratos ni habilita cobros.
 
-El coordinador de AJOP tiene un recibo exitoso en Base. Consulta el [estado de producción](docs/launch/production-operation-status-2026-12-20.md) para la verificación finalizada y la distribución aprobada. La emisión, apertura de venta y pagos comerciales requieren verificaciones separadas.
+El coordinador de AJOP tiene una creación finalizada en Base. Consulta el [estado de producción](docs/launch/production-operation-status-2026-12-20.md) para la lectura de la red y la distribución aprobada. La emisión, apertura de venta y pagos comerciales requieren verificaciones separadas.
 
 ## Qué contiene el repositorio
 
