@@ -13,11 +13,14 @@ const client = createProductionMerchantClient({
 // Persistir esta clave por pedido para reintentar la misma solicitud.
 const order = await client.createOrder({
   amountAtomic: "10000", // 0.01 USDC, seis decimales
+  description: "Pedido de prueba", // visible para el comprador, máximo 160 caracteres
   idempotencyKey: "order-unique-123456",
 });
 // Compartir order.id y order.customerToken solo con el comprador previsto.
 // No registrar el token ni incluirlo en analítica.
 ~~~
+
+El nombre del comercio proviene de su cuenta registrada. La descripción es opcional, se fija al crear la orden y se muestra como texto en el checkout. No incluyas datos sensibles. Una misma clave de idempotencia debe conservar la misma descripción.
 
 El servicio debe tener recepción habilitada para crear órdenes. El token de comprador es una credencial limitada a la orden. El checkout se abre en /pay/{id} con el token en el fragmento t. La firma de asociación y el envío se hacen en la cartera del comprador.
 

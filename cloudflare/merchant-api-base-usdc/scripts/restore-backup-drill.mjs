@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 
 const tables = [
   "ajopeso_payment_control", "ajopeso_payment_control_audit",
-  "ajopeso_merchants", "ajopeso_merchant_staff", "ajopeso_merchant_staff_audit", "ajopeso_merchant_audit", "ajopeso_orders",
+  "ajopeso_merchants", "ajopeso_merchant_staff", "ajopeso_merchant_staff_audit", "ajopeso_merchant_audit", "ajopeso_orders", "ajopeso_order_context",
   "ajopeso_payment_events", "ajopeso_payment_transaction_claims",
   "ajopeso_webhook_endpoints", "ajopeso_webhook_deliveries",
   "ajopeso_refund_requests", "ajopeso_accounting_entries",
@@ -16,7 +16,7 @@ const migrations = [
   "0001_payment_control.sql", "0002_correct_seed_timestamp.sql",
   "0003_merchant_orders.sql", "0004_rate_limits.sql", "0005_webhooks.sql", "0006_refunds.sql", "0007_accounting.sql", "0008_merchant_staff.sql", "0009_invoice_router.sql", "0010_router_reconciliation.sql",
   "0011_router_issue_resolutions.sql", "0012_scoped_pilot.sql",
-  "0013_production_payment_orders.sql", "0014_shared_transaction_claims.sql", "0015_recipient_proof.sql", "0016_shared_rpc_health.sql",
+  "0013_production_payment_orders.sql", "0014_shared_transaction_claims.sql", "0015_recipient_proof.sql", "0016_shared_rpc_health.sql", "0017_order_context.sql",
 ];
 
 // All restored data stays in an isolated, in-memory database.
@@ -55,7 +55,7 @@ export async function restoreBackup(envelopeText, keyText) {
     db.exec("BEGIN; PRAGMA defer_foreign_keys = ON; DELETE FROM ajopeso_payment_control;");
     const rowCounts = {};
     for (const table of tables) {
-      const rows = snapshot.tables[table] ?? (productionTables.includes(table) || table.startsWith("ajopeso_webhook_") || table.startsWith("ajopeso_router_scan") || table === "ajopeso_pilot_orders" || table === "ajopeso_refund_requests" || table === "ajopeso_accounting_entries" || table.startsWith("ajopeso_merchant_staff") ? [] : undefined);
+      const rows = snapshot.tables[table] ?? (productionTables.includes(table) || table.startsWith("ajopeso_webhook_") || table.startsWith("ajopeso_router_scan") || table === "ajopeso_pilot_orders" || table === "ajopeso_order_context" || table === "ajopeso_refund_requests" || table === "ajopeso_accounting_entries" || table.startsWith("ajopeso_merchant_staff") ? [] : undefined);
       if (!Array.isArray(rows) || rows.length > 100000) throw new Error("invalid_table");
       const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
       const insert = db.prepare(`INSERT INTO ${table} (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`);

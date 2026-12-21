@@ -32,6 +32,8 @@ for (const scenario of ["unchanged", "changed order", "changed wallet", "changed
     chainId: 8453,
     tokenAddress: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     recipient,
+    merchantName: "Tienda de prueba",
+    description: "<b>Pedido 123</b>",
     amountAtomic: "12345678",
     orderHash: `0x${"44".repeat(32)}`,
     expectedPayer: account,
@@ -103,6 +105,9 @@ for (const scenario of ["unchanged", "changed order", "changed wallet", "changed
   await loadHandler();
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(getElement("amount").textContent, "12.345678 USDC", `message=${getElement("message").textContent} loading=${getElement("loading").textContent}`);
+  assert.equal(getElement("merchant-name").textContent, "Tienda de prueba");
+  assert.equal(getElement("order-description").textContent, "<b>Pedido 123</b>");
+  assert.equal(getElement("description-row").hidden, false);
   assert.equal(getElement("pay").disabled, false);
   assert.match(CHECKOUT_HTML, /Estimación de tarifa de red/);
   assert.match(CHECKOUT_HTML, /límite superior de tarifa L1/);

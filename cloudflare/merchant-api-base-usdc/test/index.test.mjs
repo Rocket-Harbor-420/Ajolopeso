@@ -728,6 +728,7 @@ test("Base receipt verification confirms once and rejects replay of the same tra
     db.db.exec("PRAGMA foreign_keys=OFF");
     db.db.prepare("UPDATE ajopeso_orders SET id=?, order_hash=? WHERE id=?").run(id, TEST_ORDER_HASH, order.id);
     db.db.prepare("UPDATE ajopeso_payment_events SET order_id=? WHERE order_id=?").run(id, order.id);
+    db.db.prepare("UPDATE ajopeso_order_context SET order_id=? WHERE order_id=?").run(id, order.id);
     return { ...order, id, orderHash: TEST_ORDER_HASH };
   };
   const first = await create("invoice-verify-0001");
@@ -959,5 +960,37 @@ test("backup restores commercial orders and rejects a mismatched shared registry
     db.db.prepare("DELETE FROM base_transaction_registry WHERE transaction_hash=?").run(hash);
     const broken = await create();
     await assert.rejects(restoreBackup(broken.encrypted,env.BACKUP_ENCRYPTION_KEY),/inconsistent_shared_claims/);
+  } finally { db.db.close(); }
+});
+
+test("order context is public, immutable and included in idempotency", async () => {
+  const db = await createDb(), env = testEnv(db);
+  try {
+    const merchant = await createMerchant(db, env);
+    await enableIntake(env);
+    const create = (description, key = "context-order-001") => handleRequest(request("/v1/merchant/orders", {
+      method: "POST", token: merchant.apiKey, idempotencyKey: key,
+      body: { amountAtomic: "123456", ...(description === undefined ? {} : { description }) },
+    }), env);
+    const created = await create("  Pedido de café  ");
+    assert.equal(created.status, 201, await created.clone().text());
+    const order = await created.json();
+    assert.equal(order.merchantName, "Test shop");
+    assert.equal(order.description, "Pedido de café");
+    assert.equal((await create("Pedido de café")).status, 200);
+    assert.equal((await create("Otro pedido")).status, 409);
+    for (const value of ["", "x".repeat(161), "line\nbreak", 123, {}]) {
+      assert.equal((await create(value, "context-invalid-001")).status, 400);
+    }
+    db.db.prepare("UPDATE ajopeso_merchants SET name=? WHERE id=?").run("New shop name", merchant.merchant.id);
+    const publicResponse = await handleRequest(request("/v1/public/orders/" + order.id, { token: order.customerToken }), env);
+    assert.equal(publicResponse.status, 200, await publicResponse.clone().text());
+    const publicOrder = await publicResponse.json();
+    assert.equal(publicOrder.merchantName, "Test shop");
+    assert.equal(publicOrder.description, "Pedido de café");
+    const listed = await handleRequest(request("/v1/merchant/orders", { token: merchant.apiKey }), env);
+    assert.equal((await listed.json()).orders[0].description, "Pedido de café");
+    const without = await create(undefined, "context-order-002");
+    assert.equal((await without.json()).description, null);
   } finally { db.db.close(); }
 });

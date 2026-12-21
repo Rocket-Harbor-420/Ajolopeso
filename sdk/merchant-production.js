@@ -39,14 +39,15 @@ export function createProductionMerchantClient({ apiOrigin, apiKey, fetchImpl = 
     return value;
   }
   return Object.freeze({
-    createOrder({ amountAtomic, expectedPayer, ttlSeconds = 900, idempotencyKey }) {
+    createOrder({ amountAtomic, expectedPayer, description, ttlSeconds = 900, idempotencyKey }) {
       if (typeof amountAtomic !== "string" || !/^[1-9][0-9]*$/.test(amountAtomic) ||
           BigInt(amountAtomic) >= 2n ** 256n) throw new TypeError("Invalid atomic USDC amount.");
       if (expectedPayer != null && (!ADDRESS.test(expectedPayer) || /^0x0{40}$/i.test(expectedPayer))) throw new TypeError("Invalid payer address.");
+      if (description != null && (typeof description !== "string" || /[\u0000-\u001f\u007f]/.test(description) || !description.trim() || description.trim().length > 160)) throw new TypeError("Invalid public order description.");
       if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds < 60 || ttlSeconds > 86400) throw new TypeError("Invalid order TTL.");
       if (!/^[A-Za-z0-9._:-]{8,128}$/.test(idempotencyKey || "")) throw new TypeError("A stable idempotency key is required.");
       return request("/v1/merchant/orders", { idempotencyKey, body: { amountAtomic, ttlSeconds,
-        ...(expectedPayer ? { expectedPayer } : {}) } });
+        ...(expectedPayer ? { expectedPayer } : {}), ...(description == null ? {} : { description: description.trim() }) } });
     },
     listOrders({ limit = 100, offset = 0, query } = {}) {
       if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !Number.isSafeInteger(offset) || offset < 0 || offset > 100000) throw new TypeError("Invalid pagination.");
