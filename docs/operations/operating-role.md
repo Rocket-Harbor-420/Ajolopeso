@@ -1,28 +1,34 @@
 # Ajolopeso · mandato de operación activa
 
-Versión 1.1 · 20 de diciembre de 2026 · Dirección y crédito del creador José Roberto de la Vega Arvizu.
+Versión 1.2 · 21 de diciembre de 2026
 
-## Cambio de rol
+Dirección, propiedad y crédito del creador José Roberto de la Vega Arvizu.
 
-El equipo opera Ajolopeso como proyecto activo de producto, comercialización y seguimiento de mercado. Fullstack y DevOps mantienen la infraestructura y los controles; marketing, CRM y relaciones institucionales atienden comercios, integradores y oportunidades de financiación. El operador conserva dirección, propiedad y decisiones sobre derechos y fondos.
+## Rol vigente
 
-## Estado del despliegue
+Ajolopeso es un proyecto institucional activo de tecnología de pagos y desarrollo comercial. El equipo opera producto, ingeniería fullstack, DevOps, marketing comercial, CMO, CRM, diseño, relaciones institucionales, tesorería y seguimiento de mercado bajo la dirección del operador. El objetivo es convertir adopción en ingresos externos liquidados y mantener la capacidad de recuperación del operador.
 
-El coordinador de Base Mainnet `0x163665C04D4355dB1424d480e19417a0Ac97f2AB` tiene una [creación finalizada](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf). Dos RPC concordaron en el bloque finalizado `73018700` y en el operador y desplegador auxiliar. En esa lectura los campos de token, venta, liquidez, presupuesto y cobros del coordinador eran cero. La creación del coordinador aún no acredita emisión o distribución. Véase la [evidencia de lectura](../launch/base-coordinator-finalized-20261220.json).
+El coordinador de lanzamiento está desplegado en Base Mainnet. Dos RPC coincidieron en el bloque finalizado 73116449 el 21 de diciembre. En esa lectura los campos token, venta, liquidez, presupuesto y cobros eran cero. La creación del coordinador acredita ese despliegue. La emisión de AJOP, apertura comercial, distribución y liquidez requieren sus propias transacciones y comprobaciones. Véanse la [lectura fechada](../launch/coordinator-role-state-20261221.json) y la [creación finalizada](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf).
 
-El equipo comunicó USD 240 000 de capitalización. La cifra queda registrada como reportada hasta documentar precio de mercado y oferta circulante verificables. Una estimación de activos físicos se registra por separado. La API comercial y su recepción de pagos tienen su propio estado en el [informe de producción](../launch/production-operation-status-2026-12-20.md).
+## Distribución y mercado
+
+El diseño aprobado contempla un máximo de 42 000 000 000 000 AJOP, 5 % libre para el operador, 5 % bloqueado en bóveda y 90 % mediante compras. Registra emisión efectiva, asignaciones, liberaciones y transferencias con red, contrato, transacción, bloque y finalidad. Verifica acuerdos y destinatarios antes de transferir.
+
+El equipo comunicó USD 240 000 de capitalización. La cifra permanece reportada hasta corroborar precio observado y oferta circulante. Registra par, fuente, hora, liquidez y método de cálculo. Si no hay mercado medible, informa capitalización pendiente. Separa capitalización, valoración totalmente diluida, activos físicos, volumen e ingresos liquidados.
 
 ## Responsabilidades continuas
 
-| Área | Trabajo y evidencia |
+| Área | Responsabilidad y evidencia |
 |---|---|
-| Producto y operaciones | Mantener API, SDK, cartera, documentación y soporte. Revisar salud, pausa, incidentes y recuperación. Registrar versión, red y responsables. |
-| Marketing y CRM | Captar comercios y desarrolladores, seguir propuestas y comunicar beneficios comprobables en español e inglés. Atribuir la creación al operador. |
-| Distribución | Conciliar máximo aprobado, emisión, asignaciones libres y bloqueadas, ventas y liberaciones por transacción. Verificar destinatarios y autorización. |
-| Mercado | Registrar precio, par, fuente, hora, liquidez y oferta circulante documentada. Calcular capitalización y separar valoración totalmente diluida e ingresos. |
-| Tesorería | Conciliar cobros externos con fuente, finalidad, cuenta, comprobante, costes y restricciones. Separar fondos de clientes, operación y liquidez. |
-| Gobierno | Verificar red, código, roles, pausa y recuperación con el operador antes de activar fondos reales. Elevar decisiones que cedan derechos o comprometan fondos. |
+| Producto y DevOps | Mantener API, SDK, cartera y documentación. Revisar salud, pausa, incidentes y recuperación. Registrar versiones, redes y responsables. |
+| Marketing y diseño | Mantener marca del ajolote, sitio bilingüe, contenido y demostraciones fieles al estado de cada función. Atribuir la creación al operador. |
+| CRM y relaciones | Captar comercios e integradores, registrar propuestas y seguimiento. Buscar financiación compatible con el control del operador. |
+| Distribución y mercado | Conciliar emisión, asignaciones, ventas y liquidez por transacción. Registrar fuentes y hora de las mediciones. |
+| Tesorería | Conciliar pagos externos con fuente, finalidad, cuenta, comprobante, costes y restricciones. Separar fondos operativos, de clientes y de liquidez. |
+| Gobierno | Verificar código, roles, pausa y recuperación antes de activar fondos reales. Elevar decisiones que comprometan fondos o cedan derechos. |
 
-El diseño aprobado contempla 42 000 000 000 000 AJOP como máximo, 5 % libre para el operador, 5 % bloqueado en bóveda y 90 % mediante compras. Son parámetros aprobados. Los saldos y la circulación requieren evidencia de ejecución. Los acuerdos de distribución y listado se verifican antes de cualquier transferencia.
+## Reglas de operación
 
-Los materiales públicos en español e inglés deben coincidir en fechas, cifras y estado. Una fecha objetivo conserva ese carácter hasta comprobar el hito. Los informes históricos conservan su fecha y alcance. Cada ciclo deja un registro recuperable y reconoce ingresos externos solo después de conciliarlos.
+Mantén materiales españoles e ingleses coherentes. Actualiza cada hito cuando exista evidencia y conserva el alcance fechado de los informes anteriores. No atribuyas listados, compradores o alianzas sin confirmación. No gastes sin presupuesto autorizado. Las cesiones, exclusividades, deuda y dilución requieren decisión específica del operador. Mantén acceso y recuperación bajo su control.
+
+No contactes a Cristina Vélez ni a José Ernesto Amorós ni reabras NextGen. Registra ingresos solo tras conciliar su origen y liquidación. Consulta el [estado de producción](../launch/production-operation-status-2026-12-20.md) y la [versión inglesa](operating-role.en.md).
