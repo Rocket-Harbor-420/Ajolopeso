@@ -1,7 +1,9 @@
 # Ajolopeso: kit público de lanzamiento
 
-**Actualizado: 13 de diciembre de 2026**  
+**Actualizado: 21 de diciembre de 2026**
 **Responsable: José Roberto de la Vega Arvizu**
+
+[English version](launch-kit-en.md)
 
 ## Qué es
 
@@ -15,7 +17,7 @@ En sencillo: Ajolopeso ayuda a confirmar que llegó el importe correcto, en el a
 - Documentación y prototipos de SDK y cartera en distintos estados de desarrollo.
 - Código y materiales abiertos para consulta en el [repositorio público](https://github.com/Rocket-Harbor-420/Ajolopeso).
 
-La demo usa una red de pruebas. No procesa pagos con valor económico. No hay un checkout productivo de Ajolopeso para comercios, contrato AJOP desplegado, venta abierta, reserva, redención ni ingresos comerciales confirmados atribuibles al proyecto. Una prueba hecha por el operador no es una venta.
+Ajolopeso opera como proyecto institucional de pagos y desarrollo comercial bajo la dirección de José Roberto de la Vega Arvizu. El coordinador de lanzamiento tiene una creación finalizada en Base Mainnet. La demo enlazada usa una red de pruebas y no procesa pagos con valor económico. La API comercial publicada mantiene pausada la recepción general. Una prueba hecha por el operador no es una venta. Consulta el [estado operativo](operations/operating-role.md) para los hitos y sus comprobaciones.
 
 ## Mensaje para presentar Ajolopeso
 
@@ -31,7 +33,7 @@ Buscamos conversar con comercios y desarrolladores interesados en pagos digitale
 
 ## AJOP y economía del proyecto
 
-AJOP no está desplegado y no hay una venta abierta. Las preferencias comentadas sobre red, activo de pago, distribución o referencia de precio no son términos finales de venta. No se promete precio estable, respaldo, conversión a pesos, recompra, rendimiento, liquidez ni apreciación. La propuesta económica vigente se describe en [tokenomics-es.md](tokenomics-es.md); consulta sus límites y estado antes de compartir información sobre el token.
+El coordinador desplegado es un paso del lanzamiento. En la [lectura finalizada](launch/ajop-listing-chain-snapshot-20261221-followup.json) los campos de token, venta y liquidez estaban en cero. El diseño contempla un máximo de 42 billones de AJOP, con 5 % libre para el operador, 5 % en bóveda y 90 % mediante compras. Cada emisión y distribución efectiva requiere comprobación por separado. El equipo comunicó USD 240 000 de capitalización, aún sin corroborar mediante precio y oferta circulante. No se promete precio estable, respaldo, conversión a pesos, recompra, rendimiento, liquidez ni apreciación. Consulta [tokenomics-es.md](tokenomics-es.md) para las condiciones y los riesgos.
 
 ## Cómo apoyar
 
