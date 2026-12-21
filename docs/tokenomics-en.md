@@ -1,5 +1,7 @@
 # AJOP · economic transparency and production status
 
+Current mandate · [Active commercial operations](operations/operating-role.en.md). Verify issuance, allocations and market data separately.
+
 [Versión en español](tokenomics-es.md)
 
 Updated 21 December 2026. Project creator José Roberto de la Vega Arvizu. This document describes the approved design and observed status. It is not a sale offer.

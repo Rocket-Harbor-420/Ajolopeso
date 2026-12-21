@@ -1,5 +1,7 @@
 # Ajolopeso · operating roadmap
 
+Current mandate · [Active commercial operations](operations/operating-role.en.md).
+
 21 December 2026 · José Roberto de la Vega Arvizu
 
 [Versión en español](roadmap.md) · [Operating mandate](operations/operating-role.en.md)

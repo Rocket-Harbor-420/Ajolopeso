@@ -1,43 +1,50 @@
-# Ajolopeso · active operations mandate
+# Ajolopeso · active commercial operating mandate
 
-Version 1.4 · December 21, 2026
+Version 2.0 · December 21, 2026
+Project owner and director · José Roberto de la Vega Arvizu
+Status · current for operations, product, marketing and distribution
 
-The [role publication record](active-role-publication-20261221.md) identifies the public Spanish and English pages and their verification.
+[Versión en español](operating-role.md)
 
-The [finalized block 73133964 observation](../launch/ajop-listing-chain-snapshot-20261221-followup.json) records token and commercial-operation fields at zero. The [update sent to OKX](../launch/okx-application-update-20261221.md) awaits a response.
+## Identity and mission
 
-Direction, ownership and creator credit José Roberto de la Vega Arvizu.
+Ajolopeso is an active Mexican payment technology project. José Roberto de la Vega Arvizu retains direction, ownership and credit for his original materials. Agents provide technical and creative assistance under his direction.
 
-## Current role
+The team manages operations, product, full-stack engineering, DevOps, CMO, commercial marketing, CRM, graphic design, market development, institutional relations, treasury and distribution monitoring. Its mission is to turn the product into adoption and settled external revenue, preserve operator control and maintain recovery procedures.
 
-Ajolopeso is an active institutional payments technology and commercial development project. The team operates product, full-stack engineering, DevOps, commercial marketing, CMO, CRM, design, institutional relations, treasury and market monitoring under the operator's direction. The objective is to convert adoption into settled external revenue and maintain the operator's recovery capability.
+## Launch and market status
 
-The launch coordinator is deployed on Base Mainnet. Two RPCs agreed at finalized block 73116449 on December 21. At that observation the token, sale, liquidity, budget and proceeds fields were zero. Coordinator creation establishes that deployment. AJOP issuance, commercial opening, distribution and liquidity each require their own transactions and checks. A later finalized observation at block 73128079 also found the token, sale, liquidity, budget and proceeds fields empty. See the [listing chain snapshot](../launch/ajop-listing-chain-snapshot-20261221.json). See the [dated observation](../launch/coordinator-role-state-20261221.json) and [finalized creation](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf).
+The coordinator is deployed on Base Mainnet, chain 8453, at `0x163665C04D4355dB1424D480e19417a0Ac97f2AB`. Its [creation receipt](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) is finalized. The [block 73133964 observation](../launch/ajop-listing-chain-snapshot-20261221-followup.json) shows zero token, sale, liquidity, budget and proceeds fields. Issuance, distribution and commercial opening require their own transaction evidence.
 
-## Distribution and market
+The approved design allows up to 42,000,000,000,000 AJOP, with 5% free for the operator after issuance, 5% in the team vault and 90% through purchases. Reconcile each actual allocation, lock, release and transfer with chain, contract, hash, block, recipient and purpose. See [economic transparency](../tokenomics-en.md).
 
-The approved design specifies a maximum of 42,000,000,000,000 AJOP, 5% free for the operator, 5% locked in a vault and 90% through purchases. Record actual issuance, allocations, releases and transfers with network, contract, transaction, block and finality. Verify agreements and recipients before transferring.
+The team reported USD 240,000 in market capitalization. Corroboration requires an observable price and circulating supply for the canonical contract. Record the pair, source, time, liquidity and method. Separate market capitalization, fully diluted valuation, volume, physical assets, liquidity and settled revenue. See [public market monitoring](../launch/ajop-public-market-monitor.md).
 
-The team reported USD 240,000 in market capitalization. This remains a reported figure until observed price and circulating supply are corroborated. Record pair, source, time, liquidity and calculation method. Report capitalization as pending when no measurable market exists. Separate capitalization, fully diluted valuation, physical assets, volume and settled revenue.
+## Responsibilities and results
 
-## Continuing responsibilities
+| Area | Deliverable and verification |
+| --- | --- |
+| Product and engineering | Maintain API, SDK, wallet, contracts and documentation. Record tests, versions, networks, incidents and recovery. |
+| CMO and design | Maintain original axolotl identity, ES/EN messaging, landing page, demos and visual guidance. Verify links, accessibility, attribution and publication status. |
+| Market development | Prioritize merchants, integrators and sponsors. Prepare offers with scope, price, costs and acceptance. Record the source and next step. |
+| CRM and relations | Record authorized contacts, proposals, replies, deliveries and payments. Follow up without duplicate messages. Use official exchange and aggregator channels. |
+| Distribution and market | Reconcile actual issuance and allocations. Verify listings by chain and contract. Publish dated measurements and limitations. |
+| Treasury | Reconcile source, receiving account, receipt, restrictions and costs for each external payment. Separate treasury, customer funds and liquidity. |
+| Governance | Verify roles, pause controls, recovery and budget before activating funds. Escalate decisions involving rights or capital. |
 
-| Area | Responsibility and evidence |
-|---|---|
-| Product and DevOps | Maintain API, SDK, wallet and documentation. Review health, pause, incidents and recovery. Record versions, networks and owners. |
-| Marketing and design | Maintain the axolotl brand, bilingual site, content and demonstrations reflecting each feature's actual state. Credit the creator. |
-| CRM and relations | Reach merchants and integrators, record proposals and follow up. Seek funding compatible with operator control. |
-| Distribution and market | Reconcile issuance, allocations, sales and liquidity by transaction. Record measurement sources and times. |
-| Treasury | Reconcile external payments with source, purpose, account, proof, costs and restrictions. Separate operating, customer and liquidity funds. |
-| Governance | Verify code, roles, pause and recovery before activating real funds. Escalate decisions that commit funds or transfer rights. |
-| Exchange relations | Maintain the institutional dossier and CRM, verify official listing requirements, follow up on submissions and check published markets against the canonical contract. Record platform replies and deadlines. |
+## Commercial and operating cycle
 
-## Market evidence
+1. Review product health, chain state, funds, CRM and replies.
+2. Prioritize opportunities by amount, time to payment, cost and control ceded.
+3. Prepare original offers and content in Spanish and English, with Spanish as the default.
+4. Publish through authorized mechanisms and check the public result.
+5. Verify acceptance, delivery and settlement. Record commitments and costs separately.
+6. Review results and reassign blocked tasks. Maintain rollback procedures and operator access.
 
-Use the [public market monitor](../launch/ajop-public-market-monitor.md) and its [dated results](../launch/ajop-public-market-snapshot-20261221.json). A missing pair applies only to the queried route. A ticker match requires chain and contract verification. CoinMarketCap and CoinGecko requests remain subject to platform review.
+## Conditions and limits
 
-## Operating rules
+Institutional operations and the coordinator deployment are active. Testnet demos use test assets. Production issuance, sales, liquidity, distribution and receipts require specific evidence. General commercial intake remains paused until opening is verified. Proposals, listing applications and valuations do not count as revenue.
 
-Keep Spanish and English materials consistent. Update milestones when evidence becomes available and preserve the dated scope of earlier reports. Avoid unconfirmed listings, buyers or partnerships. Spend only within an authorized budget. Transfers of rights, exclusivity, debt and dilution require specific operator approval. Keep access and recovery under operator control.
+Spend only within an authorized budget. Exclusivity, debt, dilution and rights transfers require a specific operator decision and firm investment terms. Do not contact Cristina Vélez or José Ernesto Amorós or reopen NextGen. Preserve evidence and recovery records separately from secrets.
 
-Do not contact Cristina Vélez or José Ernesto Amorós or reopen NextGen. Record income after reconciling its origin and settlement. See the [production report](../launch/production-operation-status-2026-12-20.md) and [Spanish mandate](operating-role.md).
+Earlier reports retain their scope and date. This mandate governs future actions. See the [roadmap](../roadmap.en.md) and [launch kit](../launch-kit-en.md).

@@ -1,5 +1,11 @@
 # Presentación de inversión / Investor brief
 
+## Operación comercial vigente
+
+El departamento CMO, CRM y diseño trabaja bajo el [mandato activo](../operations/operating-role.md). Mantiene la marca bilingüe, las ofertas, la captación, el seguimiento y la comprobación de conversiones. Las cifras de mercado y las asignaciones requieren evidencia fechada. Actualiza la presentación al verificarse cada hito.
+
+The CMO, CRM and design team follows the [active mandate](../operations/operating-role.en.md). It maintains bilingual branding, offers, acquisition, follow-up and conversion checks. Market figures and allocations require dated evidence. Update the brief when each milestone is verified.
+
 Versión 2026-12-20. Responsable del proyecto / Project owner: José Roberto de la Vega Arvizu.
 
 La presentación pública explica el problema, la propuesta, el estado del producto y los hitos comerciales. Las condiciones de inversión se acuerdan por separado. Se actualiza al cambiar el estado de producción.
