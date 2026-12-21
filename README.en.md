@@ -18,9 +18,9 @@ Ajolopeso develops tools for matching a digital payment to an order. The softwar
 - [AJOP launch guide in Spanish](docs/launch/ajop-lanzamiento-guia.md)
 - [Recorded Arbitrum Sepolia rehearsal](https://sepolia.arbiscan.io/tx/0x0b22559487483a3a47fea77dbed8a577b56643391bfc4cf5f848cc83960f1f33)
 
-## Status on December 20, 2026
+## Active operations · December 21, 2026
 
-Ajolopeso operates as an active institutional payments, integrations and partnerships project. The team maintains production infrastructure and tracks AJOP distribution and market data. See the [operating role](docs/operations/operating-role.en.md) and [public operating status](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operating-status.html). Production distribution and market capitalization require verifiable network and market evidence.
+Ajolopeso operates as an active institutional payments, integrations and commercial relations project under the direction of José Roberto de la Vega Arvizu. The team maintains product, marketing, CRM, treasury and market monitoring. The team reported USD 240,000 in capitalization, pending corroboration from price and circulating supply. See the [operating role](docs/operations/operating-role.en.md), [finalized observation](docs/launch/coordinator-role-state-20261221.json) and [public operating status](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operating-status.html).
 
 The public demonstration uses test ETH without monetary value. The linked transaction was an operator rehearsal and does not represent a sale.
 

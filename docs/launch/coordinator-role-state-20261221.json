@@ -1,0 +1,19 @@
+{
+  "kind": "read-only-finalized-coordinator-state",
+  "observedAt": "2026-12-21T01:03:15.030319Z",
+  "chainId": 8453,
+  "coordinator": "0x163665C04D4355dB1424d480e19417a0Ac97f2AB",
+  "finalizedBlock": "73116449",
+  "blockHash": "0xf89825c43f475744ba5e1f22e2796a43a0b322659b16ab79c0fcad571a16f36f",
+  "rpcOrigins": ["https://mainnet.base.org", "https://base-rpc.publicnode.com"],
+  "agreement": true,
+  "fields": {
+    "operator": "0x556ca364ea9512fca9e501349630eff15f16b9a9",
+    "token": "0x0000000000000000000000000000000000000000",
+    "sale": "0x0000000000000000000000000000000000000000",
+    "liquidity": "0x0000000000000000000000000000000000000000",
+    "budget": "0x0000000000000000000000000000000000000000",
+    "proceeds": "0x0000000000000000000000000000000000000000"
+  },
+  "scope": "Coordinator getters at a common finalized block; does not establish external market capitalization, exchange listings or receipts."
+}
