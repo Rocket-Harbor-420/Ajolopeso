@@ -40,12 +40,35 @@ export async function restoreBackup(envelopeText, keyText) {
       !snapshot.tables || Object.keys(snapshot.tables).some((name) => !tables.includes(name))) {
     throw new Error("invalid_snapshot");
   }
+  // Atomic snapshots have always included these tables. Treating an absent
+  // table as empty would hide lost records even when decryption succeeds.
+  const atomicBaseline = [
+    "ajopeso_payment_control", "ajopeso_payment_control_audit", "ajopeso_merchants",
+    "ajopeso_merchant_staff", "ajopeso_merchant_staff_audit", "ajopeso_merchant_audit",
+    "ajopeso_orders", "ajopeso_payment_events", "ajopeso_payment_transaction_claims",
+    "ajopeso_webhook_endpoints", "ajopeso_webhook_deliveries",
+    "ajopeso_refund_requests", "ajopeso_accounting_entries",
+  ];
+  const atomicBaselineVerified = snapshot.consistency === "atomic-d1-batch";
+  if (atomicBaselineVerified && !atomicBaseline.every(name => Array.isArray(snapshot.tables[name]))) {
+    throw new Error("incomplete_atomic_backup");
+  }
+  const routerTables = ["ajopeso_router_scan", "ajopeso_router_scan_issues", "ajopeso_router_scan_resolutions"];
+  if (routerTables.some(name => Object.hasOwn(snapshot.tables, name)) &&
+      !routerTables.every(name => Array.isArray(snapshot.tables[name]))) throw new Error("partial_router_backup");
   const db = new DatabaseSync(":memory:");
   try {
     db.exec("PRAGMA foreign_keys = ON");
     for (const migration of migrations) db.exec(await readFile(new URL(`../drizzle/${migration}`, import.meta.url), "utf8"));
     const productionTables = ["production_payment_control", "production_payment_control_audit", "production_payment_orders", "base_transaction_registry"];
     const productionCoverage = productionTables.every(table => Array.isArray(snapshot.tables[table]));
+    // These tables were introduced after the original atomic format.
+    // Legacy restores remain inspectable, but cannot pass current production acceptance.
+    const currentCommercialCoverage = atomicBaselineVerified && productionCoverage &&
+      ["ajopeso_order_context", "ajopeso_pilot_orders"].every(table => Array.isArray(snapshot.tables[table]));
+    const capturedOptionalTables = [...routerTables, "ajopeso_order_context", "ajopeso_pilot_orders"]
+      .filter(table => Object.hasOwn(snapshot.tables, table));
+
     if (!productionCoverage && productionTables.some(table => Object.hasOwn(snapshot.tables, table))) throw new Error("partial_production_backup");
     // Restore the captured registry once, then verify it against every payment
     // route. Insert triggers would otherwise claim the same hashes twice.
@@ -104,7 +127,7 @@ export async function restoreBackup(envelopeText, keyText) {
     const control = db.prepare("SELECT payments_paused, chain_id FROM ajopeso_payment_control WHERE id = 1").get();
     if (!control || control.chain_id !== 8453) throw new Error("missing_control");
     return { restored: true, isolated: true, chainId: control.chain_id, paymentsPaused: control.payments_paused === 1,
-      consistency: snapshot.consistency, productionCoverage, integrity: { foreignKeys: true, paymentClaims: true, confirmedEvents: true, sharedRegistry: true }, rowCounts };
+      consistency: snapshot.consistency, atomicBaselineVerified, productionCoverage, currentCommercialCoverage, capturedOptionalTables, integrity: { foreignKeys: true, paymentClaims: true, confirmedEvents: true, sharedRegistry: true }, rowCounts };
   } finally {
     db.close();
     key.fill(0);

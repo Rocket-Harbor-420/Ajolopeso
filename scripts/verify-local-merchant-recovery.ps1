@@ -21,7 +21,7 @@ try {
   $output = $process.StandardOutput.ReadToEnd(); $null = $process.StandardError.ReadToEnd(); $process.WaitForExit()
   if ($process.ExitCode -ne 0) { throw 'Isolated backup restoration failed.' }
   $result = $output | ConvertFrom-Json
-  if (-not $result.restored -or -not $result.isolated -or -not $result.productionCoverage -or -not $result.integrity.sharedRegistry) {
+  if (-not $result.restored -or -not $result.isolated -or -not $result.atomicBaselineVerified -or -not $result.currentCommercialCoverage -or -not $result.productionCoverage -or -not $result.integrity.sharedRegistry) {
     throw 'Production recovery integrity checks failed.'
   }
   [pscustomobject]@{ observedAt = [DateTime]::UtcNow.ToString('o'); backupSha256 = (Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash.ToLowerInvariant(); restore = $result; networkUsed = $false; independentOperatorRecoveryVerified = $false } | ConvertTo-Json -Depth 8

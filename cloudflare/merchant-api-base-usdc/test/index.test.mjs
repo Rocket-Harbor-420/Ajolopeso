@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { privateKeyToAccount } from "viem/accounts";
 import { paymentAuthorizationMessage } from "../src/lib/payment-authorization.js";
 import { recipientProofMessage } from "../src/lib/recipient-proof.js";
@@ -962,6 +962,30 @@ test("backup restores commercial orders and rejects a mismatched shared registry
     const restored = await restoreBackup(first.encrypted,env.BACKUP_ENCRYPTION_KEY);
     assert.equal(restored.productionCoverage,true);
     assert.equal(restored.integrity.sharedRegistry,true);
+    assert.equal(restored.atomicBaselineVerified,true);
+    assert.equal(restored.currentCommercialCoverage,true);
+    // Re-encrypt deliberately incomplete test snapshots with a valid test key.
+    // Authentication alone cannot detect a producer omitting a whole table.
+    const omitTable = (name) => {
+      const envelope = JSON.parse(first.encrypted);
+      const key = Buffer.from(env.BACKUP_ENCRYPTION_KEY,"base64url");
+      const bytes = Buffer.from(envelope.ciphertext,"base64url");
+      const decipher = createDecipheriv("aes-256-gcm",key,Buffer.from(envelope.iv,"base64url"));
+      decipher.setAuthTag(bytes.subarray(-16));
+      const snapshot = JSON.parse(Buffer.concat([decipher.update(bytes.subarray(0,-16)),decipher.final()]).toString());
+      delete snapshot.tables[name];
+      const iv = randomBytes(12), cipher = createCipheriv("aes-256-gcm",key,iv);
+      const encrypted = Buffer.concat([cipher.update(JSON.stringify(snapshot)),cipher.final(),cipher.getAuthTag()]);
+      return JSON.stringify({...envelope,iv:iv.toString("base64url"),ciphertext:encrypted.toString("base64url")});
+    };
+    await assert.rejects(restoreBackup(omitTable("ajopeso_merchant_staff"),env.BACKUP_ENCRYPTION_KEY),/incomplete_atomic_backup/);
+    await assert.rejects(restoreBackup(omitTable("ajopeso_refund_requests"),env.BACKUP_ENCRYPTION_KEY),/incomplete_atomic_backup/);
+    await assert.rejects(restoreBackup(omitTable("ajopeso_router_scan_issues"),env.BACKUP_ENCRYPTION_KEY),/partial_router_backup/);
+    const older = await restoreBackup(omitTable("ajopeso_order_context"),env.BACKUP_ENCRYPTION_KEY);
+    assert.equal(older.currentCommercialCoverage,false);
+    assert.equal(older.capturedOptionalTables.includes("ajopeso_order_context"),false);
+
+
     assert.equal(restored.rowCounts.production_payment_orders,1);
     assert.equal(restored.rowCounts.base_transaction_registry,1);
     db.db.prepare("DELETE FROM base_transaction_registry WHERE transaction_hash=?").run(hash);

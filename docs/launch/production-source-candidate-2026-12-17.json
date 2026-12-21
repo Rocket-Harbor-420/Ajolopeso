@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "da4cfa13ed028b5c9ba42d5233fe5defcfae0a46fa87f58390402634f23c09ba",
+  "treeSha256": "d6fa29c3fd8e0feb16c4b1fe26752bde0d36450b61079d2083ac34b934aceb6e",
   "files": [
     {
       "path": ".dockerignore",
@@ -45,7 +45,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/OPERATIONS.md",
-      "sha256": "eed1973fb11c9dc13233606a9f286529934ae5d138ca8b42400262bb8b82b2d9"
+      "sha256": "8a2c4d57dd0d6607fcd8f103c4339a61b03856d2cf224d760d85eab85b9ea470"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/README.md",
@@ -133,7 +133,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/scripts/restore-backup-drill.mjs",
-      "sha256": "42e0702732a8a20f507825aea1061f0682660cbd4a6449b596c2a671b6fb6ae5"
+      "sha256": "dfcb8a8e36a14449d6f76ef5d9dc65979d228f434f02ec8868c05dd60d090891"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/scripts/run-router-reconciliation.mjs",
@@ -261,7 +261,7 @@
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/index.test.mjs",
-      "sha256": "2aee12207ff803b1f7dbf58c9bd5a2970e91d18e308712cec8db1e332f8e80c7"
+      "sha256": "7c7f6d7cd21ee491732d26931a611fba1e5e8ce43a9205c34f6680972e1b8953"
     },
     {
       "path": "cloudflare/merchant-api-base-usdc/test/live-rpc-readiness.test.mjs",
@@ -1197,7 +1197,7 @@
     },
     {
       "path": "scripts/verify-local-merchant-recovery.ps1",
-      "sha256": "53fb10aaa5358855bdcc7f2a91d3b87396851fe0cc0fa0a4f183cfdaef9b86fd"
+      "sha256": "0c25d56c7de95b484c366653b3660a052825f13836bfe315939b4a88edf0ffc1"
     },
     {
       "path": "scripts/verify-merchant-postgres-e2e.mjs",
@@ -1213,7 +1213,7 @@
     },
     {
       "path": "scripts/verify-sites-backup.ps1",
-      "sha256": "511ec08e48f7e85de370f4b30ca9034bcb1efdf101f89bf57c0f8fd76c3fcf24"
+      "sha256": "05f312a0443c4a0f12ba2b0775aebd1504ad7a4029a57c1bb839e6fe59acadee"
     },
     {
       "path": "sdk/PRODUCTION-MERCHANT.md",

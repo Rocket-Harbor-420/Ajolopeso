@@ -265,3 +265,12 @@ that implements these endpoints and serves the matching checkout. It requires
 operator-owned DPAPI bundles and never signs or broadcasts. It refuses to open
 the checkout when the scoped feature is unavailable. Confirm target compatibility
 before use. Its `Pause` mode revokes all grants on a compatible service.
+
+The production recovery verifier requires the atomic backup baseline, the
+commercial payment tables and the shared transaction registry. Atomic snapshots
+missing core merchant, payment, refund, webhook or accounting tables are rejected.
+A partial router table group is also rejected. Older snapshots may still be
+inspected in isolation, but a missing production coverage check prevents their
+acceptance by the production recovery command. Optional historical tables are
+reported as absent through the snapshot scope and cannot be inferred from zero
+row counts.
