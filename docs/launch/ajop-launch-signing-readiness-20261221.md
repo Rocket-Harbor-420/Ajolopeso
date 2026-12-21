@@ -1,5 +1,7 @@
 # AJOP · preflight de emisión para revisión del operador
 
+La simulación cubre los componentes actuales. La [revisión de la ruta DAO](ajop-dao-purchase-gap-20261221.md) identifica que la venta actual carece de una compra DAO con 100 % del USDC a tesorería. El operador debe decidir si esa función queda fuera de la primera versión o si se prepara un nuevo despliegue antes de firmar.
+
 Observación 2026-12-21T02:03:44.061Z. Estado **simulado, sin firma ni difusión**. Caduca 2026-12-21T02:08:44.061Z. La autorización de configuración está en [ajop-launch-approved-20261221.json](ajop-launch-approved-20261221.json).
 
 ## Comprobación
