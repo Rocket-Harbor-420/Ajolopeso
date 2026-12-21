@@ -1024,3 +1024,60 @@ test("public payment state distinguishes pending, submitted, expired and cancell
     assert.equal((await handleRequest(request("/v1/public/orders/" + order.id, { token: "x".repeat(40) }), env)).status, 404);
   } finally { db.db.close(); }
 });
+
+
+test("payment-state filters and exports agree across review, expiry and refunds", async () => {
+  const db = await createDb(), env = testEnv(db);
+  try {
+    const merchant = await createMerchant(db, env), other = await createMerchant(db, env);
+    await enableIntake(env);
+    async function create(key, token = merchant.apiKey) {
+      const r = await handleRequest(request("/v1/merchant/orders", { method: "POST", token,
+        idempotencyKey: "filter-order-" + key, body: { amountAtomic: "10000" } }), env);
+      assert.equal(r.status, 201, await r.clone().text());
+      return (await r.json()).id;
+    }
+    const ids = {};
+    for (const state of ["pending", "in_review", "expired", "cancelled", "confirmed", "refund_requested", "refunded"]) {
+      ids[state] = await create(state);
+    }
+    const outsider = await create("other", other.apiKey);
+    const update = db.db.prepare("UPDATE ajopeso_orders SET status=?,submitted_transaction_hash=?,expires_at=?,transaction_hash=?,payer_address=?,confirmed_block=? WHERE id=?");
+    const past = "2000-01-01T00:00:00.000Z", future = "2099-01-01T00:00:00.000Z";
+    update.run("pending", TX_HASH, past, null, null, null, ids.in_review);
+    update.run("pending", null, past, null, null, null, ids.expired);
+    update.run("cancelled", null, future, null, null, null, ids.cancelled);
+    for (const state of ["confirmed", "refund_requested", "refunded"]) {
+      update.run("confirmed", null, future, "0x" + (state === "confirmed" ? "11" : state === "refund_requested" ? "22" : "33").repeat(32),
+        PAYER, "100", ids[state]);
+    }
+    for (const state of ["refund_requested", "refunded"]) {
+      const r = await handleRequest(request("/v1/merchant/refunds", { method: "POST", token: merchant.apiKey,
+        body: { orderId: ids[state] } }), env);
+      assert.equal(r.status, 201, await r.clone().text());
+    }
+    db.db.prepare("UPDATE ajopeso_refund_requests SET status='confirmed',transaction_hash=? WHERE order_id=?")
+      .run("0x" + "44".repeat(32), ids.refunded);
+    for (const [state, id] of Object.entries(ids)) {
+      // Each iteration tests export content in a fresh rate-limit window.
+      db.db.exec("DELETE FROM ajopeso_rate_limits");
+      const query = "?paymentState=" + state;
+      const list = await (await handleRequest(request("/v1/merchant/orders" + query, { token: merchant.apiKey }), env)).json();
+      assert.equal(list.total, 1, state);
+      assert.equal(list.orders[0].id, id);
+      assert.equal(list.orders[0].paymentState, state);
+      assert.notEqual(list.orders[0].id, outsider);
+      const exported = await (await handleRequest(request("/v1/merchant/orders/export.json" + query, { token: merchant.apiKey }), env)).json();
+      assert.equal(exported.orders[0].paymentState, state);
+      const csv = await (await handleRequest(request("/v1/merchant/orders/export.csv" + query, { token: merchant.apiKey }), env)).text();
+      assert.match(csv, /payment_state,refund_transaction_hash/);
+      assert.ok(csv.includes('"' + state + '"'));
+      if (state === "refunded") assert.ok(csv.includes("0x" + "44".repeat(32)));
+      else assert.ok(!csv.includes("0x" + "44".repeat(32)));
+    }
+    const invalid = await handleRequest(request("/v1/merchant/orders?paymentState=unknown", { token: merchant.apiKey }), env);
+    assert.equal(invalid.status, 400);
+    const legacy = await (await handleRequest(request("/v1/merchant/orders?status=confirmed", { token: merchant.apiKey }), env)).json();
+    assert.equal(legacy.total, 3, "legacy order status still includes refunds");
+  } finally { db.db.close(); }
+});

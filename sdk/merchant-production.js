@@ -34,6 +34,23 @@ export function createProductionMerchantClient({ apiOrigin, apiKey, fetchImpl = 
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid merchant API response.");
     return data;
   }
+  function orderFilters({ query, status, paymentState, from, to, ...unknown }) {
+    if (Object.keys(unknown).length) throw new TypeError("Unknown order filter.");
+    if (query != null && !UUID.test(query) && !HASH.test(query)) throw new TypeError("Query must be an order ID or transaction hash.");
+    if (status != null && !["pending", "confirmed", "cancelled", "expired"].includes(status)) throw new TypeError("Invalid order status.");
+    if (paymentState != null && !["pending", "in_review", "confirmed", "expired", "cancelled", "refund_requested", "refunded"].includes(paymentState)) throw new TypeError("Invalid payment state.");
+    for (const value of [from, to]) {
+      if (value != null && (typeof value !== "string" || !Number.isFinite(Date.parse(value)) ||
+          new Date(value).toISOString() !== value)) throw new TypeError("Use an ISO UTC timestamp with milliseconds.");
+    }
+    if (from && to && from >= to) throw new TypeError("The end must follow the start.");
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries({ q: query, status, paymentState, from, to })) {
+      if (value != null) params.set(key, value);
+    }
+    return params;
+  }
+
   function id(value) {
     if (!UUID.test(value || "")) throw new TypeError("Invalid order or refund ID.");
     return value;
@@ -49,12 +66,16 @@ export function createProductionMerchantClient({ apiOrigin, apiKey, fetchImpl = 
       return request("/v1/merchant/orders", { idempotencyKey, body: { amountAtomic, ttlSeconds,
         ...(expectedPayer ? { expectedPayer } : {}), ...(description == null ? {} : { description: description.trim() }) } });
     },
-    listOrders({ limit = 100, offset = 0, query } = {}) {
+    listOrders({ limit = 100, offset = 0, ...filters } = {}) {
       if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !Number.isSafeInteger(offset) || offset < 0 || offset > 100000) throw new TypeError("Invalid pagination.");
-      if (query != null && !UUID.test(query)) throw new TypeError("Query must be an order ID.");
-      const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
-      if (query) params.set("q", query);
+      const params = orderFilters(filters);
+      params.set("limit", String(limit)); params.set("offset", String(offset));
       return request("/v1/merchant/orders?" + params);
+    },
+    exportOrders({ limit = 5000, ...filters } = {}) {
+      if (!Number.isSafeInteger(limit) || limit < 1 || limit > 5000) throw new TypeError("Invalid export limit.");
+      const params = orderFilters(filters); params.set("limit", String(limit));
+      return request("/v1/merchant/orders/export.json?" + params);
     },
     accountingReport() { return request("/v1/merchant/accounting"); },
     appendAccountingEntry(entry, idempotencyKey) {

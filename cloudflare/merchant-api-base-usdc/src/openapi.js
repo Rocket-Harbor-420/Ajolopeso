@@ -118,6 +118,14 @@ export const OPENAPI = {
     },
     "/v1/merchant/orders/export.json": {
       get: { summary: "Export bounded merchant orders as JSON", security: [{ MerchantBearer: [] }],
+        parameters: [
+          { in: "query", name: "status", schema: { type: "string", enum: ["pending", "confirmed", "cancelled", "expired"] } },
+          { in: "query", name: "paymentState", schema: { type: "string", enum: ["pending", "in_review", "confirmed", "expired", "cancelled", "refund_requested", "refunded"] } },
+          { in: "query", name: "from", schema: { type: "string", format: "date-time" } },
+          { in: "query", name: "to", schema: { type: "string", format: "date-time" } },
+          { in: "query", name: "q", schema: { type: "string" } },
+          { in: "query", name: "limit", schema: { type: "integer", minimum: 1, maximum: 5000, default: 5000 } },
+        ],
         responses: { "200": { description: "Orders and truncation indicator." } } },
     },
     "/v1/merchant/webhook-deliveries": {
@@ -214,6 +222,7 @@ export const OPENAPI = {
         security: [{ MerchantBearer: [] }],
         parameters: [
           { in: "query", name: "status", schema: { type: "string", enum: ["pending", "confirmed", "cancelled", "expired"] } },
+          { in: "query", name: "paymentState", schema: { type: "string", enum: ["pending", "in_review", "confirmed", "expired", "cancelled", "refund_requested", "refunded"] }, description: "Exact payment state, including verified refunds. Combined with status when both are provided." },
           { in: "query", name: "from", schema: { type: "string", format: "date-time" } },
           { in: "query", name: "to", schema: { type: "string", format: "date-time" } },
           { in: "query", name: "q", schema: { type: "string", description: "Exact order UUID or transaction hash." } },
@@ -229,6 +238,7 @@ export const OPENAPI = {
         security: [{ MerchantBearer: [] }],
         parameters: [
           { in: "query", name: "status", schema: { type: "string", enum: ["pending", "confirmed", "cancelled", "expired"] } },
+          { in: "query", name: "paymentState", schema: { type: "string", enum: ["pending", "in_review", "confirmed", "expired", "cancelled", "refund_requested", "refunded"] }, description: "Exact payment state, including verified refunds. Combined with status when both are provided." },
           { in: "query", name: "from", schema: { type: "string", format: "date-time" } },
           { in: "query", name: "to", schema: { type: "string", format: "date-time" } },
           { in: "query", name: "q", schema: { type: "string", description: "Exact order UUID or transaction hash." } },

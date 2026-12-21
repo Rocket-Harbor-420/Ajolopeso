@@ -44,3 +44,19 @@ owner key. Each newly issued staff key is returned once and must be stored
 securely. The SDK never sends funds. Accounting classifications are merchant
 attestations and require independent evidence. Use stable idempotency keys for
 accounting entries. The read-only CLI accepts the accounting command.
+
+## Filtros y exportación
+
+listOrders y exportOrders aceptan paymentState, status, query, from y to. El estado de pago distingue revisión y devoluciones. status conserva el estado original de la orden. Si se envían ambos filtros se aplican conjuntamente. Las fechas del SDK deben usar ISO UTC con milisegundos. El límite superior de fecha es exclusivo.
+
+~~~js
+const page = await client.listOrders({ paymentState: "in_review", limit: 50 });
+const refunds = await client.exportOrders({ paymentState: "refunded", limit: 1000 });
+~~~
+
+La consola de comercio ofrece los mismos estados. Las exportaciones JSON incluyen paymentState y refundTransactionHash. CSV añade payment_state y refund_transaction_hash al final de las columnas existentes. Solo se informa el hash de una devolución verificada.
+
+~~~powershell
+node products/merchant-toolkit/cli/production.mjs list --payment-state in_review --limit 50
+node products/merchant-toolkit/cli/production.mjs export --payment-state refunded
+~~~
