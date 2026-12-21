@@ -250,7 +250,7 @@ export const OPENAPI = {
         summary: "Read an order using its customer token",
         security: [{ CustomerBearer: [] }],
         parameters: [{ in: "path", name: "orderId", required: true, schema: { type: "string", format: "uuid" } }],
-        responses: { "200": { description: "Order instructions and current status." }, "404": { description: "Order or customer token not found." }, "429": { description: "Order capability rate limit; retry after the Retry-After interval." } },
+        responses: { "200": { description: "Order instructions and current status. paymentState distinguishes pending, in_review, confirmed, expired, cancelled, refund_requested and refunded. A refund transaction hash is included only after verification." }, "404": { description: "Order or customer token not found." }, "429": { description: "Order capability rate limit; retry after the Retry-After interval." } },
       },
     },
     "/v1/public/orders/{orderId}/transactions": {

@@ -817,6 +817,9 @@ test("full refund requests are scoped and verify a separate merchant transfer wi
       .run(`0x${"99".repeat(32)}`, RECIPIENT, order.id);
     const make = () => handleRequest(request("/v1/merchant/refunds", { method: "POST", token: merchant.apiKey, body: { orderId: order.id } }), env);
     const refund = await (await make()).json();
+    const publicStatus = async () => (await (await handleRequest(request("/v1/public/orders/" + order.id, { token: order.customerToken }), env)).json());
+    assert.equal((await publicStatus()).paymentState, "refund_requested");
+    assert.equal((await publicStatus()).refundTransactionHash, null);
     assert.equal(refund.payer, PAYER);
     assert.equal(refund.recipient, RECIPIENT);
     assert.equal((await (await make()).json()).id, refund.id, "one full refund per order");
@@ -828,6 +831,10 @@ test("full refund requests are scoped and verify a separate merchant transfer wi
     const confirmed = await verify(TEST_SIGNATURES[0]);
     assert.equal(confirmed.status, 200, await confirmed.clone().text());
     assert.equal((await confirmed.json()).refund.status, "confirmed");
+    const refunded = await publicStatus();
+    assert.equal(refunded.status, "confirmed", "the original payment remains confirmed");
+    assert.equal(refunded.paymentState, "refunded");
+    assert.equal(refunded.refundTransactionHash, TX_HASH);
     assert.equal((await verify(TEST_SIGNATURES[0])).status, 200, "verification is idempotent");
     const list = await handleRequest(request("/v1/merchant/refunds", { token: merchant.apiKey }), env);
     assert.equal((await list.json()).refunds.length, 1);
@@ -992,5 +999,28 @@ test("order context is public, immutable and included in idempotency", async () 
     assert.equal((await listed.json()).orders[0].description, "Pedido de café");
     const without = await create(undefined, "context-order-002");
     assert.equal((await without.json()).description, null);
+  } finally { db.db.close(); }
+});
+
+test("public payment state distinguishes pending, submitted, expired and cancelled orders", async () => {
+  const db = await createDb(), env = testEnv(db);
+  try {
+    const merchant = await createMerchant(db, env);
+    await enableIntake(env);
+    const response = await handleRequest(request("/v1/merchant/orders", { method: "POST", token: merchant.apiKey,
+      idempotencyKey: "state-order-0001", body: { amountAtomic: "10000" } }), env);
+    const order = await response.json();
+    assert.equal(order.paymentState, "pending");
+    const read = async () => (await (await handleRequest(request("/v1/public/orders/" + order.id, { token: order.customerToken }), env)).json());
+    db.db.prepare("UPDATE ajopeso_orders SET submitted_transaction_hash=?,expires_at=? WHERE id=?")
+      .run(TX_HASH, "2000-01-01T00:00:00.000Z", order.id);
+    const reviewing = await read();
+    assert.equal(reviewing.status, "expired");
+    assert.equal(reviewing.paymentState, "in_review", "a submitted transfer still needs review after expiry");
+    db.db.prepare("UPDATE ajopeso_orders SET submitted_transaction_hash=NULL WHERE id=?").run(order.id);
+    assert.equal((await read()).paymentState, "expired");
+    db.db.prepare("UPDATE ajopeso_orders SET status='cancelled' WHERE id=?").run(order.id);
+    assert.equal((await read()).paymentState, "cancelled");
+    assert.equal((await handleRequest(request("/v1/public/orders/" + order.id, { token: "x".repeat(40) }), env)).status, 404);
   } finally { db.db.close(); }
 });
