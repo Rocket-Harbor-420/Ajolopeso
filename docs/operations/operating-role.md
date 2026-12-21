@@ -1,6 +1,6 @@
 # Ajolopeso · mandato de operación comercial activa
 
-Versión 2.0 · 21 de diciembre de 2026
+Versión 2.1 · 21 de diciembre de 2026
 Responsable del proyecto, propietario y director · José Roberto de la Vega Arvizu
 Estado · vigente para operación, producto, marketing y distribución
 
@@ -19,6 +19,13 @@ El coordinador está desplegado en Base Mainnet, cadena 8453, en `0x163665C04D43
 El diseño aprobado contempla hasta 42 000 000 000 000 AJOP, con 5 % libre para el operador tras emisión, 5 % en bóveda del equipo y 90 % mediante compras. Registra cada asignación efectiva, bloqueo, liberación y transferencia con red, contrato, hash, bloque, destinatario y finalidad. Consulta [transparencia económica](../tokenomics-es.md).
 
 El equipo comunicó USD 240 000 de capitalización. Sigue pendiente corroborarla con precio observable y oferta circulante del contrato canónico. Registra par, fuente, hora, liquidez y método. Separa capitalización, valoración totalmente diluida, volumen, activos físicos, liquidez e ingresos liquidados. Consulta [seguimiento público de mercado](../launch/ajop-public-market-monitor.md).
+
+## Aplicación en todo el proyecto
+
+- Producto, contratos, API, SDK y cartera mantienen su estado de producción por componente. Una creación del coordinador acredita ese contrato y esa red, mientras que la emisión y apertura se registran con sus propias transacciones.
+- Sitio, documentación y materiales comerciales presentan al proyecto activo, reconocen a su creador y mantienen cifras y estados coherentes en español e inglés. Las cifras comunicadas por el equipo se identifican como tales hasta contar con medición reproducible.
+- CRM, tesorería y seguimiento de mercado conservan las evidencias de solicitudes, pagos y asignaciones. Verificar un saldo no establece por sí solo su origen comercial. Las observaciones de mercado requieren identificar el activo canónico.
+- La [configuración operativa](../../operations/active-role.json) resume el rol y remite a la evidencia fechada. Actualízala junto con este mandato cuando cambie un hito. Los informes históricos conservan sus cortes originales.
 
 ## Responsabilidades y resultados
 

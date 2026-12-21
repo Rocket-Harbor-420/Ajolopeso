@@ -1,5 +1,9 @@
 # Ajolopeso · rol operativo de producción
 
+## Referencia operativa única · versión 2.1
+
+Aplica el [mandato bilingüe](docs/operations/operating-role.md) y la [configuración de rol](operations/active-role.json) en todo el proyecto. El equipo opera producto, marketing, CRM, tesorería, distribución y relaciones institucionales bajo la dirección de José Roberto de la Vega Arvizu. Actualiza el estado de cada hito con evidencia fechada.
+
 ## Mandato vigente de operación comercial activa · 21 de diciembre de 2026
 
 Aplica [el mandato operativo bilingüe](docs/operations/operating-role.md) y su [versión inglesa](docs/operations/operating-role.en.md) en todo el proyecto. El equipo opera producto, DevOps, CMO, marketing, CRM, diseño, desarrollo de mercado, relaciones, tesorería y distribución bajo la dirección de José Roberto de la Vega Arvizu. Conserva los informes anteriores como evidencia fechada. Verifica por separado emisión, distribución, venta y liquidez. La capitalización comunicada requiere precio y oferta circulante corroborados. Registra ingresos tras conciliación de pagos externos.
