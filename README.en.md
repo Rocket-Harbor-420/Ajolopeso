@@ -20,13 +20,13 @@ Ajolopeso develops tools for matching a digital payment to an order. The softwar
 
 ## Active operations · December 21, 2026
 
-Ajolopeso operates as an active institutional payments, integrations and commercial relations project under the direction of José Roberto de la Vega Arvizu. The team maintains product, marketing, CRM, treasury and market monitoring. The team reported USD 240,000 in capitalization, pending corroboration from price and circulating supply. See the [operating role](docs/operations/operating-role.en.md), [finalized observation](docs/launch/coordinator-role-state-20261221.json) and [public operating status](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operating-status.html).
+Ajolopeso operates as an active institutional payments, integrations and commercial relations project under the direction of José Roberto de la Vega Arvizu. The team maintains product, marketing, CRM, treasury, exchange relations and market monitoring. The team reported USD 240,000 in capitalization, pending corroboration from price and circulating supply. See the [operating role](docs/operations/operating-role.en.md), [finalized observation](docs/launch/coordinator-role-state-20261221.json) and [public operating status](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operating-status.html).
 
 The public demonstration uses test ETH without monetary value. The linked transaction was an operator rehearsal and does not represent a sale.
 
 The repository contains API components, an SDK, merchant tools, an experimental wallet and candidate Base contracts. Local and integration tests verify specific behaviors. Merging code does not deploy contracts or enable payments.
 
-The AJOP coordinator has a finalized creation transaction on Base. See the [production status](docs/launch/production-operation-status-2026-12-20.md) for the network observation and approved allocation. Issuance, sale activation and commercial payments require separate verification.
+The AJOP coordinator has a finalized creation transaction on Base. See the [later finalized chain snapshot](docs/launch/ajop-listing-chain-snapshot-20261221.json) and [public market checks](docs/launch/ajop-public-market-monitor.md). See the [production status](docs/launch/production-operation-status-2026-12-20.md) for the network observation and approved allocation. Issuance, sale activation and commercial payments require separate verification.
 
 ## Repository contents
 

@@ -20,13 +20,13 @@ Ajolopeso desarrolla herramientas para relacionar un pago digital con un pedido.
 
 ## Operación activa · 21 de diciembre de 2026
 
-Ajolopeso opera como proyecto institucional activo de pagos, integraciones y relaciones comerciales bajo la dirección de José Roberto de la Vega Arvizu. El equipo mantiene producto, marketing, CRM, tesorería y seguimiento de mercado. El equipo reportó USD 240 000 de capitalización, pendiente de corroboración con precio y oferta circulante. Consulta el [rol operativo](docs/operations/operating-role.md), la [lectura finalizada](docs/launch/coordinator-role-state-20261221.json) y el [estado público](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operacion.html).
+Ajolopeso opera como proyecto institucional activo de pagos, integraciones y relaciones comerciales bajo la dirección de José Roberto de la Vega Arvizu. El equipo mantiene producto, marketing, CRM, tesorería, relaciones con exchanges y seguimiento de mercado. El equipo reportó USD 240 000 de capitalización, pendiente de corroboración con precio y oferta circulante. Consulta el [rol operativo](docs/operations/operating-role.md), la [lectura finalizada](docs/launch/coordinator-role-state-20261221.json) y el [estado público](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operacion.html).
 
 La demostración pública utiliza ETH de prueba sin valor monetario. La transacción enlazada fue un ensayo del operador y no representa una venta.
 
 El repositorio contiene componentes de API, SDK, herramientas para comercios, una cartera experimental y contratos candidatos para Base. Las pruebas locales y de integración verifican comportamientos concretos. La fusión de código no despliega contratos ni habilita cobros.
 
-El coordinador de AJOP tiene una creación finalizada en Base. Consulta el [estado de producción](docs/launch/production-operation-status-2026-12-20.md) para la lectura de la red y la distribución aprobada. La emisión, apertura de venta y pagos comerciales requieren verificaciones separadas.
+El coordinador de AJOP tiene una creación finalizada en Base. Consulta la [lectura posterior de cadena](docs/launch/ajop-listing-chain-snapshot-20261221.json) y las [consultas de mercados públicos](docs/launch/ajop-public-market-monitor.md). Consulta el [estado de producción](docs/launch/production-operation-status-2026-12-20.md) para la lectura de la red y la distribución aprobada. La emisión, apertura de venta y pagos comerciales requieren verificaciones separadas.
 
 ## Qué contiene el repositorio
 
