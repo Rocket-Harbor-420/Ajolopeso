@@ -75,3 +75,7 @@ El checkout muestra el nombre del comercio y el concepto opcional fijado al crea
 ## Conciliación de entradas · doble RPC · 21 de diciembre
 
 El escaneo del intervalo finalizado 73137800–73143547 encontró cero entradas de USDC nativo a la dirección operativa en ambos RPC. Los proveedores coincidieron en el bloque de referencia y en los registros. Blockscout aún no tenía el bloque de referencia, por lo que su resultado no se considera corroboración independiente. [Evidencia](base-usdc-inflow-dual-rpc-20261221.json) y [procedimiento](scan-base-usdc-incoming-20261221.ps1). La comprobación cubre solo esa red, activo, dirección e intervalo y no establece la procedencia comercial de una transferencia.
+
+## Estados de pago publicados · versión 35 · 21 de diciembre
+
+El checkout muestra los estados de pago y devolución y permite actualizar la consulta. La [evidencia](checkout-payment-states-v35-20261221.md) registra pruebas, despliegue y límites. La recepción general continúa pausada.
