@@ -1,6 +1,8 @@
 # Ajolopeso · mandato de operación activa
 
-Versión 1.3 · 21 de diciembre de 2026
+Versión 1.4 · 21 de diciembre de 2026
+
+La [lectura del bloque finalizado 73133964](../launch/ajop-listing-chain-snapshot-20261221-followup.json) mantiene los campos del token y la operación comercial en cero. La [actualización enviada a OKX](../launch/okx-application-update-20261221.md) sigue pendiente de respuesta.
 
 Dirección, propiedad y crédito del creador José Roberto de la Vega Arvizu.
 
