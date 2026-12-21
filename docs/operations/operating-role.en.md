@@ -2,6 +2,8 @@
 
 Version 1.4 · December 21, 2026
 
+The [role publication record](active-role-publication-20261221.md) identifies the public Spanish and English pages and their verification.
+
 The [finalized block 73133964 observation](../launch/ajop-listing-chain-snapshot-20261221-followup.json) records token and commercial-operation fields at zero. The [update sent to OKX](../launch/okx-application-update-20261221.md) awaits a response.
 
 Direction, ownership and creator credit José Roberto de la Vega Arvizu.
