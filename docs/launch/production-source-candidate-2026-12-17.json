@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "cedfa79251ddb61d2bd0c0d54f9c00965c4749152738e2efd59f8288a5ffcdd7",
+  "treeSha256": "62991c08ccbed3cacd6594778d164bd8e202568e68461b0e767ffef7c4482d98",
   "files": [
     {
       "path": ".dockerignore",
@@ -1045,7 +1045,7 @@
     },
     {
       "path": "scripts/rehearse-merchant-fulfillment-integration.mjs",
-      "sha256": "7e8bc4a7785caa84c777087e36000288adf22b88d63bf0b6614d28a127ce163c"
+      "sha256": "6d9a38ab45280cb6c2b33add8896e4a4083411b04f0dda3f9003ed2bc61996f4"
     },
     {
       "path": "scripts/rehearse-order-recovery.mjs",
