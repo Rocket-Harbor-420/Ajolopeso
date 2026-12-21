@@ -71,3 +71,7 @@ La consulta pública de `/readyz` devolvió HTTP 200 con dos RPC saludables y re
 ## Checkout publicado · versión 34 · 21 de diciembre
 
 El checkout muestra el nombre del comercio y el concepto opcional fijado al crear la orden. La [evidencia de publicación](checkout-order-context-v34-20261221.md) documenta las pruebas y la disponibilidad. La recepción general sigue pausada y no se realizó un pago real en esta revisión.
+
+## Conciliación de entradas · doble RPC · 21 de diciembre
+
+El escaneo del intervalo finalizado 73137800–73143547 encontró cero entradas de USDC nativo a la dirección operativa en ambos RPC. Los proveedores coincidieron en el bloque de referencia y en los registros. Blockscout aún no tenía el bloque de referencia, por lo que su resultado no se considera corroboración independiente. [Evidencia](base-usdc-inflow-dual-rpc-20261221.json) y [procedimiento](scan-base-usdc-incoming-20261221.ps1). La comprobación cubre solo esa red, activo, dirección e intervalo y no establece la procedencia comercial de una transferencia.
