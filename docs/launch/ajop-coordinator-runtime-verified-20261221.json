@@ -1,0 +1,27 @@
+{
+  "recordedAt": "2026-12-21T03:22:28.495832+00:00",
+  "sourceCommit": "81a4aea683aa4245f934a1e370d05f9462d188a0",
+  "rpcOrigins": [
+    "https://mainnet.base.org",
+    "https://base-rpc.publicnode.com"
+  ],
+  "verificationCommand": "node scripts/verify-ajop-coordinator-deployment.mjs docs/launch/coordinator-finalized-20261220.json",
+  "scope": "Fresh compilation, exact creation input, finalized receipt, runtime bytes and immutable roles for coordinator and token deployer. Does not establish token issuance, exchange listing or market capitalization.",
+  "kind": "finalized-coordinator-verification",
+  "chainId": 8453,
+  "finalizedBlock": "73158739",
+  "compiler": "0.8.37+commit.f401782d.Emscripten.clang",
+  "transactionHash": "0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf",
+  "operator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "deployer": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "blockHash": "0xe0695ba5f565dcc6c3b2ed588fa36197f7f0d626b6dc5be91cc7e05d46f2ddd6",
+  "creationBlockHash": "0x09977f9ee619014607bf37618184875a217a5c4b191833ccf1fbc875bf73e4eb",
+  "coordinator": "0x163665C04D4355dB1424d480e19417a0Ac97f2AB",
+  "tokenDeployer": "0x732F7ad0840B6D3c0c8E7cd7A449ff46e4Bdc8Dc",
+  "runtimeHashes": [
+    "0x906268b97ae20294dcc33a1f7f4146d1a266389285607d215414e6c6ffe5b259",
+    "0x1570da1780ecfa9b66bef76978b2803fbad5e15090468972db78b769fdb118fb"
+  ],
+  "signed": false,
+  "broadcast": false
+}

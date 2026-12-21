@@ -16,6 +16,8 @@ The team manages operations, product, full-stack engineering, DevOps, CMO, comme
 
 The coordinator is deployed on Base Mainnet, chain 8453, at `0x163665C04D4355dB1424D480e19417a0Ac97f2AB`. Its [creation receipt](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) is finalized. The [block 73133964 observation](../launch/ajop-listing-chain-snapshot-20261221-followup.json) shows zero token, sale, liquidity, budget and proceeds fields. Issuance, distribution and commercial opening require their own transaction evidence.
 
+The [runtime verification](../launch/ajop-coordinator-runtime-verified-20261221.json) compared a fresh compilation with the coordinator and deployer code using two Base RPC providers at finalized block 73158739. It checked the creation input, receipt and immutable roles. This check does not establish issuance or a market.
+
 The approved design allows up to 42,000,000,000,000 AJOP, with 5% free for the operator after issuance, 5% in the team vault and 90% through purchases. Reconcile each actual allocation, lock, release and transfer with chain, contract, hash, block, recipient and purpose. See [economic transparency](../tokenomics-en.md).
 
 The team reported USD 240,000 in market capitalization. Corroboration requires an observable price and circulating supply for the canonical contract. Record the pair, source, time, liquidity and method. Separate market capitalization, fully diluted valuation, volume, physical assets, liquidity and settled revenue. See [public market monitoring](../launch/ajop-public-market-monitor.md).

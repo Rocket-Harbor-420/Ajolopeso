@@ -12,7 +12,8 @@
     "chain_id": 8453,
     "address": "0x163665C04D4355dB1424D480e19417a0Ac97f2AB",
     "status": "creation_finalized",
-    "evidence": "docs/launch/ajop-listing-chain-snapshot-20261221-followup.json"
+    "evidence": "docs/launch/ajop-listing-chain-snapshot-20261221-followup.json",
+    "runtime_verification": "docs/launch/ajop-coordinator-runtime-verified-20261221.json"
   },
   "token": {
     "status": "issuance_not_observed_at_evidence_block",
