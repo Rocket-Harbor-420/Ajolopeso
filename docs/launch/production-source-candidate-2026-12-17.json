@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "493f7f83d0651db7a46539361a6e8fdb331d623e1c8962fc7d44e7cf12782949",
+  "treeSha256": "fa78ef8ba376e52f1f3ba9f997e9f561e2e6d6291309dca14eed9486671d195f",
   "files": [
     {
       "path": ".dockerignore",
@@ -754,6 +754,14 @@
     {
       "path": "scripts/estimate-base-usdc-invoice-router-deploy.test.mjs",
       "sha256": "3a189c0c6c4ca703b3bf2336d4b1004767bcf5b300562b546171ac7799d28501"
+    },
+    {
+      "path": "scripts/export-ajop-listing-evidence.mjs",
+      "sha256": "90027af3e9a878560e1cc2eee4069f2cf2514b09dce0971b2fc48460daffddd8"
+    },
+    {
+      "path": "scripts/export-ajop-listing-evidence.test.mjs",
+      "sha256": "e058c25f6c11e162d605c3377703484a0172e3b0a0babeeb84b9415b73276cee"
     },
     {
       "path": "scripts/export-pilot-leads-dpapi.ps1",
