@@ -1,0 +1,23 @@
+name: EVM receipt staging review
+on:
+  pull_request:
+    paths:
+      - 'products/evm-receipt-verifier/**'
+      - '.github/workflows/evm-receipt-staging-review.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'products/evm-receipt-verifier/**'
+      - '.github/workflows/evm-receipt-staging-review.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node --test products/evm-receipt-verifier/verify-evm-payment.test.mjs products/evm-receipt-verifier/odoo-receipt-staging.test.mjs
