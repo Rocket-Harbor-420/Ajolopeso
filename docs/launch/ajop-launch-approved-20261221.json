@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "network": "base-mainnet",
+  "chainId": 8453,
+  "maxSupplyAjop": "42000000000000",
+  "ajopPerUsdc": "100",
+  "coordinatorOperator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "launchConfig": {
+    "operatorRecipient": "0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A",
+    "teamBeneficiary": "0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A",
+    "lpRecipient": "0x1C4A9C99a076F8220529DEf1B0b3C128d1538584",
+    "saleOwner": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+    "votingSeconds": 604800,
+    "executionDelaySeconds": 172800,
+    "quorumBps": 100
+  },
+  "evidence": {
+    "operatorRecipient": "Operador confirmó Base 3 de Ledger para el 5% desbloqueado. Dirección pública leída en la pantalla de recepción de Ledger Wallet.",
+    "coordinatorOperator": "Cartera pública del operador registrada previamente. Su control deberá comprobarse al firmar.",
+    "status": "Operator approved 7 days voting, 2 days delay and 1 percent quorum. Launch and sale activation are separate transactions.",
+    "teamBeneficiary": "Operador confirmó Base 3 como beneficiaria del 5% bloqueado tras distribución completa.",
+    "lpRecipient": "Operador confirmó Base 2 para las posiciones LP. Dirección pública leída en Ledger Wallet.",
+    "saleOwner": "Operador confirmó Base 1 para el control de venta. Dirección pública registrada previamente y coincidente con la vista de Ledger Wallet."
+  }
+}
