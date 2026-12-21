@@ -1,0 +1,181 @@
+{
+  "fromBlock": 71528831,
+  "indexerAnchorHash": "0x7e3a8fae5562129bde7de73547d50855b0a444d7d86d321a0cd72c8c49c2c084",
+  "recipient": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "secondAnchorProvider": "https://1rpc.io/base",
+  "chainId": 8453,
+  "toBlock": 73108962,
+  "limitations": "One RPC log scan with a second finalized anchor and indexer cross-check. Covers only Base native USDC in the stated interval.",
+  "indexerPages": 1,
+  "anchorHash": "0x7e3a8fae5562129bde7de73547d50855b0a444d7d86d321a0cd72c8c49c2c084",
+  "positiveControl": "USDC transfers without recipient filter in first 100 blocks",
+  "transfers": [],
+  "attribution": "Not established by chain data. Match transfers to external counterparties and obligations before recognizing revenue.",
+  "ranges": [
+    {
+      "from": 71528831,
+      "to": 71578830,
+      "logs": 0
+    },
+    {
+      "from": 71578831,
+      "to": 71628830,
+      "logs": 0
+    },
+    {
+      "from": 71628831,
+      "to": 71678830,
+      "logs": 0
+    },
+    {
+      "from": 71678831,
+      "to": 71728830,
+      "logs": 0
+    },
+    {
+      "from": 71728831,
+      "to": 71778830,
+      "logs": 0
+    },
+    {
+      "from": 71778831,
+      "to": 71828830,
+      "logs": 0
+    },
+    {
+      "from": 71828831,
+      "to": 71878830,
+      "logs": 0
+    },
+    {
+      "from": 71878831,
+      "to": 71928830,
+      "logs": 0
+    },
+    {
+      "from": 71928831,
+      "to": 71978830,
+      "logs": 0
+    },
+    {
+      "from": 71978831,
+      "to": 72028830,
+      "logs": 0
+    },
+    {
+      "from": 72028831,
+      "to": 72078830,
+      "logs": 0
+    },
+    {
+      "from": 72078831,
+      "to": 72128830,
+      "logs": 0
+    },
+    {
+      "from": 72128831,
+      "to": 72178830,
+      "logs": 0
+    },
+    {
+      "from": 72178831,
+      "to": 72228830,
+      "logs": 0
+    },
+    {
+      "from": 72228831,
+      "to": 72278830,
+      "logs": 0
+    },
+    {
+      "from": 72278831,
+      "to": 72328830,
+      "logs": 0
+    },
+    {
+      "from": 72328831,
+      "to": 72378830,
+      "logs": 0
+    },
+    {
+      "from": 72378831,
+      "to": 72428830,
+      "logs": 0
+    },
+    {
+      "from": 72428831,
+      "to": 72478830,
+      "logs": 0
+    },
+    {
+      "from": 72478831,
+      "to": 72528830,
+      "logs": 0
+    },
+    {
+      "from": 72528831,
+      "to": 72578830,
+      "logs": 0
+    },
+    {
+      "from": 72578831,
+      "to": 72628830,
+      "logs": 0
+    },
+    {
+      "from": 72628831,
+      "to": 72678830,
+      "logs": 0
+    },
+    {
+      "from": 72678831,
+      "to": 72728830,
+      "logs": 0
+    },
+    {
+      "from": 72728831,
+      "to": 72778830,
+      "logs": 0
+    },
+    {
+      "from": 72778831,
+      "to": 72828830,
+      "logs": 0
+    },
+    {
+      "from": 72828831,
+      "to": 72878830,
+      "logs": 0
+    },
+    {
+      "from": 72878831,
+      "to": 72928830,
+      "logs": 0
+    },
+    {
+      "from": 72928831,
+      "to": 72978830,
+      "logs": 0
+    },
+    {
+      "from": 72978831,
+      "to": 73028830,
+      "logs": 0
+    },
+    {
+      "from": 73028831,
+      "to": 73078830,
+      "logs": 0
+    },
+    {
+      "from": 73078831,
+      "to": 73108962,
+      "logs": 0
+    }
+  ],
+  "indexerIncoming": [],
+  "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "rpcLogProvider": "https://base-rpc.publicnode.com",
+  "observedAt": "2026-12-21T01:14:07.9486325Z",
+  "indexer": "Base Blockscout"
+}
