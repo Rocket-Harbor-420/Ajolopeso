@@ -1,0 +1,44 @@
+{
+  "observedAt": "2026-12-21T04:43:15.314Z",
+  "chainId": 8453,
+  "coordinator": "0x163665C04D4355dB1424d480e19417a0Ac97f2AB",
+  "creationTransaction": "0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf",
+  "agreement": true,
+  "observations": [
+    {
+      "provider": "https://mainnet.base.org",
+      "finalizedBlock": "0x45cb24a",
+      "finalizedHash": "0xbebbabd0b15a683c726420bccc46432ff29836786ecc05c2d42fa4dc65eb8fd0",
+      "creationBlock": "0x45a216c",
+      "creationBlockHash": "0x09977f9ee619014607bf37618184875a217a5c4b191833ccf1fbc875bf73e4eb",
+      "status": "0x1",
+      "roles": {
+        "operator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+        "tokenDeployer": "0x732F7ad0840B6D3c0c8E7cd7A449ff46e4Bdc8Dc",
+        "token": "0x0000000000000000000000000000000000000000",
+        "sale": "0x0000000000000000000000000000000000000000",
+        "liquidity": "0x0000000000000000000000000000000000000000",
+        "budget": "0x0000000000000000000000000000000000000000",
+        "proceeds": "0x0000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "provider": "https://base-rpc.publicnode.com",
+      "finalizedBlock": "0x45cb24a",
+      "finalizedHash": "0xbebbabd0b15a683c726420bccc46432ff29836786ecc05c2d42fa4dc65eb8fd0",
+      "creationBlock": "0x45a216c",
+      "creationBlockHash": "0x09977f9ee619014607bf37618184875a217a5c4b191833ccf1fbc875bf73e4eb",
+      "status": "0x1",
+      "roles": {
+        "operator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+        "tokenDeployer": "0x732F7ad0840B6D3c0c8E7cd7A449ff46e4Bdc8Dc",
+        "token": "0x0000000000000000000000000000000000000000",
+        "sale": "0x0000000000000000000000000000000000000000",
+        "liquidity": "0x0000000000000000000000000000000000000000",
+        "budget": "0x0000000000000000000000000000000000000000",
+        "proceeds": "0x0000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "readOnly": true
+}
