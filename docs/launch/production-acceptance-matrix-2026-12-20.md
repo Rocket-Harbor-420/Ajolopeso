@@ -61,3 +61,9 @@ El [procedimiento de recuperación portátil](portable-merchant-recovery-2026-12
 El [despacho alojado de webhooks](hosted-webhook-dispatch-2026-12-20.md) se habilitó en GitHub Actions y su ejecución manual terminó correctamente sin eventos pendientes. La tarea local quedó activa como respaldo condicionado. Falta observar una ejecución programada y una entrega real.
 
 El Worker del Site pasó 63 pruebas locales y compiló. La copia del repositorio pasó 66 pruebas del Worker. Las pruebas de contrato de emisión y presupuesto pasaron diez casos locales en la revisión precedente. Estas pruebas no acreditan transacciones reales ni auditoría externa.
+
+## Seguimiento del 21 de diciembre
+
+La revisión de entrega falló porque el índice de fuentes no incluía cuatro scripts de planificación y preflight añadidos a la rama principal. La [corrección del índice](https://github.com/Rocket-Harbor-420/Ajolopeso/pull/119) pasó la revisión automática y se integró. La compilación, el paquete de entrega y el arranque aislado del servidor pasaron. El arranque aislado no acredita un pago real.
+
+La consulta pública de `/readyz` devolvió HTTP 200 con dos RPC saludables y recepción pausada. `/openapi.json` respondió con la versión 0.15.0. En el bloque finalizado `73118496`, dos RPC coincidieron en que la dirección Base 3 `0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A` tenía 0 ETH y 0 USDC. El preflight no pasó y no se transmitió ninguna transacción. La [lectura anterior de Base 2](base-pilot-payer-preflight-2026-12-21.json) también encontró 0 USDC. Hace falta un pagador autorizado distinto del receptor con al menos 0.01 USDC y gas en Base, y su firma para el piloto. Una transferencia propia se contabiliza como interna.
