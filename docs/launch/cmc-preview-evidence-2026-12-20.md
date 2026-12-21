@@ -62,3 +62,10 @@ Dar seguimiento al ticket el 28 de diciembre si no hay respuesta. Evitar solicit
 ## Aclaración de cifra comunicada · 21 de diciembre
 
 El equipo pidió expresamente comunicar USD 240 000 como capitalización reportada por el equipo. Outlook muestra una respuesta anterior con esa cifra y una aclaración adicional enviada al mismo ticket 1487316, visible en Elementos enviados. Se solicitó la etiqueta de autorreporte cuando el modelo de CMC lo permita. Se aclaró que no hay precio y oferta circulante corroborados para un cálculo independiente. No se autorizó CMC Priority ni se pagó una tarifa. La respuesta y la publicación del perfil siguen pendientes. Evitar más mensajes duplicados hasta que CMC responda.
+
+## Criterios públicos de CoinMarketCap · consulta del 21 de diciembre
+
+- El equipo comunica USD 240,000 como cifra autorreportada. Esta cifra no acredita ingresos, liquidez, precio de mercado ni una capitalización verificada.
+- La [metodología de oferta de CMC](https://support.coinmarketcap.com/hc/en-us/articles/360043396252-Supply-Circulating-Total-Max) define capitalización como precio por oferta circulante. El panel para activos existentes permite autorreportar oferta circulante y etiquetas sin efecto en la clasificación. La publicación de cualquier dato depende de CMC.
+- Los [criterios de listado](https://support.coinmarketcap.com/hc/en-us/articles/360043659351-Listings-Criteria) contemplan perfiles preliminares sin seguimiento de mercado y piden negociación pública con volumen material para listados rastreados. La solicitud gratuita 1487316 continúa sin aprobación de perfil acreditada en este expediente.
+- Evitar solicitudes duplicadas. Si CMC solicita datos adicionales, responder en el canal indicado por el ticket y adjuntar la evidencia disponible. Una vez creado el token, exportar sus datos finalizados y documentar por separado precio, circulación y fuente del par.
