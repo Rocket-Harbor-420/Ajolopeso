@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "2dbf96fdd7134cae799b6ca5518f373d44ae1c35d18222cc4bb4e4475aec53a1",
+  "treeSha256": "493f7f83d0651db7a46539361a6e8fdb331d623e1c8962fc7d44e7cf12782949",
   "files": [
     {
       "path": ".dockerignore",
@@ -820,6 +820,14 @@
       "sha256": "e816c5340cb79dbcbbe616ac6b70739b8dd6ab403ce9865396aaa0cfbb4da474"
     },
     {
+      "path": "scripts/plan-ajop-liquidity-inventory.mjs",
+      "sha256": "3194f36510fef4c54a527712ecc669947b8df2aca189364e12ff096448a08f97"
+    },
+    {
+      "path": "scripts/plan-ajop-liquidity-inventory.test.mjs",
+      "sha256": "02e0cd564d67a7f6d811cbcd408c7c31022735889718336af2393fdf3192ac24"
+    },
+    {
       "path": "scripts/portable-merchant-recovery-selftest.ps1",
       "sha256": "389176bfd55b0f94972b14ffe5c8041cd422092c61c0fecd9a2e6d09b8b7b18d"
     },
@@ -834,6 +842,14 @@
     {
       "path": "scripts/portable-merchant-recovery.test.mjs",
       "sha256": "e227ac17653e846412aca542226eaa9713d8b36371d1d789ce20c33a4c392f8a"
+    },
+    {
+      "path": "scripts/preflight-ajop-coordinator-launch.mjs",
+      "sha256": "01a7bbc3c80fe34ce4b0bd153f90114729b55cd7566f3cfff55c46bfc1d0cd44"
+    },
+    {
+      "path": "scripts/preflight-ajop-coordinator-launch.test.mjs",
+      "sha256": "464f984ce30e50dd6774bc7c9b026c5547d9d2234da09a163baac7d221da56fe"
     },
     {
       "path": "scripts/preflight-base-production.mjs",
