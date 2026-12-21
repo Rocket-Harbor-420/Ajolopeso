@@ -43,7 +43,7 @@ try {
     $process.WaitForExit()
     if ($process.ExitCode -ne 0) { throw 'Isolated restore failed.' }
     $result = $resultText | ConvertFrom-Json
-    if ($result.restored -ne $true -or $result.isolated -ne $true) { throw 'Invalid restore result.' }
+    if ($result.restored -ne $true -or $result.isolated -ne $true -or -not $result.atomicBaselineVerified -or -not $result.currentCommercialCoverage -or -not $result.productionCoverage -or -not $result.integrity.sharedRegistry) { throw 'Invalid production restore result.' }
     [pscustomobject]@{ objectKey = $backup.objectKey; encryptedFile = $file; restore = $result } | ConvertTo-Json -Depth 6
   } finally { $process.Dispose() }
 } catch { throw 'Backup or isolated restoration did not complete. Inspect the encrypted file and remote backup list before retrying.' }
