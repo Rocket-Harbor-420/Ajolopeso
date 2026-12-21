@@ -4,4 +4,4 @@ The [evidence](base-usdc-inflow-20261221.json) covers finalized blocks 71528831â
 
 The scan does not establish revenue from other assets or networks. An incoming transfer would require separate attribution to a legitimate external counterparty and agreement before recording project income. No funds were signed or moved.
 
-To repeat the read-only scan with current finalized heads, run `powershell -File scripts/scan-base-usdc-incoming-20261221.ps1 -OutputPath <new-file.json>`. Public RPC range, rate and archive limits may change. The script stops on an RPC error or anchor disagreement. Review any nonzero transfer against the underlying receipt and counterpart records.
+To repeat the read-only scan with current finalized heads, run `powershell -File docs/launch/scan-base-usdc-incoming-20261221.ps1 -OutputPath <new-file.json>`. Public RPC range, rate and archive limits may change. The script stops on an RPC error or anchor disagreement. Review any nonzero transfer against the underlying receipt and counterpart records.
