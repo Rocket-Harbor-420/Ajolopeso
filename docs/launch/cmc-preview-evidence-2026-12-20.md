@@ -50,3 +50,11 @@ The team reports a market capitalization of USD 240,000. This figure is self-rep
 Fuentes de CMC [criterios de listado](https://support.coinmarketcap.com/hc/en-us/articles/360043659351-Listings-Criteria), [guía de solicitudes](https://support.coinmarketcap.com/hc/en-us/articles/360018997951-Link-to-Request-Form), [esquema de API](https://coinmarketcap.com/api/documentation/pro-api-reference/~schemas) y [criterios de clasificación](https://support.coinmarketcap.com/hc/en-us/articles/360043836851-Ranking-Cryptoasset-Market-Pair-Exchange).
 
 El listado y el uso de los datos quedan a decisión de CoinMarketCap. El acuse de envío no acredita una ficha publicada ni un mercado rastreado.
+
+## Seguimiento del ticket · 21 de diciembre de 2026
+
+Outlook muestra el correo de `supportdesk@coinmarketcap.com` que identifica el ticket **1487316**. La respuesta ofrecía opcionalmente CMC Priority por USD 5 000. El equipo rechazó ese servicio y mantuvo la solicitud gratuita. No se aceptó ninguna tarifa ni se efectuó un pago.
+
+El creador publicó la [verificación pública del ticket](https://x.com/GodHarborx/status/2134825535196836273), con el sitio oficial y el estado de emisión. Se respondió en el hilo original para solicitar que se adjunte esa prueba a la revisión gratuita. La copia aparece en Elementos enviados de Outlook. La recepción de esta última respuesta y la aprobación del perfil siguen pendientes.
+
+Dar seguimiento al ticket el 28 de diciembre si no hay respuesta. Evitar solicitudes duplicadas y actualizar la evidencia de cadena después de la emisión real.
