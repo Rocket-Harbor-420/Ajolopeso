@@ -1,0 +1,18 @@
+{
+  "scope": "read-only finalized coordinator state, not market capitalization or revenue",
+  "chainId": 8453,
+  "block": "73149251",
+  "blockHash": "0x2698deb86065faff0764d5986a19aa356e56d9b5f8cf1cf4d71f8341c9cd4278",
+  "blockTimestamp": "2026-12-21T02:30:25Z",
+  "rpcSources": ["https://mainnet.base.org", "https://base-rpc.publicnode.com"],
+  "coordinator": "0x163665C04D4355dB1424D480e19417a0Ac97f2AB",
+  "coordinatorCodeHash": "0x906268b97ae20294dcc33a1f7f4146d1a266389285607d215414e6c6ffe5b259",
+  "token": "0x0000000000000000000000000000000000000000",
+  "sale": "0x0000000000000000000000000000000000000000",
+  "liquidity": "0x0000000000000000000000000000000000000000",
+  "budget": "0x0000000000000000000000000000000000000000",
+  "proceeds": "0x0000000000000000000000000000000000000000",
+  "rpcResultsMatch": true,
+  "marketCapVerified": false,
+  "transactionSent": false
+}
