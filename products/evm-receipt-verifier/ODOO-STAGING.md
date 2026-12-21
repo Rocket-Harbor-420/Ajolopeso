@@ -21,7 +21,7 @@ La exportación completa se rechaza si hay recibos pendientes, discrepancias o d
 
 ## Importación y control
 
-En Odoo, crea o selecciona un modelo de preparación con campos para referencia de pedido, red, hash, activo, contrato, destinatario, importe en unidades del activo, bloque y confirmaciones. Mapea las columnas del CSV a esos campos y a ID externo. Prueba primero en una base de ensayo. El ID externo permite identificar la misma fila en reimportaciones al mismo modelo.
+El módulo [Ajolopeso EVM Receipt Review](../odoo-addons/ajolopeso_receipt_staging/README.md) para Odoo 18 proporciona el modelo de preparación y los campos correspondientes. Instálalo primero en una base de ensayo. Importa el CSV en EVM receipt review y comprueba el mapeo de columnas, incluido ID externo. El ID externo permite identificar la misma fila en reimportaciones al mismo modelo.
 
 El registro suministrado debe mantenerse actualizado y compartirse entre procesos. La exportación no reserva el recibo de forma atómica ni actualiza el registro. Confirma la importación y registra el uso antes de procesar otro lote. Para trabajo concurrente se necesita una restricción única transaccional en el sistema receptor.
 
@@ -29,7 +29,7 @@ El importe es del activo, sin conversión automática a MXN ni registro contable
 
 ## English
 
-The exporter verifies each receipt through a read-only RPC and writes a review CSV for a configured Odoo staging model. It does not connect to Odoo, post accounting entries, or fulfill orders. Map the CSV columns to your staging fields and External ID, and test in a non-production database first.
+The exporter verifies each receipt through a read-only RPC and writes a review CSV for the [Ajolopeso Odoo 18 review module](../odoo-addons/ajolopeso_receipt_staging/README.md). It does not connect to Odoo, post accounting entries, or fulfill orders. Install and test the module in a non-production database first, then map the CSV columns to the review fields and External ID.
 
 Supply the orders and a JSON registry of previously used chain ID and transaction hash pairs. The whole batch is rejected on pending, mismatched or duplicate receipts. The external ID is stable per chain and hash. A transaction is reserved for one order because the verifier aggregates matching ERC-20 transfers.
 
