@@ -1,5 +1,7 @@
 # Ajolopeso: hoja de ruta hacia producción
 
+Mandato vigente · [Operación comercial activa](operations/operating-role.md).
+
 **Actualizada: 21 de diciembre de 2026**
 **Responsable del proyecto: José Roberto de la Vega Arvizu**
 

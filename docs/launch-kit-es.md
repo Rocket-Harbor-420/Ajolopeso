@@ -1,5 +1,7 @@
 # Ajolopeso: kit público de lanzamiento
 
+Mandato vigente · [Operación comercial activa](operations/operating-role.md).
+
 **Actualizado: 21 de diciembre de 2026**
 **Responsable: José Roberto de la Vega Arvizu**
 

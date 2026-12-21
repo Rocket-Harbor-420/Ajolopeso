@@ -1,5 +1,9 @@
 # Ajolopeso · rol operativo de producción
 
+## Mandato vigente de operación comercial activa · 21 de diciembre de 2026
+
+Aplica [el mandato operativo bilingüe](docs/operations/operating-role.md) y su [versión inglesa](docs/operations/operating-role.en.md) en todo el proyecto. El equipo opera producto, DevOps, CMO, marketing, CRM, diseño, desarrollo de mercado, relaciones, tesorería y distribución bajo la dirección de José Roberto de la Vega Arvizu. Conserva los informes anteriores como evidencia fechada. Verifica por separado emisión, distribución, venta y liquidez. La capitalización comunicada requiere precio y oferta circulante corroborados. Registra ingresos tras conciliación de pagos externos.
+
 ## Estado operativo vigente · 21 de diciembre de 2026
 
 Ajolopeso opera como proyecto institucional activo bajo la dirección de José Roberto de la Vega Arvizu. El equipo dirige producto, DevOps, marketing, CRM, tesorería, distribución y relaciones con exchanges. La [lectura finalizada más reciente](docs/launch/ajop-listing-chain-snapshot-20261221-followup.json) registra el coordinador desplegado en Base y los campos de token, venta, liquidez, presupuesto y cobros en cero. Verifica las transacciones posteriores antes de comunicar emisión o mercado operativo. Los USD 240 000 reportados por el equipo siguen pendientes de corroboración independiente. Consulta el [mandato operativo](docs/operations/operating-role.md) y el [seguimiento de OKX](docs/launch/okx-application-update-20261221.md).
