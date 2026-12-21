@@ -19,3 +19,15 @@ Verificar en la cartera la red Base 8453, el remitente Base 1, el destino del co
 La apertura de ventas es una operación posterior. Antes de abrir, resolver el origen del inventario AJOP para liquidez y verificar los contratos creados, sus roles y el presupuesto. La estimación no garantiza el coste final ni sustituye la confirmación física del operador.
 
 La [observación del 21 de diciembre](ajop-launch-preflight-20261221.json) registra el resultado de la simulación en dos RPC. No acredita emisión ni venta.
+
+## Comprobar la entrega sin firmar
+
+Después del preflight, guarda su salida JSON fuera del repositorio y comprueba el contenido contra las decisiones aprobadas y la dirección del coordinador obtenida de la evidencia de despliegue.
+
+```powershell
+node docs/launch/verify-ajop-launch-quote.mjs <cotizacion.json> docs/launch/ajop-launch-approved-20261221.json 0x163665C04D4355dB1424d480e19417a0Ac97f2AB
+```
+
+El verificador contrasta red, remitente, destino, importe nativo cero, llamada codificada, hash, nonce, límites de tarifas y vigencia. Comprueba la coherencia del coste declarado y del saldo observado. La comprobación local no autentica por sí sola el origen de la cotización ni consulta de nuevo la cadena. Regenera el preflight con dos RPC antes de revisar la firma si caducó o cambió el estado.
+
+Un saldo observado suficiente no acredita presupuesto autorizado. La salida mantiene `spendingAuthorized: false`. La firma física y la decisión sobre el gasto corresponden al operador. El procedimiento no firma, transmite ni abre la venta.
