@@ -1,0 +1,26 @@
+{
+  "observedAt": "2026-12-21T03:23:26.180Z",
+  "chainId": 8453,
+  "finalizedBlock": "73158739",
+  "coordinator": "0x163665C04D4355dB1424d480e19417a0Ac97f2AB",
+  "launchHash": null,
+  "blockHash": "0xe0695ba5f565dcc6c3b2ed588fa36197f7f0d626b6dc5be91cc7e05d46f2ddd6",
+  "coordinatorCodeHash": "0x906268b97ae20294dcc33a1f7f4146d1a266389285607d215414e6c6ffe5b259",
+  "state": "coordinator_only",
+  "roles": {
+    "token": "0x0000000000000000000000000000000000000000",
+    "sale": "0x0000000000000000000000000000000000000000",
+    "liquidity": "0x0000000000000000000000000000000000000000",
+    "budget": "0x0000000000000000000000000000000000000000",
+    "proceeds": "0x0000000000000000000000000000000000000000"
+  },
+  "sourceMatch": "not_checked",
+  "marketCap": null,
+  "circulatingSupply": null,
+  "limitations": [
+    "No market price or circulating supply inferred.",
+    "Verify runtime against source and complete the production monitor before submitting a listing."
+  ],
+  "signed": false,
+  "broadcast": false
+}
