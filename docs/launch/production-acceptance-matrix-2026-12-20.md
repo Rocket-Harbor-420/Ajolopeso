@@ -8,6 +8,10 @@ Responsable del proyecto José Roberto de la Vega Arvizu. Revisión técnica del
 
 La versión 33 del servicio recuperó HTTP 200 en `/readyz` con dos RPC saludables tras configurar el proveedor alternativo. La recepción sigue pausada. El [registro de disponibilidad](base-readiness-recovery-2026-12-21.json) recoge la observación y la revisión del entorno. Los proveedores públicos pueden limitar tráfico y la disponibilidad requiere seguimiento. No se realizó un pago.
 
+## Preflight del pagador · 21 de diciembre
+
+La dirección Base 2 consultada tiene ETH para gas y 0 USDC. Dos RPC coincidieron en el bloque 73112718. La simulación no pasó y no se envió ninguna transacción. [Registro](base-pilot-payer-preflight-2026-12-21.json). Se requiere un pagador distinto autorizado con al menos 0.01 USDC y gas para volver a evaluar el piloto.
+
 ## Evidencia pública observada
 
 El [servicio Base/USDC](https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/) respondió con `/readyz` saludable, cadena 8453, dos RPC saludables, esquema de piloto listo y recepción general pausada. `/openapi.json` anunció 0.15.0 y documentó creación y cierre de pilotos. Sites confirmó la versión 30, commit `7a1a0ac7020b99448209e688a7e3f89a880cf735`, despliegue `appgdep_6b2791ce5d4881919657e57214179f32`. Estas lecturas acreditan disponibilidad puntual y configuración declarada, sin demostrar un pago.

@@ -1,0 +1,19 @@
+{
+  "observed_at_utc": "2026-12-21T00:48:00Z",
+  "chain_id": 8453,
+  "payer": "0x1C4A9C99a076F8220529DEf1B0b3C128d1538584",
+  "recipient": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "amount_atomic": "10000",
+  "finalized_block": "73112718",
+  "rpc_agreement": true,
+  "eth_wei": "681269538593450",
+  "usdc_atomic": "0",
+  "simulations": [
+    false,
+    false
+  ],
+  "ready_for_wallet_review": false,
+  "transaction_sent": false,
+  "next_action": "Identify an authorized distinct payer with 0.01 USDC and sufficient Base ETH. Re-run the read-only preflight before preparing a scoped pilot."
+}
