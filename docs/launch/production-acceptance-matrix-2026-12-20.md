@@ -79,3 +79,7 @@ El escaneo del intervalo finalizado 73137800–73143547 encontró cero entradas 
 ## Estados de pago publicados · versión 35 · 21 de diciembre
 
 El checkout muestra los estados de pago y devolución y permite actualizar la consulta. La [evidencia](checkout-payment-states-v35-20261221.md) registra pruebas, despliegue y límites. La recepción general continúa pausada.
+
+## Filtros de conciliación publicados · versión 36 · 21 de diciembre
+
+El panel y la API incorporan filtros y exportaciones por estado de pago y devolución. La [evidencia de la versión 36](merchant-payment-filters-v36-20261221.md) registra pruebas, publicación y límites. La recepción general sigue pausada y no se transmitió un pago en esta revisión.
