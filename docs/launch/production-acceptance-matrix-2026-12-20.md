@@ -67,3 +67,7 @@ El Worker del Site pasó 63 pruebas locales y compiló. La copia del repositorio
 La revisión de entrega falló porque el índice de fuentes no incluía cuatro scripts de planificación y preflight añadidos a la rama principal. La [corrección del índice](https://github.com/Rocket-Harbor-420/Ajolopeso/pull/119) pasó la revisión automática y se integró. La compilación, el paquete de entrega y el arranque aislado del servidor pasaron. El arranque aislado no acredita un pago real.
 
 La consulta pública de `/readyz` devolvió HTTP 200 con dos RPC saludables y recepción pausada. `/openapi.json` respondió con la versión 0.15.0. En el bloque finalizado `73118496`, dos RPC coincidieron en que la dirección Base 3 `0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A` tenía 0 ETH y 0 USDC. El preflight no pasó y no se transmitió ninguna transacción. La [lectura anterior de Base 2](base-pilot-payer-preflight-2026-12-21.json) también encontró 0 USDC. Hace falta un pagador autorizado distinto del receptor con al menos 0.01 USDC y gas en Base, y su firma para el piloto. Una transferencia propia se contabiliza como interna.
+
+## Checkout publicado · versión 34 · 21 de diciembre
+
+El checkout muestra el nombre del comercio y el concepto opcional fijado al crear la orden. La [evidencia de publicación](checkout-order-context-v34-20261221.md) documenta las pruebas y la disponibilidad. La recepción general sigue pausada y no se realizó un pago real en esta revisión.
