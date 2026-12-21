@@ -10,6 +10,8 @@ Ajolopeso develops tools for matching a digital payment to an order. The softwar
 
 ## Explore
 
+- [Product and AJOP whitepaper](docs/whitepaper-en.md) and [economic transparency](docs/tokenomics-en.md)
+
 - [Public site and Arbitrum Sepolia demonstration](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
 - [Merchant review service](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/piloto.html)
 - [Roadmap](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ruta.html) and [funding overview](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/inversionistas.html)

@@ -10,6 +10,8 @@ Ajolopeso desarrolla herramientas para relacionar un pago digital con un pedido.
 
 ## Explorar
 
+- [Whitepaper de producto y AJOP](docs/whitepaper-es.md) y [transparencia económica](docs/tokenomics-es.md)
+
 - [Sitio y demostración en Arbitrum Sepolia](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
 - [Servicio de revisión para comercios](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/piloto.html)
 - [Hoja de ruta](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ruta.html) y [presentación de financiación](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/inversionistas.html)
