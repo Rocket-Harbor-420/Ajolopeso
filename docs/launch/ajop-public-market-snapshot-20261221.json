@@ -1,0 +1,62 @@
+{
+  "observedAt": "2026-12-21T01:49:27.639Z",
+  "scope": "Public endpoints and specified pairs only. A ticker match requires canonical chain and contract verification.",
+  "results": [
+    {
+      "venue": "Bybit",
+      "url": "https://api.bybit.com/v5/market/instruments-info?category=spot&symbol=AJOPUSDT",
+      "state": "no_match_in_queried_route",
+      "httpStatus": 200,
+      "candidates": []
+    },
+    {
+      "venue": "Binance",
+      "url": "https://api.binance.com/api/v3/exchangeInfo?symbol=AJOPUSDT",
+      "state": "no_match_in_queried_route",
+      "httpStatus": 400,
+      "candidates": []
+    },
+    {
+      "venue": "Coinbase USD",
+      "url": "https://api.exchange.coinbase.com/products/AJOP-USD",
+      "state": "no_match_in_queried_route",
+      "httpStatus": 404,
+      "candidates": []
+    },
+    {
+      "venue": "Coinbase USDC",
+      "url": "https://api.exchange.coinbase.com/products/AJOP-USDC",
+      "state": "no_match_in_queried_route",
+      "httpStatus": 404,
+      "candidates": []
+    },
+    {
+      "venue": "Kraken",
+      "url": "https://api.kraken.com/0/public/AssetPairs?pair=AJOPUSD",
+      "state": "no_match_in_queried_route",
+      "httpStatus": 200,
+      "candidates": []
+    },
+    {
+      "venue": "Gate",
+      "url": "https://api.gateio.ws/api/v4/spot/currency_pairs/AJOP_USDT",
+      "state": "no_match_in_queried_route",
+      "httpStatus": 400,
+      "candidates": []
+    },
+    {
+      "venue": "MEXC",
+      "url": "https://api.mexc.com/api/v3/exchangeInfo?symbol=AJOPUSDT",
+      "state": "no_match_in_queried_route",
+      "httpStatus": 200,
+      "candidates": []
+    },
+    {
+      "venue": "CoinGecko search",
+      "url": "https://api.coingecko.com/api/v3/search?query=Ajolopeso",
+      "state": "no_match_in_queried_route",
+      "httpStatus": 200,
+      "candidates": []
+    }
+  ]
+}
