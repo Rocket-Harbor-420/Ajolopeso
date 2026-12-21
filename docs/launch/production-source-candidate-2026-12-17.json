@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "eab367255e4129b19becc209e4896165a18bf462406b132a130251618642f125",
+  "treeSha256": "81e09f56b2a67adfcc30c8b583c6c4065779b6b90fc558aa0c2a57b53acd888a",
   "files": [
     {
       "path": ".dockerignore",
@@ -696,6 +696,10 @@
       "sha256": "09c551ed0671ca8532577f3882a6a108c5eb9eb3dc6577ecd65f105597fad916"
     },
     {
+      "path": "scripts/check-public-pages.py",
+      "sha256": "f485b86221efab11653dfcb1302ac563076baf3fc7ad541a6a7af9671370c1c9"
+    },
+    {
       "path": "scripts/compare-ajop-allocation.mjs",
       "sha256": "ce68814db4f6ad8476f1f479995eb87279c0f8d82147079935a0b83114ecc325"
     },
@@ -1114,6 +1118,10 @@
     {
       "path": "scripts/stage-production-release.mjs",
       "sha256": "3d697842bad6d2e9ee51908421a8deffaab1730dabed2559c457644e9726c8bc"
+    },
+    {
+      "path": "scripts/test-check-public-pages.py",
+      "sha256": "6a529057b1ac1a679ad7659a3131c1858d733548da72234f2a7456cb39ba4b3d"
     },
     {
       "path": "scripts/verify-ajop-coordinator-deployment.mjs",
