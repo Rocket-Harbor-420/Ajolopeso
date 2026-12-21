@@ -1,5 +1,9 @@
 # Ajolopeso
 
+**Rol vigente · operación comercial activa en Base**
+
+José Roberto de la Vega Arvizu dirige producto, ingeniería, marketing, CRM, tesorería y distribución. El coordinador tiene creación finalizada en Base Mainnet. La [lectura del bloque 73183818](docs/launch/ajop-active-role-base-verification-20261221.json) muestra los campos de token, venta y liquidez en cero. La distribución aprobada es 5 % para el operador, 5 % en bóveda y 90 % mediante compras, su ejecución requiere transacciones verificadas. Los USD 240 000 de capitalización comunicados por el equipo siguen pendientes de corroboración con precio y oferta circulante. Aplica el [mandato vigente](docs/operations/operating-role.md) y la [configuración](operations/active-role.json).
+
 **Herramientas abiertas de pagos para comercios, desarrolladas desde México.**
 
 [English version](README.en.md)
