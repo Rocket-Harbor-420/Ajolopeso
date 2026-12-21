@@ -83,3 +83,7 @@ El checkout muestra los estados de pago y devolución y permite actualizar la co
 ## Filtros de conciliación publicados · versión 36 · 21 de diciembre
 
 El panel y la API incorporan filtros y exportaciones por estado de pago y devolución. La [evidencia de la versión 36](merchant-payment-filters-v36-20261221.md) registra pruebas, publicación y límites. La recepción general sigue pausada y no se transmitió un pago en esta revisión.
+
+## Lectura incremental de tesorería · 21 de diciembre
+
+La revisión de los bloques finalizados 73143548–73153547 encontró cero entradas USDC en dos proveedores. El [informe](base-usdc-inflow-refresh-20261221.md) enlaza el resultado y el procedimiento reproducible. El alcance se limita a Base, USDC y la dirección indicada.
