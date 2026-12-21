@@ -3,8 +3,8 @@
 Ejecutar desde la raíz del repositorio con Node.js 20 o posterior
 
 ```sh
-node --test scripts/check-ajop-public-markets.test.mjs
-node scripts/check-ajop-public-markets.mjs
+node --test tools/ajop-market-monitor/check-ajop-public-markets.test.mjs
+node tools/ajop-market-monitor/check-ajop-public-markets.mjs
 ```
 
 El script consulta pares concretos en Bybit, Binance, Coinbase, Kraken, Gate y MEXC, además de buscar el nombre y ticker en CoinGecko. Solo realiza lecturas públicas. No autentica, firma, opera ni modifica cuentas.
