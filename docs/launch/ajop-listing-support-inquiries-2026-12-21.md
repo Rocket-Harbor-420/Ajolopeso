@@ -10,8 +10,10 @@ El [formulario oficial](https://www.bybit.com/en/trade/spot/listing-apply) solic
 
 ## CoinGecko
 
-Se remitió una consulta en el [soporte oficial](https://contact.coingecko.com/forms/support-request-form), categoría General Inquiries / Listing request for Token/Exchange/NFTs. La pantalla mostró «Thank you for submitting a ticket!». No mostró ID. Se preguntó qué dato usar en Preview Listing antes de crear el token y si la fecha pública anunciada corresponde al TGE. La respuesta automática de ayuda no resolvió ambas preguntas. La candidatura sigue pendiente de sesión y verificación humana. No se usó la dirección del coordinador ni una predicción como contrato desplegado.
+Se remitió una consulta en el [soporte oficial](https://contact.coingecko.com/forms/support-request-form), categoría General Inquiries / Listing request for Token/Exchange/NFTs. La pantalla mostró «Thank you for submitting a ticket!». El acuse posterior de Outlook identificó el ticket **33404** desde support@tickets.coingecko.com. Es una confirmación automática de recepción, sin decisión de elegibilidad. Se preguntó qué dato usar en Preview Listing antes de crear el token y si la fecha pública anunciada corresponde al TGE. La respuesta automática de ayuda no resolvió ambas preguntas. La candidatura sigue pendiente de sesión y verificación humana. No se usó la dirección del coordinador ni una predicción como contrato desplegado.
 
 ## Seguimiento
+
+La [lectura posterior de Base](ajop-listing-chain-snapshot-20261221-followup.json) mantiene token, venta, liquidez, presupuesto y cobros en cero en el bloque finalizado 73133964. No se firmó ni difundió una transacción.
 
 Revisar respuestas el 28 de diciembre y registrar las instrucciones recibidas. Evitar consultas duplicadas. El envío de soporte no acredita aprobación, listado o negociación.
