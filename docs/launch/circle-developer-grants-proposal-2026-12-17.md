@@ -54,3 +54,7 @@ El modelo previsto combina servicios de integración, soporte y herramientas par
 Confirmar en el formulario oficial los requisitos de entidad, equipo, KYC, uso de materiales y términos de desembolso. Incorporar únicamente datos proporcionados o respaldados por el operador. Registrar por separado solicitud, adjudicación, restricciones y pagos liquidados. No contar fondos hasta su recepción verificable.
 
 La página oficial enlaza al portal de Questbook. La página localizada en portugués mostraba la ventana cerrada en una consulta pública, mientras que el portal dinámico no permite confirmar aquí la disponibilidad de envío. Verificar el estado y los términos en el formulario antes de presentar. No se ha enviado una candidatura desde esta revisión.
+
+## Seguimiento del 21 de diciembre
+
+El [portal oficial](https://circle.questbook.app/) muestra Cohort 2 como abierta. Para acceder solicita una cartera Questbook. La candidatura sigue sin enviarse. El [borrador en inglés](circle-grant-application-20261221-en.md) reúne el alcance, presupuesto, hitos y límites de la evidencia. Los datos jurídicos, la declaración de conflictos y los términos del formulario requieren confirmación del operador.
