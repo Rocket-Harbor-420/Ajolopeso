@@ -71,6 +71,37 @@ export async function checkService({ origin, profile = 'node', expectActive = fa
     }));
     checks.protectedRoutesRequireAuth = authStatuses.every(status => status === 401);
     checks.authProbeAvailable = authStatuses.every(status => status !== null);
+    // Fetch only a static checkout shell with a synthetic ID. No order
+    // credentials, wallet connection, transaction or write is involved.
+    const checkoutAndSpec = await Promise.all([
+      (async () => {
+        try {
+          const response = await fetchImpl(base + '/pay/123e4567-e89b-42d3-a456-426614174000', {
+            method: 'GET', redirect: 'error', cache: 'no-store', credentials: 'omit',
+            signal: AbortSignal.timeout(15000), headers: { accept: 'text/html' },
+          });
+          if (response.status !== 200 || !response.headers.get('content-type')?.includes('text/html')) return false;
+          const html = await response.text();
+          return ['id="payment-state"', 'id="refresh-status"', 'id="refund-explorer"',
+            'id="pay"', 'id="verify"'].every(marker => html.includes(marker));
+        } catch { return false; }
+      })(),
+      (async () => {
+        try {
+          const response = await fetchImpl(base + '/openapi.json', {
+            method: 'GET', redirect: 'error', cache: 'no-store', credentials: 'omit',
+            signal: AbortSignal.timeout(15000), headers: { accept: 'application/json' },
+          });
+          if (response.status !== 200) return false;
+          const spec = await response.json();
+          const orderRead = spec?.paths?.['/v1/public/orders/{orderId}']?.get;
+          return spec?.openapi === '3.1.0' && Array.isArray(orderRead?.security) &&
+            orderRead.security.some(entry => Array.isArray(entry?.CustomerBearer));
+        } catch { return false; }
+      })(),
+    ]);
+    checks.checkoutShell = checkoutAndSpec[0];
+    checks.publicOrderContract = checkoutAndSpec[1];
   }
   const safeFailure = /^(http_[0-9]{3}|timeout|request_failed|invalid_rpc_response|unexpected_result|shared_probe_unavailable|probe_in_progress|invalid_result)$/;
   const rpcFailures = profile === 'sites' && Array.isArray(body?.rpcDiagnostics)
