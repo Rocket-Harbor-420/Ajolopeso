@@ -2,7 +2,7 @@
 
 Para actualizar la evidencia de cadena tras la emisión, consulta el [exportador de evidencia](ajop-listing-chain-evidence.md). Sus datos requieren verificación de código y mercado antes de presentar el listado.
 
-Responsable José Roberto de la Vega Arvizu. Actualizado el 20 de diciembre de 2026. Estado de la solicitud pendiente de envío y revisión por CoinMarketCap.
+Responsable José Roberto de la Vega Arvizu. Actualizado el 21 de diciembre de 2026. Solicitud gratuita de perfil *untracked* enviada mediante el formulario oficial. CoinMarketCap confirmó en pantalla «Your request was successfully submitted.» No se mostró un número de ticket ni se ha confirmado la aprobación o publicación.
 
 ## Datos de la solicitud
 
@@ -25,6 +25,8 @@ Responsable José Roberto de la Vega Arvizu. Actualizado el 20 de diciembre de 2
 | Precio de mercado y oferta circulante | Sin datos corroborados para calcular una capitalización de mercado |
 | Contrato canónico del token | Pendiente de creación. El coordinador no es el token. |
 
+La fecha introducida como lanzamiento del proyecto fue el 28 de noviembre de 2026, sustentada en la [primera publicación de código verificable del repositorio](https://github.com/Rocket-Harbor-420/Ajolopeso/commit/b73a6c784ae3c7824b7d95df1d4326831f63feca). Esa fecha identifica la publicación del código y no la generación del token. Se informó `NA` como contrato, suministro emitido y circulante de cero, máximo previsto de 42 billones y ausencia de mercados confirmados. No se contrató CMC Priority ni se declaró una capitalización de mercado verificada.
+
 ## Evidencia de Base
 
 El [coordinador](https://basescan.org/address/0x163665C04D4355dB1424d480e19417a0Ac97f2AB) se creó en [esta transacción](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf). Dos proveedores confirmaron el código y los roles en el bloque finalizado 73016707. Consulta el [registro de verificación](coordinator-finalized-20261220.json).
@@ -39,12 +41,12 @@ The team reports a market capitalization of USD 240,000. This figure is self-rep
 
 ## Procedimiento de presentación
 
-1. Revisar el [formulario oficial](https://coinmarketcap.com/request/) y sus declaraciones vigentes. Seleccionar el tipo de listado que admita el estado real del activo.
+1. Conservar la confirmación del envío del 21 de diciembre y revisar el correo institucional por el número de ticket. Evitar solicitudes duplicadas.
 2. Actualizar la dirección canónica únicamente después de crear y verificar el token. Registrar su transacción, suministro y distribución efectiva. No usar la dirección del coordinador como contrato del token.
 3. Adjuntar la cifra de USD 240,000 como información aportada por el equipo cuando el formulario permita incluirla. No rellenar precio ni circulación a partir de esa cifra. Si se dispone de precio y oferta circulante reales, aportar fuentes y fecha.
 4. El [panel de autorreporte](https://support.coinmarketcap.com/hc/en-us/articles/360043396252-Supply-Circulating-Total-Max) está destinado a activos existentes. La API contempla self_reported_market_cap. La disponibilidad de un campo y la aprobación del listado dependen de CMC. El autorreporte no otorga clasificación verificada.
-5. El representante autorizado debe aceptar las declaraciones reales del formulario. Conservar acuse y registrar la solicitud en CRM después de enviarla. No seleccionar servicios de pago sin presupuesto autorizado.
+5. Responder a las observaciones de CMC por el canal del ticket. Verificar la URL del perfil cuando se publique y registrar la evidencia en el CRM. No seleccionar servicios de pago sin presupuesto autorizado.
 
 Fuentes de CMC [criterios de listado](https://support.coinmarketcap.com/hc/en-us/articles/360043659351-Listings-Criteria), [guía de solicitudes](https://support.coinmarketcap.com/hc/en-us/articles/360018997951-Link-to-Request-Form), [esquema de API](https://coinmarketcap.com/api/documentation/pro-api-reference/~schemas) y [criterios de clasificación](https://support.coinmarketcap.com/hc/en-us/articles/360043836851-Ranking-Cryptoasset-Market-Pair-Exchange).
 
-El listado y el uso de los datos quedan a decisión de CoinMarketCap. No se ha enviado esta solicitud desde este expediente.
+El listado y el uso de los datos quedan a decisión de CoinMarketCap. El acuse de envío no acredita una ficha publicada ni un mercado rastreado.
