@@ -15,7 +15,7 @@ El [formulario oficial](https://www.coinbase.com/listings/apply) admite declarar
 | Token Contract Address | Pendiente. Insertar únicamente el contrato canónico del token tras verificar el evento `Launched`. El coordinador no es el token. |
 | Is your asset live? | No en la lectura finalizada del bloque 73137799. Revalidar antes del envío. |
 | Website | https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ |
-| Whitepaper / Documentation | https://github.com/Rocket-Harbor-420/Ajolopeso/blob/main/docs/tokenomics-en.md |
+| Whitepaper / Documentation | https://github.com/Rocket-Harbor-420/Ajolopeso/blob/main/docs/whitepaper-en.md |
 | Issuing entity | Pendiente de confirmar razón social y jurisdicción de constitución. |
 | Utility | Ajolopeso builds merchant payment reconciliation tools. AJOP is planned as a transferable Base ERC-20 with progressive distribution and budget voting. The coordinator is deployed; token issuance and sale activation are pending. |
 | Key team / UBO names and DOBs | Completar directamente por el representante con datos verificados y autorización para compartirlos. |

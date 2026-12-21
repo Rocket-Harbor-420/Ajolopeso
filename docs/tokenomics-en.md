@@ -17,7 +17,7 @@ The launch coordinator is deployed on Base Mainnet, chain 8453, at `0x163665C04D
 | Purchases | 37,800,000,000,000 AJOP | 90% progressively minted through purchases |
 | Absolute maximum | 42,000,000,000,000 AJOP | Designed contract cap |
 
-The design rate is 100 AJOP per USDC. Public purchases allocate USDC 50% to the retained treasury, 25% to liquidity and 25% to the governance-controlled budget. DAO purchases allocate 100% of USDC to the treasury. The retained portion has no withdrawal path in the designed vault.
+The design rate is 100 AJOP per USDC. Public purchases allocate USDC 50% to the retained treasury, 25% to liquidity and 25% to the governance-controlled budget. The proposed DAO purchase route would allocate 100% to treasury. The current public sale code has no separate route for DAO purchases. The retained portion has no withdrawal path in the designed vault.
 
 ## Governance and liquidity
 

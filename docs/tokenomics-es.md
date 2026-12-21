@@ -17,7 +17,7 @@ El coordinador de lanzamiento está desplegado en Base Mainnet, cadena 8453, en 
 | Compras | 37 800 000 000 000 AJOP | 90 % emitido progresivamente mediante compras |
 | Máximo absoluto | 42 000 000 000 000 AJOP | Límite del contrato diseñado |
 
-La tasa de diseño es 100 AJOP por USDC. En compras públicas, el contrato previsto distribuye USDC en 50 % a tesorería retenida, 25 % a liquidez y 25 % al presupuesto sujeto a gobierno. Las compras DAO destinan el 100 % del USDC a tesorería. La porción retenida no tiene vía de retiro en la bóveda diseñada.
+La tasa de diseño es 100 AJOP por USDC. En compras públicas, el contrato previsto distribuye USDC en 50 % a tesorería retenida, 25 % a liquidez y 25 % al presupuesto sujeto a gobierno. La propuesta de compras DAO destina el 100 % del USDC a tesorería. La venta pública del código actual carece de una ruta separada para compras DAO. La porción retenida no tiene vía de retiro en la bóveda diseñada.
 
 ## Gobierno y liquidez
 
