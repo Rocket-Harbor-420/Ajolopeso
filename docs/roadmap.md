@@ -1,19 +1,23 @@
 # Ajolopeso: hoja de ruta hacia producción
 
-**Actualizada: 13 de diciembre de 2026**  
+**Actualizada: 21 de diciembre de 2026**
 **Responsable del proyecto: José Roberto de la Vega Arvizu**
+
+[English roadmap](roadmap.en.md)
 
 ## Estado confirmado
 
-Ajolopeso mantiene una demo de pedidos y verificación de pagos en Arbitrum Sepolia. Esa red es solo para pruebas: sus activos no tienen valor económico. No hay un checkout productivo para comercios, ni contrato AJOP desplegado, venta pública, reserva, redención, liquidez de producción o ingresos confirmados atribuibles a Ajolopeso. El ensayo de 0.001 ETH fue una prueba del operador, no una venta.
+Ajolopeso opera como proyecto institucional y comercial activo bajo la dirección de José Roberto de la Vega Arvizu. El coordinador de lanzamiento tiene creación finalizada en Base Mainnet. La [lectura finalizada](launch/ajop-listing-chain-snapshot-20261221-followup.json) registró los campos de token, venta, liquidez, presupuesto y cobros en cero. El equipo comunicó USD 240 000 de capitalización, pendiente de corroboración mediante precio y oferta circulante. Consulta el [mandato operativo](operations/operating-role.md).
 
-El producto candidato, sus prototipos de SDK y cartera y la demo pública son componentes con distinto nivel de avance; no deben presentarse como un único servicio productivo. El presupuesto autorizado para gastos de producción documentado al 13 de diciembre es MXN $0. Los costos de infraestructura y operación deben cotizarse antes de financiar o activar cada componente.
+La demo de pedidos y verificación en Arbitrum Sepolia usa activos de prueba. El ensayo de 0.001 ETH fue una prueba del operador, sin ingreso comercial. La API comercial publicada mantiene pausada la recepción general.
 
-## Decisiones para la primera salida
+El producto de pagos, los componentes de SDK y cartera y la demo pública tienen distintos niveles de disponibilidad. El presupuesto autorizado para gastos de producción documentado es MXN $0. Los costos de infraestructura y operación deben cotizarse antes de financiar o activar cada componente.
 
-1. Elegir el alcance inicial: pagos de comercio, token AJOP o una salida por etapas.
-2. Fijar una sola red de producción, activos admitidos, direcciones receptoras, confirmaciones requeridas y responsables de operación.
-3. Si AJOP forma parte del lanzamiento, publicar una tabla final de suministro y distribución, reglas de liberación, permisos y condiciones de cualquier venta. Las preferencias previas de red, activo de pago y referencia de MXN $1 no son todavía condiciones aprobadas de venta.
+## Próximas decisiones de operación
+
+1. Coordinar la activación comercial de pagos y la emisión de AJOP como hitos separados.
+2. Confirmar activos admitidos, direcciones receptoras, confirmaciones requeridas y responsables de operación para cada servicio.
+3. Verificar la emisión y distribución del diseño aprobado de 5 % libre para el operador, 5 % en bóveda y 90 % mediante compras. Publicar las transacciones y las condiciones efectivas de venta cuando existan.
 4. Definir cómo se financiarán despliegue, infraestructura, soporte y respuesta a incidentes. Separar fondos disponibles de fondos restringidos.
 
 ## Ruta de lanzamiento
