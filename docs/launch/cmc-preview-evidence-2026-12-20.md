@@ -58,3 +58,7 @@ Outlook muestra el correo de `supportdesk@coinmarketcap.com` que identifica el t
 El creador publicó la [verificación pública del ticket](https://x.com/GodHarborx/status/2134825535196836273), con el sitio oficial y el estado de emisión. Se respondió en el hilo original para solicitar que se adjunte esa prueba a la revisión gratuita. La copia aparece en Elementos enviados de Outlook. La recepción de esta última respuesta y la aprobación del perfil siguen pendientes.
 
 Dar seguimiento al ticket el 28 de diciembre si no hay respuesta. Evitar solicitudes duplicadas y actualizar la evidencia de cadena después de la emisión real.
+
+## Aclaración de cifra comunicada · 21 de diciembre
+
+El equipo pidió expresamente comunicar USD 240 000 como capitalización reportada por el equipo. Outlook muestra una respuesta anterior con esa cifra y una aclaración adicional enviada al mismo ticket 1487316, visible en Elementos enviados. Se solicitó la etiqueta de autorreporte cuando el modelo de CMC lo permita. Se aclaró que no hay precio y oferta circulante corroborados para un cálculo independiente. No se autorizó CMC Priority ni se pagó una tarifa. La respuesta y la publicación del perfil siguen pendientes. Evitar más mensajes duplicados hasta que CMC responda.
