@@ -1,0 +1,38 @@
+{
+  "project": "Ajolopeso",
+  "role_version": "2.1",
+  "as_of": "2026-12-21",
+  "owner": "José Roberto de la Vega Arvizu",
+  "role": "active_product_devops_commercial_operations",
+  "mandates": {
+    "es": "docs/operations/operating-role.md",
+    "en": "docs/operations/operating-role.en.md"
+  },
+  "coordinator": {
+    "chain_id": 8453,
+    "address": "0x163665C04D4355dB1424D480e19417a0Ac97f2AB",
+    "status": "creation_finalized",
+    "evidence": "docs/launch/ajop-listing-chain-snapshot-20261221-followup.json"
+  },
+  "token": {
+    "status": "issuance_not_observed_at_evidence_block",
+    "maximum_approved": "42000000000000",
+    "allocation_plan_percent": {
+      "operator_free": 5,
+      "team_vault": 5,
+      "purchases": 90
+    }
+  },
+  "market": {
+    "team_reported_cap_usd": 240000,
+    "verified_cap_usd": null,
+    "circulating_supply": null,
+    "verification": "requires_canonical_contract_price_and_circulating_supply"
+  },
+  "commercial_intake": "paused_pending_verified_opening",
+  "stop_policy": {
+    "operator_signal": "stop",
+    "cycles_without_payment": 10,
+    "on_review": "review_strategy_reallocate_and_continue"
+  }
+}

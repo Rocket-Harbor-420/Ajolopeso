@@ -21,6 +21,10 @@ Ajolopeso desarrolla herramientas para relacionar un pago digital con un pedido.
 - [Guía de lanzamiento de AJOP](docs/launch/ajop-lanzamiento-guia.md)
 - [Ensayo registrado en Arbitrum Sepolia](https://sepolia.arbiscan.io/tx/0x0b22559487483a3a47fea77dbed8a577b56643391bfc4cf5f848cc83960f1f33)
 
+## Rol operativo vigente
+
+El equipo opera producto, ingeniería, marketing, CRM, tesorería, distribución y relaciones con exchanges bajo la dirección de José Roberto de la Vega Arvizu. Consulta el [mandato bilingüe](docs/operations/operating-role.md) y la [configuración operativa](operations/active-role.json).
+
 ## Operación activa · 21 de diciembre de 2026
 
 Ajolopeso opera como proyecto institucional activo de pagos, integraciones y relaciones comerciales bajo la dirección de José Roberto de la Vega Arvizu. El equipo mantiene producto, marketing, CRM, tesorería, relaciones con exchanges y seguimiento de mercado. El equipo reportó USD 240 000 de capitalización, pendiente de corroboración con precio y oferta circulante. Consulta el [rol operativo](docs/operations/operating-role.md), la [lectura finalizada](docs/launch/coordinator-role-state-20261221.json) y el [estado público](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operacion.html).

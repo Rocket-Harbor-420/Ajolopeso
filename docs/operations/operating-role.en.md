@@ -1,6 +1,6 @@
 # Ajolopeso · active commercial operating mandate
 
-Version 2.0 · December 21, 2026
+Version 2.1 · December 21, 2026
 Project owner and director · José Roberto de la Vega Arvizu
 Status · current for operations, product, marketing and distribution
 
@@ -19,6 +19,13 @@ The coordinator is deployed on Base Mainnet, chain 8453, at `0x163665C04D4355dB1
 The approved design allows up to 42,000,000,000,000 AJOP, with 5% free for the operator after issuance, 5% in the team vault and 90% through purchases. Reconcile each actual allocation, lock, release and transfer with chain, contract, hash, block, recipient and purpose. See [economic transparency](../tokenomics-en.md).
 
 The team reported USD 240,000 in market capitalization. Corroboration requires an observable price and circulating supply for the canonical contract. Record the pair, source, time, liquidity and method. Separate market capitalization, fully diluted valuation, volume, physical assets, liquidity and settled revenue. See [public market monitoring](../launch/ajop-public-market-monitor.md).
+
+## Application across the project
+
+- Product, contracts, API, SDK and wallet track production status by component. Coordinator creation establishes that contract on that network. Record issuance and opening with their own transactions.
+- The website, documentation and commercial materials present the active project, credit its creator and keep figures and status consistent in English and Spanish. Identify team-reported figures as such until measurement is reproducible.
+- CRM, treasury and market monitoring retain evidence of applications, payments and allocations. A balance alone does not establish commercial origin. Market observations must identify the canonical asset.
+- The [operating configuration](../../operations/active-role.json) summarizes the role and links to dated evidence. Update it alongside this mandate when a milestone changes. Historical reports retain their original observation times.
 
 ## Responsibilities and results
 
