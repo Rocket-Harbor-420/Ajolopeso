@@ -73,6 +73,7 @@ jobs:
           node --test scripts/portable-merchant-recovery.test.mjs
           node --test cloudflare/merchant-api-base-usdc/test/shared-rpc-health.test.mjs cloudflare/merchant-api-base-usdc/test/rpc-diagnostics.test.mjs
           node --test scripts/verify-ajop-coordinator-handoff.test.mjs
+          node --test docs/launch/verify-ajop-launch-quote.test.mjs
           node scripts/stage-base-router-contract.mjs --stage
           node scripts/stage-production-release.mjs --stage
       - name: Rehearse isolated recovery and staged server startup
