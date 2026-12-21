@@ -16,6 +16,8 @@ El equipo ejerce funciones de operación, producto, ingeniería fullstack, DevOp
 
 El coordinador está desplegado en Base Mainnet, cadena 8453, en `0x163665C04D4355dB1424D480e19417a0Ac97f2AB`. Su [recibo de creación](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) fue finalizado. La [lectura del bloque 73133964](../launch/ajop-listing-chain-snapshot-20261221-followup.json) muestra campos de token, venta, liquidez, presupuesto y cobros en cero. La emisión, la distribución y la apertura comercial se acreditan por separado con sus transacciones.
 
+La [verificación de bytecode](../launch/ajop-coordinator-runtime-verified-20261221.json) comparó la compilación actual con el código de coordinador y desplegador en dos RPC de Base, en el bloque finalizado 73158739. Incluyó recibo, entrada de creación y roles inmutables. Esta comprobación no acredita emisión ni mercado.
+
 El diseño aprobado contempla hasta 42 000 000 000 000 AJOP, con 5 % libre para el operador tras emisión, 5 % en bóveda del equipo y 90 % mediante compras. Registra cada asignación efectiva, bloqueo, liberación y transferencia con red, contrato, hash, bloque, destinatario y finalidad. Consulta [transparencia económica](../tokenomics-es.md).
 
 El equipo comunicó USD 240 000 de capitalización. Sigue pendiente corroborarla con precio observable y oferta circulante del contrato canónico. Registra par, fuente, hora, liquidez y método. Separa capitalización, valoración totalmente diluida, volumen, activos físicos, liquidez e ingresos liquidados. Consulta [seguimiento público de mercado](../launch/ajop-public-market-monitor.md).
