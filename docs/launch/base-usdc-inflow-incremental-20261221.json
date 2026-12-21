@@ -1,0 +1,29 @@
+{
+  "attribution": "Not established by chain data. Match transfers to external counterparties and obligations before recognizing revenue.",
+  "toBlock": 73137799,
+  "recipient": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "indexerPages": 1,
+  "indexerAnchorVerified": true,
+  "indexerAgreement": true,
+  "indexer": "Base Blockscout",
+  "limitations": "One RPC log scan with a second finalized anchor and indexer cross-check. Covers only Base native USDC in the stated interval.",
+  "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "chainId": 8453,
+  "rpcLogProvider": "https://base-rpc.publicnode.com",
+  "secondAnchorProvider": "https://base.drpc.org",
+  "observedAt": "2026-12-21T02:10:07.8672930Z",
+  "positiveControl": "USDC transfers without recipient filter in first 100 blocks",
+  "indexerAnchorHash": "0xf07424ef50914120396cf71dc4673f7004e0e816b34359cf3de57df60ab7d88e",
+  "complete": true,
+  "transfers": [],
+  "indexerIncoming": [],
+  "anchorHash": "0xf07424ef50914120396cf71dc4673f7004e0e816b34359cf3de57df60ab7d88e",
+  "ranges": [
+    {
+      "to": 73137799,
+      "from": 73108963,
+      "logs": 0
+    }
+  ],
+  "fromBlock": 73108963
+}
