@@ -15,3 +15,8 @@ node agents/public-service-monitor/check.mjs
 These are public metadata checks. They do not verify a payment, custody,
 database recovery, a contract deployment or a revenue receipt. Update the
 expected modes only as part of an authorized service change.
+
+The current metadata distinguishes the Base coordinator from the unverified
+token issuance. The monitor checks the advertised coordinator, chain and
+creation transaction against the recorded deployment. Independent chain
+verification remains necessary before changing the issuance expectation.

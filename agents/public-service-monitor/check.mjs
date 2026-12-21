@@ -9,14 +9,26 @@ export const expectations = {
     service: "ajolopeso-public-api",
     merchantApi: "testnet-only",
     productionPayments: "not-available",
-    tokenContract: "not-deployed",
+    tokenContract: "issuance-unverified",
   },
   "/api/v1/project": {
     name: "Ajolopeso",
     merchantCheckout: "testnet-only; no production checkout",
-    tokenContract: "not-deployed",
+    tokenContract: "issuance-unverified",
+    productionDeployment: {
+      chainId: 8453,
+      coordinator: "0x163665C04D4355dB1424d480e19417a0Ac97f2AB",
+      creationTransaction: "0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf",
+    },
+    proposedLaunch: { chainId: 8453, contractAddress: null },
   },
 };
+
+function matchesExpected(actual, expected) {
+  if (expected === null || typeof expected !== "object") return actual === expected;
+  if (!actual || typeof actual !== "object" || Array.isArray(actual)) return false;
+  return Object.entries(expected).every(([key, value]) => matchesExpected(actual[key], value));
+}
 
 export async function checkPublicService(fetchImpl = fetch) {
   const results = [];
@@ -36,7 +48,7 @@ export async function checkPublicService(fetchImpl = fetch) {
       const data = JSON.parse(body);
       if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("invalid-object");
       for (const [field, expected] of Object.entries(fields)) {
-        if (data[field] !== expected) result.issues.push(`Unexpected or missing ${field}`);
+        if (!matchesExpected(data[field], expected)) result.issues.push(`Unexpected or missing ${field}`);
       }
       result.ok = result.issues.length === 0;
     } catch (error) {
