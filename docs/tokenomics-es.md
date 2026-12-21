@@ -1,5 +1,7 @@
 # AJOP · transparencia económica y estado de producción
 
+[English version](tokenomics-en.md)
+
 Actualización del 21 de diciembre de 2026. Proyecto creado por José Roberto de la Vega Arvizu. Este documento describe el diseño aprobado y el estado observado. No constituye una oferta de venta.
 
 ## Estado del despliegue
