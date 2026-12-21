@@ -1,6 +1,6 @@
 # Ajolopeso · active operations mandate
 
-Version 1.2 · December 21, 2026
+Version 1.3 · December 21, 2026
 
 Direction, ownership and creator credit José Roberto de la Vega Arvizu.
 
@@ -8,7 +8,7 @@ Direction, ownership and creator credit José Roberto de la Vega Arvizu.
 
 Ajolopeso is an active institutional payments technology and commercial development project. The team operates product, full-stack engineering, DevOps, commercial marketing, CMO, CRM, design, institutional relations, treasury and market monitoring under the operator's direction. The objective is to convert adoption into settled external revenue and maintain the operator's recovery capability.
 
-The launch coordinator is deployed on Base Mainnet. Two RPCs agreed at finalized block 73116449 on December 21. At that observation the token, sale, liquidity, budget and proceeds fields were zero. Coordinator creation establishes that deployment. AJOP issuance, commercial opening, distribution and liquidity each require their own transactions and checks. See the [dated observation](../launch/coordinator-role-state-20261221.json) and [finalized creation](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf).
+The launch coordinator is deployed on Base Mainnet. Two RPCs agreed at finalized block 73116449 on December 21. At that observation the token, sale, liquidity, budget and proceeds fields were zero. Coordinator creation establishes that deployment. AJOP issuance, commercial opening, distribution and liquidity each require their own transactions and checks. A later finalized observation at block 73128079 also found the token, sale, liquidity, budget and proceeds fields empty. See the [listing chain snapshot](../launch/ajop-listing-chain-snapshot-20261221.json). See the [dated observation](../launch/coordinator-role-state-20261221.json) and [finalized creation](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf).
 
 ## Distribution and market
 
@@ -26,6 +26,11 @@ The team reported USD 240,000 in market capitalization. This remains a reported 
 | Distribution and market | Reconcile issuance, allocations, sales and liquidity by transaction. Record measurement sources and times. |
 | Treasury | Reconcile external payments with source, purpose, account, proof, costs and restrictions. Separate operating, customer and liquidity funds. |
 | Governance | Verify code, roles, pause and recovery before activating real funds. Escalate decisions that commit funds or transfer rights. |
+| Exchange relations | Maintain the institutional dossier and CRM, verify official listing requirements, follow up on submissions and check published markets against the canonical contract. Record platform replies and deadlines. |
+
+## Market evidence
+
+Use the [public market monitor](../launch/ajop-public-market-monitor.md) and its [dated results](../launch/ajop-public-market-snapshot-20261221.json). A missing pair applies only to the queried route. A ticker match requires chain and contract verification. CoinMarketCap and CoinGecko requests remain subject to platform review.
 
 ## Operating rules
 

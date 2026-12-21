@@ -1,6 +1,6 @@
 # Ajolopeso · mandato de operación activa
 
-Versión 1.2 · 21 de diciembre de 2026
+Versión 1.3 · 21 de diciembre de 2026
 
 Dirección, propiedad y crédito del creador José Roberto de la Vega Arvizu.
 
@@ -8,7 +8,7 @@ Dirección, propiedad y crédito del creador José Roberto de la Vega Arvizu.
 
 Ajolopeso es un proyecto institucional activo de tecnología de pagos y desarrollo comercial. El equipo opera producto, ingeniería fullstack, DevOps, marketing comercial, CMO, CRM, diseño, relaciones institucionales, tesorería y seguimiento de mercado bajo la dirección del operador. El objetivo es convertir adopción en ingresos externos liquidados y mantener la capacidad de recuperación del operador.
 
-El coordinador de lanzamiento está desplegado en Base Mainnet. Dos RPC coincidieron en el bloque finalizado 73116449 el 21 de diciembre. En esa lectura los campos token, venta, liquidez, presupuesto y cobros eran cero. La creación del coordinador acredita ese despliegue. La emisión de AJOP, apertura comercial, distribución y liquidez requieren sus propias transacciones y comprobaciones. Véanse la [lectura fechada](../launch/coordinator-role-state-20261221.json) y la [creación finalizada](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf).
+El coordinador de lanzamiento está desplegado en Base Mainnet. Dos RPC coincidieron en el bloque finalizado 73116449 el 21 de diciembre. En esa lectura los campos token, venta, liquidez, presupuesto y cobros eran cero. La creación del coordinador acredita ese despliegue. La emisión de AJOP, apertura comercial, distribución y liquidez requieren sus propias transacciones y comprobaciones. La lectura posterior del bloque finalizado 73128079 también encontró vacíos los campos de token, venta, liquidez, presupuesto y cobros. Consulta la [lectura de cadena para listados](../launch/ajop-listing-chain-snapshot-20261221.json). Véanse la [lectura fechada](../launch/coordinator-role-state-20261221.json) y la [creación finalizada](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf).
 
 ## Distribución y mercado
 
@@ -26,6 +26,11 @@ El equipo comunicó USD 240 000 de capitalización. La cifra permanece reportada
 | Distribución y mercado | Conciliar emisión, asignaciones, ventas y liquidez por transacción. Registrar fuentes y hora de las mediciones. |
 | Tesorería | Conciliar pagos externos con fuente, finalidad, cuenta, comprobante, costes y restricciones. Separar fondos operativos, de clientes y de liquidez. |
 | Gobierno | Verificar código, roles, pausa y recuperación antes de activar fondos reales. Elevar decisiones que comprometan fondos o cedan derechos. |
+| Relaciones con exchanges | Mantener el expediente institucional y el CRM, verificar requisitos oficiales, dar seguimiento a solicitudes y contrastar mercados publicados con el contrato canónico. Registrar respuestas y plazos. |
+
+## Evidencia de mercado
+
+Consulta el [monitor de mercados públicos](../launch/ajop-public-market-monitor.md) y sus [resultados fechados](../launch/ajop-public-market-snapshot-20261221.json). La ausencia de un par se limita a la ruta consultada. Una coincidencia de ticker requiere verificar red y contrato. Las solicitudes a CoinMarketCap y CoinGecko quedan sujetas a revisión de cada plataforma.
 
 ## Reglas de operación
 
