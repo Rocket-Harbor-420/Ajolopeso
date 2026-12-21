@@ -11,7 +11,8 @@ const addressTopic = (address) => `0x${"0".repeat(24)}${address.slice(2).toLower
 const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const qty = (n) => `0x${BigInt(n).toString(16)}`;
 
-function mockRpc({ chainId = 42161, tx = {}, receipt = {}, latest = 105n, canonical = blockHash } = {}) {
+function mockRpc({ chainId = 42161, tx = {}, receipt = {}, latest = 105n, canonical = blockHash,
+  decimalsResult = `0x${(6n).toString(16).padStart(64, "0")}` } = {}) {
   const calls = [];
   const transaction = { hash, from: sender, to: recipient, value: qty(25n), ...tx };
   const txReceipt = { transactionHash: hash, status: "0x1", blockNumber: "0x64", blockHash, logs: [], ...receipt };
@@ -25,6 +26,7 @@ function mockRpc({ chainId = 42161, tx = {}, receipt = {}, latest = 105n, canoni
       eth_getTransactionReceipt: txReceipt,
       eth_blockNumber: qty(latest),
       eth_getBlockByNumber: { hash: canonical },
+      eth_call: decimalsResult,
     }[request.method];
     return { ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id: request.id, result }) };
   };
@@ -40,6 +42,22 @@ test("parses decimal amounts exactly without floating point", () => {
   assert.equal(parseUnits("0.000000000000000001", 18), 1n);
   assert.throws(() => parseUnits("1.0000001", 6), /decimal places/);
   assert.throws(() => parseUnits("1e-6", 18), /decimal string/);
+});
+
+test("rejects token decimals that disagree with the receipt-block contract", async () => {
+  const cfg = nativeConfig({ asset: "token", tokenAddress: token, tokenDecimals: 18, amount: "1", expectedAmount: 10n ** 18n });
+  const mismatch = await verifyPayment(cfg, mockRpc().fetchImpl);
+  assert.equal(mismatch.code, "token_decimals_mismatch");
+  assert.equal(mismatch.actualDecimals, "6");
+  const unavailable = await verifyPayment(cfg, mockRpc({ decimalsResult: "0x" }).fetchImpl);
+  assert.equal(unavailable.code, "token_decimals_unavailable");
+});
+
+test("does not accept ERC-721 shaped Transfer events as ERC-20 payments", async () => {
+  const cfg = nativeConfig({ asset: "token", tokenAddress: token, tokenDecimals: 6, amount: "1", expectedAmount: 1000000n });
+  const log = { address: token, topics: [transferTopic, addressTopic(sender), addressTopic(recipient), addressTopic(sender)],
+    data: `0x${(1000000n).toString(16).padStart(64, "0")}` };
+  assert.equal((await verifyPayment(cfg, mockRpc({ receipt: { logs: [log] } }).fetchImpl)).code, "token_transfer_not_found");
 });
 
 test("CLI arguments require exact native and token fields", () => {

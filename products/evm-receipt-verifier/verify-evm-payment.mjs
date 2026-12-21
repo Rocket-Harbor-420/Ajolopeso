@@ -134,12 +134,23 @@ export async function verifyPayment(config, fetchImpl = fetch) {
     }
     received = normalizeHexQuantity(transaction.value, "native value");
   } else {
+    // Bind the user-supplied display units to the token contract at the receipt block.
+    // A missing or nonstandard response fails closed before any amount is accepted.
+    const decimalsResult = await rpc("eth_call", [{ to: config.tokenAddress, data: "0x313ce567" }, receipt.blockNumber]);
+    if (!HASH_RE.test(decimalsResult ?? "")) {
+      return { status: "rejected", code: "token_decimals_unavailable", transactionHash: config.txHash };
+    }
+    const onChainDecimals = BigInt(decimalsResult);
+    if (onChainDecimals > 255n || onChainDecimals !== BigInt(config.tokenDecimals)) {
+      return { status: "rejected", code: "token_decimals_mismatch", transactionHash: config.txHash,
+        expectedDecimals: config.tokenDecimals, actualDecimals: onChainDecimals.toString() };
+    }
     received = 0n;
     for (const log of receipt.logs || []) {
       if (log.removed || log.transactionHash?.toLowerCase() !== config.txHash.toLowerCase() ||
           log.blockHash?.toLowerCase() !== receipt.blockHash.toLowerCase()) continue;
       if (normalizeAddress(log.address || "") !== normalizeAddress(config.tokenAddress)) continue;
-      if (!Array.isArray(log.topics) || log.topics.length < 3 || log.topics[0]?.toLowerCase() !== TRANSFER_TOPIC) continue;
+      if (!Array.isArray(log.topics) || log.topics.length !== 3 || log.topics[0]?.toLowerCase() !== TRANSFER_TOPIC) continue;
       const logRecipient = asChecksumlessAddress(log.topics[2]);
       if (!logRecipient || normalizeAddress(logRecipient) !== normalizeAddress(config.recipient)) continue;
       const sender = asChecksumlessAddress(log.topics[1]);

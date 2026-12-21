@@ -10,6 +10,6 @@ Ejemplo de estructura, sustituye los marcadores por los datos reales del pedido.
 node verify-evm-payment.mjs --rpc https://TU-RPC --tx 0xHASH --chain-id 42161 --recipient 0xDESTINO --amount 0.01 --confirmations 5
 ```
 
-Para ERC-20 añade `--asset token --token 0xCONTRATO --decimals 6` con el contrato y los decimales confirmados de forma independiente. Los números del ejemplo no son una recomendación de finalidad.
+Para ERC-20 añade `--asset token --token 0xCONTRATO --decimals 6` con el contrato y los decimales confirmados de forma independiente. El verificador consulta `decimals()` en el bloque del recibo y rechaza valores distintos o respuestas no válidas. El RPC debe permitir consultas históricas. Los números del ejemplo no son una recomendación de finalidad.
 
 `verified` indica coincidencia técnica según el nodo. El programa no detecta hashes reutilizados entre pedidos ni acredita identidad, valor fiduciario o legitimidad del token. Revisa duplicados y excepciones en tu registro. El RPC puede registrar consultas. Para operaciones de mayor valor contrasta con otro nodo y aplica tu política de confirmaciones.
