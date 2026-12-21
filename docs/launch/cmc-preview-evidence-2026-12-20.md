@@ -1,5 +1,7 @@
 # Ajolopeso · expediente para CoinMarketCap
 
+Para actualizar la evidencia de cadena tras la emisión, consulta el [exportador de evidencia](ajop-listing-chain-evidence.md). Sus datos requieren verificación de código y mercado antes de presentar el listado.
+
 Responsable José Roberto de la Vega Arvizu. Actualizado el 20 de diciembre de 2026. Estado de la solicitud pendiente de envío y revisión por CoinMarketCap.
 
 ## Datos de la solicitud
