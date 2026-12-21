@@ -25,6 +25,8 @@ contract wallet cannot currently sign the EIP-191 association. Refunds require
 a separately authorized merchant transfer and manual reconciliation. No
 commercial launch or real payment is established by local tests or readiness.
 
+Orders may include an optional public description of up to 160 characters. The checkout shows the registered merchant name and the order description. Do not include private customer information. The description is bound to the idempotency key and stored with the order.
+
 ## Build and verification
 
 Run `npm ci`, `npm test` with Node 24 or later, then `npm run build`. The checked-in

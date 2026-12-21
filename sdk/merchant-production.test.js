@@ -16,6 +16,9 @@ test("production client sends bounded order with stable idempotency and no walle
   assert.equal(call.headers["idempotency-key"], "order-12345");
   assert.equal(call.redirect, "error");
   assert.deepEqual(JSON.parse(call.body), { amountAtomic: "10000", ttlSeconds: 900 });
+  await client.createOrder({ amountAtomic: "10000", description: "  Pedido  ", idempotencyKey: "order-12346" });
+  assert.equal(JSON.parse(call.body).description, "Pedido");
+  assert.throws(() => client.createOrder({ amountAtomic: "1", description: "x".repeat(161), idempotencyKey: "order-12345" }));
   assert.throws(() => client.createOrder({ amountAtomic: "0", idempotencyKey: "order-12345" }));
   assert.throws(() => client.createOrder({ amountAtomic: "1", idempotencyKey: "short" }));
 });

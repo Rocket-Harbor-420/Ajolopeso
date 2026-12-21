@@ -6,11 +6,13 @@ export interface ProductionOrder {
   recipient: string;
   tokenAddress: string;
   customerToken?: string;
+  merchantName?: string | null;
+  description?: string | null;
   expiresAt: string;
   [key: string]: unknown;
 }
 export interface ProductionMerchantClient {
-  createOrder(options: { amountAtomic: string; expectedPayer?: string; ttlSeconds?: number; idempotencyKey: string }): Promise<ProductionOrder>;
+  createOrder(options: { amountAtomic: string; expectedPayer?: string; description?: string; ttlSeconds?: number; idempotencyKey: string }): Promise<ProductionOrder>;
   listOrders(options?: { limit?: number; offset?: number; query?: string }): Promise<{ orders: ProductionOrder[]; total: number; nextOffset: number | null }>;
   accountingReport(): Promise<Record<string, unknown>>;
   appendAccountingEntry(entry: Record<string, unknown>, idempotencyKey: string): Promise<Record<string, unknown>>;

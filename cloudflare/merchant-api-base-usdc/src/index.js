@@ -11,6 +11,7 @@ import { CHECKOUT_HTML } from "./checkout.js";
 import { OPERATIONS_HTML } from "./operations.js";
 import { initializeWebhooks, registerWebhook, dispatchWebhooks } from "./lib/webhooks.js";
 import { initializeRefunds, createRefund, refundOrder } from "./lib/refunds.js";
+import { initializeOrderContext, normalizeOrderDescription } from "./lib/order-context.js";
 import { inspectRouterInvoice, routerCalls, verifyRouterPayment, verifyRouterSettlement } from "./lib/base-invoice-router.js";
 import { initializeRouterScan, reconcileRouterEvents, resolveRouterScanIssue, routerScanConfig, routerScanReady } from "./lib/router-reconciliation.js";
 
@@ -167,6 +168,8 @@ function mappedOrder(row, allowedOrigins = []) {
   return {
     id: row.id,
     merchantId: row.merchant_id,
+    merchantName: row.merchant_name || null,
+    description: row.order_description || null,
     status: row.status,
     chainId: Number(row.chain_id),
     tokenAddress: row.token_address,
@@ -195,6 +198,8 @@ function mappedOrder(row, allowedOrigins = []) {
 function publicOrder(order) {
   return {
     id: order.id,
+    merchantName: order.merchantName || null,
+    description: order.description || null,
     status: order.status === "pending" && Date.parse(order.expiresAt) <= Date.now() ? "expired" : order.status,
     chainId: CHAIN_ID,
     networkName: "Base Mainnet",
@@ -625,7 +630,9 @@ async function createOrder(request, env, db, pilotMerchant = null) {
   if (!IDEMPOTENCY.test(idempotencyKey)) fail(400, "valid_idempotency_key_required");
   if (!pilotMerchant && idempotencyKey.startsWith("pilot:")) fail(400, "reserved_idempotency_key");
   const body = await readJson(request);
-  if (Object.keys(body).some((key) => !["amountAtomic", "expectedPayer", "ttlSeconds", "paymentMethod"].includes(key))) fail(400, "unexpected_order_field");
+  if (Object.keys(body).some((key) => !["amountAtomic", "expectedPayer", "ttlSeconds", "paymentMethod", "description"].includes(key))) fail(400, "unexpected_order_field");
+  const description = normalizeOrderDescription(body.description);
+  if (description === undefined) fail(400, "invalid_order_description");
   if (typeof body.amountAtomic !== "string" || !/^[1-9][0-9]*$/.test(body.amountAtomic)) fail(400, "amount_atomic_must_be_positive_decimal");
   const amount = BigInt(body.amountAtomic);
   if (amount <= 0n || amount > UINT256_MAX) fail(400, "amount_atomic_out_of_range");
@@ -646,10 +653,10 @@ async function createOrder(request, env, db, pilotMerchant = null) {
   const id = crypto.randomUUID();
   const nonceBytes = crypto.getRandomValues(new Uint8Array(32));
   const orderNonce = BigInt(`0x${hex(nonceBytes)}`).toString();
-  const orderHash = `0x${await digest(JSON.stringify({ merchantId: merchant.id, id, chainId: CHAIN_ID, tokenAddress: TOKEN, recipient: merchant.recipient, amountAtomic: amount.toString(), orderNonce, expectedPayer, expiresAt }))}`;
+  const orderHash = `0x${await digest(JSON.stringify({ merchantId: merchant.id, id, chainId: CHAIN_ID, tokenAddress: TOKEN, recipient: merchant.recipient, amountAtomic: amount.toString(), orderNonce, expectedPayer, expiresAt, merchantName: merchant.name, description }))}`;
   const customerToken = await hmac(env.CUSTOMER_TOKEN_HMAC_SECRET, `ajolopeso-public-order-v1\n${merchant.id}\n${idempotencyKey}`);
   const customerTokenHash = await digest(customerToken);
-  const requestDigest = await digest(JSON.stringify({ amountAtomic: amount.toString(), expectedPayer, ttlSeconds, chainId: CHAIN_ID, tokenAddress: TOKEN, tokenSymbol: "USDC", tokenDecimals: TOKEN_DECIMALS, recipient: merchant.recipient, ...(router ? { paymentMethod, router } : {}) }));
+  const requestDigest = await digest(JSON.stringify({ amountAtomic: amount.toString(), expectedPayer, ttlSeconds, chainId: CHAIN_ID, tokenAddress: TOKEN, tokenSymbol: "USDC", tokenDecimals: TOKEN_DECIMALS, recipient: merchant.recipient, ...(description !== null ? { description } : {}), ...(router ? { paymentMethod, router } : {}) }));
   if (router) {
     const urls = await settlementRpcUrls(env, env.FETCH || fetch);
     if (!urls) fail(503, "production_rpc_unavailable");
@@ -667,7 +674,9 @@ async function createOrder(request, env, db, pilotMerchant = null) {
     const insertEvent = db.prepare(
       "INSERT OR IGNORE INTO ajopeso_payment_events (id, order_id, event_type, created_at) SELECT ?, ?, 'order.created', ? WHERE EXISTS (SELECT 1 FROM ajopeso_orders WHERE id = ?)",
     ).bind(crypto.randomUUID(), id, createdAt, id);
-    const statements = [insertOrder, insertEvent];
+    await initializeOrderContext(db);
+    const insertContext = db.prepare("INSERT OR IGNORE INTO ajopeso_order_context (order_id, merchant_name, description) SELECT id, ?, ? FROM ajopeso_orders WHERE id = ?").bind(merchant.name, description, id);
+    const statements = [insertOrder, insertEvent, insertContext];
     if (pilotMerchant) statements.push(db.prepare(
       "INSERT INTO ajopeso_pilot_orders (order_id, expires_at, created_at) SELECT id, expires_at, created_at FROM ajopeso_orders WHERE id = ?",
     ).bind(id));
@@ -676,10 +685,11 @@ async function createOrder(request, env, db, pilotMerchant = null) {
   } catch { fail(503, "order_storage_unavailable"); }
   const replayed = Number(inserted?.meta?.changes || 0) !== 1;
   let row = replayed
-    ? await db.prepare("SELECT * FROM ajopeso_orders WHERE merchant_id = ? AND idempotency_key = ?").bind(merchant.id, idempotencyKey).first()
-    : await db.prepare("SELECT * FROM ajopeso_orders WHERE id = ?").bind(id).first();
+    ? await db.prepare("SELECT o.*, c.merchant_name, c.description AS order_description FROM ajopeso_orders o LEFT JOIN ajopeso_order_context c ON c.order_id = o.id WHERE o.merchant_id = ? AND o.idempotency_key = ?").bind(merchant.id, idempotencyKey).first()
+    : await db.prepare("SELECT o.*, c.merchant_name, c.description AS order_description FROM ajopeso_orders o LEFT JOIN ajopeso_order_context c ON c.order_id = o.id WHERE o.id = ?").bind(id).first();
   const order = mappedOrder(row, merchant.allowedOrigins);
   if (!order) fail(503, "order_storage_unavailable");
+  if (!order.merchantName) order.merchantName = merchant.name;
   if (pilotMerchant && !await pilotOrderAllowed(db, order.id)) fail(409, "pilot_order_closed");
   if (order.requestDigest !== requestDigest) fail(409, "idempotency_key_reused_with_different_order");
   if (order.customerTokenHash !== customerTokenHash) fail(409, "idempotency_replay_after_key_rotation");
@@ -738,6 +748,7 @@ async function createPilotOrder(request, env, db, fetchImpl) {
 }
 
 async function listOrders(request, merchant, db) {
+  await initializeOrderContext(db);
   await enforceRateLimit(db, `merchant:${merchant.id}:list-orders`, 120);
   const url = new URL(request.url);
   const rawLimit = url.searchParams.get("limit") || "100";
@@ -747,7 +758,7 @@ async function listOrders(request, merchant, db) {
   if (limit < 1 || limit > 100 || offset > 100000) fail(400, "pagination_out_of_range");
   const filter = orderFilter(url, merchant.id);
   const result = await db.prepare(
-    `SELECT *, CASE WHEN status = 'pending' AND expires_at <= ? THEN 'expired' ELSE status END AS display_status FROM ajopeso_orders WHERE ${filter.sql} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
+    `SELECT *, (SELECT merchant_name FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS merchant_name, (SELECT description FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS order_description, CASE WHEN status = 'pending' AND expires_at <= ? THEN 'expired' ELSE status END AS display_status FROM ajopeso_orders WHERE ${filter.sql} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
   ).bind(new Date().toISOString(), ...filter.values, limit, offset).all();
   const count = await db.prepare(`SELECT COUNT(*) AS total FROM ajopeso_orders WHERE ${filter.sql}`).bind(...filter.values).first();
   const orders = (result.results || []).map((row) => publicOrder({ ...mappedOrder(row, merchant.allowedOrigins), status: row.display_status }));
@@ -791,6 +802,7 @@ function csvCell(value) {
 }
 
 async function exportOrders(request, merchant, db, format = "csv") {
+  await initializeOrderContext(db);
   await enforceRateLimit(db, `merchant:${merchant.id}:export-orders`, 10);
   const url = new URL(request.url);
   const rawLimit = url.searchParams.get("limit") || "5000";
@@ -799,7 +811,7 @@ async function exportOrders(request, merchant, db, format = "csv") {
   if (limit < 1 || limit > 5000) fail(400, "export_limit_out_of_range");
   const filter = orderFilter(url, merchant.id);
   const result = await db.prepare(
-    `SELECT *, CASE WHEN status = 'pending' AND expires_at <= ? THEN 'expired' ELSE status END AS display_status FROM ajopeso_orders WHERE ${filter.sql} ORDER BY created_at ASC, id ASC LIMIT ?`,
+    `SELECT *, (SELECT merchant_name FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS merchant_name, (SELECT description FROM ajopeso_order_context WHERE order_id=ajopeso_orders.id) AS order_description, CASE WHEN status = 'pending' AND expires_at <= ? THEN 'expired' ELSE status END AS display_status FROM ajopeso_orders WHERE ${filter.sql} ORDER BY created_at ASC, id ASC LIMIT ?`,
   ).bind(new Date().toISOString(), ...filter.values, limit + 1).all();
   const rows = result.results || [];
   const truncated = rows.length > limit;
@@ -829,8 +841,9 @@ async function exportOrders(request, merchant, db, format = "csv") {
 async function publicOrderAccess(id, request, db) {
   const tokenMatch = /^Bearer ([A-Za-z0-9_-]{32,128})$/.exec(request.headers.get("authorization") || "");
   if (!tokenMatch) fail(401, "missing_or_invalid_bearer_token");
+  await initializeOrderContext(db);
   const row = await db.prepare(
-    "SELECT o.*, m.allowed_origins FROM ajopeso_orders o JOIN ajopeso_merchants m ON m.id = o.merchant_id WHERE o.id = ? AND o.customer_token_sha256 = ?",
+    "SELECT o.*, m.allowed_origins, COALESCE(c.merchant_name, m.name) AS merchant_name, c.description AS order_description FROM ajopeso_orders o JOIN ajopeso_merchants m ON m.id = o.merchant_id LEFT JOIN ajopeso_order_context c ON c.order_id = o.id WHERE o.id = ? AND o.customer_token_sha256 = ?",
   ).bind(id, await digest(tokenMatch[1])).first();
   if (!row) fail(404, "order_not_found");
   await enforceRateLimit(db, `public-order:${id}`, 60);
@@ -912,6 +925,7 @@ const BACKUP_TABLES = [
   "ajopeso_merchants",
   "ajopeso_merchant_audit",
   "ajopeso_orders",
+  "ajopeso_order_context",
   "ajopeso_payment_events",
   "ajopeso_payment_transaction_claims",
   "ajopeso_webhook_endpoints",
@@ -943,6 +957,7 @@ async function createBackup(request, env, db) {
   await authenticateOperations(request, env);
   await initializeWebhooks(db);
   await initializeRefunds(db);
+  await initializeOrderContext(db);
   const includeRouter = await routerSchemaReady(db);
   if (includeRouter) await initializeRouterScan(db);
   // Fail closed if the commercial schema is incomplete. A partial backup
