@@ -1,5 +1,7 @@
 # Ajolopeso · preflight de lanzamiento en Base
 
+Consulta la [diferencia de la ruta DAO](ajop-dao-purchase-gap-20261221.md) antes de revisar la firma. El preflight de creación no comprueba una compra DAO con reparto íntegro a tesorería.
+
 El preflight consulta dos RPC independientes. Comprueba cadena, código del coordinador y desplegador auxiliar, operador, ausencia de token y venta, simulación de `launch`, nonce y saldo. Estima ejecución, tarifa L1 y tarifa de operador. No firma ni transmite transacciones.
 
 ## Ejecutar
