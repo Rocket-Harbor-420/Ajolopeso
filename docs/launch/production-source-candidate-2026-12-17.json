@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "d6fa29c3fd8e0feb16c4b1fe26752bde0d36450b61079d2083ac34b934aceb6e",
+  "treeSha256": "42c97fb6ea719fb514b1da5983f23954907b6c0f7922038c080f4b90f7c86bf1",
   "files": [
     {
       "path": ".dockerignore",
@@ -690,6 +690,22 @@
     {
       "path": "script/DeployBaseUsdcInvoiceRouterProduction.s.sol",
       "sha256": "d67d8989a7e20ed3d82c5fbda75a695183b630abf089391a665409724b3d0231"
+    },
+    {
+      "path": "scripts/ajop-ledger-review-client.js",
+      "sha256": "cbb7f3b2a4fed48eceadaeb14770c67f46fa54c8da0d592bd1d1e9c4445798f7"
+    },
+    {
+      "path": "scripts/ajop-ledger-review-server.mjs",
+      "sha256": "f5141e5a735936105c979a8bb6954831a882a90abbdaefd7ee3f5b4c1380eabe"
+    },
+    {
+      "path": "scripts/ajop-ledger-review-server.test.mjs",
+      "sha256": "9f3f1fcbce01dfcb8c3874185d119d9b87d347b3991e2af29485fc4a8293d482"
+    },
+    {
+      "path": "scripts/ajop-ledger-review.html",
+      "sha256": "4d727553800980297147f0cb5ad8fa75ee6c252a5051f2a244fefe77c9c61769"
     },
     {
       "path": "scripts/base-pilot-fees.mjs",
