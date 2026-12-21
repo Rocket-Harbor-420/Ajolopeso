@@ -12,6 +12,17 @@ function fixture(ready = healthy(), status = 200) {
     assert.equal(options.method, 'GET');
     assert.equal(options.redirect, 'error');
     assert.equal(options.cache, 'no-store');
+    if (url.includes('/pay/')) {
+      assert.equal(options.credentials, 'omit');
+      return new Response('<div id="payment-state"></div><button id="refresh-status"></button>' +
+        '<a id="refund-explorer"></a><button id="pay"></button><button id="verify"></button>',
+      { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+    }
+    if (url.endsWith('/openapi.json')) {
+      return new Response(JSON.stringify({ openapi: '3.1.0', paths: {
+        '/v1/public/orders/{orderId}': { get: { security: [{ CustomerBearer: [] }] } },
+      } }), { status: 200 });
+    }
     if (url.includes('/v1/')) {
       assert.equal(options.credentials, 'omit');
       return new Response(null, { status: 401 });
@@ -106,4 +117,22 @@ test('503 readiness diagnostics remain useful and redact untrusted messages', as
   assert.equal(result.http.ready, 503);
   assert.deepEqual(result.rpcFailures, [['http_429'], []]);
   assert.equal(JSON.stringify(result).includes('secret URL'), false);
+});
+
+test('Sites profile detects missing checkout controls and public order contract', async () => {
+  const body = { ok: true, service: 'ajolopeso-merchant-api', paymentMode: 'production',
+    chainId: 8453, token: 'USDC', databaseHealthy: true, paymentControlHealthy: true,
+    orderSchemaReady: true, pilotSchemaReady: true, recipientProofSchemaReady: true,
+    secretsConfigured: true, backupStorageConfigured: true, confirmationPolicyConfigured: true,
+    paymentsPaused: true, paymentIntakeOpen: false, rpcChecks: 2, rpcEndpointsHealthy: 2,
+    rpcDiagnostics: [{ healthy: true, failures: {} }, { healthy: true, failures: {} }] };
+  for (const [route, check] of [['/pay/', 'checkoutShell'], ['/openapi.json', 'publicOrderContract']]) {
+    const baseFetch = fixture(body);
+    const result = await checkService({ origin: 'https://example.com', profile: 'sites',
+      fetchImpl: async (url, options) => url.includes(route)
+        ? new Response('{}', { status: 200, headers: { 'content-type': 'text/html' } })
+        : baseFetch(url, options) });
+    assert.equal(result.ok, false);
+    assert.equal(result.checks[check], false);
+  }
 });
