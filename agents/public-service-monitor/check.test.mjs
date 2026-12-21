@@ -22,6 +22,31 @@ test("unexpected production state is surfaced", async () => {
   assert.ok(report.results.every(result => result.issues.includes("Unexpected or missing tokenContract")));
 });
 
+test("rejects a different production chain, coordinator or launch transaction", async () => {
+  for (const override of [{ chainId: 1 }, { coordinator: "0x0000000000000000000000000000000000000001" },
+    { creationTransaction: "0x00" }]) {
+    const report = await checkPublicService(async url => {
+      const expected = expectations[new URL(url).pathname];
+      const data = expected.productionDeployment
+        ? { ...expected, productionDeployment: { ...expected.productionDeployment, ...override } } : expected;
+      return Response.json(data);
+    });
+    assert.equal(report.ok, false);
+    assert.ok(report.results[1].issues.includes("Unexpected or missing productionDeployment"));
+  }
+});
+
+test("flags an advertised token address before issuance is verified", async () => {
+  const report = await checkPublicService(async url => {
+    const expected = expectations[new URL(url).pathname];
+    return Response.json(expected.proposedLaunch
+      ? { ...expected, proposedLaunch: { ...expected.proposedLaunch, contractAddress: "0x0000000000000000000000000000000000000001" } }
+      : expected);
+  });
+  assert.equal(report.ok, false);
+  assert.ok(report.results[1].issues.includes("Unexpected or missing proposedLaunch"));
+});
+
 test("network errors and malformed responses fail closed without logging response bodies", async () => {
   let count = 0;
   const report = await checkPublicService(async () => {
