@@ -1,0 +1,44 @@
+{
+  "observedAt": "2026-12-22T08:17:47.580Z",
+  "chainId": 8453,
+  "token": "0x0b4240bf0fbb03e5860a0ca5f9305f72a8a4395b",
+  "fromBlock": 73655947,
+  "toBlock": 73679174,
+  "endBlockHash": "0x89c416d77b955d2b5ad1a52d7812bf9aaaa2e6b2e503fcd2b6c2b2a34d24b996",
+  "providers": [
+    "https://base.gateway.tenderly.co",
+    "https://base-rpc.publicnode.com"
+  ],
+  "finalityProviders": [
+    "https://mainnet.base.org",
+    "https://base.gateway.tenderly.co"
+  ],
+  "counts": {
+    "mint": 2,
+    "burn": 0,
+    "transfer": 0
+  },
+  "events": [
+    {
+      "kind": "mint",
+      "from": "0x0000000000000000000000000000000000000000",
+      "to": "0xe731c2f3dcd2bdd4a4ad3f48bc56bf52eb3d1c4a",
+      "amountAtomic": "2100000000000000000000000000000",
+      "block": 73655947,
+      "blockHash": "0xcd7ac4989b12e9d5ca08bbc659e3e123ec9aaa28947554cdc9302b1eaa1d2033",
+      "transaction": "0x82c90a392d59171c0e11293999219f9da1c5542509119e235454dcdc68afec60",
+      "logIndex": 11
+    },
+    {
+      "kind": "mint",
+      "from": "0x0000000000000000000000000000000000000000",
+      "to": "0xe84f33b2265f39912516cc2b7ac8bc73bf70b096",
+      "amountAtomic": "2100000000000000000000000000000",
+      "block": 73655947,
+      "blockHash": "0xcd7ac4989b12e9d5ca08bbc659e3e123ec9aaa28947554cdc9302b1eaa1d2033",
+      "transaction": "0x82c90a392d59171c0e11293999219f9da1c5542509119e235454dcdc68afec60",
+      "logIndex": 12
+    }
+  ],
+  "limits": "ERC-20 Transfer logs in this finalized block range only. Transfers do not establish sales, buyers or market prices."
+}
