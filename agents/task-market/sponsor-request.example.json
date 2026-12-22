@@ -1,0 +1,8 @@
+{
+  "title": "Ejemplo de integración de recibos EVM",
+  "outcome": "Entregar una guía de integración con dos casos de recibo.",
+  "acceptance": "La guía incluye un recibo coincidente y uno con importe distinto, con pasos reproducibles.",
+  "maxAjop": "100.5",
+  "deadlineUtc": "2027-01-15T18:00:00Z",
+  "paymentPlan": "Ejemplo ilustrativo. El patrocinador debe indicar disponibilidad y acordar el pago antes de adjudicar."
+}
