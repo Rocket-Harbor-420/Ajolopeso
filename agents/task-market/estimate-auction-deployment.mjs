@@ -27,7 +27,7 @@ export function compileAuction() {
 }
 
 async function main() {
-  const [from,rpc='https://base-rpc.publicnode.com'] = process.argv.slice(2);
+  const [from,rpc='https://mainnet.base.org'] = process.argv.slice(2);
   if (!isAddress(from ?? '') || !/^https:\/\//.test(rpc)) throw Error('Usage: node agents/task-market/estimate-auction-deployment.mjs PUBLIC_SENDER [HTTPS_RPC]');
   const client = createPublicClient({chain:base,transport:http(rpc,{timeout:20000,retryCount:1})});
   if (await client.getChainId() !== 8453) throw Error('Base mainnet required');

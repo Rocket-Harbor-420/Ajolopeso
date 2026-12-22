@@ -10,6 +10,6 @@ test('reproduces the recorded auction creation data without broadcasting', () =>
     '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
     '0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6',
   ]});
-  assert.equal(keccak256(data),'0x7e215f624c0e1bebb576c7735393a3f7b7f4f2ef86dbb2f4cd10ae4f0dee25c2');
+  assert.equal(keccak256(data),'0x68b74363df9f3937eb5b8dd397eff1fa03885c337375cf2f4352d8404317bbd9');
   assert.ok(artifact.evm.deployedBytecode.object.length/2 < 24576);
 });

@@ -35,6 +35,7 @@ async function verify() {
   const [ajop,usdc,sale] = await Promise.all(['ajop','usdc','sale'].map(functionName =>
     reader.readContract({address:config.auction,abi:auctionAbi,functionName})));
   if (!same(ajop,config.ajop) || !same(usdc,config.usdc) || !same(sale,config.sale)) throw Error('Auction dependencies mismatch');
+  return reader.readContract({address:config.auction,abi:auctionAbi,functionName:'intakePaused'});
 }
 async function refresh() {
   const root = $('tasks'); delete root.dataset.es; delete root.dataset.en; root.replaceChildren();
@@ -101,8 +102,9 @@ $('connect').addEventListener('click',async () => {
 $('operation').addEventListener('submit',async e => {
   e.preventDefault(); if (busy) return; invalidate(); const version = revision; busy = true; updateControls();
   try {
-    await checkWallet(); await verify();
+    await checkWallet(); const paused = await verify();
     const kind = $('kind').value;
+    if (kind === 'open' && paused) throw Error(tr('La apertura de tareas está pausada.','New task intake is paused.'));
     let call;
     if (kind === 'open') {
       const asset = $('asset').value, file = $('terms').files[0], resolver = $('resolver').value.trim();
@@ -121,7 +123,7 @@ $('operation').addEventListener('submit',async e => {
     await reader.simulateContract({...request,account});
     if (version !== revision || !account) throw Error(tr('Los datos cambiaron. Prepara de nuevo.','Inputs changed. Prepare again.'));
     const data = request.abi === auctionAbi ? calldata(request) : encodeFunctionData(request);
-    prepared = {to:request.address,data,account};
+    prepared = {to:request.address,data,account,kind};
     const args = request.args.map(x => typeof x === 'bigint' ? x.toString() : x);
     $('details').textContent = JSON.stringify({network:'Base (8453)',from:account,to:request.address,method:request.functionName,arguments:args,
       ...(request.functionName === 'approve' ? {next:tr('Tras confirmar, vuelve a preparar para abrir la tarea.','After confirmation, prepare again to open the task.')} : {})},null,2);
@@ -133,7 +135,8 @@ $('sign').addEventListener('click',async () => {
   if (!prepared || busy) return;
   const tx = prepared; clearReview(); busy = true; updateControls();
   try {
-    await checkWallet(); await verify();
+    await checkWallet(); const paused = await verify();
+    if (tx.kind === 'open' && paused) throw Error(tr('La apertura de tareas está pausada.','New task intake is paused.'));
     if (!same(account,tx.account)) throw Error('Account changed');
     const hash = await wallet.sendTransaction({account,to:tx.to,data:tx.data,value:0n,chain:base});
     message(`${tr('Transacción enviada','Transaction sent')}: ${hash}`);
@@ -153,8 +156,9 @@ try {
   config = await response.json();
   if (!validConfig(config)) throw Error('Auction not enabled');
   reader = createPublicClient({chain:base,transport:http(config.rpcUrl,{timeout:15000})});
-  await verify(); await refresh(); $('connect').disabled = false; $('load-bids').disabled = false;
-  status('Subasta verificada en Base. Conecta tu cartera para operar.','Auction verified on Base. Connect your wallet to operate.');
+  const paused = await verify(); await refresh(); $('connect').disabled = false; $('load-bids').disabled = false;
+  if (paused) status('Aperturas pausadas. Las tareas existentes siguen disponibles.','New intake is paused. Existing tasks remain available.');
+  else status('Subasta verificada en Base. Conecta tu cartera para operar.','Auction verified on Base. Connect your wallet to operate.');
 } catch {
   status('Subasta sin habilitar o sin verificación de despliegue. Las operaciones están desactivadas.','Auction disabled or deployment unverified. Operations are disabled.');
   localized('tasks','No hay una subasta habilitada en esta configuración.','No auction is enabled in this configuration.');

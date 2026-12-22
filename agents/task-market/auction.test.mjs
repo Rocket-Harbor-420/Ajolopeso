@@ -26,7 +26,7 @@ function compile() {
 const artifacts = compile();
 const hash = keccak256(toHex('public task terms'));
 
-async function fixture() {
+async function fixture(activate = true) {
   const provider = ganache.provider({logging:{quiet:true}, chain:{hardfork:'shanghai',chainId:foundry.id}, wallet:{totalAccounts:5}});
   const client = createPublicClient({transport:custom(provider)});
   const wallet = createWalletClient({chain:foundry,transport:custom(provider)});
@@ -47,12 +47,44 @@ async function fixture() {
   const usdc = await deploy(artifacts.TaskMockToken,['USDC']);
   const sale = await deploy(artifacts.TaskMockSale,[ajop,usdc]);
   const auction = await deploy(artifacts.auction,[ajop,usdc,sale]);
+  if (activate) await tx(auction,artifacts.auction,'setIntakePaused',[false]);
   const read = (address,artifact,method,args=[]) => client.readContract({address,abi:artifact.abi,functionName:method,args});
   const now = async () => (await client.getBlock()).timestamp;
   const advance = async n => { await provider.request({method:'evm_increaseTime',params:[Number(n)]}); await provider.request({method:'evm_mine',params:[]}); };
   const simulate = (method,args,account=accounts[0]) => client.simulateContract({address:auction,abi:artifacts.auction.abi,functionName:method,args,account});
   return {provider,accounts,tx,read,now,advance,simulate,ajop,usdc,sale,auction};
 }
+
+test('intake starts paused, guardian transfer requires acceptance, and settlement stays available', async () => {
+  const f = await fixture(false);
+  try {
+    const {accounts:a,tx,read,now,advance,simulate,ajop,auction} = f;
+    const abi = artifacts.auction, token = artifacts.TaskMockToken;
+    assert.equal(await read(auction,abi,'intakePaused'),true);
+    assert.equal(await read(auction,abi,'guardian'),a[0]);
+    const deadline = await now() + 7200n, args = [100n,a[2],hash,deadline,3600n];
+    await assert.rejects(simulate('open',args));
+    await assert.rejects(simulate('setIntakePaused',[false],a[1]));
+    await tx(auction,abi,'proposeGuardian',[a[1]]);
+    await assert.rejects(simulate('acceptGuardian',[],a[2]));
+    await tx(auction,abi,'acceptGuardian',[],a[1]);
+    await assert.rejects(simulate('setIntakePaused',[false],a[0]));
+    await tx(auction,abi,'setIntakePaused',[false],a[1]);
+    await tx(ajop,token,'mint',[a[0],100n]);
+    await tx(ajop,token,'approve',[auction,100n]);
+    await tx(auction,abi,'open',args);
+    await tx(auction,abi,'bid',[1n,80n],a[3]);
+    await tx(auction,abi,'setIntakePaused',[true],a[1]);
+    await assert.rejects(simulate('open',args));
+    await advance(7300);
+    await tx(auction,abi,'assign',[1n,a[3]]);
+    await tx(auction,abi,'submit',[1n,hash],a[3]);
+    await tx(auction,abi,'accept',[1n]);
+    await tx(auction,abi,'withdraw',[],a[3]);
+    await tx(auction,abi,'withdraw',[],a[0]);
+    assert.equal(await read(ajop,token,'balanceOf',[auction]),0n);
+  } finally { await f.provider.disconnect(); }
+});
 
 test('USDC conversion funds an auction, awards a bid and releases surplus and payment', async () => {
   const f = await fixture();
