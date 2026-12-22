@@ -14,6 +14,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  sale-reconciliation:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test sale reconciliation
+        run: node --test tools/ajop-market-monitor/reconcile-direct-sales.test.mjs
+      - name: Reconcile recent finalized AJOP purchases
+        run: node tools/ajop-market-monitor/reconcile-direct-sales.mjs
   check:
     if: github.event.repository.private == false
     runs-on: ubuntu-24.04
