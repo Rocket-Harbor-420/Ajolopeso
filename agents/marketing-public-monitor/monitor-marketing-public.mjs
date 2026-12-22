@@ -8,6 +8,8 @@ const pages = [
   ['/solana-quote-lab.html', 'Solana'], ['/solana-quote-lab-es.html', 'Solana'],
   ['/inversionistas.html', 'Ajolopeso'], ['/piloto.html', 'Odoo'],
   ['/tareas-agentes.html', 'Proponer una tarea'], ['/agent-tasks.html', 'Propose a task'],
+  ['/comprar-ajop-tareas.html', 'Preparar presupuesto en AJOP'],
+  ['/buy-ajop-for-tasks.html', 'Prepare an AJOP budget'], ['/ajop-task-purchase.js', 'quotePurchase'],
   ['/pilot.html', 'Odoo'], ['/brand/flujo-conciliacion-evm.svg', '<svg'],
 ];
 const output = resolve(process.argv[2] || 'outputs/ajolopeso-marketing-checks');
