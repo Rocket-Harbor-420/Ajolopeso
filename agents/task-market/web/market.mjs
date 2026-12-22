@@ -2,7 +2,7 @@ import { parseAbi, isAddress, parseUnits, keccak256, encodeFunctionData } from '
 
 export const auctionAbi = parseAbi([
   'function ajop() view returns (address)', 'function usdc() view returns (address)', 'function sale() view returns (address)',
-  'function taskCount() view returns (uint256)',
+  'function intakePaused() view returns (bool)', 'function taskCount() view returns (uint256)',
   'function tasks(uint256) view returns (address sponsor,address resolver,address agent,uint256 budget,uint256 award,uint256 bidDeadline,uint256 workDuration,uint256 nextDeadline,bytes32 termsHash,bytes32 deliveryHash,uint8 state)',
   'function credits(address) view returns (uint256)',
   'function open(uint256,address,bytes32,uint256,uint256) returns (uint256)',

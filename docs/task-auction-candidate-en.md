@@ -31,14 +31,26 @@ node agents/task-market/prepare-auction.mjs --rpc https://base-rpc.publicnode.co
 
 Use `--ajop AMOUNT` instead of `--usdc` for AJOP funding. Review the network, recipients, amounts, allowances and calldata before signing. Revoke any remaining allowance if opening fails. The USDC quote expires after ten minutes. ETH is required for gas. The example does not imply a deployed auction.
 
-`node agents/task-market/estimate-auction-deployment.mjs PUBLIC_ADDRESS [HTTPS_RPC]` compiles the candidate, checks recorded dependencies and simulates creation on Base. It estimates execution gas, L1 data fees and operator fees through RPC reads. It never signs or broadcasts.
+## Deployment preparation
 
-The December 22, 2026 observation at block 73679635 estimated 1,594,611 gas and 0.000009591034612023 ETH total. Fees change and the estimate excludes subsequent transactions, review and operation. A proposed creation cap of 0.0000192 ETH is approximately twice that estimate. Specific authorization and a fresh quote are required before signing. An address balance does not establish an approved budget.
+New deployments start with intake paused. The deployer is the initial guardian and can propose a replacement through proposeGuardian. The candidate must accept through acceptGuardian from its own address. Proposing the zero address cancels a proposal. Only the guardian may call setIntakePaused. Pausing blocks new openings while leaving existing task actions and withdrawals available. The guardian cannot withdraw other users' funds. The contract has no unilateral recovery if guardian access is lost. Transfer the role to recoverable control before losing access.
 
-The simulated creation hash was `0x7e215f624c0e1bebb576c7735393a3f7b7f4f2ef86dbb2f4cd10ae4f0dee25c2` and the simulated runtime hash was `0x3c6e5e9bf545d03e0af7a097ff7b5471c63f15450638c14e6d2bf40c279b95be`. Both correspond to the estimator's arguments and compilation. Verify the actual address and receipt after any authorized deployment.
+The following command checks dependencies at a finalized Base block, compiles the candidate and simulates creation. It produces an unsigned transaction. The example budget is a proposal that requires operator authorization.
 
-Before production, independently review code and dependencies, token and pause behavior, allowances, custody, delivery privacy, dispute resolution, tax and commercial terms. Test invariants, token failures and transaction manipulation. Establish publication, selection, evidence, withdrawal, monitoring and incident procedures. The contract has no administrative rescue or independent pause function. Do not fund it with real assets before approving these controls and the deployment budget.
+```text
+node agents/task-market/prepare-auction-deployment.mjs --sender PUBLIC_ADDRESS --budget-eth 0.00002
+```
 
-Local tests use simulated tokens and a sale. Install `ganache@7.9.2` in an isolated temporary directory, set `GANACHE_ROOT` to it and run `node --test agents/task-market/auction.test.mjs agents/task-market/prepare-auction.test.mjs`. GitHub Actions reproduces the tests without deploying.
+The script checks the chain, registered contract code, sale dependencies, creation hash, pending nonce, balance and fee estimate. The predicted address depends on the nonce. Output includes creation data and the simulated runtime hash. L1 and operator fees can change and are not capped by the transaction. Run preparation again and review the transaction in the wallet before signing. The script never signs or broadcasts.
+
+This version's creation hash is 0x68b74363df9f3937eb5b8dd397eff1fa03885c337375cf2f4352d8404317bbd9. On December 22, at finalized block 73713764, a simulation produced runtime hash 0x50a4ab25c5b457b762ec468f9f60d3c73122d82811199055d923fbd2aa049136 and a fee estimate with margin of 0.000015221595297012 ETH. This is a historical observation. Activation and subsequent operations require separate budgets.
+
+After an authorized deployment, verify the finalized receipt, actual code, dependencies, guardian and paused state. Confirm guardian control and recovery before authorizing a separate transaction to open intake. The interface permits viewing and servicing existing tasks while intake is paused.
+
+## Review before production
+
+Review bytecode and dependencies, token and sale pause behavior, allowances, custody, delivery privacy, dispute resolution, tax and commercial terms. Seek independent review and further tests of invariants, token failures and transaction manipulation. Establish publication, selection, evidence, monitoring and incident procedures. Do not fund the contract with real assets before approving these controls and the budget.
+
+Local tests use simulated tokens and a sale. Install ganache@7.9.2 in an isolated temporary directory, set GANACHE_ROOT to it and run node --test agents/task-market/auction.test.mjs agents/task-market/prepare-auction.test.mjs agents/task-market/estimate-auction-deployment.test.mjs agents/task-market/prepare-auction-deployment.test.mjs. GitHub Actions reproduces the tests without deploying.
 
 [Versión en español](task-auction-candidate-es.md)

@@ -35,18 +35,26 @@ node agents/task-market/prepare-auction.mjs --rpc https://base-rpc.publicnode.co
 
 También admite `--ajop IMPORTE` en lugar de `--usdc`. El operador debe revisar destinatarios, importe, red, permisos y datos antes de firmar. Si la apertura falla tras la aprobación, revoca el permiso restante. La cotización USDC vence a los diez minutos. Se necesita ETH para gas. El ejemplo no indica que exista una subasta desplegada.
 
-## Estimación de despliegue
+## Preparación del despliegue
 
-`node agents/task-market/estimate-auction-deployment.mjs DIRECCION_PUBLICA [RPC_HTTPS]` compila el candidato, comprueba las dependencias registradas y simula la creación en Base. Estima gas de ejecución, tarifa de datos L1 y tarifa del operador mediante lecturas RPC. No firma ni transmite.
+La subasta comienza con las aperturas pausadas. El desplegador queda como guardián inicial y puede proponer un reemplazo mediante proposeGuardian. El candidato debe aceptar mediante acceptGuardian desde su dirección. Proponer la dirección cero cancela una propuesta. Solo el guardián puede llamar a setIntakePaused. La pausa impide nuevas aperturas y deja disponibles las acciones de tareas existentes y los retiros. El guardián no puede retirar fondos de otros. Si se pierde su acceso, el contrato no incluye recuperación unilateral. Transfiere el rol a un control recuperable antes de perder el acceso.
 
-La lectura del 22 de diciembre de 2026, bloque 73679635, estimó 1 594 611 unidades de gas y un coste total de 0.000009591034612023 ETH. La cifra varía con las tarifas y excluye las transacciones posteriores, revisión y operación. Un presupuesto propuesto de hasta 0.0000192 ETH cubriría aproximadamente el doble de esa estimación para la creación. Requiere autorización específica y una nueva cotización antes de firmar. Un saldo en una dirección no equivale a presupuesto aprobado.
+El siguiente comando verifica las dependencias en un bloque finalizado de Base, compila el candidato y simula la creación. Produce una transacción sin firmar. El presupuesto indicado es una propuesta de ejemplo y requiere autorización del operador.
 
-El hash de creación simulado fue `0x7e215f624c0e1bebb576c7735393a3f7b7f4f2ef86dbb2f4cd10ae4f0dee25c2` y el hash de ejecución simulado fue `0x3c6e5e9bf545d03e0af7a097ff7b5471c63f15450638c14e6d2bf40c279b95be`. Ambos corresponden a los argumentos y la compilación del estimador. La dirección y el recibo reales deben verificarse después de cualquier despliegue autorizado.
+```text
+node agents/task-market/prepare-auction-deployment.mjs --sender DIRECCION_PUBLICA --budget-eth 0.00002
+```
+
+Se comprueban la red, el código de los contratos registrados, las dependencias de la venta, el hash de creación, el nonce pendiente, el saldo y la estimación de tarifas. La dirección prevista depende del nonce. La salida incluye los datos de creación y un hash del código de ejecución simulado. Las tarifas L1 y del operador pueden variar y no están limitadas por la transacción. Repite la preparación y revisa la transacción en la cartera antes de firmar. El script no firma ni transmite.
+
+El hash de creación de esta versión es 0x68b74363df9f3937eb5b8dd397eff1fa03885c337375cf2f4352d8404317bbd9. El 22 de diciembre, en el bloque finalizado 73713764, una simulación produjo el hash de ejecución 0x50a4ab25c5b457b762ec468f9f60d3c73122d82811199055d923fbd2aa049136 y una estimación con margen de 0.000015221595297012 ETH. Es una observación histórica. El coste de activación y las operaciones posteriores se presupuestan por separado.
+
+Después de un despliegue autorizado, verifica el recibo finalizado, el código real, las dependencias, el guardián y la pausa. Confirma el control y la recuperación del guardián antes de autorizar una transacción independiente para abrir la recepción de tareas. La interfaz permite consultar y atender tareas existentes durante la pausa.
 
 ## Revisión antes de producción
 
-Verificar bytecode y dependencias, comportamiento ante pausa de venta y tokens, exactitud de permisos, custodia de fondos, privacidad de entregas, arbitraje, responsabilidad fiscal y condiciones comerciales aplicables. Solicitar revisión independiente y pruebas adicionales de invariantes, fallos de tokens y manipulación de transacciones. Definir el canal de publicación, selección y evidencias, interfaz de retiro, monitoreo y respuesta ante incidentes. El contrato carece de función administrativa de rescate y de pausa propia. No financiarlo con fondos reales antes de aprobar estos controles y el presupuesto de despliegue.
+Verifica el bytecode y las dependencias, el comportamiento ante pausas de venta y tokens, los permisos, la custodia, la privacidad de entregas, el arbitraje y las condiciones fiscales y comerciales. Solicita revisión independiente y pruebas adicionales de invariantes, fallos de tokens y manipulación de transacciones. Define el canal de publicación, selección y evidencias, monitoreo y respuesta ante incidentes. No financies el contrato con activos reales antes de aprobar estos controles y el presupuesto.
 
-Las pruebas locales usan tokens y una venta simulados. Para repetirlas, instala `ganache@7.9.2` en un directorio temporal aislado, configura `GANACHE_ROOT` con ese directorio y ejecuta `node --test agents/task-market/auction.test.mjs agents/task-market/prepare-auction.test.mjs`. El flujo de GitHub Actions reproduce las pruebas sin desplegar.
+Las pruebas locales usan tokens y una venta simulados. Para repetirlas, instala ganache@7.9.2 en un directorio temporal aislado, configura GANACHE_ROOT con ese directorio y ejecuta node --test agents/task-market/auction.test.mjs agents/task-market/prepare-auction.test.mjs agents/task-market/estimate-auction-deployment.test.mjs agents/task-market/prepare-auction-deployment.test.mjs. GitHub Actions reproduce las pruebas sin desplegar.
 
 [English version](task-auction-candidate-en.md)

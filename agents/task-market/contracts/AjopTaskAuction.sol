@@ -21,6 +21,10 @@ contract AjopTaskAuction is ReentrancyGuard {
     IERC20 public immutable ajop;
     IERC20 public immutable usdc;
     ITaskAjopSale public immutable sale;
+    address public guardian;
+    address public pendingGuardian;
+    // New deployments start closed. Existing tasks can always be settled.
+    bool public intakePaused = true;
 
     enum State { None, Open, Assigned, Submitted, Disputed, Closed }
     struct Task {
@@ -55,6 +59,9 @@ contract AjopTaskAuction is ReentrancyGuard {
     event Disputed(uint256 indexed id);
     event Closed(uint256 indexed id, uint256 agentAmount, uint256 sponsorAmount);
     event Withdrawn(address indexed recipient, uint256 amount);
+    event IntakePaused(bool paused);
+    event GuardianProposed(address indexed candidate);
+    event GuardianChanged(address indexed previous, address indexed current);
 
     constructor(IERC20 ajop_, IERC20 usdc_, ITaskAjopSale sale_) {
         if (address(ajop_).code.length == 0 || address(usdc_).code.length == 0 ||
@@ -63,6 +70,32 @@ contract AjopTaskAuction is ReentrancyGuard {
         ajop = ajop_;
         usdc = usdc_;
         sale = sale_;
+        guardian = msg.sender;
+        emit GuardianChanged(address(0), msg.sender);
+    }
+
+    /// @notice Controls new task funding only. Existing tasks and withdrawals remain available.
+    function setIntakePaused(bool paused) external {
+        if (msg.sender != guardian) revert Unauthorized();
+        intakePaused = paused;
+        emit IntakePaused(paused);
+    }
+
+    /// @notice Propose a replacement guardian. Zero cancels a pending proposal.
+    function proposeGuardian(address candidate) external {
+        if (msg.sender != guardian) revert Unauthorized();
+        if (candidate == guardian) revert InvalidConfiguration();
+        pendingGuardian = candidate;
+        emit GuardianProposed(candidate);
+    }
+
+    /// @notice The proposed guardian must accept from its own address.
+    function acceptGuardian() external {
+        if (msg.sender != pendingGuardian || msg.sender == address(0)) revert Unauthorized();
+        address previous = guardian;
+        guardian = msg.sender;
+        pendingGuardian = address(0);
+        emit GuardianChanged(previous, msg.sender);
     }
 
     /// @notice Approve this contract for the exact AJOP budget first.
@@ -97,6 +130,7 @@ contract AjopTaskAuction is ReentrancyGuard {
     }
 
     function _validate(address resolver, bytes32 termsHash, uint256 deadline, uint256 duration) private view {
+        if (intakePaused) revert WrongState();
         if (resolver == address(0) || resolver == msg.sender || termsHash == bytes32(0) ||
             deadline < block.timestamp + 1 hours || deadline > block.timestamp + 30 days ||
             duration < 1 hours || duration > 30 days) revert InvalidTask();
