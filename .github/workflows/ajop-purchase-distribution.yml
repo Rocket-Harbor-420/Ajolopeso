@@ -1,0 +1,53 @@
+name: AJOP purchase distribution checks
+
+on:
+  pull_request:
+    paths:
+      - 'src/proposals/AjopPurchaseDistributionProposal.sol'
+      - 'scripts/test-ajop-purchase-distribution-local.mjs'
+      - '.github/workflows/ajop-purchase-distribution.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/proposals/AjopPurchaseDistributionProposal.sol'
+      - 'scripts/test-ajop-purchase-distribution-local.mjs'
+      - '.github/workflows/ajop-purchase-distribution.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  local-distribution:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Run local Ganache distribution tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm exec --yes --package=ganache@7.9.2 -- ganache \
+            --server.host 127.0.0.1 --server.port 18547 \
+            --chain.chainId 31337 --wallet.deterministic --logging.quiet > /dev/null 2>&1 &
+          ganache_pid=$!
+          trap 'kill "$ganache_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail -H 'Content-Type: application/json' \
+              --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' \
+              http://127.0.0.1:18547 | grep -q '0x7a69'; then
+              break
+            fi
+            if ! kill -0 "$ganache_pid" 2>/dev/null; then
+              echo 'Ganache exited before becoming ready' >&2
+              exit 1
+            fi
+            sleep 1
+          done
+          node scripts/test-ajop-purchase-distribution-local.mjs
