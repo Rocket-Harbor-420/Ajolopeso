@@ -1,8 +1,8 @@
 # Ajolopeso
 
-**Rol vigente · operación comercial activa en Base**
+**Operación institucional · AJOP desplegado en Base Mainnet**
 
-José Roberto de la Vega Arvizu dirige producto, ingeniería, marketing, CRM, tesorería y distribución. El coordinador tiene creación finalizada en Base Mainnet. La [lectura del bloque 73183818](docs/launch/ajop-active-role-base-verification-20261221.json) muestra los campos de token, venta y liquidez en cero. La distribución aprobada es 5 % para el operador, 5 % en bóveda y 90 % mediante compras, su ejecución requiere transacciones verificadas. Los USD 240 000 de capitalización comunicados por el equipo siguen pendientes de corroboración con precio y oferta circulante. Aplica el [mandato vigente](docs/operations/operating-role.md) y la [configuración](operations/active-role.json).
+José Roberto de la Vega Arvizu dirige producto, ingeniería, marketing, CRM, tesorería y distribución. La [identidad pública](docs/launch/ajop-public-identity.md) identifica el token, el coordinador y la transacción de lanzamiento. La [lectura de mercado fechada](docs/launch/ajop-market-evidence-20261222.json) documenta el estado observado y sus límites.
 
 **Herramientas abiertas de pagos para comercios, desarrolladas desde México.**
 
@@ -33,15 +33,15 @@ Ajolopeso desarrolla herramientas para relacionar un pago digital con un pedido.
 
 El equipo opera producto, ingeniería, marketing, CRM, tesorería, distribución y relaciones con exchanges bajo la dirección de José Roberto de la Vega Arvizu. Consulta el [mandato bilingüe](docs/operations/operating-role.md) y la [configuración operativa](operations/active-role.json).
 
-## Operación activa · 21 de diciembre de 2026
+## Operación activa · 22 de diciembre de 2026
 
-Ajolopeso opera como proyecto institucional activo de pagos, integraciones y relaciones comerciales bajo la dirección de José Roberto de la Vega Arvizu. El equipo mantiene producto, marketing, CRM, tesorería, relaciones con exchanges y seguimiento de mercado. El equipo reportó USD 240 000 de capitalización, pendiente de corroboración con precio y oferta circulante. Consulta el [rol operativo](docs/operations/operating-role.md), la [lectura finalizada](docs/launch/coordinator-role-state-20261221.json) y el [estado público](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/operacion.html).
+AJOP es un ERC-20 en Base Mainnet (red 8453), con contrato [0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B](https://basescan.org/address/0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B). La [transacción de lanzamiento](https://basescan.org/tx/0x82c90a392d59171c0e11293999219f9da1c5542509119e235454dcdc68afec60) y la [activación de venta](https://basescan.org/tx/0xed592344711cd41f4ba7f11fb487eaef5bfeca668978bdf3a9c75aa07fc3ce21) tienen registros separados.
 
-La demostración pública utiliza ETH de prueba sin valor monetario. La transacción enlazada fue un ensayo del operador y no representa una venta.
+El máximo es de 42 billones de AJOP. La emisión inicial observada fue de 4.2 billones, con 2.1 billones para el operador y 2.1 billones en la bóveda del equipo. Los 37.8 billones restantes se distribuyen mediante compras conforme al contrato. La cotización del contrato es 100 AJOP por USDC. En la lectura del bloque 73663758, el contador de USDC recibidos era cero y la bóveda no se había liberado. Consulta la [evidencia de despliegue](docs/launch/ajop-direct-base-deployment-20261222.json) y la [lectura de cadena](docs/launch/ajop-market-evidence-20261222.json).
 
-El repositorio contiene componentes de API, SDK, herramientas para comercios, una cartera experimental y contratos candidatos para Base. Las pruebas locales y de integración verifican comportamientos concretos. La fusión de código no despliega contratos ni habilita cobros.
+La cotización del contrato no acredita un precio de negociación. En esa consulta, DEX Screener no devolvió pares indexados para Base. La capitalización de mercado y la oferta circulante requieren datos y metodología independientes. La cifra de USD 240 000 comunicada anteriormente por el equipo no se ha corroborado.
 
-El coordinador de AJOP tiene una creación finalizada en Base. Consulta la [lectura posterior de cadena](docs/launch/ajop-listing-chain-snapshot-20261221.json) y las [consultas de mercados públicos](docs/launch/ajop-public-market-monitor.md). Consulta el [estado de producción](docs/launch/production-operation-status-2026-12-20.md) para la lectura de la red y la distribución aprobada. La emisión, apertura de venta y pagos comerciales requieren verificaciones separadas.
+La demo de pagos utiliza ETH de prueba en Arbitrum Sepolia. La operación del token en Base y las funciones de pago del producto tienen verificaciones separadas. El repositorio contiene API, SDK, herramientas para comercios, cartera experimental y contratos. La fusión de código por sí sola no activa cobros.
 
 ## Qué contiene el repositorio
 
