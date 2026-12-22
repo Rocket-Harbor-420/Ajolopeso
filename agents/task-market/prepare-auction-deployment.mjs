@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { TOKEN, USDC, SALE, CREATION_HASH, RUNTIME_HASH } from './auction-deployment-constants.mjs';
 import { pathToFileURL } from 'node:url';
 import { createPublicClient, http, encodeDeployData, getAddress, isAddress, getContractAddress,
   keccak256, parseEther, toHex } from 'viem';
@@ -6,10 +7,6 @@ import { base } from 'viem/chains';
 import { estimateL1Fee, estimateOperatorFee } from 'viem/op-stack';
 import { compileAuction } from './estimate-auction-deployment.mjs';
 
-const TOKEN = '0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B';
-const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
-const SALE = '0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6';
-const CREATION_HASH = '0x68b74363df9f3937eb5b8dd397eff1fa03885c337375cf2f4352d8404317bbd9';
 const ceilMargin = n => (n * 120n + 99n) / 100n;
 
 export function proposedBudget(value) {
@@ -64,6 +61,7 @@ export async function prepareDeployment({sender,budgetEth,client,artifact=compil
   const [gasEstimate,l1Fee,operatorFee,simulation] = await Promise.all([
     client.estimateGas(request),l1Estimator(client,request),operatorEstimator(client,request),client.call(request)]);
   if (!simulation.data || simulation.data === '0x') throw Error('Creation simulation returned no runtime');
+  if (keccak256(simulation.data) !== RUNTIME_HASH) throw Error('Simulated runtime differs from reviewed build');
   const {gas,estimatedMaximum} = costCheck({gasEstimate,maxFeePerGas:fees.maxFeePerGas,l1Fee,operatorFee,budget,balance});
   if (fees.maxPriorityFeePerGas == null || fees.maxPriorityFeePerGas > fees.maxFeePerGas)
     throw Error('Invalid priority fee');

@@ -30,10 +30,10 @@ El patrocinador acepta o abre una disputa durante los tres días de revisión. S
 Tras un despliegue revisado, sustituye las variables por datos públicos y comprueba el código del contrato de subasta de forma independiente. La herramienta consulta Base y verifica las direcciones de sus dependencias. Prepara una aprobación exacta y una apertura sin firmar. No transmite transacciones.
 
 ```text
-node agents/task-market/prepare-auction.mjs --rpc https://base-rpc.publicnode.com --auction DIRECCION_SUBASTA --resolver DIRECCION_ARBITRO --terms condiciones.txt --deadline 2027-01-15T18:00:00Z --work-hours 48 --usdc 10
+node agents/task-market/prepare-auction.mjs --rpc https://mainnet.base.org --auction DIRECCION_SUBASTA --resolver DIRECCION_ARBITRO --terms condiciones.txt --deadline 2027-01-15T18:00:00Z --work-hours 48 --usdc 10
 ```
 
-También admite `--ajop IMPORTE` en lugar de `--usdc`. El operador debe revisar destinatarios, importe, red, permisos y datos antes de firmar. Si la apertura falla tras la aprobación, revoca el permiso restante. La cotización USDC vence a los diez minutos. Se necesita ETH para gas. El ejemplo no indica que exista una subasta desplegada.
+También admite `--ajop IMPORTE` en lugar de `--usdc`. El comando comprueba el hash del bytecode finalizado y exige que las aperturas estén habilitadas antes de preparar permisos. El operador debe revisar destinatarios, importe, red, permisos y datos antes de firmar. Si la apertura falla tras la aprobación, revoca el permiso restante. La cotización USDC vence a los diez minutos. Se necesita ETH para gas. El ejemplo no indica que exista una subasta desplegada.
 
 ## Preparación del despliegue
 
@@ -50,6 +50,16 @@ Se comprueban la red, el código de los contratos registrados, las dependencias 
 El hash de creación de esta versión es 0x68b74363df9f3937eb5b8dd397eff1fa03885c337375cf2f4352d8404317bbd9. El 22 de diciembre, en el bloque finalizado 73713764, una simulación produjo el hash de ejecución 0x50a4ab25c5b457b762ec468f9f60d3c73122d82811199055d923fbd2aa049136 y una estimación con margen de 0.000015221595297012 ETH. Es una observación histórica. El coste de activación y las operaciones posteriores se presupuestan por separado.
 
 Después de un despliegue autorizado, verifica el recibo finalizado, el código real, las dependencias, el guardián y la pausa. Confirma el control y la recuperación del guardián antes de autorizar una transacción independiente para abrir la recepción de tareas. La interfaz permite consultar y atender tareas existentes durante la pausa.
+
+### Verificación posterior al despliegue
+
+Cuando exista una transacción de creación finalizada, consulta dos proveedores RPC de operadores distintos. El verificador comprueba la transacción de creación, el recibo canónico, el bloque finalizado común, el bytecode, las dependencias y el guardián esperado. Exige que no haya un guardián pendiente y que las aperturas sigan pausadas.
+
+```text
+node agents/task-market/verify-auction-deployment.mjs --tx HASH_CREACION --guardian DIRECCION_GUARDIAN --rpc-a https://mainnet.base.org --rpc-b https://base-mainnet.g.alchemy.com/public
+```
+
+La salida contiene una configuración candidata deshabilitada y los datos de una llamada de activación que requiere aprobación separada del guardián. No firma, transmite ni modifica la configuración pública. Los RPC públicos tienen límites y pueden discrepar o no conservar el estado histórico. Si ocurre, usa proveedores adecuados y vuelve a verificar. Una coincidencia de nombres de host no demuestra independencia.
 
 ## Revisión antes de producción
 

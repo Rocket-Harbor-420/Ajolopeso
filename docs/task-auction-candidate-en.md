@@ -26,10 +26,10 @@ The sponsor accepts or disputes within three days of review. If the sponsor does
 After a reviewed deployment, independently verify the auction code and replace the public parameters. The following command reads Base and prepares an exact approval and an opening transaction without signing or broadcasting.
 
 ```text
-node agents/task-market/prepare-auction.mjs --rpc https://base-rpc.publicnode.com --auction AUCTION_ADDRESS --resolver RESOLVER_ADDRESS --terms terms.txt --deadline 2027-01-15T18:00:00Z --work-hours 48 --usdc 10
+node agents/task-market/prepare-auction.mjs --rpc https://mainnet.base.org --auction AUCTION_ADDRESS --resolver RESOLVER_ADDRESS --terms terms.txt --deadline 2027-01-15T18:00:00Z --work-hours 48 --usdc 10
 ```
 
-Use `--ajop AMOUNT` instead of `--usdc` for AJOP funding. Review the network, recipients, amounts, allowances and calldata before signing. Revoke any remaining allowance if opening fails. The USDC quote expires after ten minutes. ETH is required for gas. The example does not imply a deployed auction.
+The command checks the finalized bytecode hash and requires open intake before preparing allowances. Use `--ajop AMOUNT` instead of `--usdc` for AJOP funding. Review the network, recipients, amounts, allowances and calldata before signing. Revoke any remaining allowance if opening fails. The USDC quote expires after ten minutes. ETH is required for gas. The example does not imply a deployed auction.
 
 ## Deployment preparation
 
@@ -46,6 +46,16 @@ The script checks the chain, registered contract code, sale dependencies, creati
 This version's creation hash is 0x68b74363df9f3937eb5b8dd397eff1fa03885c337375cf2f4352d8404317bbd9. On December 22, at finalized block 73713764, a simulation produced runtime hash 0x50a4ab25c5b457b762ec468f9f60d3c73122d82811199055d923fbd2aa049136 and a fee estimate with margin of 0.000015221595297012 ETH. This is a historical observation. Activation and subsequent operations require separate budgets.
 
 After an authorized deployment, verify the finalized receipt, actual code, dependencies, guardian and paused state. Confirm guardian control and recovery before authorizing a separate transaction to open intake. The interface permits viewing and servicing existing tasks while intake is paused.
+
+### Post-deployment verification
+
+Once a creation transaction is finalized, query two RPC providers run by different operators. The verifier checks the creation transaction, canonical receipt, common finalized block, bytecode, dependencies and expected guardian. It requires no pending guardian and paused intake.
+
+```text
+node agents/task-market/verify-auction-deployment.mjs --tx CREATION_HASH --guardian GUARDIAN_ADDRESS --rpc-a https://mainnet.base.org --rpc-b https://base-mainnet.g.alchemy.com/public
+```
+
+The output contains a disabled candidate configuration and activation call data requiring separate guardian approval. It never signs, broadcasts or changes public configuration. Public RPCs may be rate-limited, disagree or lack historical state. Use suitable providers and verify again if this occurs. Different hostnames alone do not establish independence.
 
 ## Review before production
 
