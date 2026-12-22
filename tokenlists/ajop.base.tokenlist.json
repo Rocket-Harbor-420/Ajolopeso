@@ -1,0 +1,19 @@
+{
+  "name": "Ajolopeso Base",
+  "timestamp": "2026-12-22T07:59:33.000Z",
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "tokens": [
+    {
+      "chainId": 8453,
+      "address": "0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B",
+      "name": "Ajolopeso",
+      "symbol": "AJOP",
+      "decimals": 18,
+      "logoURI": "https://raw.githubusercontent.com/Rocket-Harbor-420/Ajolopeso/main/docs/brand/ajolopeso-cmc-200.png"
+    }
+  ]
+}
