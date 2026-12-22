@@ -22,7 +22,7 @@ jobs:
       - name: Exercise candidate locally
         env:
           GANACHE_ROOT: ${{ runner.temp }}/task-evm
-        run: node --test agents/task-market/auction.test.mjs agents/task-market/prepare-auction.test.mjs agents/task-market/estimate-auction-deployment.test.mjs agents/task-market/validate.test.mjs agents/task-market/verify-task-payment.test.mjs
+        run: node --test agents/task-market/auction.test.mjs agents/task-market/prepare-auction.test.mjs agents/task-market/estimate-auction-deployment.test.mjs agents/task-market/validate.test.mjs agents/task-market/verify-task-payment.test.mjs agents/task-market/agent-client.test.mjs
       - name: Build and verify the auction interface
         run: |
           npm ci --prefix agents/task-market/web --no-audit --no-fund
