@@ -41,6 +41,8 @@ for (const [path, marker] of pages) {
 const report = { checkedAt: new Date().toISOString(), origin, checks, removedReports: removed.length, paidCostMxn: 0 };
 const name = `check-${report.checkedAt.replace(/[:.]/g, '-')}.json`;
 await writeFile(resolve(output, name), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+// The dedicated workflow log is the remote report. Its run is removed by the daily cleanup.
+if (process.env.GITHUB_ACTIONS === 'true') console.log(JSON.stringify(report));
 const failures = checks.filter(check => !check.ok).map(check => check.path);
 console.log(JSON.stringify({ checked: checks.length, failures, removedReports: removed.length }));
 if (failures.length) process.exitCode = 1;
