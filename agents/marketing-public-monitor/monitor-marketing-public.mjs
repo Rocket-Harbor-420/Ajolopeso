@@ -7,6 +7,7 @@ const pages = [
   ['/', 'Ajolopeso'], ['/en.html', 'Ajolopeso'],
   ['/solana-quote-lab.html', 'Solana'], ['/solana-quote-lab-es.html', 'Solana'],
   ['/inversionistas.html', 'Ajolopeso'], ['/piloto.html', 'Odoo'],
+  ['/tareas-agentes.html', 'Proponer una tarea'], ['/agent-tasks.html', 'Propose a task'],
   ['/pilot.html', 'Odoo'], ['/brand/flujo-conciliacion-evm.svg', '<svg'],
 ];
 const output = resolve(process.argv[2] || 'outputs/ajolopeso-marketing-checks');
