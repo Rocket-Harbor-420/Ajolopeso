@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "a09c892534d6bf9f0a8c8737ffe2a8b67d7075a5e4bc78381613bdf36e2d21d3",
+  "treeSha256": "c159dd236f7a169ee6e3b7daba69a9793c5035296e7601174442b29f8d01ee6d",
   "files": [
     {
       "path": ".dockerignore",
@@ -1201,7 +1201,7 @@
     },
     {
       "path": "scripts/verify-ajop-direct-launch.mjs",
-      "sha256": "944f83ee151ae99f10acf5b1950914bd5ed7993fb274fdee478e2cd1f162614c"
+      "sha256": "1d1c8591003f3f9b64afb55a80a48b5998faf4514ae6663fa3c9348ffa26fb75"
     },
     {
       "path": "scripts/verify-api-container-context.mjs",

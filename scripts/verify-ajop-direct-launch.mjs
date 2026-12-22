@@ -27,14 +27,25 @@ export async function verifyDirectLaunch(artifact, config, urls, fetchImpl = fet
     assert(u.protocol === "https:" && !u.username && !u.password && !u.hash, "https_required");
   }
   let id = 0;
+  const nextAt = new Map();
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
   async function rpc(url, method, params) {
     const requestId = ++id;
-    const response = await fetchImpl(url, { method: "POST", redirect: "error", cache: "no-store",
-      headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({ jsonrpc: "2.0", id: requestId, method, params }) });
-    const body = await response.json();
-    assert(response.ok && body.id === requestId && !body.error && Object.hasOwn(body, "result"), "rpc_" + method);
-    return body.result;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await delay(Math.max(0, (nextAt.get(url) ?? 0) - Date.now()));
+      const response = await fetchImpl(url, { method: "POST", redirect: "error", cache: "no-store",
+        headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({ jsonrpc: "2.0", id: requestId, method, params }) });
+      const body = response.status === 429 ? null : await response.json();
+      if (response.status === 429 || /rate limit|request limit|too many requests/i.test(body?.error?.message ?? "")) {
+        nextAt.set(url, Date.now() + Math.min(1000 * 2 ** attempt, 8000));
+        continue;
+      }
+      nextAt.set(url, Date.now() + 350);
+      assert(response.ok && body.id === requestId && !body.error && Object.hasOwn(body, "result"), "rpc_" + method);
+      return body.result;
+    }
+    throw Error("rpc_rate_limited");
   }
   const results = [];
   for (const url of urls) {
