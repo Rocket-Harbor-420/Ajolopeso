@@ -31,12 +31,12 @@ The liquidity manager needs separately supplied AJOP inventory to pair with USDC
 
 The team reported USD 240,000 as market capitalization. Corroborated market price and circulating supply are unavailable to verify that figure. At the design rate of 0.01 USDC per AJOP, the maximum implies a theoretical fully diluted valuation of 420,000,000,000 USDC. This is not observed market capitalization or received capital. The difference between these references needs clarification before financial figures are presented to third parties.
 
-Contracts may contain errors and liquidity may be insufficient. Prices can change and onchain transactions can be irreversible. Network availability, custody and legal conditions require monitoring. The coordinator deployment does not establish an open sale or an exchange listing.
+Contracts may contain errors and liquidity may be insufficient. Prices can change and onchain transactions can be irreversible. Network availability, custody and legal conditions require monitoring. An open sale does not establish an exchange listing.
 
 ## Sources
 
-- [Operating status](launch/production-operation-status-2026-12-20.md)
+- [Market and contract observation](launch/ajop-market-evidence-20261222.json)
 - [Progressive token](../src/tokens/AjolopesoProgressive.sol)
-- [Coordinator](../src/launch/AjopProgressiveLaunchCoordinator.sol)
-- [Liquidity manager](../src/launch/AjopLiquidityManager.sol)
-- [Economic scenario](launch/ajop-progressive-economic-scenario-2026-12-20.md)
+- [Deployed coordinator](../src/launch/AjopDirectLaunchCoordinator.sol)
+- [Proceeds allocation](../src/launch/AjopDirectProceedsVault.sol)
+- [Budget governance](../src/launch/AjopStakedBudgetVault.sol)

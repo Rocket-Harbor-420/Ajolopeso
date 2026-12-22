@@ -31,12 +31,12 @@ El gestor de liquidez necesita inventario AJOP aportado por separado para acompa
 
 El equipo reportó USD 240 000 como capitalización. No hay precio de mercado y oferta circulante corroborados para verificarla. A la tasa de diseño de 0.01 USDC por AJOP, el máximo implica una valoración totalmente diluida teórica de 420 000 000 000 USDC. Esta cifra no representa capital recibido ni capitalización observada. La diferencia entre ambas referencias requiere aclaración antes de presentar datos financieros a terceros.
 
-Los contratos pueden tener errores y la liquidez puede ser insuficiente. El precio puede variar y las operaciones en cadena pueden ser irreversibles. La disponibilidad de redes, la custodia y las condiciones jurídicas requieren seguimiento. La publicación del coordinador no acredita una venta ni un listado de exchange.
+Los contratos pueden tener errores y la liquidez puede ser insuficiente. El precio puede variar y las operaciones en cadena pueden ser irreversibles. La disponibilidad de redes, la custodia y las condiciones jurídicas requieren seguimiento. La apertura de la venta no acredita un listado de exchange.
 
 ## Fuentes
 
-- [Estado operativo](launch/production-operation-status-2026-12-20.md)
+- [Lectura de mercado y contratos](launch/ajop-market-evidence-20261222.json)
 - [Token progresivo](../src/tokens/AjolopesoProgressive.sol)
-- [Coordinador](../src/launch/AjopProgressiveLaunchCoordinator.sol)
-- [Gestor de liquidez](../src/launch/AjopLiquidityManager.sol)
-- [Escenario económico](launch/ajop-progressive-economic-scenario-2026-12-20.md)
+- [Coordinador desplegado](../src/launch/AjopDirectLaunchCoordinator.sol)
+- [Distribución de cobros](../src/launch/AjopDirectProceedsVault.sol)
+- [Gobierno del presupuesto](../src/launch/AjopStakedBudgetVault.sol)

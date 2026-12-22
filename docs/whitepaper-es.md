@@ -1,6 +1,6 @@
 # Ajolopeso · pagos digitales verificables
 
-Versión 2 · 21 de diciembre de 2026
+Versión 3 · 22 de diciembre de 2026
 
 Creador y director del proyecto José Roberto de la Vega Arvizu
 
@@ -18,11 +18,15 @@ La arquitectura separa la orden, la transferencia en la red y la comprobación d
 
 ## AJOP y distribución
 
-El coordinador de lanzamiento está desplegado en Base Mainnet, cadena 8453, en `0x163665C04D4355dB1424D480e19417a0Ac97f2AB`. Su [recibo de creación](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) acredita el coordinador. La [lectura finalizada del bloque 73137799](launch/ajop-listing-chain-snapshot-20261221-coinbase.json) registra los campos del token, venta, liquidez, presupuesto y cobros en cero. La emisión y apertura son operaciones posteriores.
+AJOP está desplegado en Base Mainnet, cadena 8453, en [0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B](https://basescan.org/address/0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B). El [lanzamiento](https://basescan.org/tx/0x82c90a392d59171c0e11293999219f9da1c5542509119e235454dcdc68afec60) creó el token y la venta. El coordinador anterior 0x163665C04D4355dB1424d480e19417a0Ac97f2AB es histórico. En la [lectura de Base](launch/ajop-market-evidence-20261222.json), la venta estaba abierta y el contador de USDC recibidos era cero. El proveedor principal marcó el bloque como finalizado y el segundo coincidió en hash y estado, aunque reportaba una cabecera finalizada anterior.
 
-El máximo aprobado es 42 000 000 000 000 AJOP. El diseño asigna 5 % transferible al operador tras la emisión, 5 % a una bóveda del equipo liberable al completarse la distribución pagada y 90 % a emisión progresiva mediante compras. La tasa de diseño es 100 AJOP por USDC. La venta comienza pausada y requiere una operación autorizada para abrirse.
+El máximo es 42 000 000 000 000 AJOP. El diseño asigna 5 % al operador, 5 % a una bóveda del equipo liberable cuando se complete la distribución y 90 % a emisión progresiva mediante compras.
 
-La venta pública diseñada asigna 50 % del USDC a tesorería retenida, 25 % a liquidez y 25 % al presupuesto sujeto a gobierno. La propuesta para compras DAO destina 100 % a tesorería. La venta pública del código actual carece de una ruta separada para esas compras. El gobierno diseñado contempla siete días de votación, dos de demora y 1 % de cuórum. Los AJOP comprometidos para votar permanecen bloqueados 365 días sin recompensas. La liquidez requiere inventario AJOP separado. Consulta los [parámetros y riesgos económicos](tokenomics-es.md) y el [código del coordinador](../src/launch/AjopProgressiveLaunchCoordinator.sol).
+El contrato fija 100 AJOP por USDC. La venta desplegada distribuye USDC en 50 % retenido en la bóveda sin vía de retiro, 25 % al destinatario del equipo y 25 % al presupuesto sujeto a gobierno. La propuesta de compras DAO con 100 % a tesorería carece de una ruta separada en esta venta.
+
+El contrato de presupuesto utiliza votación de siete días, dos días de demora y 1 % de cuórum. Los participantes pueden bloquear AJOP durante 365 días sin recompensa. Cada desembolso requiere votos y bloqueo suficientes, además de saldo disponible. El sistema desplegado no aporta liquidez automáticamente. Un mercado secundario requiere inventario y una operación autorizada por separado. DEX Screener no devolvió pares de Base para AJOP en la consulta registrada.
+
+Consulta los [parámetros y riesgos](tokenomics-es.md) y el [coordinador](../src/launch/AjopDirectLaunchCoordinator.sol).
 
 ## Mercado y financiación
 
@@ -34,7 +38,7 @@ El modelo comercial contempla integración, conciliación y soporte, además de 
 
 Los contratos pueden contener errores y las transacciones pueden ser irreversibles. La liquidez depende del inventario y del mercado. No se garantiza precio, paridad, recompra, rendimiento ni listado. Las condiciones jurídicas y fiscales deben evaluarse en cada jurisdicción.
 
-El siguiente hito consiste en verificar la emisión autorizada, los contratos resultantes y sus roles. Después corresponde comprobar la apertura comercial, la liquidez y la conciliación de pagos reales. El operador conserva el control de firmas y recuperación.
+El siguiente hito es verificar demanda independiente, condiciones de liquidez y conciliación de pagos externos. El operador conserva el control de firmas y recuperación.
 
 [English version](whitepaper-en.md) · [Repositorio público](https://github.com/Rocket-Harbor-420/Ajolopeso) · [Sitio institucional](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
 

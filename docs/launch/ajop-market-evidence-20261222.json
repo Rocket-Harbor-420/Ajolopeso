@@ -1,0 +1,72 @@
+{
+  "format": "ajop-market-evidence-v1",
+  "observedAt": "2026-12-22T07:20:53.755Z",
+  "chainId": 8453,
+  "finalizedBy": "https://base.gateway.tenderly.co",
+  "peerFinalityMayLag": true,
+  "heads": [
+    {
+      "rpc": "https://base.gateway.tenderly.co",
+      "number": "73663758",
+      "hash": "0x4c6a8872ac5b229bc9bc30b9606c3b77054734b2b1887461495f6909207873c7"
+    },
+    {
+      "rpc": "https://base-rpc.publicnode.com",
+      "number": "73335384",
+      "hash": "0x9dd18cd514d75fa14e578003df087e6ed8cf60c7f67c268877dac3bedb59f1d1"
+    }
+  ],
+  "addresses": {
+    "coordinator": "0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D",
+    "tokenDeployer": "0xF804671D67daCbda302e6800c26Bd54D04f8dDF8",
+    "token": "0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B",
+    "teamVault": "0xE84F33B2265f39912516Cc2B7ac8bc73bf70B096",
+    "sale": "0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6",
+    "budget": "0xda8D8a4E3E2420684488E5560C460aCbc6Edc263",
+    "proceeds": "0xB368Ea934086E781140d2b6Fc5B8bFD6283A021F",
+    "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+  },
+  "state": {
+    "block": "73663758",
+    "hash": "0x4c6a8872ac5b229bc9bc30b9606c3b77054734b2b1887461495f6909207873c7",
+    "timestamp": "2026-12-22T07:05:27.000Z",
+    "codeHashes": {
+      "coordinator": "0xf43cd37baf4a5574f568855c2385ff245ec2987b594653f14320ba3b066ecb0f",
+      "tokenDeployer": "0x6f18b7dab6609502eec09a2d14b5af350a4c4cbca796b8df3b88c8ad8d922438",
+      "token": "0xe9b344b0cd8dc81d4c1b6f6649e10d63ab18da10903efbf5c23756dbb21e0b52",
+      "teamVault": "0x79fd24eba01d90470e0dd4db8d60a1f1f3ec283e22e8b3e48ac7905c0b14ca39",
+      "sale": "0x87ceda69afe7861ca48066315781b914763a3b9943b82b1a3d4f6c6ec745cd9f",
+      "budget": "0x516e5c4125a9e42c9047f9157a553f6e5ecc80bcc37bd97c71f6d24b3b02a230",
+      "proceeds": "0x51955d8957c352dca8c1fa7f792bbc192dfdb6f5276803179f8402e776a41f07"
+    },
+    "values": {
+      "token.totalSupply": "4200000000000000000000000000000",
+      "token.MAX_SUPPLY": "42000000000000000000000000000000",
+      "token.decimals": 18,
+      "token.sale": "0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6",
+      "sale.paused": false,
+      "sale.totalUsdcReceived": "0",
+      "sale.ajopPerUsdc": "100",
+      "sale.owner": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+      "proceeds.locked": "0",
+      "usdc.balanceOf(0xB368Ea934086E781140d2b6Fc5B8bFD6283A021F)": "0",
+      "usdc.balanceOf(0xda8D8a4E3E2420684488E5560C460aCbc6Edc263)": "0",
+      "token.balanceOf(0xE84F33B2265f39912516Cc2B7ac8bc73bf70B096)": "2100000000000000000000000000000",
+      "token.balanceOf(0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A)": "2100000000000000000000000000000",
+      "teamVault.released": false,
+      "coordinator.operator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9"
+    }
+  },
+  "peerStateMatches": true,
+  "market": {
+    "source": "https://api.dexscreener.com/token-pairs/v1/base/0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B",
+    "observedAt": "2026-12-22T07:20:53.755Z",
+    "scope": "DEX Screener indexed Base pools only; not proof of all markets",
+    "pairs": []
+  },
+  "limitations": [
+    "USDC received is a contract counter, not an attribution of external revenue.",
+    "Total supply includes the team vault. Circulating supply requires a separate methodology.",
+    "No transaction was signed or broadcast."
+  ]
+}

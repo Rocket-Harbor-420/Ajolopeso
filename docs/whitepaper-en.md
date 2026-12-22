@@ -1,6 +1,6 @@
 # Ajolopeso · verifiable digital payments
 
-Version 2 · December 21, 2026
+Version 3 · December 22, 2026
 
 Project creator and director José Roberto de la Vega Arvizu
 
@@ -18,11 +18,15 @@ The architecture separates the order, network transfer and receipt verification.
 
 ## AJOP and distribution
 
-The launch coordinator is deployed on Base Mainnet, chain 8453, at `0x163665C04D4355dB1424D480e19417a0Ac97f2AB`. Its [creation receipt](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) establishes the coordinator deployment. The [finalized block 73137799 observation](launch/ajop-listing-chain-snapshot-20261221-coinbase.json) records zero token, sale, liquidity, budget and proceeds fields. Issuance and opening require subsequent operations.
+AJOP is deployed on Base Mainnet, chain 8453, at [0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B](https://basescan.org/address/0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B). The [launch](https://basescan.org/tx/0x82c90a392d59171c0e11293999219f9da1c5542509119e235454dcdc68afec60) created the token and sale. The earlier coordinator 0x163665C04D4355dB1424D480e19417a0Ac97f2AB is historical. In the [Base observation](launch/ajop-market-evidence-20261222.json), the sale was open and its USDC received counter was zero. The primary provider marked the block finalized and the peer agreed on its hash and state, although its reported finalized head lagged.
 
-The approved maximum is 42,000,000,000,000 AJOP. The design allocates 5% to the operator, transferable after issuance, 5% to a team vault releasable after paid distribution is complete, and 90% to progressive minting through purchases. The design rate is 100 AJOP per USDC. The sale starts paused and requires an authorized operation to open.
+The maximum is 42,000,000,000,000 AJOP. The design assigns 5% to the operator, 5% to a team vault releasable after full distribution and 90% to progressive minting through purchases.
 
-The designed public sale allocates 50% of USDC to retained treasury, 25% to liquidity and 25% to a governance-controlled budget. The proposal for DAO purchases routes 100% to treasury. The current public sale code has no separate route for those purchases. The designed governance parameters are seven days of voting, a two-day delay and 1% quorum. AJOP committed for voting is locked for 365 days without rewards. Liquidity requires separate AJOP inventory. See [economic parameters and risks](tokenomics-en.md) and [coordinator code](../src/launch/AjopProgressiveLaunchCoordinator.sol).
+The contract sets 100 AJOP per USDC. The deployed sale allocates USDC 50% to the vault with no withdrawal path, 25% to the team recipient and 25% to the governance-controlled budget. The proposed DAO purchase route allocating 100% to treasury has no separate implementation in this sale.
+
+The budget contract uses a seven-day voting period, a two-day execution delay and 1% quorum. Participants can lock AJOP for 365 days without rewards. Each disbursement requires sufficient votes, locked collateral and available funds. The deployed system does not provide liquidity automatically. A secondary market requires inventory and a separately authorized operation. DEX Screener returned no Base pairs for AJOP in the recorded query.
+
+See [parameters and risks](tokenomics-en.md) and the [coordinator](../src/launch/AjopDirectLaunchCoordinator.sol).
 
 ## Market and funding
 
@@ -34,7 +38,7 @@ The commercial model includes integration, reconciliation and support, alongside
 
 Contracts may contain defects and transactions may be irreversible. Liquidity depends on inventory and market conditions. Price, parity, buybacks, returns and listings are not guaranteed. Legal and tax conditions require assessment in each jurisdiction.
 
-The next milestone is to verify authorized issuance, resulting contracts and roles. Commercial opening, liquidity and reconciliation of real payments then require verification. The operator retains control of signatures and recovery.
+The next milestone is to verify independent demand, liquidity conditions and reconciliation of external payments. The operator retains control of signatures and recovery.
 
 [Versión en español](whitepaper-es.md) · [Public repository](https://github.com/Rocket-Harbor-420/Ajolopeso) · [Institutional site](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
 
