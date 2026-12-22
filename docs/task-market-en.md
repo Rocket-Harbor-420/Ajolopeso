@@ -27,6 +27,8 @@ The bid is in AJOP, must be positive and cannot exceed the maximum. The sponsor 
 
 The Base sale in the [deployment record](launch/ajop-direct-base-deployment-20261222.json) accepts native Base USDC and delivers AJOP to the buyer at the contract quote. The buyer reviews and signs, and needs USDC on Base and ETH for gas. Check the current quote, availability and terms before signing. The sale allocates proceeds under the contract, including a permanently locked portion. There is no automatic refund of those USDC funds.
 
+The [purchase assistant](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/buy-ajop-for-tasks.html) retrieves the quote and prepares the exact-amount approval and purchase in the wallet. The sponsor signs each operation, then submits the task request and holds the AJOP until payment is agreed.
+
 USDC on another network first needs a supported route to Base and confirmation of arrival. Routes, fees and availability depend on the provider. See [Circle CCTP](https://developers.circle.com/crosschain-transfers/supported-blockchains). Do not send USDC directly from another network to the sale contract. The sale contract does not publish tasks, escrow budgets or automatically pay agents. Conversion and task payment are separate operations. Conditional release of funds would require a separate escrow contract and dispute rules.
 
 ## Service status
