@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "62991c08ccbed3cacd6594778d164bd8e202568e68461b0e767ffef7c4482d98",
+  "treeSha256": "b7a8f57763dfaf8f0b036dc34226b798df59429dba0f6f49d18fae1edf0668d1",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "a25e035b5984a2c5ca79919493e1ef1b053174a086ed4c1e132918717c80c807"
+      "sha256": "725155d8c8123e997fc315d6c1410b5399f539e853a4cd56a52c838431cd8ef6"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
@@ -392,6 +392,22 @@
       "sha256": "75aa4134938e68d314039178659fcf73b2a148e0d3a69e1fde43ab479219c022"
     },
     {
+      "path": "deploy/ajop-node/README.md",
+      "sha256": "da8c9c5f86a0211bebafdcf32876ee065a0ab913b830c203d67d03578a399d5f"
+    },
+    {
+      "path": "deploy/ajop-node/compose.yml",
+      "sha256": "036c63d9885dc3d9aeaa2d9087b80c94470a5d6036fef44a0085d05bed9ce3a4"
+    },
+    {
+      "path": "deploy/ajop-node/config.example.json",
+      "sha256": "aae4d254ac3cd4746e6ccb764ff6ebb827797d952dbe91275fb6001428a0a6e2"
+    },
+    {
+      "path": "deploy/ajop-node/config.json",
+      "sha256": "bc441cbc1a71ffcca6f1db1522c7762b1db66e6457c6c9677999bdb574e76bf9"
+    },
+    {
       "path": "deploy/backup-postgres.sh",
       "sha256": "d01ce3f2e3a12a6ae1689e8b2c05ac7f5ff26981cb78ee2f4fee282c81829622"
     },
@@ -417,7 +433,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "8f038ce8472eb039df2d2528fb63cafc790048b0940737042171e8d7ba11d725"
+      "sha256": "f7936eebc5437993a8795bf073f4353c33234cbc4e00cd969be31efb065a601c"
     },
     {
       "path": "products/merchant-toolkit/README.md",
@@ -708,6 +724,14 @@
       "sha256": "4d727553800980297147f0cb5ad8fa75ee6c252a5051f2a244fefe77c9c61769"
     },
     {
+      "path": "scripts/ajop-node.mjs",
+      "sha256": "d3b3a99f106778dd59252627e65cf809deb7ba19db90bf2043611864e5c6b76d"
+    },
+    {
+      "path": "scripts/ajop-node.test.mjs",
+      "sha256": "2e05dd8e5751d40b43fa882bc07f29c7efdb3f80193a38c42a9a7629b6724331"
+    },
+    {
       "path": "scripts/base-pilot-fees.mjs",
       "sha256": "512de764a6e91840e0f3bd5dbf650d94cc9f0f7a17082de0986b463f6f39ab06"
     },
@@ -742,6 +766,10 @@
     {
       "path": "scripts/compare-base-pilot-payers.test.mjs",
       "sha256": "6aae505749d837c39d2d006c4ffcea3a769828ff489b191471c2319dce9390cb"
+    },
+    {
+      "path": "scripts/compile-ajop-direct.mjs",
+      "sha256": "ae2df603abc0037313038ed741246b3d88ceae25b876021c44f9fa63d2b6a5c4"
     },
     {
       "path": "scripts/compile-ajop-launch.mjs",
@@ -781,7 +809,7 @@
     },
     {
       "path": "scripts/estimate-ajop-factory-deploy.mjs",
-      "sha256": "891f3c66a162be0579ce41718f8c127c644914337452842ca1818500d6b25828"
+      "sha256": "33c801a9bf1fa190e5d48ec3c99379058c07d5880fe075e28ce92811e9f2aeb6"
     },
     {
       "path": "scripts/estimate-ajop-factory-deploy.test.mjs",
@@ -1044,6 +1072,10 @@
       "sha256": "18db4c71decc2636d4c2edc808396d887e53ad2a505067b713f42e0dbd0f943a"
     },
     {
+      "path": "scripts/recheck-ajop-direct-deployment.mjs",
+      "sha256": "13d0f6ecb65cbf1fdf65027aea64813ffe0287e7c664647a1bf7e1dec5d7a0a7"
+    },
+    {
       "path": "scripts/rehearse-merchant-fulfillment-integration.mjs",
       "sha256": "6d9a38ab45280cb6c2b33add8896e4a4083411b04f0dda3f9003ed2bc61996f4"
     },
@@ -1166,6 +1198,10 @@
     {
       "path": "scripts/verify-ajop-coordinator-handoff.test.mjs",
       "sha256": "1d4472f601671449a957c0841f2f86d2e848b051d4e4cae1125e0036059227be"
+    },
+    {
+      "path": "scripts/verify-ajop-direct-launch.mjs",
+      "sha256": "1d1c8591003f3f9b64afb55a80a48b5998faf4514ae6663fa3c9348ffa26fb75"
     },
     {
       "path": "scripts/verify-api-container-context.mjs",
@@ -1668,6 +1704,14 @@
       "sha256": "87ea42b1c277e84ed4177c54692c3b39d51e85108e6fb5938454c221e16f3df0"
     },
     {
+      "path": "src/launch/AjopDirectLaunchCoordinator.sol",
+      "sha256": "49b0aae0d5453574640caec247e92f2c26372a5edce710e1b8a2a73a074b07ab"
+    },
+    {
+      "path": "src/launch/AjopDirectProceedsVault.sol",
+      "sha256": "ac61f0d2197f2723d86c87eadbc8b1c36913c765baf7b141290222dceb2f7fa8"
+    },
+    {
       "path": "src/launch/AjopLaunchFactory.sol",
       "sha256": "76d675c63dafe2121776001307e53132649be85266cf29d94dd4f7213be8a5b8"
     },
@@ -1754,6 +1798,10 @@
     {
       "path": "test/AjopBudgetVault.t.sol",
       "sha256": "818981d4fa1904e84352afb9aed3fba2d924c69bd41f6bb065e0c81e77e7426c"
+    },
+    {
+      "path": "test/AjopDirectLaunch.t.sol",
+      "sha256": "a48753ca5bb69005d3b28e8a84ebb9c2ad73765051d06c067bf42f8ddffd6ba5"
     },
     {
       "path": "test/AjopLaunchFactory.t.sol",

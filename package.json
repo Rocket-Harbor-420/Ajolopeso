@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "node:ajop": "node scripts/ajop-node.mjs",
+    "test:node:ajop": "node --test scripts/ajop-node.test.mjs",
     "compile:solidity": "node scripts/compile-solidity.mjs",
     "compile:payment-router": "node scripts/compile-base-usdc-invoice-router.mjs",
     "hash:payment-router-runtime": "node scripts/hash-base-usdc-invoice-router-runtime.mjs",

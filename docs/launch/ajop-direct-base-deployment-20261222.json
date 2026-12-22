@@ -1,0 +1,73 @@
+{
+  "format": "ajop-direct-base-deployment-v1",
+  "observedAt": "2026-12-22T06:43:29.792Z",
+  "network": "Base Mainnet",
+  "chainId": 8453,
+  "coordinatorCreationTransaction": "0xd98c959b96c4bd66389648661003fc21d177af0c13ecabd5c73954de6f137431",
+  "launch": {
+    "chainId": 8453,
+    "transactionHash": "0x82c90a392d59171c0e11293999219f9da1c5542509119e235454dcdc68afec60",
+    "block": "73655947",
+    "blockHash": "0xcd7ac4989b12e9d5ca08bbc659e3e123ec9aaa28947554cdc9302b1eaa1d2033",
+    "addresses": {
+      "coordinator": "0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D",
+      "tokenDeployer": "0xF804671D67daCbda302e6800c26Bd54D04f8dDF8",
+      "token": "0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B",
+      "teamVault": "0xE84F33B2265f39912516Cc2B7ac8bc73bf70B096",
+      "sale": "0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6",
+      "budget": "0xda8D8a4E3E2420684488E5560C460aCbc6Edc263",
+      "proceeds": "0xB368Ea934086E781140d2b6Fc5B8bFD6283A021F"
+    },
+    "codeHashes": {
+      "coordinator": "0xf43cd37baf4a5574f568855c2385ff245ec2987b594653f14320ba3b066ecb0f",
+      "tokenDeployer": "0x6f18b7dab6609502eec09a2d14b5af350a4c4cbca796b8df3b88c8ad8d922438",
+      "token": "0xe9b344b0cd8dc81d4c1b6f6649e10d63ab18da10903efbf5c23756dbb21e0b52",
+      "teamVault": "0x79fd24eba01d90470e0dd4db8d60a1f1f3ec283e22e8b3e48ac7905c0b14ca39",
+      "sale": "0x87ceda69afe7861ca48066315781b914763a3b9943b82b1a3d4f6c6ec745cd9f",
+      "budget": "0x516e5c4125a9e42c9047f9157a553f6e5ecc80bcc37bd97c71f6d24b3b02a230",
+      "proceeds": "0x51955d8957c352dca8c1fa7f792bbc192dfdb6f5276803179f8402e776a41f07"
+    },
+    "salePausedAtLaunch": true
+  },
+  "activation": {
+    "transactionHash": "0xed592344711cd41f4ba7f11fb487eaef5bfeca668978bdf3a9c75aa07fc3ce21",
+    "block": "73656725",
+    "blockHash": "0x508977cc1ef6eb16e04c3b08521431c8b69328cb82dcd44b1d20bbc5f091bf03",
+    "paused": false,
+    "quoteForOneUsdcAjop": "100",
+    "finalizedAtObservation": false,
+    "observedFinalizedBlocks": [
+      "73652187",
+      "73652187"
+    ]
+  },
+  "roles": {
+    "operator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+    "operatorRecipient": "0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A",
+    "teamBeneficiary": "0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A",
+    "teamRecipient": "0x1C4A9C99a076F8220529DEf1B0b3C128d1538584",
+    "saleOwner": "0x556cA364EA9512fca9E501349630EfF15f16B9a9"
+  },
+  "governance": {
+    "votingSeconds": 604800,
+    "executionDelaySeconds": 172800,
+    "quorumBps": 100
+  },
+  "initialAllocation": {
+    "freeAjop": "2100000000000",
+    "vaultAjop": "2100000000000",
+    "remainingForPurchaseAjop": "37800000000000"
+  },
+  "proceedsPercent": {
+    "permanentlyLocked": 50,
+    "projects": 25,
+    "team": 25
+  },
+  "externalRevenueVerified": false,
+  "marketCapVerified": false,
+  "notes": [
+    "Launch and activation confirmed by two Base RPCs at the stated blocks. Finality is recorded separately.",
+    "No real purchase was made to validate settlement.",
+    "The team vault releases only after total supply reaches the maximum."
+  ]
+}
