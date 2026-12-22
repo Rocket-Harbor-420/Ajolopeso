@@ -8,13 +8,17 @@ let bidScan = null;
 const bidEvent = parseAbiItem('event Bid(uint256 indexed id,address indexed agent,uint256 amount)');
 const tr = (es,en) => lang === 'es' ? es : en;
 const message = s => { $('message').textContent = s; };
-const status = s => { $('status').textContent = s; };
+const localized = (id,es,en) => {
+  const el = $(id); el.dataset.es = es; el.dataset.en = en; el.textContent = tr(es,en);
+};
+const status = (es,en) => localized('status',es,en);
 const same = (a,b) => a.toLowerCase() === b.toLowerCase();
 function clearReview() { prepared = null; $('review').hidden = true; }
 function updateControls() { $('prepare').disabled = !account || busy; $('sign').disabled = busy || !prepared; }
 function renderLanguage() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-es][data-en]').forEach(el => { el.textContent = el.dataset[lang]; });
+  document.querySelectorAll('[data-href-es][data-href-en]').forEach(el => { el.href = lang === 'es' ? el.dataset.hrefEs : el.dataset.hrefEn; });
   $('language').textContent = lang === 'es' ? 'English' : 'Español';
 }
 function showFields() {
@@ -31,7 +35,7 @@ async function verify() {
   if (!same(ajop,config.ajop) || !same(usdc,config.usdc) || !same(sale,config.sale)) throw Error('Auction dependencies mismatch');
 }
 async function refresh() {
-  const root = $('tasks'); root.replaceChildren();
+  const root = $('tasks'); delete root.dataset.es; delete root.dataset.en; root.replaceChildren();
   const count = await reader.readContract({address:config.auction,abi:auctionAbi,functionName:'taskCount'});
   if (!count) { root.textContent = tr('Todavía no hay tareas financiadas.','No funded tasks yet.'); return; }
   for (let id=count; id>0n && id>count-20n; id--) {
@@ -75,7 +79,10 @@ async function checkWallet() {
   if (!accounts.some(a => same(a,account))) throw Error(tr('Reconecta la cartera.','Reconnect your wallet.'));
 }
 function invalidate() { revision++; clearReview(); updateControls(); }
-$('language').addEventListener('click',() => { lang = lang === 'es' ? 'en' : 'es'; renderLanguage(); invalidate(); });
+$('language').addEventListener('click',() => {
+  lang = lang === 'es' ? 'en' : 'es'; renderLanguage(); invalidate();
+  if (reader && validConfig(config)) refresh().catch(e => message(e.shortMessage ?? e.message));
+});
 $('operation').addEventListener('input',invalidate);
 $('kind').addEventListener('change',showFields);
 $('connect').addEventListener('click',async () => {
@@ -85,7 +92,7 @@ $('connect').addEventListener('click',async () => {
     const accounts = await wallet.requestAddresses();
     if (!accounts.length) throw Error('No account');
     account = accounts[0]; await checkWallet();
-    status(`${tr('Cartera conectada en Base','Wallet connected on Base')}: ${account}`);
+    status(`Cartera conectada en Base: ${account}`,`Wallet connected on Base: ${account}`);
     message(''); updateControls();
   } catch(e) { account = null; invalidate(); message(e.shortMessage ?? e.message); }
 });
@@ -135,7 +142,7 @@ $('sign').addEventListener('click',async () => {
   finally { busy = false; updateControls(); }
 });
 if (window.ethereum?.on) for (const event of ['accountsChanged','chainChanged','disconnect']) window.ethereum.on(event,() => {
-  account = null; invalidate(); status(tr('Cartera desconectada. Conéctala de nuevo.','Wallet disconnected. Reconnect to continue.'));
+  account = null; invalidate(); status('Cartera desconectada. Conéctala de nuevo.','Wallet disconnected. Reconnect to continue.');
 });
 showFields(); renderLanguage(); updateControls();
 try {
@@ -145,8 +152,8 @@ try {
   if (!validConfig(config)) throw Error('Auction not enabled');
   reader = createPublicClient({chain:base,transport:http(config.rpcUrl,{timeout:15000})});
   await verify(); await refresh(); $('connect').disabled = false; $('load-bids').disabled = false;
-  status(tr('Subasta verificada en Base. Conecta tu cartera para operar.','Auction verified on Base. Connect your wallet to operate.'));
+  status('Subasta verificada en Base. Conecta tu cartera para operar.','Auction verified on Base. Connect your wallet to operate.');
 } catch {
-  status(tr('Subasta sin habilitar o sin verificación de despliegue. Las operaciones están desactivadas.','Auction disabled or deployment unverified. Operations are disabled.'));
-  $('tasks').textContent = tr('No hay una subasta habilitada en esta configuración.','No auction is enabled in this configuration.');
+  status('Subasta sin habilitar o sin verificación de despliegue. Las operaciones están desactivadas.','Auction disabled or deployment unverified. Operations are disabled.');
+  localized('tasks','No hay una subasta habilitada en esta configuración.','No auction is enabled in this configuration.');
 }
