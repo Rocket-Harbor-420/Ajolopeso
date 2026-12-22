@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "c159dd236f7a169ee6e3b7daba69a9793c5035296e7601174442b29f8d01ee6d",
+  "treeSha256": "b7a8f57763dfaf8f0b036dc34226b798df59429dba0f6f49d18fae1edf0668d1",
   "files": [
     {
       "path": ".dockerignore",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/base-router-release-review.yml",
-      "sha256": "a25e035b5984a2c5ca79919493e1ef1b053174a086ed4c1e132918717c80c807"
+      "sha256": "725155d8c8123e997fc315d6c1410b5399f539e853a4cd56a52c838431cd8ef6"
     },
     {
       "path": ".github/workflows/merchant-webhook-dispatch.yml",
