@@ -43,7 +43,7 @@ La [ficha de revisión jurídica](ajop-legal-intake-20261222.md) identifica preg
 
 Para la integración técnica, el [verificador de depósitos AJOP](../../tools/ajop-exchange-deposit/README.md) permite contrastar eventos ERC-20 finalizados en dos orígenes RPC. Rechaza emisiones iniciales y no aplica abonos. El exchange debe validar la asignación de direcciones y mantener su propio registro de deduplicación. La prueba pública incluida es un caso negativo de emisión, no un depósito de cliente.
 
-- [Whitepaper](../whitepaper-es.md) · [Tokenomics](../tokenomics-es.md) · [English whitepaper](../whitepaper-en.md)
+- [Whitepaper](../whitepaper-es.md) · [PDF ES](../whitepaper-es.pdf) · [PDF EN](../whitepaper-en.pdf) · [Tokenomics](../tokenomics-es.md) · [English whitepaper](../whitepaper-en.md)
 - [Arquitectura del token](../../src/tokens/AjolopesoProgressive.sol) · [Venta](../../src/sales/BaseUsdcAjopProgressiveSale.sol) · [Distribución de cobros](../../src/launch/AjopDirectProceedsVault.sol) · [Gobierno](../../src/launch/AjopStakedBudgetVault.sol)
 - [Hoja de ruta](../roadmap.md) · [Demostración](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/demos/testnet-payment.html) · [Logotipo](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/brand/ajolopeso-cmc-200.png)
 - [Página institucional para exchanges](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/exchanges.html) · [Actualizaciones del creador](https://x.com/GodHarborx)
