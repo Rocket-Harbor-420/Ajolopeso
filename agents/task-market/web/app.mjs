@@ -1,9 +1,11 @@
 import { createPublicClient, createWalletClient, http, custom, keccak256, formatUnits, encodeFunctionData, parseAbiItem } from 'viem';
 import { base } from 'viem/chains';
 import { auctionAbi, tokenAbi, saleAbi, states, validConfig, validAddress, amountUnits, taskId, opening, action, calldata, fileHash } from './market.mjs';
+import { setupFundingPlanner } from './funding-ui.mjs';
 
 const $ = id => document.getElementById(id);
 let lang = 'es', config, reader, account, wallet, prepared, busy = false, revision = 0;
+const renderFunding = setupFundingPlanner(() => lang);
 let bidScan = null;
 const bidEvent = parseAbiItem('event Bid(uint256 indexed id,address indexed agent,uint256 amount)');
 const tr = (es,en) => lang === 'es' ? es : en;
@@ -80,7 +82,7 @@ async function checkWallet() {
 }
 function invalidate() { revision++; clearReview(); updateControls(); }
 $('language').addEventListener('click',() => {
-  lang = lang === 'es' ? 'en' : 'es'; renderLanguage(); invalidate();
+  lang = lang === 'es' ? 'en' : 'es'; renderLanguage(); renderFunding(); invalidate();
   if (reader && validConfig(config)) refresh().catch(e => message(e.shortMessage ?? e.message));
 });
 $('operation').addEventListener('input',invalidate);
