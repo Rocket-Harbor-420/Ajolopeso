@@ -1,42 +1,41 @@
 # AJOP · economic transparency and production status
 
-Current mandate · [Active commercial operations](operations/operating-role.en.md). Verify issuance, allocations and market data separately.
+[Versión en español](tokenomics-es.md) · [Operating mandate](operations/operating-role.en.md)
 
-[Versión en español](tokenomics-es.md)
+Updated 22 December 2026. Ajolopeso was created by José Roberto de la Vega Arvizu. This page describes the contracts and the dated observation below. It is not a sale offer.
 
-Updated 21 December 2026. Project creator José Roberto de la Vega Arvizu. This document describes the approved design and observed status. It is not a sale offer.
+## Base contracts
 
-## Deployment status
+The [AJOP token](https://basescan.org/address/0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B#code) and [direct coordinator](https://basescan.org/address/0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D#code) are deployed on Base Mainnet, chain 8453. The previous coordinator retains its address and history and is distinct from the token.
 
-The launch coordinator is deployed on Base Mainnet, chain 8453, at `0x163665C04D4355dB1424d480e19417a0Ac97f2AB`. Its [creation transaction](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) has a successful receipt. Two providers checked the code and roles. The coordinator is distinct from the AJOP token. In the [documented finalized read](launch/base-coordinator-finalized-20261220.json), the token, sale, liquidity, budget and proceeds fields were zero. Issuance and sale opening require subsequent operations.
+The [finalized read](launch/ajop-base-components-finalized-20261222.json) at block 73698373 records the [sale](https://basescan.org/address/0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6#code) as enabled, a rate of 100 AJOP per USDC and zero USDC received at that block. Initial issuance was 4,200,000,000,000 AJOP. See [source verification](launch/ajop-basescan-linked-verification-20261222.md) and [deployment evidence](launch/ajop-direct-base-deployment-20261222.json) for identifiers and evidence limitations.
 
-## Planned supply and distribution
+## Supply and distribution
 
-| Destination | Maximum planned amount | Condition |
+| Destination | Maximum amount | Condition |
 | --- | ---: | --- |
-| Operator | 2,100,000,000,000 AJOP | 5% initially transferable after issuance |
-| Team | 2,100,000,000,000 AJOP | 5% initially in a vault, releasable when paid distribution is complete |
-| Purchases | 37,800,000,000,000 AJOP | 90% progressively minted through purchases |
-| Absolute maximum | 42,000,000,000,000 AJOP | Designed contract cap |
+| Operator | 2,100,000,000,000 AJOP | 5% initially transferable |
+| Team | 2,100,000,000,000 AJOP | 5% in a [vault](https://basescan.org/address/0xE84F33B2265f39912516Cc2B7ac8bc73bf70B096#code), releasable when maximum supply is reached |
+| Purchases | 37,800,000,000,000 AJOP | 90% for progressive issuance through purchases |
+| Absolute maximum | 42,000,000,000,000 AJOP | Contract cap |
 
-The design rate is 100 AJOP per USDC. Public purchases allocate USDC 50% to the retained treasury, 25% to liquidity and 25% to the governance-controlled budget. The proposed DAO purchase route would allocate 100% to treasury. The current public sale code has no separate route for DAO purchases. The retained portion has no withdrawal path in the designed vault.
+## USDC proceeds
 
-## Governance and liquidity
+The [proceeds contract](https://basescan.org/address/0xB368Ea934086E781140d2b6Fc5B8bFD6283A021F#code) retains 50% of received USDC without a withdrawal function, transfers 25% to the team recipient and 25% to the [project budget vault](https://basescan.org/address/0xda8D8a4E3E2420684488E5560C460aCbc6Edc263#code). The direct coordinator does not contribute USDC or AJOP to a liquidity pool. The deployed code has no separate DAO purchase route that sends 100% to treasury.
 
-The design specifies seven days of voting, two days of execution delay and a 1% quorum. Budget governance uses AJOP committed for 365 days without staking rewards. Each disbursement requires sufficient voting capacity under the contract.
+## Budget governance
 
-The liquidity manager needs separately supplied AJOP inventory to pair with USDC. The operator's transferable allocation could contribute through an authorized transfer. The team vault remains locked. If inventory is insufficient or price prevents a contribution within the limits, USDC remains queued for retry. A market or resale price is not guaranteed.
+The vault specifies seven days of voting, a two-day delay and a 1% quorum of total supply at the reference block. Voting uses delegated power recorded before the proposal. Participants can lock AJOP for a proposal for 365 days from their last deposit, without staking rewards. The required lock is four times the requested amount converted to AJOP at the design rate. Execution requires sufficient funds, votes and locked tokens under the contract rules.
 
 ## Valuation and risks
 
-The team reported USD 240,000 as market capitalization. Corroborated market price and circulating supply are unavailable to verify that figure. At the design rate of 0.01 USDC per AJOP, the maximum implies a theoretical fully diluted valuation of 420,000,000,000 USDC. This is not observed market capitalization or received capital. The difference between these references needs clarification before financial figures are presented to third parties.
+The team communicated USD 240,000 as a market-cap estimate. Market price and circulating supply have not corroborated it. At the design rate of 0.01 USDC per AJOP, maximum supply implies a theoretical fully diluted valuation of 420,000,000,000 USDC. The design rate does not establish a market price or received capital.
 
-Contracts may contain errors and liquidity may be insufficient. Prices can change and onchain transactions can be irreversible. Network availability, custody and legal conditions require monitoring. An open sale does not establish an exchange listing.
+Contracts may contain errors. Liquidity, resale price, legal classification and exchange acceptance require independent verification. On-chain transactions may be irreversible.
 
-## Sources
+## Code and evidence
 
-- [Market and contract observation](launch/ajop-market-evidence-20261222.json)
-- [Progressive token](../src/tokens/AjolopesoProgressive.sol)
-- [Deployed coordinator](../src/launch/AjopDirectLaunchCoordinator.sol)
-- [Proceeds allocation](../src/launch/AjopDirectProceedsVault.sol)
+- [Direct proceeds](../src/launch/AjopDirectProceedsVault.sol)
+- [Coordinator](../src/launch/AjopDirectLaunchCoordinator.sol)
 - [Budget governance](../src/launch/AjopStakedBudgetVault.sol)
+- [Progressive token](../src/tokens/AjolopesoProgressive.sol)
