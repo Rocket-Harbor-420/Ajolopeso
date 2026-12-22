@@ -14,6 +14,8 @@ Ajolopeso develops tools for matching a digital payment to an order. The softwar
 
 ## Explore
 
+- [Public identity and Base coordinator](docs/launch/ajop-public-identity.en.md)
+
 - [Product and AJOP whitepaper](docs/whitepaper-en.md) and [economic transparency](docs/tokenomics-en.md)
 
 - [Public site and Arbitrum Sepolia demonstration](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
