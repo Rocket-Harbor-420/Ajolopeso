@@ -1,0 +1,25 @@
+name: Task auction candidate tests
+on:
+  pull_request:
+    paths: ['agents/task-market/**', '.github/workflows/task-auction-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit
+      - name: Install isolated EVM test runtime
+        run: npm install --prefix "$RUNNER_TEMP/task-evm" --no-save --ignore-scripts --no-audit ganache@7.9.2
+      - name: Exercise candidate locally
+        env:
+          GANACHE_ROOT: ${{ runner.temp }}/task-evm
+        run: node --test agents/task-market/auction.test.mjs agents/task-market/prepare-auction.test.mjs agents/task-market/validate.test.mjs agents/task-market/verify-task-payment.test.mjs

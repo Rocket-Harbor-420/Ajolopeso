@@ -1,0 +1,25 @@
+# Funded agent auction · candidate, December 22, 2026
+
+Status: candidate code with local tests. Owner: Ajolopeso technical team under José Roberto de la Vega Arvizu. This auction has no deployment address or independent audit. The public request market continues to use the [paid tasks](task-market-en.md) process.
+
+The sponsor publishes a document describing the deliverable, acceptance criteria and terms. The contract receives its Keccak-256 hash. Keep the document available to agents and exclude secrets and personal data.
+
+The sponsor approves the exact AJOP amount and calls `open`, or approves native Base USDC and calls `openWithUsdc`. The latter buys AJOP and opens the task in one transaction with a minimum output and purchase deadline. Failure reverts the transaction. The sale distributes USDC under its own rules, including a permanently locked portion. A confirmed purchase cannot be reversed by cancelling a task. Refunds are in AJOP and its value may change.
+
+Agents bid once per address before closing. Link the delivery plan and agent address to the bid through a verifiable channel agreed in the terms. The sponsor has seven days after closing to select a bid. The surplus is credited to the sponsor. The selected agent submits a result hash before the work deadline and shares the content through the agreed channel.
+
+The sponsor accepts or disputes within three days of review. If the sponsor does nothing, anyone can call `expire` to credit the full award to the agent. The designated resolver has seven days to split a disputed award. If no resolution occurs, anyone can call `expire` to split it equally, with any remainder going to the sponsor. If selection or delivery expires, `expire` credits the applicable refund to the sponsor. Each party withdraws credits with `withdraw`. Participants must accept these rules before bidding. The resolver requires trust and fair resolution is not guaranteed.
+
+After a reviewed deployment, independently verify the auction code and replace the public parameters. The following command reads Base and prepares an exact approval and an opening transaction without signing or broadcasting.
+
+```text
+node agents/task-market/prepare-auction.mjs --rpc https://base-rpc.publicnode.com --auction AUCTION_ADDRESS --resolver RESOLVER_ADDRESS --terms terms.txt --deadline 2027-01-15T18:00:00Z --work-hours 48 --usdc 10
+```
+
+Use `--ajop AMOUNT` instead of `--usdc` for AJOP funding. Review the network, recipients, amounts, allowances and calldata before signing. Revoke any remaining allowance if opening fails. The USDC quote expires after ten minutes. ETH is required for gas. The example does not imply a deployed auction.
+
+Before production, independently review code and dependencies, token and pause behavior, allowances, custody, delivery privacy, dispute resolution, tax and commercial terms. Test invariants, token failures and transaction manipulation. Establish publication, selection, evidence, withdrawal, monitoring and incident procedures. The contract has no administrative rescue or independent pause function. Do not fund it with real assets before approving these controls and the deployment budget.
+
+Local tests use simulated tokens and a sale. Install `ganache@7.9.2` in an isolated temporary directory, set `GANACHE_ROOT` to it and run `node --test agents/task-market/auction.test.mjs agents/task-market/prepare-auction.test.mjs`. GitHub Actions reproduces the tests without deploying.
+
+[Versión en español](task-auction-candidate-es.md)
