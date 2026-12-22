@@ -1,9 +1,9 @@
 {
   "project": "Ajolopeso",
-  "role_version": "2.1",
+  "role_version": "2.2",
   "as_of": "2026-12-21",
   "owner": "José Roberto de la Vega Arvizu",
-  "role": "active_product_devops_commercial_operations",
+  "role": "active_deployed_commercial_operations",
   "mandates": {
     "es": "docs/operations/operating-role.md",
     "en": "docs/operations/operating-role.en.md"
@@ -12,7 +12,8 @@
     "chain_id": 8453,
     "address": "0x163665C04D4355dB1424D480e19417a0Ac97f2AB",
     "status": "creation_finalized",
-    "evidence": "docs/launch/ajop-listing-chain-snapshot-20261221-followup.json"
+    "evidence": "docs/launch/ajop-active-role-base-verification-20261221.json",
+    "runtime_verification": "docs/launch/ajop-coordinator-runtime-verified-20261221.json"
   },
   "token": {
     "status": "issuance_not_observed_at_evidence_block",
@@ -34,5 +35,21 @@
     "operator_signal": "stop",
     "cycles_without_payment": 10,
     "on_review": "review_strategy_reallocate_and_continue"
+  },
+  "distribution": {
+    "status": "approved_plan_execution_not_observed_at_evidence_block",
+    "plan_percent": {
+      "operator_free": 5,
+      "team_vault": 5,
+      "purchases": 90
+    },
+    "evidence": "docs/launch/ajop-active-role-base-verification-20261221.json"
+  },
+  "operations": {
+    "institutional": "active",
+    "coordinator": "base_mainnet_finalized",
+    "distribution": "planned_pending_transaction_evidence",
+    "market_cap": "team_reported_unverified",
+    "commercial_intake": "paused_pending_verified_opening"
   }
 }

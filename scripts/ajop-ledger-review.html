@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajolopeso · Revisión de lanzamiento</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#101c2b;color:#e9f1f6;margin:0}
+main{max-width:820px;margin:32px auto;padding:24px}h1{color:#80e4c8}section{background:#1b2c40;border:1px solid #3a526b;border-radius:12px;padding:20px;margin:16px 0}
+dt{font-weight:700;color:#9ac5df;margin-top:12px}dd{margin:4px 0;overflow-wrap:anywhere;font-family:ui-monospace,monospace}
+button{padding:12px 16px;border:0;border-radius:8px;margin:4px;background:#80e4c8;color:#102236;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}pre{white-space:pre-wrap;overflow-wrap:anywhere}.warning{color:#ffd795}
+</style><script src="/client.js" defer></script></head>
+<body><main><h1>Ajolopeso · revisión en Base</h1>
+<p>Este panel prepara una llamada de lanzamiento. La cartera del operador solicita la firma física de Ledger.</p>
+<section><h2>Antes de firmar</h2><p class="warning">La llamada emite el 10 % inicial, con 5 % libre y 5 % bloqueado, y deja la venta pausada. No abre ventas ni aporta liquidez. Revisa destino, datos, importe y comisión en tu cartera y en Ledger. Si no puedes comprobarlos, cancela.</p>
+<button id="refresh">Obtener cotización vigente</button><button id="connect">Conectar cuenta Ledger en la cartera</button>
+<button id="submit" disabled>Solicitar revisión y firma en la cartera</button>
+<p id="status" role="status" aria-live="polite">Obtén una cotización para empezar.</p></section>
+<section><h2>Datos de la operación</h2><dl id="details"></dl>
+<details><summary>Datos completos de llamada</summary><pre id="data"></pre></details></section>
+<p>Selecciona Base Mainnet y la cuenta Ledger indicada. Este panel no solicita claves ni frases de recuperación.</p>
+</main></body></html>

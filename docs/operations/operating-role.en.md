@@ -1,6 +1,6 @@
 # Ajolopeso · active commercial operating mandate
 
-Version 2.1 · December 21, 2026
+Version 2.2 · December 21, 2026
 Project owner and director · José Roberto de la Vega Arvizu
 Status · current for operations, product, marketing and distribution
 
@@ -14,7 +14,9 @@ The team manages operations, product, full-stack engineering, DevOps, CMO, comme
 
 ## Launch and market status
 
-The coordinator is deployed on Base Mainnet, chain 8453, at `0x163665C04D4355dB1424D480e19417a0Ac97f2AB`. Its [creation receipt](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) is finalized. The [block 73133964 observation](../launch/ajop-listing-chain-snapshot-20261221-followup.json) shows zero token, sale, liquidity, budget and proceeds fields. Issuance, distribution and commercial opening require their own transaction evidence.
+The coordinator is deployed on Base Mainnet, chain 8453, at `0x163665C04D4355dB1424D480e19417a0Ac97f2AB`. Its [creation receipt](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) is finalized. Two RPC providers agreed at [block 73183818](../launch/ajop-active-role-base-verification-20261221.json). At that block the token, sale, liquidity, budget and proceeds fields were zero. The project operates commercially and the coordinator is deployed. Token issuance, sale opening and distribution require their own transaction evidence.
+
+The [runtime verification](../launch/ajop-coordinator-runtime-verified-20261221.json) compared a fresh compilation with the coordinator and deployer code using two Base RPC providers at finalized block 73158739. It checked the creation input, receipt and immutable roles. This check does not establish issuance or a market.
 
 The approved design allows up to 42,000,000,000,000 AJOP, with 5% free for the operator after issuance, 5% in the team vault and 90% through purchases. Reconcile each actual allocation, lock, release and transfer with chain, contract, hash, block, recipient and purpose. See [economic transparency](../tokenomics-en.md).
 

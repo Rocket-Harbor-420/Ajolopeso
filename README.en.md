@@ -1,5 +1,9 @@
 # Ajolopeso
 
+**Current role · active commercial operations on Base**
+
+José Roberto de la Vega Arvizu directs product, engineering, marketing, CRM, treasury and distribution. The coordinator creation is finalized on Base Mainnet. The [block 73183818 observation](docs/launch/ajop-active-role-base-verification-20261221.json) shows zero token, sale and liquidity fields. The approved allocation is 5% for the operator, 5% in the vault and 90% through purchases. Execution requires verified transactions. The team-reported USD 240,000 market capitalization remains unverified pending price and circulating supply. See the [current mandate](docs/operations/operating-role.en.md) and [configuration](operations/active-role.json).
+
 **Open payment tools for merchants, built from Mexico.**
 
 [Versión en español](README.md)

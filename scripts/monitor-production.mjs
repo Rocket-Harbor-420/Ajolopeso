@@ -25,8 +25,12 @@ export async function checkService({ origin, profile = 'node', expectActive = fa
       // Read structured readiness failures as well as successes. Never print
       // raw response bodies or provider error messages.
       try { body = await response.json(); } catch { /* invalid response */ }
-      return { status: response.status, body };
-    } catch { return { status: null, body: null }; }
+      // A challenge page is an access failure. It cannot establish service health.
+      const access = response.headers?.get('cf-mitigated')?.toLowerCase() === 'challenge'
+        ? 'edge_challenge' : response.status === 401 || response.status === 403
+          ? 'access_denied' : 'response_received';
+      return { status: response.status, body, access };
+    } catch { return { status: null, body: null, access: 'transport_error' }; }
   }
   const [live, ready] = await Promise.all([read('/healthz'), read('/readyz')]);
   const body = ready.body;
@@ -110,6 +114,7 @@ export async function checkService({ origin, profile = 'node', expectActive = fa
     : undefined;
   return { timestamp: new Date().toISOString(), ok: Object.values(checks).every(Boolean),
     profile, expected: expectActive ? 'active' : 'paused', http: { live: live.status, ready: ready.status },
+    access: { live: live.access, ready: ready.access },
     checks, ...(rpcFailures === undefined ? {} : { rpcFailures }) };
 }
 

@@ -1,7 +1,7 @@
 {
   "format": "ajolopeso-source-candidate-v1",
   "scope": "local-source-only-not-deployment-approval",
-  "treeSha256": "d6fa29c3fd8e0feb16c4b1fe26752bde0d36450b61079d2083ac34b934aceb6e",
+  "treeSha256": "62991c08ccbed3cacd6594778d164bd8e202568e68461b0e767ffef7c4482d98",
   "files": [
     {
       "path": ".dockerignore",
@@ -692,6 +692,22 @@
       "sha256": "d67d8989a7e20ed3d82c5fbda75a695183b630abf089391a665409724b3d0231"
     },
     {
+      "path": "scripts/ajop-ledger-review-client.js",
+      "sha256": "cbb7f3b2a4fed48eceadaeb14770c67f46fa54c8da0d592bd1d1e9c4445798f7"
+    },
+    {
+      "path": "scripts/ajop-ledger-review-server.mjs",
+      "sha256": "f5141e5a735936105c979a8bb6954831a882a90abbdaefd7ee3f5b4c1380eabe"
+    },
+    {
+      "path": "scripts/ajop-ledger-review-server.test.mjs",
+      "sha256": "9f3f1fcbce01dfcb8c3874185d119d9b87d347b3991e2af29485fc4a8293d482"
+    },
+    {
+      "path": "scripts/ajop-ledger-review.html",
+      "sha256": "4d727553800980297147f0cb5ad8fa75ee6c252a5051f2a244fefe77c9c61769"
+    },
+    {
       "path": "scripts/base-pilot-fees.mjs",
       "sha256": "512de764a6e91840e0f3bd5dbf650d94cc9f0f7a17082de0986b463f6f39ab06"
     },
@@ -837,11 +853,11 @@
     },
     {
       "path": "scripts/monitor-production.mjs",
-      "sha256": "3c366ce7d867eac4cbd4918cb41c669e8a26220a3551897195af05128ff5cef4"
+      "sha256": "6021bf1f33b83d64b9d1c9557f628af0c911d5ae0dddbbb0649bfab69fb41099"
     },
     {
       "path": "scripts/monitor-production.test.mjs",
-      "sha256": "9c38cb1168503d68aee35d68789b5675f7b8fe9b65ba111b42b865c970c500c7"
+      "sha256": "0807d568a46123978bf1e565575ff02c066303f5c85eadcbeedbe62eb0285b9b"
     },
     {
       "path": "scripts/monitor-sites-production.ps1",
@@ -1029,7 +1045,7 @@
     },
     {
       "path": "scripts/rehearse-merchant-fulfillment-integration.mjs",
-      "sha256": "7e8bc4a7785caa84c777087e36000288adf22b88d63bf0b6614d28a127ce163c"
+      "sha256": "6d9a38ab45280cb6c2b33add8896e4a4083411b04f0dda3f9003ed2bc61996f4"
     },
     {
       "path": "scripts/rehearse-order-recovery.mjs",
