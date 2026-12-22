@@ -2,7 +2,7 @@ name: Ajolopeso daily marketing report cleanup
 
 on:
   schedule:
-    - cron: '15 0 * * *'
+    - cron: '15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - name: Test cleanup selection
         run: node --test agents/marketing-public-monitor/cleanup-remote-reports.test.mjs
-      - name: Delete prior-day marketing runs and logs
+      - name: Delete marketing runs and logs older than 24 hours
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node agents/marketing-public-monitor/cleanup-remote-reports.mjs

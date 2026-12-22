@@ -3,10 +3,10 @@
 import { pathToFileURL } from 'node:url';
 
 export function selectExpiredRuns(runs, now = new Date()) {
-  const cutoff = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const cutoff = now.getTime() - 24 * 60 * 60 * 1000;
   return runs.filter(run => run.display_title === 'Ajolopeso marketing report v2' &&
     Number.isSafeInteger(run.id) && run.status === 'completed' &&
-    Number.isFinite(Date.parse(run.created_at)) && Date.parse(run.created_at) < cutoff);
+    Number.isFinite(Date.parse(run.created_at)) && Date.parse(run.created_at) <= cutoff);
 }
 
 async function main() {
@@ -32,7 +32,7 @@ async function main() {
   }
   const expired = selectExpiredRuns(runs);
   for (const run of expired) await request(`${base}/runs/${run.id}`, 'DELETE');
-  console.log(JSON.stringify({ checked: runs.length, removed: expired.length, cutoff: 'UTC midnight' }));
+  console.log(JSON.stringify({ checked: runs.length, removed: expired.length, retentionHours: 24 }));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

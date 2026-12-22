@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify report retention
-        run: node --test agents/marketing-public-monitor/marketing-report-retention.test.mjs
+        run: node --test agents/marketing-public-monitor/marketing-report-retention.test.mjs agents/marketing-public-monitor/market-route-checks.test.mjs
       - name: Check public marketing pages
         run: node agents/marketing-public-monitor/monitor-marketing-public.mjs "$RUNNER_TEMP/ajolopeso-marketing-checks"
       # Reports are also written to this dedicated workflow's log. The daily
