@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-17T09:54:15.584Z",
+  "proof": {
+    "order": "CODEGEIST-DEMO-001",
+    "recipient": "0x801b44fe7c1093ccdf98e48606af757ed3e89ac1",
+    "amount": "4997080",
+    "transaction": "0x04fa8e715f695cbb31c4dc33e6b81d6327f56f2ba70ed2f235724c1b8c0eba9c",
+    "chainId": 8453,
+    "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "block": "71536346",
+    "blockHash": "0x6837cbb8559d3bbc82cc411de6e791b5ff2b533a7f8015725d105a3da556e292",
+    "logIndex": "28",
+    "checkedAt": "2026-12-17T09:54:15.392Z",
+    "limitation": "Matching public transfer only. Order ownership and duplicate use across issues require separate review."
+  },
+  "mismatchRejected": true,
+  "purpose": "Public demonstration fixture only",
+  "revenueRecognized": false
+}
