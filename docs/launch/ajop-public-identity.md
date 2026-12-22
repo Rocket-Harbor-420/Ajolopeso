@@ -1,31 +1,33 @@
 # Identidad pública de Ajolopeso en Base
 
-Ajolopeso es el proyecto de herramientas de pagos y conciliación creado por José Roberto de la Vega Arvizu. AJOP es el símbolo previsto para el token. El contrato que existe en Base es el coordinador de lanzamiento y no el token ERC-20.
+Ajolopeso es el proyecto de pagos y conciliación creado por José Roberto de la Vega Arvizu. El símbolo del token es AJOP. Las direcciones siguientes corresponden a funciones distintas en Base Mainnet (8453).
 
 | Recurso | Referencia |
 | --- | --- |
-| Red | Base Mainnet, chain ID 8453 |
-| Coordinador | [0x163665C04D4355dB1424D480e19417a0Ac97f2AB](https://basescan.org/address/0x163665C04D4355dB1424D480e19417a0Ac97f2AB#code) |
-| Creación | [Transacción de despliegue](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) |
-| Código | [AjopProgressiveLaunchCoordinator](../../src/launch/AjopProgressiveLaunchCoordinator.sol) |
-| Verificación independiente de compilación | [Coincidencia exacta en Sourcify](https://repo.sourcify.dev/8453/0x163665C04D4355dB1424D480e19417a0Ac97f2AB) |
+| Token AJOP | [0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B](https://basescan.org/address/0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B#code) |
+| Código del token | [Sourcify, coincidencia exacta](https://repo.sourcify.dev/8453/0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B) |
+| Coordinador | [0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D](https://basescan.org/address/0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D#code) |
+| Código del coordinador | [Sourcify, coincidencia exacta](https://repo.sourcify.dev/8453/0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D) |
+| Lanzamiento | [Transacción](https://basescan.org/tx/0x82c90a392d59171c0e11293999219f9da1c5542509119e235454dcdc68afec60) |
+| Venta | [Contrato de venta](https://basescan.org/address/0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6) |
 | Sitio | [Ajolopeso](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/) |
 
-La verificación de código de Sourcify confirma la coincidencia con los bytes de creación y ejecución. No acredita una auditoría de seguridad, una emisión, ventas ni una cotización. El nombre del contrato Solidity es AjopProgressiveLaunchCoordinator. La etiqueta pública de BaseScan requiere revisión del explorador.
+La [evidencia de despliegue](ajop-direct-base-deployment-20261222.json) distingue el lanzamiento y la activación de venta. El coordinador anterior 0x163665C04D4355dB1424D480e19417a0Ac97f2AB es histórico y no es el token.
 
-## Estado de exploradores · 21 de diciembre de 2026
+## Estado de exploradores · 22 de diciembre de 2026
 
-Sourcify confirmó la coincidencia exacta a las 04:48 UTC. Su reenvío a Etherscan devolvió un límite diario de 500 envíos. El envío a Blockscout estaba en cola en la última consulta. BaseScan aún no mostraba código verificado en la consulta posterior. Consultar cada servicio antes de afirmar que publicó la verificación.
+Sourcify confirmó coincidencia exacta de creación y ejecución para el token y el coordinador a las 06:57 UTC. El reenvío a Etherscan devolvió límites de tráfico y el reenvío a Blockscout generó identificadores de verificación. BaseScan aún no mostraba la fuente verificada en la última consulta. Una etiqueta pública requiere la revisión de BaseScan y puede requerir prueba de control. La verificación de código no constituye auditoría, listado comercial ni prueba de ingresos o capitalización.
 
-Para preparar la entrada Standard JSON con los parámetros originales, ejecutar desde la raíz después de npm ci
+Para preparar el JSON estándar desde la raíz tras npm ci
 
-    node scripts/prepare-ajop-explorer-verification.mjs <archivo-de-salida.json>
+    node scripts/prepare-ajop-explorer-verification.mjs token <salida.json>
+    node scripts/prepare-ajop-explorer-verification.mjs coordinator <salida.json>
 
-El archivo contiene fuentes públicas del contrato y sus dependencias. El compilador es 0.8.37+commit.f401782d, con optimización de 200 ejecuciones, viaIR y EVM Cancun. El identificador completo es src/launch/AjopProgressiveLaunchCoordinator.sol:AjopProgressiveLaunchCoordinator. El constructor recibe la dirección pública del operador. No utilizar la dirección del coordinador como contrato del token en solicitudes de listado.
+El compilador es 0.8.37+commit.f401782d, optimización de 200 ejecuciones, viaIR y EVM Cancun.
 
-## Identidad de los repositorios
+## Repositorios públicos
 
-- [Repositorio principal](https://github.com/Rocket-Harbor-420/Ajolopeso)
+- [Principal](https://github.com/Rocket-Harbor-420/Ajolopeso)
 - [Odoo](https://github.com/Rocket-Harbor-420/Ajolopeso-Odoo)
 - [Cotización Solana](https://github.com/Rocket-Harbor-420/ajolopeso-solana-quote-lab)
 - [Recibos confidenciales](https://github.com/Rocket-Harbor-420/ajolopeso-confidential-receipts)

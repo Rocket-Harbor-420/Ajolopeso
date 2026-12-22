@@ -1,31 +1,33 @@
 # Ajolopeso public identity on Base
 
-Ajolopeso is the payment and reconciliation tools project created by José Roberto de la Vega Arvizu. AJOP is the intended token symbol. The deployed Base contract is the launch coordinator. It is not the ERC-20 token.
+Ajolopeso is the payment and reconciliation tools project created by José Roberto de la Vega Arvizu. The token symbol is AJOP. The following addresses have distinct roles on Base Mainnet (8453).
 
 | Resource | Reference |
 | --- | --- |
-| Network | Base Mainnet, chain ID 8453 |
-| Coordinator | [0x163665C04D4355dB1424D480e19417a0Ac97f2AB](https://basescan.org/address/0x163665C04D4355dB1424D480e19417a0Ac97f2AB#code) |
-| Creation | [Deployment transaction](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) |
-| Source | [AjopProgressiveLaunchCoordinator](../../src/launch/AjopProgressiveLaunchCoordinator.sol) |
-| Compilation verification | [Sourcify exact match](https://repo.sourcify.dev/8453/0x163665C04D4355dB1424D480e19417a0Ac97f2AB) |
+| AJOP token | [0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B](https://basescan.org/address/0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B#code) |
+| Token source | [Sourcify exact match](https://repo.sourcify.dev/8453/0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B) |
+| Coordinator | [0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D](https://basescan.org/address/0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D#code) |
+| Coordinator source | [Sourcify exact match](https://repo.sourcify.dev/8453/0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D) |
+| Launch | [Transaction](https://basescan.org/tx/0x82c90a392d59171c0e11293999219f9da1c5542509119e235454dcdc68afec60) |
+| Sale | [Sale contract](https://basescan.org/address/0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6) |
 | Website | [Ajolopeso](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/) |
 
-Sourcify confirms that creation and runtime bytecode match. This does not establish a security audit, token issuance, sales or a market price. The Solidity contract name is AjopProgressiveLaunchCoordinator. A BaseScan public name tag is subject to explorer review.
+The [deployment evidence](ajop-direct-base-deployment-20261222.json) distinguishes launch and sale activation. The previous coordinator 0x163665C04D4355dB1424D480e19417a0Ac97f2AB is historical and is not the token.
 
-## Explorer status · 21 December 2026
+## Explorer status · 22 December 2026
 
-Sourcify confirmed an exact match at 04:48 UTC. Forwarding to Etherscan returned a daily limit of 500 submissions. The Blockscout submission was queued at the last check. BaseScan did not yet show verified source at the subsequent check. Check each service before reporting publication.
+Sourcify confirmed exact creation and runtime matches for the token and coordinator at 06:57 UTC. Etherscan forwarding returned rate limits and Blockscout forwarding produced verification IDs. BaseScan had not yet displayed verified source at the last check. A public name tag requires BaseScan review and may require proof of control. Source verification does not establish an audit, commercial listing, revenue or market capitalization.
 
-After npm ci, prepare the original Standard JSON input from the repository root
+To prepare Standard JSON from the repository root after npm ci
 
-    node scripts/prepare-ajop-explorer-verification.mjs <output-file.json>
+    node scripts/prepare-ajop-explorer-verification.mjs token <output.json>
+    node scripts/prepare-ajop-explorer-verification.mjs coordinator <output.json>
 
-The compiler is 0.8.37+commit.f401782d with 200 optimizer runs, viaIR and Cancun EVM. The fully qualified identifier is src/launch/AjopProgressiveLaunchCoordinator.sol:AjopProgressiveLaunchCoordinator. The constructor takes the operator's public address. Do not use the coordinator address as the token contract in listing applications.
+The compiler is 0.8.37+commit.f401782d with 200 optimizer runs, viaIR and Cancun EVM.
 
 ## Public repositories
 
-- [Main repository](https://github.com/Rocket-Harbor-420/Ajolopeso)
+- [Main](https://github.com/Rocket-Harbor-420/Ajolopeso)
 - [Odoo](https://github.com/Rocket-Harbor-420/Ajolopeso-Odoo)
 - [Solana quote lab](https://github.com/Rocket-Harbor-420/ajolopeso-solana-quote-lab)
 - [Confidential receipts](https://github.com/Rocket-Harbor-420/ajolopeso-confidential-receipts)
