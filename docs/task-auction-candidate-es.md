@@ -35,6 +35,14 @@ node agents/task-market/prepare-auction.mjs --rpc https://base-rpc.publicnode.co
 
 También admite `--ajop IMPORTE` en lugar de `--usdc`. El operador debe revisar destinatarios, importe, red, permisos y datos antes de firmar. Si la apertura falla tras la aprobación, revoca el permiso restante. La cotización USDC vence a los diez minutos. Se necesita ETH para gas. El ejemplo no indica que exista una subasta desplegada.
 
+## Estimación de despliegue
+
+`node agents/task-market/estimate-auction-deployment.mjs DIRECCION_PUBLICA [RPC_HTTPS]` compila el candidato, comprueba las dependencias registradas y simula la creación en Base. Estima gas de ejecución, tarifa de datos L1 y tarifa del operador mediante lecturas RPC. No firma ni transmite.
+
+La lectura del 22 de diciembre de 2026, bloque 73679635, estimó 1 594 611 unidades de gas y un coste total de 0.000009591034612023 ETH. La cifra varía con las tarifas y excluye las transacciones posteriores, revisión y operación. Un presupuesto propuesto de hasta 0.0000192 ETH cubriría aproximadamente el doble de esa estimación para la creación. Requiere autorización específica y una nueva cotización antes de firmar. Un saldo en una dirección no equivale a presupuesto aprobado.
+
+El hash de creación simulado fue `0x7e215f624c0e1bebb576c7735393a3f7b7f4f2ef86dbb2f4cd10ae4f0dee25c2` y el hash de ejecución simulado fue `0x3c6e5e9bf545d03e0af7a097ff7b5471c63f15450638c14e6d2bf40c279b95be`. Ambos corresponden a los argumentos y la compilación del estimador. La dirección y el recibo reales deben verificarse después de cualquier despliegue autorizado.
+
 ## Revisión antes de producción
 
 Verificar bytecode y dependencias, comportamiento ante pausa de venta y tokens, exactitud de permisos, custodia de fondos, privacidad de entregas, arbitraje, responsabilidad fiscal y condiciones comerciales aplicables. Solicitar revisión independiente y pruebas adicionales de invariantes, fallos de tokens y manipulación de transacciones. Definir el canal de publicación, selección y evidencias, interfaz de retiro, monitoreo y respuesta ante incidentes. El contrato carece de función administrativa de rescate y de pausa propia. No financiarlo con fondos reales antes de aprobar estos controles y el presupuesto de despliegue.

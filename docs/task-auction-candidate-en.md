@@ -31,6 +31,12 @@ node agents/task-market/prepare-auction.mjs --rpc https://base-rpc.publicnode.co
 
 Use `--ajop AMOUNT` instead of `--usdc` for AJOP funding. Review the network, recipients, amounts, allowances and calldata before signing. Revoke any remaining allowance if opening fails. The USDC quote expires after ten minutes. ETH is required for gas. The example does not imply a deployed auction.
 
+`node agents/task-market/estimate-auction-deployment.mjs PUBLIC_ADDRESS [HTTPS_RPC]` compiles the candidate, checks recorded dependencies and simulates creation on Base. It estimates execution gas, L1 data fees and operator fees through RPC reads. It never signs or broadcasts.
+
+The December 22, 2026 observation at block 73679635 estimated 1,594,611 gas and 0.000009591034612023 ETH total. Fees change and the estimate excludes subsequent transactions, review and operation. A proposed creation cap of 0.0000192 ETH is approximately twice that estimate. Specific authorization and a fresh quote are required before signing. An address balance does not establish an approved budget.
+
+The simulated creation hash was `0x7e215f624c0e1bebb576c7735393a3f7b7f4f2ef86dbb2f4cd10ae4f0dee25c2` and the simulated runtime hash was `0x3c6e5e9bf545d03e0af7a097ff7b5471c63f15450638c14e6d2bf40c279b95be`. Both correspond to the estimator's arguments and compilation. Verify the actual address and receipt after any authorized deployment.
+
 Before production, independently review code and dependencies, token and pause behavior, allowances, custody, delivery privacy, dispute resolution, tax and commercial terms. Test invariants, token failures and transaction manipulation. Establish publication, selection, evidence, withdrawal, monitoring and incident procedures. The contract has no administrative rescue or independent pause function. Do not fund it with real assets before approving these controls and the deployment budget.
 
 Local tests use simulated tokens and a sale. Install `ganache@7.9.2` in an isolated temporary directory, set `GANACHE_ROOT` to it and run `node --test agents/task-market/auction.test.mjs agents/task-market/prepare-auction.test.mjs`. GitHub Actions reproduces the tests without deploying.
