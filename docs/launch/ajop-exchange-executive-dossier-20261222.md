@@ -39,6 +39,8 @@ La integración técnica de un exchange debe verificar red, contrato, decimales,
 
 ## Material y contacto
 
+La [ficha de revisión jurídica](ajop-legal-intake-20261222.md) identifica preguntas para el modelo desplegado y datos pendientes del operador. No constituye un dictamen ni acredita autorización regulatoria.
+
 Para la integración técnica, el [verificador de depósitos AJOP](../../tools/ajop-exchange-deposit/README.md) permite contrastar eventos ERC-20 finalizados en dos orígenes RPC. Rechaza emisiones iniciales y no aplica abonos. El exchange debe validar la asignación de direcciones y mantener su propio registro de deduplicación. La prueba pública incluida es un caso negativo de emisión, no un depósito de cliente.
 
 - [Whitepaper](../whitepaper-es.md) · [Tokenomics](../tokenomics-es.md) · [English whitepaper](../whitepaper-en.md)
