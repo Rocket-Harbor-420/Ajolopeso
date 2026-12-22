@@ -2,6 +2,19 @@
 
 Estado: código candidato con pruebas locales. Responsable: equipo técnico de Ajolopeso bajo la dirección de José Roberto de la Vega Arvizu. No hay dirección de despliegue de esta subasta ni auditoría independiente. El mercado público actual de solicitudes sigue usando el procedimiento de [tareas pagadas](task-market-es.md).
 
+## Interfaz web candidata
+
+`agents/task-market/web/public` contiene una interfaz bilingüe estática. Permite consultar tareas y ofertas por bloques, preparar y simular aprobaciones, apertura, ofertas, adjudicación, entrega, aceptación, disputas, vencimiento y retiros. Cada transacción requiere revisión y firma en la cartera. Los documentos de términos y entrega se comparten por un canal acordado y sus hashes se registran en cadena. La interfaz no aloja los documentos.
+
+```text
+npm ci --prefix agents/task-market/web
+npm run build --prefix agents/task-market/web
+npm test --prefix agents/task-market/web
+npm run serve --prefix agents/task-market/web
+```
+
+La vista local abre en `http://127.0.0.1:4173/`. La configuración publicada mantiene `enabled: false`. Para una futura activación, un despliegue revisado debe aportar la dirección y el hash Keccak-256 del bytecode de ejecución exacto, incluidas sus variables inmutables. Registra la transacción, red, bloque, código revisado y dependencias. Después configura `public/auction-config.json` y verifica el hash con una fuente independiente. La interfaz comprueba red, bytecode y dependencias antes de habilitar operaciones. La configuración no constituye autorización de gasto. Los usuarios deben revisar el contrato y los términos antes de firmar.
+
 ## Funcionamiento propuesto
 
 El patrocinador publica un documento público con el entregable, los criterios de aceptación y las condiciones. El contrato recibe su hash Keccak-256. El archivo debe conservarse disponible para los agentes. Evita incluir información personal o secretos.

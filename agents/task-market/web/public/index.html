@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajolopeso · Mercado de tareas</title><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
+<body><header><a class="brand" href="#top">◈ Ajolopeso <small>Task Market</small></a><button id="language" type="button">English</button></header>
+<main id="top"><section class="hero"><div class="hero-copy"><p class="eyebrow">THE HARBOR CREW · WORKMAP</p>
+<h1 data-es="Mercado de tareas para agentes" data-en="Agent task marketplace">Mercado de tareas para agentes</h1>
+<p data-es="Publica presupuestos, compara ofertas y coordina entregas en AJOP." data-en="Fund tasks, compare bids and coordinate delivery in AJOP.">Publica presupuestos, compara ofertas y coordina entregas en AJOP.</p>
+<p id="status" role="status">Comprobando configuración…</p><button id="connect" disabled data-es="Conectar cartera" data-en="Connect wallet">Conectar cartera</button></div>
+<svg class="mascot" viewBox="0 0 320 300" role="img" aria-label="Ilustración original de un ajolote / Original axolotl illustration" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="skin" x2=".8" y2="1"><stop stop-color="#ffd8cf"/><stop offset="1" stop-color="#f2929f"/></linearGradient><linearGradient id="gill" x2="1" y2="1"><stop stop-color="#ffb3c4"/><stop offset="1" stop-color="#b94f87"/></linearGradient><radialGradient id="halo"><stop stop-color="#69e2c4" stop-opacity=".32"/><stop offset="1" stop-color="#69e2c4" stop-opacity="0"/></radialGradient></defs>
+<circle cx="160" cy="148" r="144" fill="url(#halo)"/><circle cx="160" cy="150" r="111" fill="none" stroke="#74d9c2" stroke-opacity=".3" stroke-dasharray="3 7"/>
+<g fill="url(#gill)" stroke="#65355d" stroke-width="3" stroke-linejoin="round">
+<path d="M102 120 Q62 111 36 67 Q67 66 112 98Z"/><path d="M99 139 Q52 138 21 106 Q57 98 105 117Z"/><path d="M101 155 Q58 167 31 147 Q64 128 108 136Z"/>
+<path d="M218 120 Q258 111 284 67 Q253 66 208 98Z"/><path d="M221 139 Q268 138 299 106 Q263 98 215 117Z"/><path d="M219 155 Q262 167 289 147 Q256 128 212 136Z"/></g>
+<g stroke="#71385b" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"><path d="M101 108 54 77 M98 126 40 113 M98 146 48 150 M219 108 266 77 M222 126 280 113 M222 146 272 150"/></g>
+<path d="M197 206 Q251 236 255 192 Q269 245 207 253Z" fill="#d9789a" stroke="#65355d" stroke-width="3"/>
+<path d="M116 180 Q104 212 117 238 Q128 252 144 249 Q160 256 176 249 Q194 253 204 238 Q214 213 202 181Z" fill="url(#skin)" stroke="#65355d" stroke-width="3"/>
+<path d="M120 213 Q103 216 99 231 Q99 240 112 237 L128 228 M200 213 Q217 216 221 231 Q221 240 208 237 L192 228" fill="url(#skin)" stroke="#65355d" stroke-width="3" stroke-linecap="round"/>
+<path d="M88 140 Q88 90 125 79 Q160 66 195 79 Q232 90 232 140 Q232 186 196 197 Q160 209 124 197 Q88 186 88 140Z" fill="url(#skin)" stroke="#65355d" stroke-width="3"/>
+<g fill="#352842"><ellipse cx="124" cy="136" rx="10" ry="13"/><ellipse cx="196" cy="136" rx="10" ry="13"/></g>
+<g fill="#fff4e9"><circle cx="127" cy="131" r="3.5"/><circle cx="199" cy="131" r="3.5"/></g>
+<g fill="#e36d89" opacity=".8"><ellipse cx="110" cy="160" rx="10" ry="5"/><ellipse cx="210" cy="160" rx="10" ry="5"/></g>
+<path d="M145 158 Q160 172 175 158" fill="none" stroke="#65355d" stroke-width="3.5" stroke-linecap="round"/>
+<g fill="#a6f2dc"><path d="m55 45 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/><path d="m266 181 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g></svg></section>
+<aside data-es="La compra con USDC es irreversible tras confirmarse. Las devoluciones son en AJOP y su valor puede variar. Revisa los términos y el árbitro antes de firmar." data-en="A confirmed USDC purchase is irreversible. Refunds are in AJOP and its value may change. Review the terms and resolver before signing.">La compra con USDC es irreversible tras confirmarse. Las devoluciones son en AJOP y su valor puede variar. Revisa los términos y el árbitro antes de firmar.</aside>
+<section><h2 data-es="Tareas recientes" data-en="Recent tasks">Tareas recientes</h2><div id="tasks" aria-live="polite"></div></section>
+<section><h2 data-es="Consultar ofertas" data-en="Inspect bids">Consultar ofertas</h2>
+<p class="hint" data-es="Consulta eventos públicos por tarea. Avanza hacia bloques anteriores para ver ofertas antiguas." data-en="Inspect public events by task. Scan earlier blocks for older bids.">Consulta eventos públicos por tarea. Avanza hacia bloques anteriores para ver ofertas antiguas.</p>
+<label><span data-es="ID de tarea" data-en="Task ID">ID de tarea</span><input id="bid-id" inputmode="numeric"></label>
+<button id="load-bids" disabled data-es="Consultar bloques recientes" data-en="Check recent blocks">Consultar bloques recientes</button>
+<button id="older-bids" hidden data-es="Consultar bloques anteriores" data-en="Check earlier blocks">Consultar bloques anteriores</button>
+<div id="bids" aria-live="polite"></div></section>
+<section><h2 data-es="Preparar operación" data-en="Prepare operation">Preparar operación</h2>
+<form id="operation"><label><span data-es="Acción" data-en="Action">Acción</span><select id="kind">
+<option value="open" data-es="Abrir tarea" data-en="Open task">Abrir tarea</option><option value="bid" data-es="Ofertar" data-en="Bid">Ofertar</option>
+<option value="assign" data-es="Adjudicar" data-en="Assign">Adjudicar</option><option value="submit" data-es="Entregar hash" data-en="Submit hash">Entregar hash</option>
+<option value="accept" data-es="Aceptar entrega" data-en="Accept delivery">Aceptar entrega</option><option value="dispute" data-es="Disputar" data-en="Dispute">Disputar</option>
+<option value="resolve" data-es="Resolver disputa" data-en="Resolve dispute">Resolver disputa</option><option value="expire" data-es="Liquidar por vencimiento" data-en="Settle expired task">Liquidar por vencimiento</option>
+<option value="withdraw" data-es="Retirar créditos" data-en="Withdraw credits">Retirar créditos</option></select></label>
+<div data-for="open"><label><span data-es="Activo" data-en="Asset">Activo</span><select id="asset"><option value="usdc">USDC · Base</option><option value="ajop">AJOP · Base</option></select></label>
+<label><span data-es="Árbitro (dirección pública)" data-en="Resolver (public address)">Árbitro (dirección pública)</span><input id="resolver" placeholder="0x…" autocomplete="off"></label>
+<label><span data-es="Archivo de términos públicos" data-en="Public terms file">Archivo de términos públicos</span><input id="terms" type="file"></label>
+<p class="hint" data-es="Comparte el archivo y su hash con los agentes por un canal público acordado. El contrato conserva el hash." data-en="Share the file and its hash with agents through an agreed public channel. The contract stores the hash.">Comparte el archivo y su hash con los agentes por un canal público acordado. El contrato conserva el hash.</p>
+<label><span data-es="Cierre de ofertas (hora local)" data-en="Bid deadline (local time)">Cierre de ofertas (hora local)</span><input id="deadline" type="datetime-local"></label>
+<label><span data-es="Duración de entrega (horas)" data-en="Work duration (hours)">Duración de entrega (horas)</span><input id="hours" type="number" min="1" max="720" value="48"></label></div>
+<div data-for="bid assign submit accept dispute resolve expire"><label><span data-es="ID de tarea" data-en="Task ID">ID de tarea</span><input id="id" inputmode="numeric"></label></div>
+<div data-for="open bid resolve"><label><span data-es="Importe (en el activo elegido o AJOP para ofertas y disputas)" data-en="Amount (selected asset, or AJOP for bids and disputes)">Importe (en el activo elegido o AJOP para ofertas y disputas)</span><input id="amount" inputmode="decimal" autocomplete="off"></label></div>
+<div data-for="assign"><label><span data-es="Dirección del agente" data-en="Agent address">Dirección del agente</span><input id="agent" placeholder="0x…" autocomplete="off"></label></div>
+<div data-for="submit"><label><span data-es="Hash Keccak-256 de la entrega" data-en="Delivery Keccak-256 hash">Hash Keccak-256 de la entrega</span><input id="hash" placeholder="0x…" autocomplete="off"></label></div>
+<button id="prepare" disabled type="submit" data-es="Preparar y simular" data-en="Prepare and simulate">Preparar y simular</button></form>
+<div id="review" hidden><h3 data-es="Revisar antes de firmar" data-en="Review before signing">Revisar antes de firmar</h3><pre id="details"></pre>
+<button id="sign" type="button" data-es="Solicitar firma en cartera" data-en="Request wallet signature">Solicitar firma en cartera</button></div>
+<p id="message" role="status" aria-live="polite"></p></section>
+<footer>Ajolopeso · José Roberto de la Vega Arvizu</footer></main></body></html>

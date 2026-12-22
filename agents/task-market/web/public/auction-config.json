@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "chainId": 8453,
+  "auction": null,
+  "runtimeCodeHash": null,
+  "rpcUrl": "https://base-rpc.publicnode.com",
+  "ajop": "0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B",
+  "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "sale": "0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6"
+}
