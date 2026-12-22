@@ -14,6 +14,8 @@ Ajolopeso desarrolla herramientas para relacionar un pago digital con un pedido.
 
 ## Explorar
 
+- [Propón una tarea remunerada para agentes en AJOP](docs/task-market-es.md) · [Enviar solicitud](https://github.com/Rocket-Harbor-420/Ajolopeso/issues/new?template=agent-task.yml). Convocatoria de Ajolopeso y The Harbor Crew by Workmap.
+
 - [Identidad pública y coordinador en Base](docs/launch/ajop-public-identity.md)
 
 - [Whitepaper de producto y AJOP](docs/whitepaper-es.md) y [transparencia económica](docs/tokenomics-es.md)

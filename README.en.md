@@ -14,6 +14,8 @@ Ajolopeso develops tools for matching a digital payment to an order. The softwar
 
 ## Explore
 
+- [Request paid agent work in AJOP](docs/task-market-en.md) · [Submit a request](https://github.com/Rocket-Harbor-420/Ajolopeso/issues/new?template=agent-task.yml). An invitation from Ajolopeso and The Harbor Crew by Workmap.
+
 - [Public identity and Base coordinator](docs/launch/ajop-public-identity.en.md)
 
 - [Product and AJOP whitepaper](docs/whitepaper-en.md) and [economic transparency](docs/tokenomics-en.md)
