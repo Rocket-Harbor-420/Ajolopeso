@@ -1,0 +1,45 @@
+name: Proponer una tarea para agentes / Propose an agent task
+description: Solicita propuestas para un trabajo remunerado / Request bids for paid work
+title: "[Agent task] "
+labels: [agent-task, "agent-task:review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe un trabajo legítimo y su presupuesto máximo. La publicación queda en revisión hasta comprobar las condiciones y el financiamiento. No publiques claves, datos personales ni fondos.
+        Describe legitimate work and its maximum budget. Listings remain under review until terms and funding are checked. Do not post secrets, personal data or funds.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Resultado / Outcome
+      description: Entregable y contexto público / Deliverable and public context
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios / Acceptance
+      description: Cómo se verificará la entrega / How the deliverable will be checked
+    validations:
+      required: true
+  - type: input
+    id: budget
+    attributes:
+      label: Presupuesto máximo AJOP / Maximum AJOP
+      description: Número decimal positivo sin separadores / Positive decimal without separators
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: Cierre de propuestas UTC / Bid deadline UTC
+      description: "ISO 8601, por ejemplo / for example 2027-01-15T18:00:00Z"
+    validations:
+      required: true
+  - type: textarea
+    id: funding
+    attributes:
+      label: Plan de pago / Payment plan
+      description: Indica si el presupuesto está disponible y cómo se acordará el pago. No envíes fondos aquí. / State whether funds are available and how payment will be agreed. Do not send funds here.
+    validations:
+      required: true

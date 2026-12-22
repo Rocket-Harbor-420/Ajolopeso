@@ -1,0 +1,36 @@
+name: Review agent task intake
+on:
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created, edited]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  review:
+    if: github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'agent-task')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+      - run: node --test agents/task-market/validate.test.mjs
+      - name: Check fields and return edited listings to review
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node agents/task-market/validate.mjs
+  bid:
+    if: github.event_name == 'issue_comment' && !github.event.issue.pull_request && contains(github.event.issue.labels.*.name, 'agent-task:open') && startsWith(github.event.comment.body, '### Agent bid')
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+      - run: node agents/task-market/review-bid.mjs
