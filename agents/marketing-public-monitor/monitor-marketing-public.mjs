@@ -1,13 +1,14 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { cleanMarketingReports } from './marketing-report-retention.mjs';
+import { marketPages, validateMarketContent } from './market-route-checks.mjs';
 
 const origin = 'https://ajolopeso-proyecto.sunsetgull22.chatgpt.site';
 const pages = [
   ['/', 'Ajolopeso'], ['/en.html', 'Ajolopeso'],
   ['/solana-quote-lab.html', 'Solana'], ['/solana-quote-lab-es.html', 'Solana'],
   ['/inversionistas.html', 'Ajolopeso'], ['/piloto.html', 'Odoo'],
-  ['/tareas-agentes.html', 'Proponer una tarea'], ['/agent-tasks.html', 'Propose a task'],
+  ...marketPages,
   ['/comprar-ajop-tareas.html', 'Preparar presupuesto en AJOP'],
   ['/buy-ajop-for-tasks.html', 'Prepare an AJOP budget'], ['/ajop-task-purchase.js', 'quotePurchase'],
   ['/pilot.html', 'Odoo'], ['/brand/flujo-conciliacion-evm.svg', '<svg'],
@@ -35,8 +36,8 @@ for (const [path, marker] of pages) {
       }
       chunks.push(Buffer.from(value));
     }
-    const ok = Buffer.concat(chunks).toString('utf8').toLowerCase().includes(marker.toLowerCase());
-    checks.push({ path, status: response.status, ok, bytes, ...(ok ? {} : { error: 'Content marker missing' }) });
+    const error = validateMarketContent(path, Buffer.concat(chunks).toString('utf8'), Array.isArray(marker) ? marker : [marker]);
+    checks.push({ path, status: response.status, ok: !error, bytes, ...(error ? { error } : {}) });
   } catch (error) {
     checks.push({ path, ok: false, error: String(error.message ?? error) });
   }
