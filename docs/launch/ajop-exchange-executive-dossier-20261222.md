@@ -29,6 +29,8 @@ La venta fija 100 AJOP por USDC en Base. Distribuye el USDC recibido en 50 % ret
 
 En la lectura registrada la venta estaba abierta y el contador de USDC recibidos era cero. DEX Screener no devolvió pares indexados para el contrato en Base. El alcance de esa consulta no abarca todos los mercados. La capitalización de USD 240 000 comunicada por el equipo sigue sin corroboración. El precio de venta implica un valor totalmente diluido teórico de 420 000 millones de USDC, sin representar un precio de mercado. No se garantizan liquidez, precio, rendimiento ni listado.
 
+El [historial de eventos contrastado](ajop-transfer-history-20261222.json) cubre los bloques finalizados 73655947 a 73679174. Dos proveedores de registros coinciden en dos emisiones iniciales y cero transferencias entre direcciones no nulas o quemas. Base y Tenderly confirman la finalidad y el hash del bloque límite. Los eventos no prueban por sí solos ventas ni precios. Para repetir la consulta con Node 20 o posterior, ejecuta `node tools/ajop-market-monitor/check-transfer-history.mjs 73655947 73679174` desde la raíz. El comando es de solo lectura y falla si las fuentes discrepan.
+
 ## Plan comercial y de integración
 
 El equipo propone evaluar pagos para comercios e integraciones de verificación con socios de México y Latinoamérica. La siguiente etapa comercial consiste en demostraciones con integradores y pilotos de conciliación con criterios de aceptación acordados. La siguiente etapa de mercado requiere determinar inventario, custodia, jurisdicciones, condiciones de negociación y costes antes de aportar liquidez. Cualquier proveedor debe documentar sus fondos y operaciones.
