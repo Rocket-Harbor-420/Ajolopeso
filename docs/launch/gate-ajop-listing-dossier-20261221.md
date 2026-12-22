@@ -1,5 +1,7 @@
 # Ajolopeso · Gate listing application working dossier
 
+Historical snapshot. See the [22 December update](gate-ajop-listing-dossier-20261222.md) for current deployment and application requirements.
+
 Prepared 21 December 2026 for the project team. Creator and operator José Roberto de la Vega Arvizu. This is a working packet for the [official Gate project-team form](https://www.gate.com/listrequest). No listing application has been submitted and no terms or fees have been accepted.
 
 ## Contact and eligibility
