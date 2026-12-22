@@ -1,0 +1,68 @@
+{
+  "observedAt": "2026-12-22T08:51:21.963286+00:00",
+  "scope": "Public symbol lookups and indexed Base pools. A symbol match alone does not verify the contract or trading availability for this asset.",
+  "canonicalBaseToken": "0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B",
+  "results": {
+    "bitso": {
+      "url": "https://api.bitso.com/v3/available_books/",
+      "http_status": 200,
+      "matching_books": []
+    },
+    "coinbase": {
+      "url": "https://api.exchange.coinbase.com/currencies/AJOP",
+      "http_status": 404,
+      "message": "NotFound"
+    },
+    "binance": {
+      "url": "https://api.binance.com/api/v3/exchangeInfo?symbol=AJOPUSDT",
+      "http_status": 400,
+      "code": -1121,
+      "msg": "Invalid symbol."
+    },
+    "bybit": {
+      "url": "https://api.bybit.com/v5/market/instruments-info?category=spot&symbol=AJOPUSDT",
+      "http_status": 200,
+      "retCode": 0,
+      "retMsg": "OK",
+      "instruments": []
+    },
+    "okx": {
+      "url": "https://www.okx.com/api/v5/public/instruments?instType=SPOT&instId=AJOP-USDT",
+      "http_status": 200,
+      "code": "51001",
+      "msg": "Instrument ID, Instrument ID code, or Spread ID doesn't exist.",
+      "data": []
+    },
+    "bitget": {
+      "url": "https://api.bitget.com/api/v2/spot/public/symbols?symbol=AJOPUSDT",
+      "http_status": 400,
+      "code": "40034",
+      "msg": "Parameter AJOPUSDT does not exist",
+      "data": null
+    },
+    "kraken": {
+      "url": "https://api.kraken.com/0/public/AssetPairs?pair=AJOPUSD",
+      "http_status": 200,
+      "error": [
+        "EQuery:Unknown asset pair"
+      ]
+    },
+    "gate": {
+      "url": "https://api.gateio.ws/api/v4/spot/currency_pairs/AJOP_USDT",
+      "http_status": 400,
+      "label": "INVALID_CURRENCY",
+      "message": "Invalid currency AJOP"
+    },
+    "kucoin": {
+      "url": "https://api.kucoin.com/api/v2/symbols/AJOP-USDT",
+      "http_status": 200,
+      "code": "900001",
+      "msg": "Trading pair AJOP-USDT does not exist."
+    },
+    "dexscreener_base": {
+      "url": "https://api.dexscreener.com/token-pairs/v1/base/0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B",
+      "http_status": 200,
+      "pairs": []
+    }
+  }
+}

@@ -16,6 +16,8 @@ La [evidencia de despliegue](ajop-direct-base-deployment-20261222.json) distingu
 
 ## Estado de exploradores · 22 de diciembre de 2026
 
+La [consulta de mercados públicos](ajop-official-market-check-20261222.md) registra las respuestas de los exchanges y sus límites de verificación.
+
 Sourcify confirmó coincidencia exacta de creación y ejecución para el token y el coordinador a las 06:57 UTC. El reenvío a Etherscan devolvió límites de tráfico y el reenvío a Blockscout generó identificadores de verificación. BaseScan aún no mostraba la fuente verificada en la última consulta. Una etiqueta pública requiere la revisión de BaseScan y puede requerir prueba de control. La verificación de código no constituye auditoría, listado comercial ni prueba de ingresos o capitalización.
 
 Para preparar el JSON estándar desde la raíz tras npm ci

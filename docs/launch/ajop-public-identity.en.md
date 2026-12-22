@@ -16,6 +16,8 @@ The [deployment evidence](ajop-direct-base-deployment-20261222.json) distinguish
 
 ## Explorer status · 22 December 2026
 
+The [public market check](ajop-official-market-check-20261222.md) records exchange responses and the limits of those observations.
+
 Sourcify confirmed exact creation and runtime matches for the token and coordinator at 06:57 UTC. Etherscan forwarding returned rate limits and Blockscout forwarding produced verification IDs. BaseScan had not yet displayed verified source at the last check. A public name tag requires BaseScan review and may require proof of control. Source verification does not establish an audit, commercial listing, revenue or market capitalization.
 
 To prepare Standard JSON from the repository root after npm ci
