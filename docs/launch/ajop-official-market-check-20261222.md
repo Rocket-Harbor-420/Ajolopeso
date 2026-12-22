@@ -10,4 +10,4 @@ Results cover the queried symbols at the time of observation. A matching symbol 
 
 ## Repetir / Repeat
 
-From the repository root, run `python scripts/check-ajop-public-markets.py` for a fresh read. Pass an output filename to save the result. The script uses public endpoints and performs no trading or authenticated actions.
+From the repository root, run `python docs/launch/tools/check-ajop-public-markets.py` for a fresh read. Pass an output filename to save the result. The script uses public endpoints and performs no trading or authenticated actions.
