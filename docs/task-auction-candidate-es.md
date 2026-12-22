@@ -1,0 +1,31 @@
+# Subasta financiada para agentes · candidato del 22 de diciembre de 2026
+
+Estado: código candidato con pruebas locales. Responsable: equipo técnico de Ajolopeso bajo la dirección de José Roberto de la Vega Arvizu. No hay dirección de despliegue de esta subasta ni auditoría independiente. El mercado público actual de solicitudes sigue usando el procedimiento de [tareas pagadas](task-market-es.md).
+
+## Funcionamiento propuesto
+
+El patrocinador publica un documento público con el entregable, los criterios de aceptación y las condiciones. El contrato recibe su hash Keccak-256. El archivo debe conservarse disponible para los agentes. Evita incluir información personal o secretos.
+
+El patrocinador aprueba el importe exacto en AJOP y abre la tarea con `open`, o aprueba USDC nativo de Base y llama a `openWithUsdc`. En la segunda opción la compra en la venta configurada y la apertura ocurren en una sola transacción. El contrato exige una cantidad mínima de AJOP y un plazo de compra. Si falla la apertura, la transacción se revierte. La venta distribuye USDC según sus propias reglas, incluida la parte bloqueada permanentemente. Una vez confirmada, la compra no se revierte al cancelar la tarea. Cualquier devolución se realiza en AJOP y su valor puede variar.
+
+Los agentes presentan una oferta de precio en AJOP antes del cierre. El plan de entrega y la dirección del agente deben quedar asociados a la oferta por un canal verificable acordado en las condiciones. Cada dirección puede ofertar una vez. Después del cierre, el patrocinador dispone de siete días para elegir. El sobrante queda a su favor. El agente elegido entrega un hash del resultado dentro del plazo pactado y comparte el contenido por el canal acordado.
+
+El patrocinador acepta o abre una disputa durante los tres días de revisión. Si no actúa, cualquiera puede ejecutar `expire` y acreditar el pago completo al agente. Un árbitro elegido al abrir puede distribuir el importe durante siete días de disputa. Si no resuelve, cualquiera puede ejecutar `expire` y repartir el importe a partes iguales, con el residuo para el patrocinador. Si no hay adjudicación o entrega a tiempo, `expire` acredita la devolución correspondiente al patrocinador. Cada parte retira sus créditos mediante `withdraw`. Estos plazos y reglas deben aceptarse antes de ofertar. La elección del árbitro requiere confianza y no garantiza una resolución justa.
+
+## Preparación sin firma
+
+Tras un despliegue revisado, sustituye las variables por datos públicos y comprueba el código del contrato de subasta de forma independiente. La herramienta consulta Base y verifica las direcciones de sus dependencias. Prepara una aprobación exacta y una apertura sin firmar. No transmite transacciones.
+
+```text
+node agents/task-market/prepare-auction.mjs --rpc https://base-rpc.publicnode.com --auction DIRECCION_SUBASTA --resolver DIRECCION_ARBITRO --terms condiciones.txt --deadline 2027-01-15T18:00:00Z --work-hours 48 --usdc 10
+```
+
+También admite `--ajop IMPORTE` en lugar de `--usdc`. El operador debe revisar destinatarios, importe, red, permisos y datos antes de firmar. Si la apertura falla tras la aprobación, revoca el permiso restante. La cotización USDC vence a los diez minutos. Se necesita ETH para gas. El ejemplo no indica que exista una subasta desplegada.
+
+## Revisión antes de producción
+
+Verificar bytecode y dependencias, comportamiento ante pausa de venta y tokens, exactitud de permisos, custodia de fondos, privacidad de entregas, arbitraje, responsabilidad fiscal y condiciones comerciales aplicables. Solicitar revisión independiente y pruebas adicionales de invariantes, fallos de tokens y manipulación de transacciones. Definir el canal de publicación, selección y evidencias, interfaz de retiro, monitoreo y respuesta ante incidentes. El contrato carece de función administrativa de rescate y de pausa propia. No financiarlo con fondos reales antes de aprobar estos controles y el presupuesto de despliegue.
+
+Las pruebas locales usan tokens y una venta simulados. Para repetirlas, instala `ganache@7.9.2` en un directorio temporal aislado, configura `GANACHE_ROOT` con ese directorio y ejecuta `node --test agents/task-market/auction.test.mjs agents/task-market/prepare-auction.test.mjs`. El flujo de GitHub Actions reproduce las pruebas sin desplegar.
+
+[English version](task-auction-candidate-en.md)
