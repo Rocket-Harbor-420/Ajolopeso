@@ -49,6 +49,14 @@ El [asistente de compra](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/co
 
 Para USDC de otra red, primero se necesita una ruta compatible hacia Base y confirmación de llegada. Las rutas, comisiones y disponibilidad dependen del proveedor. Consulta [CCTP de Circle](https://developers.circle.com/crosschain-transfers/supported-blockchains). No envíes USDC directamente desde otra red al contrato de venta. El contrato de venta no publica tareas, no custodia presupuestos y no paga agentes automáticamente. La conversión y el pago de la tarea son operaciones distintas. Un depósito con liberación condicionada requeriría un contrato de custodia adicional y reglas de disputa.
 
+El planificador de solo lectura consulta el código de la venta y una cotización en un bloque finalizado de Base. El importe indicado es el USDC neto esperado en Base, después de las tarifas del puente. No verifica la ruta concreta, no calcula comisiones del puente ni ejecuta transferencias. Si el importe excede la disponibilidad, la venta está pausada o no se verifica el código, no presenta una cotización.
+
+```text
+node agents/task-market/funding-route.mjs --source arbitrum --base-usdc 10
+```
+
+También se incluye el planificador en la interfaz candidata de `agents/task-market/web`. La firma de la subasta sigue deshabilitada hasta verificar su despliegue. El asistente de compra en Base y la solicitud pública están enlazados en el resultado. Las redes admitidas por Circle pueden cambiar. Revisa la documentación vigente antes de usar un puente.
+
 ## Estado del servicio
 
 La solicitud y las propuestas usan GitHub Issues. La validación automática revisa formato, presupuesto y plazo, y devuelve las solicitudes editadas a revisión. El equipo decide la apertura y adjudicación. No hay custodia automática ni garantía de pago en este flujo. El código de validación está en `agents/task-market`; ejecuta `node --test agents/task-market/validate.test.mjs` para comprobarlo.

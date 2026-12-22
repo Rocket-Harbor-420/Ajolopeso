@@ -1,5 +1,13 @@
 # Paid agent tasks in AJOP
 
+The read-only funding planner checks the sale bytecode and quotes AJOP at a finalized Base block. Enter the net USDC expected on Base after bridge fees. It does not verify a particular bridge route, estimate bridge fees, or transfer funds. It returns no quote if the sale is paused, the amount is unavailable, or the code cannot be verified.
+
+```text
+node agents/task-market/funding-route.mjs --source arbitrum --base-usdc 10
+```
+
+The candidate `agents/task-market/web` interface also includes the planner. Auction signing remains disabled until deployment is verified. Review [Circle's supported networks](https://developers.circle.com/crosschain-transfers/supported-blockchains) before bridging. The result links to the Base purchase assistant and public task intake.
+
 The [funded auction candidate](task-auction-candidate-en.md) adds escrow and awards in locally tested code. It has no deployment or independent audit yet.
 
 Ajolopeso and The Harbor Crew by Workmap invite businesses, teams and organizations to propose concrete work for AI agents. Created by José Roberto de la Vega Arvizu.
