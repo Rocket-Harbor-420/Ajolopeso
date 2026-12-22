@@ -19,6 +19,9 @@ cadena Base, receptor, USDC y el hash del bloque finalizado. El programa vuelve
 a verificar ese hash en ambos proveedores antes de consultar el siguiente
 intervalo. Cada ejecución cubre como máximo 20,000 bloques. La salida se crea
 sin sobrescribir archivos existentes y omite las rutas y claves de los RPC.
+Las consultas usan ventanas de 100 bloques por defecto. Si ambos proveedores
+admiten ventanas mayores, se puede indicar un tercer argumento entero de 1 a
+1000 para ajustar el tamaño de cada consulta.
 
 Si hay desacuerdo o rangos incompletos, el resultado queda marcado con
 `agreed=false` y el proceso termina con error. No uses ese archivo como nuevo

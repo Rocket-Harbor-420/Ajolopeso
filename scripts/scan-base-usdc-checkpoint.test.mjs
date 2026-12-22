@@ -10,9 +10,13 @@ const checkpoint = {
   token: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", toBlock: "16",
   providers: [{ complete: true, anchorHash: hash }, { complete: true, anchorHash: hash }],
 };
-function transport({ fork = false, finalized = "0x20" } = {}) {
+function transport({ fork = false, finalized = "0x20", maxLogRange = 1000 } = {}) {
   return async (url, options) => {
     const { method, params } = JSON.parse(options.body);
+    if (method === "eth_getLogs" &&
+        BigInt(params[0].toBlock) - BigInt(params[0].fromBlock) + 1n > BigInt(maxLogRange)) {
+      return Response.json({ jsonrpc: "2.0", id: 1, error: { code: -32000 } });
+    }
     const result = method === "eth_chainId" ? "0x2105"
       : method === "eth_getLogs" ? []
         : { number: params[0] === "finalized" ? finalized : params[0],
@@ -36,4 +40,14 @@ test("rejects incomplete checkpoints and bounds the next range", async () => {
   const next = await prepareNextScan({ checkpoint, urls, fetchImpl: transport({ finalized: "0xffff" }) });
   assert.equal(next.toBlock, "20016");
   assert.equal(next.agreed, true);
+});
+
+test("defaults to public RPC sized windows and validates overrides", async () => {
+  const next = await prepareNextScan({ checkpoint, urls, fetchImpl: transport({ finalized: "0x200", maxLogRange: 100 }) });
+  assert.equal(next.agreed, true);
+  for (const windowSize of [0, -1, 1001, 1.5, NaN]) {
+    await assert.rejects(prepareNextScan({ checkpoint, urls, windowSize, fetchImpl: transport() }));
+  }
+  const oversized = await prepareNextScan({ checkpoint, urls, windowSize: 200, fetchImpl: transport({ finalized: "0x200", maxLogRange: 100 }) });
+  assert.equal(oversized.agreed, false);
 });

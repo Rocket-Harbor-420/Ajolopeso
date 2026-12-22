@@ -8,7 +8,7 @@ const QUANTITY = /^0x[0-9a-f]+$/i;
 const hex = n => "0x" + n.toString(16);
 
 // A checkpoint is usable only when both providers agreed on a finalized anchor.
-export async function prepareNextScan({ checkpoint, urls, fetchImpl = fetch }) {
+export async function prepareNextScan({ checkpoint, urls, windowSize = 100, fetchImpl = fetch }) {
   if (checkpoint?.agreed !== true || checkpoint.chainId !== 8453 ||
       checkpoint.recipient?.toLowerCase() !== RECIPIENT.toLowerCase() ||
       checkpoint.token?.toLowerCase() !== TOKEN.toLowerCase() ||
@@ -17,7 +17,8 @@ export async function prepareNextScan({ checkpoint, urls, fetchImpl = fetch }) {
       checkpoint.providers[0].anchorHash.toLowerCase() !== checkpoint.providers[1].anchorHash.toLowerCase() ||
       !Array.isArray(urls) || urls.length !== 2 ||
       urls.some(url => new URL(url).protocol !== "https:") ||
-      new Set(urls.map(url => new URL(url).origin)).size !== 2) {
+      new Set(urls.map(url => new URL(url).origin)).size !== 2 ||
+      !Number.isInteger(windowSize) || windowSize < 1 || windowSize > 1000) {
     throw new Error("Invalid checkpoint or providers.");
   }
   const last = BigInt(checkpoint.toBlock);
@@ -47,16 +48,17 @@ export async function prepareNextScan({ checkpoint, urls, fetchImpl = fetch }) {
   const end = heights[0] < heights[1] ? heights[0] : heights[1];
   if (end === last) return null;
   const to = end < last + 20000n ? end : last + 20000n;
-  return scanIncoming({ urls, from: last + 1n, to, windowSize: 1000, fetchImpl });
+  return scanIncoming({ urls, from: last + 1n, to, windowSize, fetchImpl });
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   try {
-    const [previous, output] = process.argv.slice(2);
-    if (!previous || !output) throw Error();
+    const [previous, output, window] = process.argv.slice(2);
+    if (!previous || !output || process.argv.length > 5) throw Error();
     const checkpoint = JSON.parse(await readFile(previous, "utf8"));
     const result = await prepareNextScan({
       checkpoint, urls: [process.env.BASE_MAINNET_RPC_URL, process.env.BASE_MAINNET_RPC_FALLBACK_URL],
+      windowSize: window === undefined ? 100 : Number(window),
     });
     if (!result) console.log("No new finalized blocks.");
     else {

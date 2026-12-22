@@ -1,0 +1,26 @@
+{
+  "observedAt": "2026-12-22T10:33:13.473Z",
+  "chainId": 8453,
+  "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "recipient": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+  "fromBlock": "73713765",
+  "toBlock": "73721278",
+  "providers": [
+    {
+      "origin": "https://base.drpc.org",
+      "anchorHash": "0x4b7b732f9e0e0fa7081ed84a06855936822f637238df205dafb61f7c12402272",
+      "complete": true,
+      "failedRanges": [],
+      "logs": []
+    },
+    {
+      "origin": "https://base-mainnet.g.alchemy.com",
+      "anchorHash": "0x4b7b732f9e0e0fa7081ed84a06855936822f637238df205dafb61f7c12402272",
+      "complete": true,
+      "failedRanges": [],
+      "logs": []
+    }
+  ],
+  "agreed": true,
+  "attribution": "Not established by transfer logs. Reconcile against an external source before recording income."
+}
