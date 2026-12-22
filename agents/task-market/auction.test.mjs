@@ -5,6 +5,7 @@ import solc from 'solc';
 import { createRequire } from 'node:module';
 import { createPublicClient, createWalletClient, custom, keccak256, toHex } from 'viem';
 import { foundry } from 'viem/chains';
+import { auctionAbi as webAbi, opening as webOpening, action as webAction } from './web/market.mjs';
 const require = createRequire(process.env.GANACHE_ROOT ? `${process.env.GANACHE_ROOT}/package.json` : import.meta.url);
 const ganache = require('ganache');
 
@@ -103,5 +104,25 @@ test('expiry and disputes conserve escrow and enforce authority', async () => {
     assert.equal(await read(auction,abi,'credits',[a[1]]),40n);
     assert.equal(await read(auction,abi,'credits',[a[0]]),260n);
     await assert.rejects(simulate('expire',[1n]));
+  } finally { await f.provider.disconnect(); }
+});
+
+test('web interface ABI opens, reads and bids on the compiled auction', async () => {
+  const f = await fixture();
+  try {
+    const {accounts:a,tx,read,now,ajop,auction} = f;
+    const token = artifacts.TaskMockToken, web = {abi:webAbi};
+    await tx(ajop,token,'mint',[a[0],10n**18n]);
+    await tx(ajop,token,'approve',[auction,10n**18n]);
+    const timestamp = await now();
+    const open = webOpening({asset:'ajop',amount:'1',resolver:a[2],termsHash:hash,
+      deadline:timestamp+7200n,workHours:2,now:timestamp});
+    await tx(auction,web,open.functionName,open.args);
+    const task = await read(auction,web,'tasks',[1n]);
+    assert.equal(task[3],10n**18n); assert.equal(task[8],hash); assert.equal(task[10],1);
+    const bid = webAction('bid',{id:'1',amount:'0.5'});
+    const receipt = await tx(auction,web,bid.functionName,bid.args,a[1]);
+    assert.equal(receipt.logs.length,1);
+    assert.equal(await read(auction,artifacts.auction,'bids',[1n,a[1]]),5n*10n**17n);
   } finally { await f.provider.disconnect(); }
 });
