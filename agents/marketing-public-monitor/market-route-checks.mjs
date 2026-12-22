@@ -2,10 +2,11 @@ const address = /^0x[0-9a-fA-F]{40}$/;
 const hash = /^0x[0-9a-fA-F]{64}$/;
 
 export const marketPages = [
-  ['/tareas-agentes.html', ['Proponer una tarea', 'name="acceptance"', 'name="budget"', 'name="funding"', '/subasta-agentes/']],
-  ['/agent-tasks.html', ['Propose a task', 'name="acceptance"', 'name="budget"', 'name="funding"', '/subasta-agentes/']],
+  ['/tareas-agentes.html', ['Proponer una tarea', 'name="acceptance"', 'name="budget"', 'name="funding"', '/subasta-agentes/', 'id="open-task-list"', '/agent-task-list.mjs']],
+  ['/agent-tasks.html', ['Propose a task', 'name="acceptance"', 'name="budget"', 'name="funding"', '/subasta-agentes/', 'id="open-task-list"', '/agent-task-list.mjs']],
   ['/subasta-agentes/', ['Mercado de tareas para agentes', 'Agent task marketplace', 'id="connect" disabled', 'app.js']],
   ['/subasta-agentes/auction-config.json', []],
+  ['/agent-task-list.mjs', ['visibleTask', 'api.github.com', 'agent-task:open']],
 ];
 
 export function validateMarketContent(path, body, markers = []) {
