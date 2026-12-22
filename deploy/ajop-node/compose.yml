@@ -1,0 +1,23 @@
+services:
+  ajop-node:
+    build:
+      context: ../..
+      dockerfile: deploy/ajop-node/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      AJOP_RPC_PRIMARY: ${AJOP_RPC_PRIMARY:?Set a primary Base RPC HTTPS URL}
+      AJOP_RPC_SECONDARY: ${AJOP_RPC_SECONDARY:?Set a secondary Base RPC HTTPS URL}
+    volumes:
+      - ./config.json:/config/config.json:ro
+      - ajop-state:/state
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  ajop-state:

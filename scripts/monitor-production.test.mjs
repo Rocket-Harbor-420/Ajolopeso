@@ -136,3 +136,23 @@ test('Sites profile detects missing checkout controls and public order contract'
     assert.equal(result.checks[check], false);
   }
 });
+
+test('distinguishes edge challenges from service health failures without exposing bodies', async () => {
+  const report = await checkService({ origin: 'https://example.com', profile: 'sites',
+    fetchImpl: async () => new Response('private challenge page', {
+      status: 403, headers: { 'cf-mitigated': 'challenge', 'content-type': 'text/html' }
+    }) });
+  assert.equal(report.ok, false);
+  assert.deepEqual(report.access, { live: 'edge_challenge', ready: 'edge_challenge' });
+  assert.equal(report.http.ready, 403);
+  assert.equal(JSON.stringify(report).includes('private challenge'), false);
+});
+
+test('distinguishes access denial and transport errors', async () => {
+  const denied = await checkService({ origin: 'https://example.com',
+    fetchImpl: async () => new Response('', { status: 403 }) });
+  assert.equal(denied.access.ready, 'access_denied');
+  const offline = await checkService({ origin: 'https://example.com',
+    fetchImpl: async () => { throw Error('private'); } });
+  assert.equal(offline.access.ready, 'transport_error');
+});

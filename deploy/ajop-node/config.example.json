@@ -1,0 +1,32 @@
+{
+  "chainId": 8453,
+  "startBlock": "REPLACE_WITH_LAUNCH_BLOCK",
+  "launchTransactionHash": "REPLACE_WITH_LAUNCH_TX_HASH",
+  "addresses": {
+    "coordinator": "REPLACE",
+    "tokenDeployer": "REPLACE",
+    "token": "REPLACE",
+    "teamVault": "REPLACE",
+    "sale": "REPLACE",
+    "proceeds": "REPLACE",
+    "budget": "REPLACE"
+  },
+  "codeHashes": {
+    "coordinator": "REPLACE",
+    "tokenDeployer": "REPLACE",
+    "token": "REPLACE",
+    "teamVault": "REPLACE",
+    "sale": "REPLACE",
+    "proceeds": "REPLACE",
+    "budget": "REPLACE"
+  },
+  "roles": {
+    "operator": "REPLACE",
+    "operatorRecipient": "REPLACE",
+    "teamBeneficiary": "REPLACE",
+    "teamRecipient": "REPLACE",
+    "saleOwner": "REPLACE"
+  },
+  "governance": { "votingSeconds": 604800, "executionDelaySeconds": 172800, "quorumBps": 100 },
+  "maxBlocksPerPoll": 1000
+}

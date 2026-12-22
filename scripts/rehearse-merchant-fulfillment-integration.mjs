@@ -30,7 +30,15 @@ const merchant = {
   disabledAt: null,
 };
 
+const rateLimits = new Map();
 const store = {
+  async consumeMerchantRateLimit({ merchantId: id, scope, limit, windowSeconds, now: timestamp }) {
+    const window = Math.floor(timestamp / (windowSeconds * 1000));
+    const key = [id, scope, window].join(":");
+    const hits = (rateLimits.get(key) || 0) + 1;
+    rateLimits.set(key, hits);
+    return { allowed: hits <= limit, retryAfterSeconds: windowSeconds };
+  },
   async findMerchantByApiKeyHash(hash) {
     return hash === apiKeyHash ? merchant : null;
   },

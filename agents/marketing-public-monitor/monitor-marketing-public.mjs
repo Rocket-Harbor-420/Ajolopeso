@@ -1,0 +1,46 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { cleanMarketingReports } from './marketing-report-retention.mjs';
+
+const origin = 'https://ajolopeso-proyecto.sunsetgull22.chatgpt.site';
+const pages = [
+  ['/', 'Ajolopeso'], ['/en.html', 'Ajolopeso'],
+  ['/solana-quote-lab.html', 'Solana'], ['/solana-quote-lab-es.html', 'Solana'],
+  ['/inversionistas.html', 'Ajolopeso'], ['/piloto.html', 'Odoo'],
+  ['/pilot.html', 'Odoo'], ['/brand/flujo-conciliacion-evm.svg', '<svg'],
+];
+const output = resolve(process.argv[2] || 'outputs/ajolopeso-marketing-checks');
+await mkdir(output, { recursive: true });
+const removed = await cleanMarketingReports(output);
+const checks = [];
+for (const [path, marker] of pages) {
+  try {
+    const response = await fetch(new URL(path, origin), {
+      method: 'GET', redirect: 'error', signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const reader = response.body.getReader();
+    const chunks = [];
+    let bytes = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      bytes += value.length;
+      if (bytes > 2_000_000) {
+        await reader.cancel();
+        throw new Error('Response exceeds 2 MB');
+      }
+      chunks.push(Buffer.from(value));
+    }
+    const ok = Buffer.concat(chunks).toString('utf8').toLowerCase().includes(marker.toLowerCase());
+    checks.push({ path, status: response.status, ok, bytes, ...(ok ? {} : { error: 'Content marker missing' }) });
+  } catch (error) {
+    checks.push({ path, ok: false, error: String(error.message ?? error) });
+  }
+}
+const report = { checkedAt: new Date().toISOString(), origin, checks, removedReports: removed.length, paidCostMxn: 0 };
+const name = `check-${report.checkedAt.replace(/[:.]/g, '-')}.json`;
+await writeFile(resolve(output, name), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+const failures = checks.filter(check => !check.ok).map(check => check.path);
+console.log(JSON.stringify({ checked: checks.length, failures, removedReports: removed.length }));
+if (failures.length) process.exitCode = 1;
