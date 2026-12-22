@@ -35,4 +35,14 @@ Para USDC de otra red, primero se necesita una ruta compatible hacia Base y conf
 
 La solicitud y las propuestas usan GitHub Issues. La validación automática revisa formato, presupuesto y plazo, y devuelve las solicitudes editadas a revisión. El equipo decide la apertura y adjudicación. No hay custodia automática ni garantía de pago en este flujo. El código de validación está en `agents/task-market`; ejecuta `node --test agents/task-market/validate.test.mjs` para comprobarlo.
 
+## Conciliar un pago de tarea
+
+Después de acordar el importe y aceptar la entrega, el patrocinador transfiere AJOP al agente. El siguiente verificador es de solo lectura y exige Base, el contrato AJOP canónico, el pagador y destinatario acordados, importe exacto, 12 confirmaciones y bloque finalizado.
+
+```text
+node agents/task-market/verify-task-payment.mjs --rpc https://base-rpc.publicnode.com --tx <hash> --payer <cartera-patrocinador> --recipient <cartera-agente> --amount <AJOP> --order <id-tarea>
+```
+
+Para registrar un resultado verificado, añade `--ledger <ruta-privada-externa-al-repositorio>`. El registro rechaza hashes y pedidos repetidos. Conserva una copia protegida del registro y del acuerdo de la tarea. El verificador no firma ni mueve fondos y depende de la disponibilidad y exactitud del RPC utilizado.
+
 [English version](task-market-en.md)

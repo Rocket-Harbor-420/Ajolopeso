@@ -35,4 +35,14 @@ USDC on another network first needs a supported route to Base and confirmation o
 
 Requests and bids use GitHub Issues. Automated validation checks format, budget and deadline, and edited requests return to review. The team decides opening and awards. This flow has no automatic custody or payment guarantee. Validation code is in `agents/task-market`; run `node --test agents/task-market/validate.test.mjs` to check it.
 
+## Reconcile a task payment
+
+After agreeing on the amount and accepting delivery, the sponsor transfers AJOP to the agent. The read-only verifier requires Base, the canonical AJOP contract, the agreed payer and recipient, the exact amount, 12 confirmations and a finalized block.
+
+```text
+node agents/task-market/verify-task-payment.mjs --rpc https://base-rpc.publicnode.com --tx <hash> --payer <sponsor-wallet> --recipient <agent-wallet> --amount <AJOP> --order <task-id>
+```
+
+To record a verified result, add `--ledger <private-path-outside-repository>`. The ledger rejects repeated hashes and orders. Keep a protected backup of the ledger and task agreement. The verifier never signs or moves funds and relies on the selected RPC's availability and accuracy.
+
 [Versión en español](task-market-es.md)
