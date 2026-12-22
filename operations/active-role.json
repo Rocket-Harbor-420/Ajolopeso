@@ -1,7 +1,7 @@
 {
   "project": "Ajolopeso",
-  "role_version": "2.2",
-  "as_of": "2026-12-21",
+  "role_version": "2.3",
+  "as_of": "2026-12-22",
   "owner": "José Roberto de la Vega Arvizu",
   "role": "active_deployed_commercial_operations",
   "mandates": {
@@ -10,13 +10,14 @@
   },
   "coordinator": {
     "chain_id": 8453,
-    "address": "0x163665C04D4355dB1424D480e19417a0Ac97f2AB",
-    "status": "creation_finalized",
-    "evidence": "docs/launch/ajop-active-role-base-verification-20261221.json",
-    "runtime_verification": "docs/launch/ajop-coordinator-runtime-verified-20261221.json"
+    "address": "0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D",
+    "status": "deployed_confirmed_finality_pending",
+    "evidence": "docs/launch/ajop-direct-base-deployment-20261222.json",
+    "previous_address": "0x163665C04D4355dB1424D480e19417a0Ac97f2AB"
   },
   "token": {
-    "status": "issuance_not_observed_at_evidence_block",
+    "status": "issued",
+    "address": "0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B",
     "maximum_approved": "42000000000000",
     "allocation_plan_percent": {
       "operator_free": 5,
@@ -30,26 +31,32 @@
     "circulating_supply": null,
     "verification": "requires_canonical_contract_price_and_circulating_supply"
   },
-  "commercial_intake": "paused_pending_verified_opening",
+  "commercial_intake": "sale_open_confirmed_finality_pending",
   "stop_policy": {
     "operator_signal": "stop",
     "cycles_without_payment": 10,
     "on_review": "review_strategy_reallocate_and_continue"
   },
   "distribution": {
-    "status": "approved_plan_execution_not_observed_at_evidence_block",
+    "status": "initial_mint_confirmed",
     "plan_percent": {
       "operator_free": 5,
       "team_vault": 5,
       "purchases": 90
     },
-    "evidence": "docs/launch/ajop-active-role-base-verification-20261221.json"
+    "evidence": "docs/launch/ajop-direct-base-deployment-20261222.json"
   },
   "operations": {
     "institutional": "active",
-    "coordinator": "base_mainnet_finalized",
-    "distribution": "planned_pending_transaction_evidence",
+    "coordinator": "base_mainnet_confirmed",
+    "distribution": "initial_mint_confirmed",
     "market_cap": "team_reported_unverified",
-    "commercial_intake": "paused_pending_verified_opening"
+    "commercial_intake": "sale_open_confirmed_finality_pending"
+  },
+  "sale": {
+    "address": "0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6",
+    "asset": "USDC",
+    "rate_ajop_per_usdc": 100,
+    "activation_transaction": "0xed592344711cd41f4ba7f11fb487eaef5bfeca668978bdf3a9c75aa07fc3ce21"
   }
 }

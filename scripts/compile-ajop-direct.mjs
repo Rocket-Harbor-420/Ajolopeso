@@ -9,7 +9,7 @@ export function compileDirect() {
   const read = name => fs.readFileSync(name, "utf8").replace(/\r\n/g, "\n");
   const settings = {
     evmVersion: "cancun", viaIR: true, optimizer: { enabled: true, runs: 200 },
-    outputSelection: { "*": { "*": ["abi", "evm.bytecode.object", "evm.deployedBytecode.object", "evm.deployedBytecode.immutableReferences"] } }
+    outputSelection: { "*": { "": ["ast"], "*": ["abi", "evm.bytecode.object", "evm.deployedBytecode.object", "evm.deployedBytecode.immutableReferences"] } }
   };
   const input = { language: "Solidity", sources: { [source]: { content: read(source) } }, settings };
   const result = JSON.parse(solc.compile(JSON.stringify(input), { import(name) {
@@ -42,7 +42,17 @@ export function compileDirect() {
     contracts[key] = contract;
     sizes[key] = { creationBytes, runtimeBytes };
   }
-  return { compiler: solc.version(), settings, sizes, contracts, broadcast: false };
+  const immutableNames = {};
+  function visit(node) {
+    if (!node || typeof node !== "object") return;
+    if (node.nodeType === "VariableDeclaration" && node.mutability === "immutable") immutableNames[node.id] = node.name;
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === "object") visit(value);
+    }
+  }
+  for (const source of Object.values(result.sources ?? {})) visit(source.ast);
+  return { compiler: solc.version(), settings, sizes, contracts, immutableNames, broadcast: false };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

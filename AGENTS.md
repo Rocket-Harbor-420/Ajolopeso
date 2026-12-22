@@ -31,3 +31,9 @@ Mantén control y recuperación del operador. No gastes sin presupuesto autoriza
 Actualiza los materiales públicos en español e inglés con evidencia coherente. No contactes a Cristina Vélez ni a José Ernesto Amorós ni reabras NextGen. Los documentos históricos conservan su fecha y alcance. Registra ingresos externos solo después de conciliar origen y liquidación.
 
 Consulta [el mandato de operación](docs/operations/operating-role.md), [su versión inglesa](docs/operations/operating-role.en.md) y [el estado de producción](docs/launch/production-operation-status-2026-12-20.md).
+
+## Despliegue directo en Base · 22 de diciembre de 2026
+
+El nuevo coordinador `0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D` creó el token `0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B`, la bóveda y la venta. La llamada de activación dejó la venta sin pausa en el bloque 73656725. Dos RPC coincidieron en el estado observado. La finalidad de ese bloque estaba pendiente al registrar la evidencia.
+
+Consulta [los recibos y direcciones](docs/launch/ajop-direct-base-deployment-20261222.json), [el rol operativo](operations/active-role.json) y [el monitor de solo lectura](deploy/ajop-node/README.md). El coordinador anterior se conserva como historial. Registra compras reales y fondos externos después de conciliar sus transferencias. La valoración comunicada por el equipo sigue sin corroboración de mercado.

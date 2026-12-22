@@ -31,10 +31,11 @@ export async function estimateAjopFactory({ artifact, operator, deployer, rpcUrl
 
 // Also supports later, unsigned creations in a proposed sequence. The offset
 // affects fee serialization only and never changes the observed chain nonce.
-export async function estimateAjopCreation({ data, deployer, rpcUrl, fetchImpl = fetch, now = Date.now,
+export async function estimateAjopCreation({ data, deployer, to, rpcUrl, fetchImpl = fetch, now = Date.now,
   scope, operator, nonceOffset = 0 }) {
   const sender = publicAddress(deployer, "deployer");
   const owner = publicAddress(operator, "operator");
+  const target = to === undefined ? undefined : publicAddress(to, "target");
   if (!/^0x(?:[0-9a-fA-F]{2})+$/.test(data || "") || !Number.isSafeInteger(nonceOffset) || nonceOffset < 0) {
     throw new Error("Invalid creation data or nonce offset.");
   }
@@ -62,7 +63,7 @@ export async function estimateAjopCreation({ data, deployer, rpcUrl, fetchImpl =
   const [header, priorityRaw, gasRaw, balanceRaw, nonceRaw, pendingNonceRaw] = await Promise.all([
     rpc("eth_getBlockByNumber", [block, false]),
     rpc("eth_maxPriorityFeePerGas", []),
-    rpc("eth_estimateGas", [{ from: sender, data, value: "0x0" }, block]),
+    rpc("eth_estimateGas", [{ from: sender, ...(target ? { to: target } : {}), data, value: "0x0" }, block]),
     rpc("eth_getBalance", [sender, block]),
     rpc("eth_getTransactionCount", [sender, block]),
     rpc("eth_getTransactionCount", [sender, "pending"]),
@@ -78,7 +79,7 @@ export async function estimateAjopCreation({ data, deployer, rpcUrl, fetchImpl =
   const maxFeePerGas = ((2n * baseFee + priority) * 12000n + 9999n) / 10000n;
   const sizeProbe = serializeTransaction({
     type: "eip1559", chainId: 8453, nonce: Number(nonce) + nonceOffset, gas: gasLimit, maxFeePerGas,
-    maxPriorityFeePerGas: priority, value: 0n, data,
+    maxPriorityFeePerGas: priority, value: 0n, data, ...(target ? { to: target } : {}),
   // Full-width placeholders preserve signature length in RLP. Small integers are trimmed.
   }, { r: "0x" + "11".repeat(32), s: "0x" + "22".repeat(32), yParity: 1 });
   const uint = (v) => encodeAbiParameters([{ type: "uint256" }], [v]).slice(2);
