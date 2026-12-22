@@ -1,4 +1,6 @@
-# Paquete para revisión legal y fiscal de Ajolopeso (México)
+# Paquete histórico para revisión legal y fiscal de Ajolopeso (México)
+
+Este documento describe un diseño anterior de AXO y redención en pesos. Para el contrato AJOP desplegado en Base, consulte la [ficha jurídica actualizada](launch/ajop-legal-intake-20261222.md). Ninguno de estos documentos constituye un dictamen.
 
 **Estado: preguntas de alcance para asesoría mexicana; no es dictamen ni conclusión de cumplimiento.**
 
