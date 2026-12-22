@@ -18,7 +18,7 @@ Ajolopeso desarrolla herramientas para relacionar un pago digital con un pedido.
 
 - [Identidad pública y coordinador en Base](docs/launch/ajop-public-identity.md)
 
-- [Whitepaper de producto y AJOP](docs/whitepaper-es.md) y [transparencia económica](docs/tokenomics-es.md)
+- [Whitepaper de producto y AJOP](docs/whitepaper-es.md), [PDF ES](docs/whitepaper-es.pdf), [PDF EN](docs/whitepaper-en.pdf) y [transparencia económica](docs/tokenomics-es.md)
 
 - [Sitio y demostración en Arbitrum Sepolia](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/)
 - [Servicio de revisión para comercios](https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/piloto.html)
