@@ -1,7 +1,7 @@
 name: Task auction candidate tests
 on:
   pull_request:
-    paths: ['src/tasks/**', 'test/fixtures/TaskAuctionMocks.sol', 'agents/task-market/**', '.github/workflows/task-auction-tests.yml']
+    paths: ['agents/task-market/**', '.github/workflows/task-auction-tests.yml']
   workflow_dispatch:
 permissions:
   contents: read

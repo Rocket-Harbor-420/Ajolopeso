@@ -9,7 +9,7 @@ const require = createRequire(process.env.GANACHE_ROOT ? `${process.env.GANACHE_
 const ganache = require('ganache');
 
 function compile() {
-  const sources = Object.fromEntries(['src/tasks/AjopTaskAuction.sol','test/fixtures/TaskAuctionMocks.sol']
+  const sources = Object.fromEntries(['agents/task-market/contracts/AjopTaskAuction.sol','agents/task-market/fixtures/TaskAuctionMocks.sol']
     .map(p => [p, { content: fs.readFileSync(p, 'utf8') }]));
   const input = { language:'Solidity', sources, settings:{ evmVersion:'shanghai', optimizer:{enabled:true,runs:200},
     outputSelection:{'*':{'*':['abi','evm.bytecode.object']}} } };
@@ -19,8 +19,8 @@ function compile() {
   } }));
   const errors = (output.errors ?? []).filter(e => e.severity === 'error');
   assert.deepEqual(errors.map(e => e.formattedMessage), []);
-  return { auction:output.contracts['src/tasks/AjopTaskAuction.sol'].AjopTaskAuction,
-    ...output.contracts['test/fixtures/TaskAuctionMocks.sol'] };
+  return { auction:output.contracts['agents/task-market/contracts/AjopTaskAuction.sol'].AjopTaskAuction,
+    ...output.contracts['agents/task-market/fixtures/TaskAuctionMocks.sol'] };
 }
 const artifacts = compile();
 const hash = keccak256(toHex('public task terms'));
