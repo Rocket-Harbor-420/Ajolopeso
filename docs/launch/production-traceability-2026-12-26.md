@@ -1,5 +1,7 @@
 # Ajolopeso production traceability · 2026-12-26
 
+The full deliverable and acceptance status for the continuing production mission is in the [production readiness matrix](production-readiness-matrix-2026-12-26.md).
+
 Responsible owner: José Roberto de la Vega Arvizu. This is a dated status record, not an audit or a promise that a customer has paid.
 
 ## Production snapshot
