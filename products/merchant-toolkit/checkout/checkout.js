@@ -1,5 +1,6 @@
 import { routerCheckoutCalls, BASE_USDC_ADDRESS, productionCheckoutNetwork, assertPayableOrder, assertCurrentWallet, encodeErc20Transfer, ensureBaseMainnet, ensureExactEvmChain, estimateBaseMainnetNativeFee, estimateBaseRouterNativeFee, estimateEvmNativeFee, formatNativeEthFee, formatTokenAmount } from "./checkout-helpers.js";
 import { applyCheckoutLanguage, checkoutMessage, chooseCheckoutLanguage } from "./checkout-i18n.js";
+import { discoverInjectedWallets } from "./wallet-provider-discovery.js";
 import qrcode from "../../../sdk/vendor/qrcode-generator.mjs";
 import { requestPaymentAuthorization } from "../../../sdk/payment-authorization.js";
 
@@ -9,11 +10,15 @@ const statusEl = document.querySelector("#status");
 const payButton = document.querySelector("#pay");
 const checkButton = document.querySelector("#check-tx");
 const txInput = document.querySelector("#tx-hash");
+const walletPicker = document.querySelector("#wallet-picker");
+const walletSelect = document.querySelector("#wallet-select");
+const walletDiscoveryStatus = document.querySelector("#wallet-discovery-status");
 let order = null;
 let orderId = null;
 let customerToken = null;
 let verificationInFlight = false;
 let cachedAuthorization = null;
+let walletProviders = [];
 function rememberHash(hash) {
   try { sessionStorage.setItem(`ajolopeso-payment:${orderId}`, hash); } catch { /* storage may be unavailable */ }
 }
@@ -32,6 +37,46 @@ function t(key, values = {}) { return checkoutMessage(language, key, values); }
 function setStatus(message, kind = "info") {
   statusEl.textContent = message;
   statusEl.dataset.kind = kind;
+}
+
+function selectedWalletProvider() {
+  if (walletProviders.length === 1) return walletProviders[0].provider;
+  return walletProviders.find((wallet) => wallet.id === walletSelect.value)?.provider || null;
+}
+
+function updateWalletPickerLanguage() {
+  walletDiscoveryStatus.textContent = t("wallet.none.detected");
+  if (walletProviders.length > 1) walletSelect.options[0].textContent = t("wallet.choose.label");
+}
+
+function updatePayButton() {
+  if (!order) return;
+  const terminal = ["confirmed", "expired", "cancelled"].includes(order.status);
+  payButton.disabled = !selectedWalletProvider() || Boolean(order.paymentsPaused || order.submittedTransactionHash
+    || (order.paymentMethod === "base-invoice-router" && order.routerState !== "ready")) || terminal
+    || order.status !== "pending" || Boolean(txInput.value);
+}
+
+async function loadWalletProviders() {
+  walletProviders = await discoverInjectedWallets();
+  walletPicker.hidden = walletProviders.length < 2;
+  walletDiscoveryStatus.hidden = walletProviders.length > 0;
+  walletSelect.replaceChildren();
+  for (const wallet of walletProviders) {
+    const option = document.createElement("option");
+    option.value = wallet.id;
+    option.textContent = wallet.name;
+    walletSelect.append(option);
+  }
+  if (walletProviders.length > 1) {
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = t("wallet.choose.label");
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    walletSelect.prepend(placeholder);
+  }
+  updateWalletPickerLanguage();
 }
 
 function text(selector, value) {
@@ -94,7 +139,7 @@ async function loadOrder() {
   document.querySelector("#copy-recipient").disabled = Boolean(next.paymentsPaused);
   checkButton.disabled = false;
   const terminal = ["confirmed", "expired", "cancelled"].includes(next.status);
-  payButton.disabled = Boolean(next.paymentsPaused || next.submittedTransactionHash || (next.paymentMethod === "base-invoice-router" && next.routerState !== "ready")) || terminal || next.status !== "pending" || Boolean(txInput.value);
+  updatePayButton();
   if (next.status === "confirmed") {
     setStatus(t("status.confirmed"), "success");
     if (production) {
@@ -114,14 +159,15 @@ async function loadOrder() {
 }
 
 async function pay() {
-  if (!window.ethereum) throw new Error(t("wallet.missing"));
-  if (order.environment === "production" && Number(order.chainId) === 8453) await ensureBaseMainnet(window.ethereum);
-  else await ensureExactEvmChain(window.ethereum, Number(order.chainId));
-  const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+  const wallet = selectedWalletProvider();
+  if (!wallet) throw new Error(t("wallet.missing"));
+  if (order.environment === "production" && Number(order.chainId) === 8453) await ensureBaseMainnet(wallet);
+  else await ensureExactEvmChain(wallet, Number(order.chainId));
+  const accounts = await wallet.request({ method: "eth_requestAccounts" });
   const payer = accounts?.[0];
   if (!payer) throw new Error(t("wallet.no.account"));
   if (order.environment === "production") {
-    const code = await window.ethereum.request({ method: "eth_getCode", params: [payer, "latest"] });
+    const code = await wallet.request({ method: "eth_getCode", params: [payer, "latest"] });
     if (code !== "0x") throw new Error(t("wallet.eoa.required"));
   }
   if (order.expectedPayer && payer.toLowerCase() !== order.expectedPayer.toLowerCase()) throw new Error(t("wallet.wrong.payer"));
@@ -129,7 +175,7 @@ async function pay() {
     const preflight=await api("/v1/public/orders/"+encodeURIComponent(orderId));
     assertPayableOrder(order,preflight);
     const calls=routerCheckoutCalls(preflight);
-    const allowance=async()=>BigInt(await window.ethereum.request({method:"eth_call",params:[{to:BASE_USDC_ADDRESS,data:calls.allowance},"latest"]}));
+    const allowance=async()=>BigInt(await wallet.request({method:"eth_call",params:[{to:BASE_USDC_ADDRESS,data:calls.allowance},"latest"]}));
     let approved=await allowance();
     if (approved!==0n && approved!==BigInt(order.amountAtomic)) throw new Error(t("router.reset"));
     if (approved===0n) {
@@ -140,12 +186,12 @@ async function pay() {
       const approvalOrder=await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
       assertPayableOrder(order,approvalOrder);
       routerCheckoutCalls(approvalOrder);
-      await assertCurrentWallet(window.ethereum,order.chainId,payer);
+      await assertCurrentWallet(wallet,order.chainId,payer);
       setStatus(t("router.approve"));
-      const approval=await window.ethereum.request({method:"eth_sendTransaction",params:[{from:payer,...calls.approve,value:"0x0"}]});
+      const approval=await wallet.request({method:"eth_sendTransaction",params:[{from:payer,...calls.approve,value:"0x0"}]});
       let receipt=null;
       for(let i=0;i<60&&!receipt;i++){
-        receipt=await window.ethereum.request({method:"eth_getTransactionReceipt",params:[approval]});
+        receipt=await wallet.request({method:"eth_getTransactionReceipt",params:[approval]});
         if(!receipt) await new Promise(resolve=>setTimeout(resolve,2000));
       }
       if(!receipt||receipt.status!=="0x1") throw new Error(t("router.approval.pending"));
@@ -155,27 +201,27 @@ async function pay() {
     const fresh=await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
     assertPayableOrder(order,fresh);
     const freshCalls=routerCheckoutCalls(fresh);
-    await quoteRouterFee({from:payer,...freshCalls.pay,value:"0x0"}, "pay");
+    await quoteRouterFee({from:payer,...freshCalls.pay,value:"0x0"}, "pay", wallet);
     const paymentOrder=await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
     assertPayableOrder(order,paymentOrder);
     routerCheckoutCalls(paymentOrder);
-    await assertCurrentWallet(window.ethereum,order.chainId,payer);
+    await assertCurrentWallet(wallet,order.chainId,payer);
     setStatus(t("router.pay"));
-    const hash=await window.ethereum.request({method:"eth_sendTransaction",params:[{from:payer,...freshCalls.pay,value:"0x0"}]});
-    txInput.value=hash; rememberHash(hash); await submitTransaction(hash); return;
+    const hash=await wallet.request({method:"eth_sendTransaction",params:[{from:payer,...freshCalls.pay,value:"0x0"}]});
+    txInput.value=hash; rememberHash(hash); await submitTransaction(hash, wallet); return;
   }
   const data = encodeErc20Transfer(order.recipient, order.amountAtomic);
   const transaction = { from: payer, to: order.tokenAddress, value: "0x0", data };
   setStatus(t("fee.calculating"));
   try {
     if (order.environment === "production" && Number(order.chainId) === 8453) {
-      const feeEstimate = await estimateBaseMainnetNativeFee(window.ethereum, transaction);
+      const feeEstimate = await estimateBaseMainnetNativeFee(wallet, transaction);
       text("#fee-estimate", `≈ ${formatNativeEthFee(feeEstimate.total)} ETH · ${t("fee.includes.base.l1")}`);
     } else if (order.environment === "production" && Number(order.chainId) === 5042) {
-      const fee = await estimateEvmNativeFee(window.ethereum, transaction);
+      const fee = await estimateEvmNativeFee(wallet, transaction);
       text("#fee-estimate", `≈ ${formatTokenAmount(fee, 18)} USDC`);
     } else {
-      const estimatedFeeWei = await estimateEvmNativeFee(window.ethereum, transaction);
+      const estimatedFeeWei = await estimateEvmNativeFee(wallet, transaction);
       text("#fee-estimate", `≈ ${formatTokenAmount(estimatedFeeWei, 18)} ${t("testnet.nativeGas")}`);
     }
     setStatus(t("fee.review"));
@@ -187,18 +233,18 @@ async function pay() {
   const fresh = await api(`/v1/public/orders/${encodeURIComponent(orderId)}`);
   try { assertPayableOrder(order, fresh); }
   catch { await loadOrder(); throw new Error(t("order.changed")); }
-  try { await assertCurrentWallet(window.ethereum,order.chainId,payer); }
+  try { await assertCurrentWallet(wallet,order.chainId,payer); }
   catch { throw new Error(t("wallet.wrong.payer")); }
-  const hash = await window.ethereum.request({ method: "eth_sendTransaction", params: [transaction] });
+  const hash = await wallet.request({ method: "eth_sendTransaction", params: [transaction] });
   txInput.value = hash;
   if (order.environment === "production") rememberHash(hash);
-  await submitTransaction(hash);
+  await submitTransaction(hash, wallet);
 }
 
-async function quoteRouterFee(transaction, kind) {
+async function quoteRouterFee(transaction, kind, wallet = selectedWalletProvider()) {
   setStatus(t("fee.calculating"));
   try {
-    const estimate=await estimateBaseRouterNativeFee(window.ethereum,transaction,order.routerAddress,kind);
+    const estimate=await estimateBaseRouterNativeFee(wallet,transaction,order.routerAddress,kind);
     text("#fee-estimate", `${t(`router.fee.${kind}`)} ≈ ${formatNativeEthFee(estimate.total)} ETH · ${t("fee.includes.base.l1")}`);
     setStatus(t("fee.review"));
   } catch {
@@ -207,7 +253,7 @@ async function quoteRouterFee(transaction, kind) {
   }
 }
 
-async function submitTransaction(hash) {
+async function submitTransaction(hash, wallet = selectedWalletProvider()) {
   if (verificationInFlight) return;
   verificationInFlight = true;
   try {
@@ -215,9 +261,9 @@ async function submitTransaction(hash) {
   let payerAuthorization;
   if (order.environment === "production") {
     if (cachedAuthorization?.hash !== hash.toLowerCase()) {
-      if (!window.ethereum) throw new Error(t("wallet.missing"));
+      if (!wallet) throw new Error(t("wallet.missing"));
       setStatus(t("authorization.request"));
-      const signature = await requestPaymentAuthorization(window.ethereum, order, hash);
+      const signature = await requestPaymentAuthorization(wallet, order, hash);
       cachedAuthorization = { hash: hash.toLowerCase(), signature };
     }
     payerAuthorization = cachedAuthorization.signature;
@@ -253,7 +299,7 @@ async function submitTransaction(hash) {
 payButton.addEventListener("click", async () => {
   payButton.disabled = true;
   try { await pay(); } catch (error) { setStatus(error.message || t("wallet.failed"), "error"); }
-  finally { if (order?.status === "pending" && !order.paymentsPaused && !txInput.value && (order.paymentMethod !== "base-invoice-router" || order.routerState === "ready")) payButton.disabled = false; }
+  finally { updatePayButton(); }
 });
 
 checkButton.addEventListener("click", async () => {
@@ -261,6 +307,8 @@ checkButton.addEventListener("click", async () => {
   try { await submitTransaction(txInput.value.trim()); } catch (error) { setStatus(error.message || t("verify.failed"), "error"); }
   finally { checkButton.disabled = false; }
 });
+
+walletSelect.addEventListener("change", updatePayButton);
 
 document.querySelector("#copy-recipient").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(order.recipient); setStatus(t("copy.success")); }
@@ -277,6 +325,7 @@ document.querySelector("#copy-link").addEventListener("click", async () => {
 document.querySelector("#language-toggle").addEventListener("click", async () => {
   language = language === "es" ? "en" : "es";
   applyCheckoutLanguage(language);
+  updateWalletPickerLanguage();
   if (order) {
     try { await loadOrder(); }
     catch (error) { setStatus(error.message || t("load.failed"), "error"); }
@@ -285,6 +334,7 @@ document.querySelector("#language-toggle").addEventListener("click", async () =>
 
 async function start() {
   applyCheckoutLanguage(language);
+  await loadWalletProviders();
   const access = getOrderAccess();
   orderId = access.id;
   customerToken = access.token;

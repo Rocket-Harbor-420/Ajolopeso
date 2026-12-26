@@ -1,6 +1,6 @@
 # Ajolopeso · active commercial operating mandate
 
-Version 2.2 · December 21, 2026
+Version 2.3 · December 26, 2026
 Project owner and director · José Roberto de la Vega Arvizu
 Status · current for operations, product, marketing and distribution
 
@@ -14,17 +14,15 @@ The team manages operations, product, full-stack engineering, DevOps, CMO, comme
 
 ## Launch and market status
 
-The coordinator is deployed on Base Mainnet, chain 8453, at `0x163665C04D4355dB1424D480e19417a0Ac97f2AB`. Its [creation receipt](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) is finalized. Two RPC providers agreed at [block 73183818](../launch/ajop-active-role-base-verification-20261221.json). At that block the token, sale, liquidity, budget and proceeds fields were zero. The project operates commercially and the coordinator is deployed. Token issuance, sale opening and distribution require their own transaction evidence.
+AJOP, the direct sale and its vaults are deployed on Base Mainnet, chain 8453. Two RPC providers agreed at [finalized block 75651001](../launch/ajop-production-verification-20261226.json). The token has a maximum supply of 42 trillion AJOP: 4.2 trillion currently exist, with 2.1 trillion free at the operator token-recipient address and 2.1 trillion in the unreleased team vault. The sale is active and unpaused at 100 AJOP per native Base USDC; `totalUsdcReceived` remains zero. No sale purchases or revenue are confirmed in this snapshot.
 
-The [runtime verification](../launch/ajop-coordinator-runtime-verified-20261221.json) compared a fresh compilation with the coordinator and deployer code using two Base RPC providers at finalized block 73158739. It checked the creation input, receipt and immutable roles. This check does not establish issuance or a market.
+The sale distributes each payment according to deployed code: 50% remains locked with no withdrawal path, 25% goes to the development budget and 25% to the team's designated address. The observed balances and retained counter are zero. The budget uses 7-day voting, a 2-day delay, 1% quorum and four times the requested amount locked for one year. The 5% team allocation can only release when issued supply reaches the maximum.
 
-The approved design allows up to 42,000,000,000,000 AJOP, with 5% free for the operator after issuance, 5% in the team vault and 90% through purchases. Reconcile each actual allocation, lock, release and transfer with chain, contract, hash, block, recipient and purpose. See [economic transparency](../tokenomics-en.md).
-
-The team reported USD 240,000 in market capitalization. Corroboration requires an observable price and circulating supply for the canonical contract. Record the pair, source, time, liquidity and method. Separate market capitalization, fully diluted valuation, volume, physical assets, liquidity and settled revenue. See [public market monitoring](../launch/ajop-public-market-monitor.md).
+The separately hosted Merchant API runs in Base/USDC production mode with two healthy RPC endpoints and open intake; its `/readyz` reports `transactionsSent=false`. The main landing page has a different single-recipient connector with `configured=false` and `paused=true`. Do not merge these service states. The team reported USD 240,000 in market capitalization; that figure is not independently corroborated. Keep it separate from transactions and settled funds. See the [production traceability record](../launch/production-traceability-2026-12-26.md).
 
 ## Application across the project
 
-- Product, contracts, API, SDK and wallet track production status by component. Coordinator creation establishes that contract on that network. Record issuance and opening with their own transactions.
+- Product, contracts, API, SDK and wallet track production status by component. Record issuance, sale opening, purchases and receipts with their own transactions; a health check does not establish revenue.
 - The website, documentation and commercial materials present the active project, credit its creator and keep figures and status consistent in English and Spanish. Identify team-reported figures as such until measurement is reproducible.
 - CRM, treasury and market monitoring retain evidence of applications, payments and allocations. A balance alone does not establish commercial origin. Market observations must identify the canonical asset.
 - The [operating configuration](../../operations/active-role.json) summarizes the role and links to dated evidence. Update it alongside this mandate when a milestone changes. Historical reports retain their original observation times.

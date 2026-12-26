@@ -1,6 +1,6 @@
 # Ajolopeso · mandato de operación comercial activa
 
-Versión 2.2 · 21 de diciembre de 2026
+Versión 2.3 · 26 de diciembre de 2026
 Responsable del proyecto, propietario y director · José Roberto de la Vega Arvizu
 Estado · vigente para operación, producto, marketing y distribución
 
@@ -14,17 +14,15 @@ El equipo ejerce funciones de operación, producto, ingeniería fullstack, DevOp
 
 ## Estado de lanzamiento y mercado
 
-El coordinador está desplegado en Base Mainnet, cadena 8453, en `0x163665C04D4355dB1424D480e19417a0Ac97f2AB`. Su [recibo de creación](https://basescan.org/tx/0xcab34d37c5d33a8a5de9d27924bb270586b415d17be2da5b0b51c72d3ee783bf) fue finalizado. Dos RPC coincidieron en el [bloque 73183818](../launch/ajop-active-role-base-verification-20261221.json). En ese corte los campos de token, venta, liquidez, presupuesto y cobros estaban en cero. El proyecto opera comercialmente y el coordinador está desplegado. La emisión del token, apertura de venta y distribución requieren transacciones propias para acreditarse.
+AJOP, la venta directa y sus bóvedas están desplegados en Base Mainnet, cadena 8453. Dos RPC coincidieron en el [bloque finalizado 75651001](../launch/ajop-production-verification-20261226.json). El token tiene un máximo de 42 billones de AJOP: existen 4.2 billones, con 2.1 billones libres en la dirección receptora del operador y 2.1 billones en la bóveda del equipo sin liberar. La venta está activa y no pausada a 100 AJOP por USDC nativo de Base; `totalUsdcReceived` sigue en cero. No hay compras ni ingresos de venta confirmados en el corte.
 
-La [verificación de bytecode](../launch/ajop-coordinator-runtime-verified-20261221.json) comparó la compilación actual con el código de coordinador y desplegador en dos RPC de Base, en el bloque finalizado 73158739. Incluyó recibo, entrada de creación y roles inmutables. Esta comprobación no acredita emisión ni mercado.
+La venta distribuye cada pago conforme al código: 50 % permanece bloqueado sin ruta de retiro, 25 % va al presupuesto de desarrollo y 25 % a la dirección designada del equipo. Los saldos observados y el contador retenido son cero. El presupuesto aplica voto de 7 días, demora de 2 días, cuórum de 1 % y bloqueo de cuatro veces el importe solicitado por un año. La distribución de equipo de 5 % solo se puede liberar cuando la oferta emitida alcanza el máximo.
 
-El diseño aprobado contempla hasta 42 000 000 000 000 AJOP, con 5 % libre para el operador tras emisión, 5 % en bóveda del equipo y 90 % mediante compras. Registra cada asignación efectiva, bloqueo, liberación y transferencia con red, contrato, hash, bloque, destinatario y finalidad. Consulta [transparencia económica](../tokenomics-es.md).
-
-El equipo comunicó USD 240 000 de capitalización. Sigue pendiente corroborarla con precio observable y oferta circulante del contrato canónico. Registra par, fuente, hora, liquidez y método. Separa capitalización, valoración totalmente diluida, volumen, activos físicos, liquidez e ingresos liquidados. Consulta [seguimiento público de mercado](../launch/ajop-public-market-monitor.md).
+El Merchant API alojado por separado está en modo de producción Base/USDC, con dos RPC saludables e intake abierto; su `/readyz` reporta `transactionsSent=false`. La landing principal conserva otro conector de un destinatario con `configured=false` y `paused=true`. No mezcles los estados de ambos servicios. El equipo reportó USD 240 000 de capitalización, cifra aún sin corroboración independiente. Separa esa cifra de transacciones y fondos liquidados. Consulta la [trazabilidad de producción](../launch/production-traceability-2026-12-26.md).
 
 ## Aplicación en todo el proyecto
 
-- Producto, contratos, API, SDK y cartera mantienen su estado de producción por componente. Una creación del coordinador acredita ese contrato y esa red, mientras que la emisión y apertura se registran con sus propias transacciones.
+- Producto, contratos, API, SDK y cartera mantienen su estado de producción por componente. Registra emisión, apertura, compras y cobros con sus propias transacciones; un health check no acredita ingresos.
 - Sitio, documentación y materiales comerciales presentan al proyecto activo, reconocen a su creador y mantienen cifras y estados coherentes en español e inglés. Las cifras comunicadas por el equipo se identifican como tales hasta contar con medición reproducible.
 - CRM, tesorería y seguimiento de mercado conservan las evidencias de solicitudes, pagos y asignaciones. Verificar un saldo no establece por sí solo su origen comercial. Las observaciones de mercado requieren identificar el activo canónico.
 - La [configuración operativa](../../operations/active-role.json) resume el rol y remite a la evidencia fechada. Actualízala junto con este mandato cuando cambie un hito. Los informes históricos conservan sus cortes originales.

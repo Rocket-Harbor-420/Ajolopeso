@@ -2,4 +2,6 @@
 
 .language{margin-left:auto;flex:0 0 auto}
 
+.wallet-picker{margin:0 0 14px}.wallet-picker label{display:block;margin-bottom:6px;font-size:13px;font-weight:650}.wallet-picker select{width:100%;border:1px solid #ccd9d1;border-radius:10px;padding:12px;background:#fff;color:#172a25;font:inherit}
+
 [hidden]{display:none!important}

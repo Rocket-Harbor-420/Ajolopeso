@@ -1,0 +1,133 @@
+{
+  "format": "ajop-production-verification-v1",
+  "observedAt": "2026-12-26T21:51:41Z",
+  "network": "Base Mainnet",
+  "chainId": 8453,
+  "verification": {
+    "method": "Read-only JSON-RPC calls to two independent public endpoints at the same finalized block",
+    "rpcEndpoints": [
+      "https://mainnet.base.org",
+      "https://base-rpc.publicnode.com"
+    ],
+    "commonFinalizedBlock": 75651001,
+    "rpcStateMatched": true
+  },
+  "deployment": {
+    "launchTransaction": {
+      "hash": "0x82c90a392d59171c0e11293999219f9da1c5542509119e235454dcdc68afec60",
+      "block": 73655947,
+      "blockHash": "0xcd7ac4989b12e9d5ca08bbc659e3e123ec9aaa28947554cdc9302b1eaa1d2033",
+      "receiptStatus": "0x1",
+      "finalizedAtObservation": true
+    },
+    "saleActivationTransaction": {
+      "hash": "0xed592344711cd41f4ba7f11fb487eaef5bfeca668978bdf3a9c75aa07fc3ce21",
+      "block": 73656725,
+      "blockHash": "0x508977cc1ef6eb16e04c3b08521431c8b69328cb82dcd44b1d20bbc5f091bf03",
+      "receiptStatus": "0x1",
+      "finalizedAtObservation": true
+    }
+  },
+  "addresses": {
+    "coordinator": "0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D",
+    "token": "0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B",
+    "sale": "0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6",
+    "teamVault": "0xE84F33B2265f39912516Cc2B7ac8bc73bf70B096",
+    "budgetVault": "0xda8D8a4E3E2420684488E5560C460aCbc6Edc263",
+    "proceedsVault": "0xB368Ea934086E781140d2b6Fc5B8bFD6283A021F",
+    "operator": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+    "operatorTokenRecipient": "0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A",
+    "teamRecipient": "0x1C4A9C99a076F8220529DEf1B0b3C128d1538584",
+    "usdcBase": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+  },
+  "runtimeCodeHashes": {
+    "coordinator": "0xf43cd37baf4a5574f568855c2385ff245ec2987b594653f14320ba3b066ecb0f",
+    "token": "0xe9b344b0cd8dc81d4c1b6f6649e10d63ab18da10903efbf5c23756dbb21e0b52",
+    "sale": "0x87ceda69afe7861ca48066315781b914763a3b9943b82b1a3d4f6c6ec745cd9f",
+    "teamVault": "0x79fd24eba01d90470e0dd4db8d60a1f1f3ec283e22e8b3e48ac7905c0b14ca39",
+    "budgetVault": "0x516e5c4125a9e42c9047f9157a553f6e5ecc80bcc37bd97c71f6d24b3b02a230",
+    "proceedsVault": "0x51955d8957c352dca8c1fa7f792bbc192dfdb6f5276803179f8402e776a41f07"
+  },
+  "tokenState": {
+    "name": "Ajolopeso",
+    "symbol": "AJOP",
+    "decimals": 18,
+    "maximumSupply": "42000000000000000000000000000000",
+    "totalSupply": "4200000000000000000000000000000",
+    "remainingForSale": "37800000000000000000000000000000",
+    "operatorRecipientBalance": "2100000000000000000000000000000",
+    "teamVaultBalance": "2100000000000000000000000000000",
+    "teamVaultReleased": false,
+    "teamVaultReleaseCondition": "token totalSupply equals maximumSupply"
+  },
+  "saleState": {
+    "paused": false,
+    "owner": "0x556cA364EA9512fca9E501349630EfF15f16B9a9",
+    "token": "0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B",
+    "acceptedAsset": "Base native USDC",
+    "rateAjopPerUsdc": 100,
+    "usdcReceivedBySale": "0",
+    "minimumUsdcAtomicMultiple": 4,
+    "note": "The sale calls USDC transferFrom; buyers need an allowance and a separate transaction before purchase."
+  },
+  "proceedsState": {
+    "permanentRetentionPercent": 50,
+    "developmentBudgetPercent": 25,
+    "teamRecipientPercent": 25,
+    "lockedUsdcCounter": "0",
+    "proceedsVaultUsdcBalance": "0",
+    "budgetVaultUsdcBalance": "0",
+    "teamRecipientUsdcBalanceAtObservation": "0"
+  },
+  "governanceState": {
+    "proposalCount": 0,
+    "votingDurationSeconds": 604800,
+    "executionDelaySeconds": 172800,
+    "quorumBps": 100,
+    "proposalCollateralMultiplier": 4,
+    "collateralLockDurationSeconds": 31536000,
+    "budgetUsdcBalance": "0"
+  },
+  "commercialService": {
+    "merchantApiReadyz": "https://ajolopeso-merchant-api-prod-candidate-20261216.sunsetgull22.chatgpt.site/readyz",
+    "httpStatus": 200,
+    "paymentMode": "production",
+    "chainId": 8453,
+    "token": "USDC",
+    "databaseHealthy": true,
+    "rpcEndpointsHealthy": 2,
+    "paymentsPaused": false,
+    "paymentIntakeOpen": true,
+    "transactionsSent": false,
+    "landingSiteConnector": {
+      "configured": false,
+      "paused": true,
+      "scope": "separate single-recipient connector; not the hosted Merchant API"
+    }
+  },
+  "ajopPurchaseCheckout": {
+    "pageUrl": "https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/comprar-ajop-tareas.html",
+    "pageHttpStatus": 200,
+    "scriptUrl": "https://ajolopeso-proyecto.sunsetgull22.chatgpt.site/ajop-task-purchase.js",
+    "scriptSha256": "84ecf9bc67e968ac027b230fd38d7a2835ad16bb778623777ed2866326532733",
+    "scriptMatchesLocalSourceAfterLineEndingNormalization": true,
+    "readOnlyQuoteCheck": {
+      "usdcAmount": "1",
+      "quotedAjop": "100",
+      "syntheticPayerBalanceUsdc": "0",
+      "syntheticPayerAllowanceUsdc": "0",
+      "transactionSent": false
+    },
+    "walletDiscovery": "window.ethereum only; no EIP-6963 multi-wallet selector"
+  },
+  "settledExternalRevenueVerified": false,
+  "teamReportedMarketCapUsd": 240000,
+  "marketCapIndependentlyVerified": false,
+  "notes": [
+    "Creation and activation receipts and their blocks are finalized at this observation.",
+    "Read-only state was identical on two public Base RPC endpoints at common finalized block 75651001.",
+    "The on-chain sale is unpaused, but totalUsdcReceived, the proceeds counter, and the relevant USDC balances are zero.",
+    "This snapshot verifies contracts and state; it is not an independent security audit, customer purchase, or proof of revenue.",
+    "AJOP marketplace price and reported market capitalization were not corroborated by these contract-state reads."
+  ]
+}

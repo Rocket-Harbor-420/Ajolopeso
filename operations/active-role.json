@@ -1,7 +1,7 @@
 {
   "project": "Ajolopeso",
-  "role_version": "2.3",
-  "as_of": "2026-12-22",
+  "role_version": "2.4",
+  "as_of": "2026-12-26",
   "owner": "José Roberto de la Vega Arvizu",
   "role": "active_deployed_commercial_operations",
   "mandates": {
@@ -11,14 +11,21 @@
   "coordinator": {
     "chain_id": 8453,
     "address": "0xfB9c06B4B62B1949D90B96cA7ca4d7c320639D7D",
-    "status": "deployed_confirmed_finality_pending",
-    "evidence": "docs/launch/ajop-direct-base-deployment-20261222.json",
+    "status": "deployed_confirmed_finality",
+    "evidence": "docs/launch/ajop-production-verification-20261226.json",
     "previous_address": "0x163665C04D4355dB1424D480e19417a0Ac97f2AB"
   },
   "token": {
-    "status": "issued",
+    "status": "issued_initial_supply_verified",
     "address": "0x0B4240bf0fbB03E5860a0Ca5F9305F72a8a4395B",
     "maximum_approved": "42000000000000",
+    "current_supply": "4200000000000",
+    "remaining_sale_mint": "37800000000000",
+    "operator_free_recipient": "0xE731C2f3dcd2BDd4A4aD3f48BC56bF52eB3D1c4A",
+    "operator_free_balance": "2100000000000",
+    "team_vault": "0xE84F33B2265f39912516Cc2B7ac8bc73bf70B096",
+    "team_vault_balance": "2100000000000",
+    "team_vault_released": false,
     "allocation_plan_percent": {
       "operator_free": 5,
       "team_vault": 5,
@@ -29,9 +36,9 @@
     "team_reported_cap_usd": 240000,
     "verified_cap_usd": null,
     "circulating_supply": null,
-    "verification": "requires_canonical_contract_price_and_circulating_supply"
+    "verification": "team_reported_not_independently_confirmed"
   },
-  "commercial_intake": "sale_open_confirmed_finality_pending",
+  "commercial_intake": "ajop_sale_unpaused_no_purchases;merchant_api_open_no_transactions;landing_connector_configured_false_paused_true",
   "stop_policy": {
     "operator_signal": "stop",
     "cycles_without_payment": 10,
@@ -44,19 +51,37 @@
       "team_vault": 5,
       "purchases": 90
     },
-    "evidence": "docs/launch/ajop-direct-base-deployment-20261222.json"
+    "evidence": "docs/launch/ajop-production-verification-20261226.json"
   },
   "operations": {
     "institutional": "active",
-    "coordinator": "base_mainnet_confirmed",
+    "coordinator": "base_mainnet_finalized",
     "distribution": "initial_mint_confirmed",
     "market_cap": "team_reported_unverified",
-    "commercial_intake": "sale_open_confirmed_finality_pending"
+    "commercial_intake": "ajop_sale_unpaused_no_purchases;merchant_api_open_no_transactions;landing_connector_configured_false_paused_true"
   },
   "sale": {
     "address": "0xf9F28aAD882114B4f33Dc45B250d74c20086d6F6",
     "asset": "USDC",
     "rate_ajop_per_usdc": 100,
+    "paused": false,
+    "total_usdc_received": "0",
+    "proceeds_vault": "0xB368Ea934086E781140d2b6Fc5B8bFD6283A021F",
+    "proceeds_split_percent": {
+      "permanently_retained": 50,
+      "development_budget": 25,
+      "team_recipient": 25
+    },
     "activation_transaction": "0xed592344711cd41f4ba7f11fb487eaef5bfeca668978bdf3a9c75aa07fc3ce21"
+  },
+  "governance": {
+    "budget_vault": "0xda8D8a4E3E2420684488E5560C460aCbc6Edc263",
+    "proposal_count": 0,
+    "quorum_bps": 100,
+    "voting_seconds": 604800,
+    "execution_delay_seconds": 172800,
+    "collateral_multiplier": 4,
+    "lock_seconds": 31536000,
+    "usdc_balance": "0"
   }
 }
