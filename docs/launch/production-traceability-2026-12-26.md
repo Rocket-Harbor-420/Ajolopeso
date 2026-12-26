@@ -32,6 +32,8 @@ The public AJOP purchase page also returned HTTP 200. Its published script match
 
 Local validation passed 77/77 Worker tests and the Worker build. The static checkout implementation in this repository passed 20/20 checkout tests. These checks verify code paths with simulated inputs; the read-only quote verifies an on-chain call. They do not demonstrate a buyer transaction, merchant delivery or a payment received by the operator. The live `/readyz` response is healthy, while no valid merchant order was created for this verification.
 
+The public-service-monitor workflow had been checking for paused intake, which contradicted the active production state and caused GitHub Actions run 52013444302 to fail. The workflow now calls the existing monitor with `--expect-active` and names the step accordingly. On 2026-12-26 at 22:18:22 UTC, the local monitor returned `ok` with all 11 service checks true and no RPC failures; 14/14 monitor tests passed. This correction is pushed to branch `codex/merchant-multi-wallet-discovery-20261226`. The GitHub integration returned 403 when opening a pull request, so the main-branch scheduled workflow has not yet run this correction.
+
 ## Remaining acceptance work
 
 1. Run a real low-value purchase only after the operator confirms a payer wallet with Base USDC and Base ETH for the sale's exact USDC approval, purchase transaction and fees. The operator's stated authorization does not establish that those balances are present.
