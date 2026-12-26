@@ -28,6 +28,8 @@ The deployed token, sale, team vault, budget vault and proceeds vault runtime co
 
 The separately hosted Merchant API Site is public, version 38, built from commit `48b4ddfbde02fe0489dc3beed47042996e123227`. Its buyer page at `/pay/{orderId}` now discovers EIP-6963 wallets and supports the legacy EIP-1193 injection path. Provider labels render as text. The payment flow still performs its existing order, Base chain, payer, USDC, allowance/receipt and duplicate-payment checks.
 
+The Main Site's single-recipient connector setup and release sequence are documented in [the operator handoff](site-production-connector-handoff-2026-12-26.md). It remains `configured=false`, `paused=true`; no secrets were configured or changed.
+
 The public AJOP purchase page also returned HTTP 200. Its published script matched the local source after line-ending normalization. A read-only on-chain quote returned 100 AJOP for 1 USDC; the synthetic payer had no USDC and no allowance. The script requires an exact USDC approval and then a separate purchase transaction. No signature or transaction was requested in this check.
 
 Local validation passed 77/77 Worker tests and the Worker build. The static checkout implementation in this repository passed 20/20 checkout tests. These checks verify code paths with simulated inputs; the read-only quote verifies an on-chain call. They do not demonstrate a buyer transaction, merchant delivery or a payment received by the operator. The live `/readyz` response is healthy, while no valid merchant order was created for this verification.
